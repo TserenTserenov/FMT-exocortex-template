@@ -1057,7 +1057,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "87118674c0a1d66cdd372788928d7bbba54da789a5dedfe40cd4af3e4408def7"
+      "sha256": "54b46ddec36ec8c22f938289550ce5654ddcd27846a6ed6acc1edc5256776da9"
     },
     {
       "path": "CLAUDE.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "58d5f177ed06c5d07fe0852bb935afa30ff6732d2abd0350abcc1cf950904ec6"
+      "sha256": "2c7c7d10bdf149edd63b25e6501728195ed01044845f845016972e3201d00467"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -1249,7 +1249,7 @@
     },
     {
       "path": "docs/onboarding/web-connect-guide.md",
-      "sha256": "99bff7469b833764ca68ffc391690d35c4803bb15c2977e837cf3cc4ea9e7460"
+      "sha256": "ff6958dc6e2c82e8dc815fd4cdb151d16478c98ab664a28d06413cdd0088db8f"
     },
     {
       "path": "docs/principles-vs-skills.md",
