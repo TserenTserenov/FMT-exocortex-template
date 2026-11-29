@@ -95,6 +95,8 @@ EXCLUDED_SCRIPTS=(
 )
 
 EXCLUDED_EXACT=(
+    # The shipped pre-commit calls this gate only for the author origin.
+    # Its sender fixtures depend on scripts/tests, which forks do not receive.
     ".githooks/urgent-action-check" # WP-625: author-only sender check
     ".githooks/test-urgent-action-check.py"
     "promotion-status.yaml"

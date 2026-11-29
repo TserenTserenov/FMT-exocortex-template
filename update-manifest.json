@@ -1429,7 +1429,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "38c6b9f67c3ece03f2896ae5f9bcc814cab0cbdd0d9db1001cd39d21c35de379"
+      "sha256": "a8f3ea5c2a614cbda1eddf96a9595a846c6e2f3b681c8ddd4509b90d21da9847"
     },
     {
       "path": "guide-kit/.gitignore",
