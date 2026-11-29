@@ -95,6 +95,8 @@ EXCLUDED_SCRIPTS=(
 )
 
 EXCLUDED_EXACT=(
+    ".githooks/urgent-action-check" # WP-625: author-only sender check
+    ".githooks/test-urgent-action-check.py"
     "promotion-status.yaml"
     "translation/glossary-snapshot-allowlist.yaml"  # CI-only: terms snapshot allowlist (WP-5 Phase 67)
     "translation/glossary-snapshot.csv"         # CI-only: graph terms snapshot (WP-5 Phase 67)
@@ -145,6 +147,7 @@ GITHUB_EXPLICIT_INCLUDE=(
     ".github/workflows/validate-template.yml"
 )
 GITHUB_CI_ONLY_EXCLUDE=(
+    ".github/workflows/urgent-sender-action.yml" # WP-625: author-only sender check
     ".github/workflows/nightly-template-audit.yml"
     # WP-529 Ф248: author-source gate is CI of this repository only; the list of paths is
     # rewritten by the author-side template-sync.sh and means nothing in a user installation

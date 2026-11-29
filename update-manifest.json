@@ -1009,7 +1009,7 @@
     },
     {
       "path": ".githooks/pre-commit",
-      "sha256": "ab8d9a4265fb3ed2fa503b8891c831dacb8ae029f01715509eae34ad41208d86"
+      "sha256": "f33253b8685d2d796f88a6673d15e4ccc54400a9a5375ae87d9b1bc46df5a394"
     },
     {
       "path": ".github/workflows/cloud-scheduler.yml",
@@ -1429,7 +1429,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "96b78fd9a4cc5121f9f70717060d3b1047dc2fb498743d4d7ac59b42cc0dcd29"
+      "sha256": "38c6b9f67c3ece03f2896ae5f9bcc814cab0cbdd0d9db1001cd39d21c35de379"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3729,11 +3729,14 @@
     }
   ],
   "excluded_paths": [
+    ".githooks/test-urgent-action-check.py",
+    ".githooks/urgent-action-check",
     ".github/author-sourced-paths.txt",
     ".github/scripts/author-source-gate.sh",
     ".github/scripts/test-author-source-gate.sh",
     ".github/workflows/author-source-gate.yml",
     ".github/workflows/nightly-template-audit.yml",
+    ".github/workflows/urgent-sender-action.yml",
     "docs/developer/README.md",
     "docs/developer/card-template.md",
     "docs/developer/code-style.md",

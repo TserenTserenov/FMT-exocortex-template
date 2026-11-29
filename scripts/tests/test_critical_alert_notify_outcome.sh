@@ -84,5 +84,9 @@ env -i PATH="$WORK/bin:/usr/bin:/bin" HOME="$WORK/home" IWE_WORKSPACE="$WORK/hom
 grep -q -- "--source fmt-critical-alert -- 🔴 FMT issues" "$WORK/notify.log" 2>/dev/null \
   && ok "source fmt-critical-alert, text after --" || bad "call form" "$(cat "$WORK/notify.log" 2>&1)"
 
+grep -q 'Что делать: открыть новую беседу' "$WORK/notify.log" \
+  && ok "urgent issue names the pilot's action in the actual notification" \
+  || bad "urgent issue has no pilot action" "$(cat "$WORK/notify.log")"
+
 echo "result: ✅ $PASS  ❌ $FAIL"
 [ "$FAIL" -eq 0 ]
