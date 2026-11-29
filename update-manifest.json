@@ -1009,7 +1009,7 @@
     },
     {
       "path": ".githooks/pre-commit",
-      "sha256": "ab8d9a4265fb3ed2fa503b8891c831dacb8ae029f01715509eae34ad41208d86"
+      "sha256": "f33253b8685d2d796f88a6673d15e4ccc54400a9a5375ae87d9b1bc46df5a394"
     },
     {
       "path": ".github/workflows/cloud-scheduler.yml",
@@ -1057,7 +1057,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "54b46ddec36ec8c22f938289550ce5654ddcd27846a6ed6acc1edc5256776da9"
+      "sha256": "22f94c32d3db8e746df8089d5c54879e83cad7ff7c5c8002917bae004b37c7a7"
     },
     {
       "path": "CLAUDE.md",
@@ -1429,7 +1429,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "96b78fd9a4cc5121f9f70717060d3b1047dc2fb498743d4d7ac59b42cc0dcd29"
+      "sha256": "a8f3ea5c2a614cbda1eddf96a9595a846c6e2f3b681c8ddd4509b90d21da9847"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3729,11 +3729,14 @@
     }
   ],
   "excluded_paths": [
+    ".githooks/test-urgent-action-check.py",
+    ".githooks/urgent-action-check",
     ".github/author-sourced-paths.txt",
     ".github/scripts/author-source-gate.sh",
     ".github/scripts/test-author-source-gate.sh",
     ".github/workflows/author-source-gate.yml",
     ".github/workflows/nightly-template-audit.yml",
+    ".github/workflows/urgent-sender-action.yml",
     "docs/developer/README.md",
     "docs/developer/card-template.md",
     "docs/developer/code-style.md",
