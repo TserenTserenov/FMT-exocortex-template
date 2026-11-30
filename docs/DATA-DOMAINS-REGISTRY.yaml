@@ -186,6 +186,89 @@ data_domains:
     maturity: planned
     notes: "confidential — планы часто содержат рабочую информацию об идентифицируемых третьих лицах (команда, партнёры), не только о владельце"
 
+# Роли хранилищ (WP-526 Ф16, 2026-11-30). Поле `homes` доменов выше ссылается на эти роли.
+# Пять полей на роль:
+#   created_when — когда хранилище появляется: setup (при установке) / first_write (при первой
+#                  записи) / explicit (по явному запросу человека) / outside_git (вне git);
+#   created_by   — кто и каким путём его создаёт (компьютер / браузерный путь);
+#   writers      — кто в него пишет; status: confirmed (писатель работает) / hypothesis (по
+#                  устройству должен, живой записи ещё нет или она не проверена);
+#   when_missing — что делает помощник, если хранилища нет: offer_create (предложить создать) /
+#                  fallback (запасной путь с предупреждением) / refuse (отказать с сообщением) /
+#                  none (ничего, роль необязательна);
+#   secrets      — режим секретов и чужих личных данных (П6 DP.M.643: по умолчанию вне git).
+# Имена репозиториев — пример; имя выбирает пользователь, семья (префикс) — из ADR-004.
+storage_roles:
+  - role: governance-personal
+    family: "DS-*"
+    created_when: setup
+    created_by: "компьютер — setup.sh; браузерный путь — create_personal_data_space (план по умолчанию; после WP-526 Ф18 — новый план «только стратегия»)"
+    writers:
+      - {who: "человек и его агенты в сессиях (планы, рабочие контексты, сырые заметки inbox/captures/)", status: confirmed}
+    when_missing: refuse
+    when_missing_notes: "без него не работают открытие и закрытие сессий; помощник предлагает установку или create_personal_data_space, а не запасной дом"
+    secrets: "вне git; планы confidential — в них бывают данные третьих лиц"
+
+  - role: personal-data
+    family: "PD-*"
+    created_when: first_write
+    created_by: "решение 2026-11-27 (ADR-004, поправка, п.3): помощник предлагает, человек подтверждает своим токеном; реализация — WP-526 Ф18 (раздел А, РП-560); до неё браузерный путь создаёт хранилище сразу при онбординге"
+    writers:
+      - {who: "помощник по просьбе человека через инструмент записи событий", status: confirmed}
+    when_missing: offer_create
+    when_missing_notes: "до создания — одна строка-указатель во входящих governance-personal без содержимого события (ADR-004, поправка 2026-11-27, п.3); общего запасного дома нет"
+    secrets: "вне git; отдельные потоки (здоровье) могут требовать повышения уровня"
+
+  - role: personal-declarative
+    family: "PD-*"
+    created_when: first_write
+    created_by: "как у personal-data: предложение помощника и подтверждение человеком; реализация — WP-526 Ф18 (раздел А, РП-560)"
+    writers:
+      - {who: "помощник по просьбе человека через инструмент записи фактов", status: confirmed}
+    when_missing: offer_create
+    when_missing_notes: "как у personal-data: одна строка-указатель без содержимого факта"
+    secrets: "вне git; контакты третьих лиц — confidential"
+
+  - role: promoted-knowledge
+    family: "PACK-*"
+    created_when: explicit
+    created_by: "компьютер — /pack-new; браузерный путь — personal_create_pack или create_repository(template_type=pack)"
+    writers:
+      - {who: "человек и агент при оформлении знания (Capture-to-Pack)", status: confirmed}
+    when_missing: offer_create
+    when_missing_notes: "до создания знание остаётся сырым в inbox/captures/ governance-personal; создание пака — только по явному решению человека"
+    secrets: "не хранятся; пак может стать публичным"
+
+  - role: platform-runtime
+    family: "вне git"
+    created_when: outside_git
+    created_by: "платформа (сервисы и их БД); в дистрибутиве — необязательна"
+    writers:
+      - {who: "сервисы платформы", status: confirmed}
+    when_missing: none
+    when_missing_notes: "проекция, восстанавливается из git-домов; её отсутствие не блокирует работу"
+    secrets: "хранилище секретов платформы, не git"
+
+  - role: machine-dialogue
+    family: "MC-*"
+    created_when: first_write
+    created_by: "решение 2026-11-27 (ADR-004, поправка, п.4): при первой записи диалога охранник сессий предлагает создать репозиторий; реализация — WP-526 Ф18 (раздел Б, предложен РП-561); сейчас — по явному запросу (каталог семей платформы)"
+    writers:
+      - {who: "охранник сессий и агенты при закрытии сессий", status: confirmed}
+    when_missing: fallback
+    when_missing_notes: "до реализации — запасной путь $GOV_REPO/sessions с предупреждением; сломанный MC-sessions или недоступный IWE_SESSIONS_ROOT — явная ошибка без запасного пути (раздел ADR-004 о session-guard.sh)"
+    secrets: "диалоги на карантине — в том же доме с ограничением доступа (единственное исключение П6)"
+
+  - role: personal-development
+    family: "DS-*"
+    created_when: first_write
+    created_by: "навык создания репозиториев (именованный проект, template_type notes) при первой записи материала умения или по явному запросу (ADR-004, поправка 2026-11-30)"
+    writers:
+      - {who: "человек и его помощник (конспекты, планы занятий, репертуар)", status: hypothesis}
+    when_missing: offer_create
+    when_missing_notes: "предложить создать одно хранилище «Личное развитие» с папкой умения; отдельный репозиторий под одно умение — только по исключению п.3 поправки"
+    secrets: "не хранятся; доступ наставнику — явное решение владельца"
+
 # L1/L2/L3 — секции внутри CLAUDE.md шаблона (платформа/staging/авторское), не отдельные
 # репозитории (другой уровень гранулярности). Sensitivity не применяется — это конфигурационные
 # слои платформы, не данные.
