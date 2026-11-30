@@ -581,7 +581,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "737a578198d57d0279d5574e088fb3bbadce464dea8175712121271b17963c5a"
+      "sha256": "1a913f1687808af7e67c2e6f4eea8fcf9d6d5b710b0110a54ef78a18a5a7b3ec"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -593,7 +593,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "9f642759fb212f752639a5b63a58b812507227c156527f88eecc07299e56bcf3"
+      "sha256": "b987a8bf02529387d0634869835ab254bdc9fd0bb32b6fc9667b011ce7137013"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -741,7 +741,7 @@
     },
     {
       "path": ".claude/skills/month-close/SKILL.md",
-      "sha256": "872f2798649c16a669069fc209b7895b3171664594e49ab80b351e8e8bac13fe"
+      "sha256": "f4810c54a4537a0d70d5c95664abfbe826520844b55871e9585f1b6804b93e2f"
     },
     {
       "path": ".claude/skills/onboarding/SKILL.md",
@@ -913,7 +913,7 @@
     },
     {
       "path": ".claude/skills/strategy-session/SKILL.md",
-      "sha256": "d33dc38436a45bcdbbbc5df589aaa5fe1e2a66218cc840c4d24a5161239e5d99"
+      "sha256": "8a6af8eeacc762a581cb0fb1be5b60e7e2d6cd87603de57134a7d49425f0a111"
     },
     {
       "path": ".claude/skills/think/SKILL.md",
@@ -961,7 +961,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "18b4549b929198bd69b282f40710ef1ecd5ef91a6081d970f23b8524e3d30f26"
+      "sha256": "143bbc1f6a2025b3271680c0a9bc30a7fda5dbbe8ebe15f24ac28ab8c6bb934d"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1057,7 +1057,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "665fc89e7f537b9f294e79b8ada20b0dbbc657c2b4a521f61c3ecb3239d50dd7"
+      "sha256": "cfe2144cd9c8eb7b4fcd97d4b39c4c20d38d49f08dec75ba42b600fce249d5e4"
     },
     {
       "path": "CLAUDE.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "03c84e52cf75a16d588d871d35d2ca245579ef2bff2dc0dc56a1bd064e457abf"
+      "sha256": "c7273a78e3409320e6b7c242c800ca78d1e13743cfdfdd64f4c5ba8e3d6ed58e"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -3089,7 +3089,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "b809240aa764f9c996fe3c647ffb4eec4f4f7aaa8094d2a47806574362eb83c8"
+      "sha256": "c7d3351da1b4cfe5fa09ec84caaa36a7a64e898a40e87ddd00ccc263c1592d2d"
     },
     {
       "path": "scripts/session-manifest-write.sh",
@@ -3209,7 +3209,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "815fe9c236f026aa9de466e0c5f136801f4482b7b1f89f4ef6f03c0fc2de88f1"
+      "sha256": "20982e0aefd89725747b4d9af803e49030773246e23c6c8c72dc19c0f47b9d3d"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3285,7 +3285,7 @@
     },
     {
       "path": "scripts/tests/test_hook_classification.sh",
-      "sha256": "dca3047457c8598dae1c01c316195c9cec95f5c57887caa86539ae3419f1c22b"
+      "sha256": "31ce270bfd515be579cc9e03b4c875d5364fbcf5419d1f5c2a21a8425fd0408d"
     },
     {
       "path": "scripts/tests/test_install_hooks.py",
@@ -4060,6 +4060,7 @@
     "scripts/tests/test_validate_skill_hook_claims_path.sh",
     "scripts/tests/test_week_pool.py",
     "scripts/tests/test_wp568_strategist_auth_and_retry_message.sh",
+    "scripts/tests/test_wp592_caller_identity.sh",
     "scripts/tests/test_wp_inbox_bundle_signal.sh",
     "scripts/tests/wp-inbox-close-gate-smoke.sh",
     "scripts/tests/wp-sync-bundle-origin-pinned-smoke.sh",
