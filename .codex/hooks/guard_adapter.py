@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Codex adapter for the template's Claude Code guards (WP-592 F6).
 
-Usage, from .codex/hooks.json:
-    python3 "$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py" <guard> [--agent codex] [--matcher REGEX]
+Usage, from .codex/hooks.json (the folder is the git root when it holds this adapter, else the
+hook's working directory: a workspace is not a git repository, and Codex runs a project's hooks
+from the folder that holds its .codex/):
+    python3 "<folder>/.codex/hooks/guard_adapter.py" <guard> [--agent codex] [--matcher REGEX]
 
 <guard> is a file name in .claude/hooks (for example extensions-gate.sh); REGEX is the guard's matcher
 in .claude/settings.json, so the guard sees exactly the Claude tools it sees under Claude Code.

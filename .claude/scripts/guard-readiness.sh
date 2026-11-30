@@ -44,11 +44,11 @@ while [ "$#" -gt 0 ]; do
     *) usage ;;
   esac
 done
+# Without --root: the git root, else the workspace this script was installed into (a workspace
+# is not a git repository, WP-592 F6). A wrong root cannot yield ready: the guard writes its
+# receipt under the workspace it protects, so the probe ends not-confirmed or blocks-all.
 if [ -z "$ROOT" ]; then
-  ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || {
-    echo "guard-readiness: run inside the workspace repository or pass --root" >&2
-    exit 2
-  }
+  ROOT=$(git rev-parse --show-toplevel 2>/dev/null) || ROOT=$(dirname "${BASH_SOURCE[0]}")/../..
 fi
 ROOT=$(cd "$ROOT" && pwd -P)
 BASE="$ROOT/.iwe-runtime/guard-readiness"

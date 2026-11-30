@@ -6,37 +6,37 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" destructive-guard.sh",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" destructive-guard.sh",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" secret-leak-block.sh",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" secret-leak-block.sh",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" session-open-gate.sh --agent codex",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" session-open-gate.sh --agent codex",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" dry-run-gate.sh --matcher \"Write|Edit|MultiEdit|NotebookEdit|Bash|mcp__.*\"",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" dry-run-gate.sh --matcher \"Write|Edit|MultiEdit|NotebookEdit|Bash|mcp__.*\"",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" extensions-gate.sh --matcher \"Edit|Write\"",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" extensions-gate.sh --matcher \"Edit|Write\"",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" pack-creator-spf-guard.sh --matcher \"Write|Edit|MultiEdit|NotebookEdit\"",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" pack-creator-spf-guard.sh --matcher \"Write|Edit|MultiEdit|NotebookEdit\"",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" secret-file-read-block.sh --matcher \"Read|Edit|MultiEdit|Grep\"",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" secret-file-read-block.sh --matcher \"Read|Edit|MultiEdit|Grep\"",
             "timeout": 60
           }
         ]
@@ -46,22 +46,22 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" extensions-gate.sh --matcher \"Edit|Write\"",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" extensions-gate.sh --matcher \"Edit|Write\"",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" pack-creator-spf-guard.sh --matcher \"Write|Edit|MultiEdit|NotebookEdit\"",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" pack-creator-spf-guard.sh --matcher \"Write|Edit|MultiEdit|NotebookEdit\"",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" secret-file-read-block.sh --matcher \"Read|Edit|MultiEdit|Grep\"",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" secret-file-read-block.sh --matcher \"Read|Edit|MultiEdit|Grep\"",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" dry-run-gate.sh --matcher \"Write|Edit|MultiEdit|NotebookEdit|Bash|mcp__.*\"",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" dry-run-gate.sh --matcher \"Write|Edit|MultiEdit|NotebookEdit|Bash|mcp__.*\"",
             "timeout": 60
           }
         ]
@@ -71,17 +71,17 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" destructive-mcp-guard.sh",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" destructive-mcp-guard.sh",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" secret-mcp-dump-guard.sh",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" secret-mcp-dump-guard.sh",
             "timeout": 60
           },
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" dry-run-gate.sh --matcher \"Write|Edit|MultiEdit|NotebookEdit|Bash|mcp__.*\"",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" dry-run-gate.sh --matcher \"Write|Edit|MultiEdit|NotebookEdit|Bash|mcp__.*\"",
             "timeout": 60
           }
         ]
@@ -93,7 +93,7 @@
         "hooks": [
           {
             "type": "command",
-            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/guard_adapter.py\" sql-pii-guard.sh --matcher \"Write|Edit|MultiEdit\"",
+            "command": "python3 \"$(r=$(git rev-parse --show-toplevel 2>/dev/null); [ -f \"$r/.codex/hooks/guard_adapter.py\" ] || r=$PWD; printf %s \"$r\")/.codex/hooks/guard_adapter.py\" sql-pii-guard.sh --matcher \"Write|Edit|MultiEdit\"",
             "timeout": 60
           }
         ]

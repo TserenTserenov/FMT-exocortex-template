@@ -3438,7 +3438,7 @@ workspace_copy_matches() {
 # user's own edit. Called before the template clone moves, so SRC is the previous version.
 record_rule_workspace_state() {
     local fpath="$1" src dst
-    case "$fpath" in .claude/rules/*|.claude/hooks/*|.claude/skills/*/SKILL.md) ;; *) return 0 ;; esac
+    case "$fpath" in .claude/rules/*|.claude/hooks/*|.codex/*|.claude/skills/*/SKILL.md) ;; *) return 0 ;; esac
     src="$SCRIPT_DIR/$fpath"
     dst="$WORKSPACE_DIR/$fpath"
     if [ ! -f "$dst" ] || { [ -f "$src" ] && workspace_copy_matches "$fpath" "$src" "$dst"; }; then
@@ -3560,7 +3560,8 @@ copy_platform_file_preserving_user_space() {
                     return 1
                 fi
                 ;;
-            .claude/hooks/*)
+            # .codex/ (WP-592 F6) wires the same guards for Codex: an edited copy is kept aside like a hook.
+            .claude/hooks/*|.codex/*)
                 if [ "$(hash_file "$src")" != "$(hash_file "$dst")" ] && ! rule_was_safe_to_update "$fpath"; then
                     if ! backup_hook_before_overwrite "$fpath" "$dst"; then
                         echo "  ⚠ $fpath — ваша версия хука не заменена: не удалось сохранить её копию. Сверьте: diff \"$src\" \"$dst\""
@@ -4666,7 +4667,7 @@ for entry in data.get('files', []):
             # them). repair_pass() iterates the WHOLE manifest (every declared
             # path, not just subdirectories), so a missing/stale loose file needs
             # the same repair arm as the subdir ones, or it is silently skipped.
-            .claude/skills/*|.claude/hooks/*|.claude/rules/*|.claude/rules-lazy/*|.claude/lib/*|.claude/bin/*|.claude/config/*|.claude/detectors/*|.claude/scripts/*|.claude/agents/*|.claude/styles/*|.claude/templates/*|.claude/*.yaml|.claude/*.yml|.claude/*.example)
+            .claude/skills/*|.claude/hooks/*|.claude/rules/*|.claude/rules-lazy/*|.claude/lib/*|.claude/bin/*|.claude/config/*|.claude/detectors/*|.claude/scripts/*|.claude/agents/*|.claude/styles/*|.claude/templates/*|.claude/*.yaml|.claude/*.yml|.claude/*.example|.codex/*)
                 dst="$WORKSPACE_DIR/$fpath"
                 if [ ! -f "$dst" ]; then
                     skip_author_readonly_target "$fpath" "$dst" && continue
@@ -6791,12 +6792,12 @@ move_deprecated_to_backup() {
 }
 
 # remove_propagated_copies REL — move away the copies of a deprecated template
-# file that update.sh propagated out of SCRIPT_DIR: workspace .claude/ (L1 files)
+# file that update.sh propagated out of SCRIPT_DIR: workspace .claude/ (L1 files), .codex/
 # and the Claude memory dir (relative path from memory/, not basename,
 # symmetric with repair_pass() delivery, issue #287).
 remove_propagated_copies() {
     local f="$1" mem_rel
-    case "$f" in .claude/*)
+    case "$f" in .claude/*|.codex/*)
         if [ -f "$WORKSPACE_DIR/$f" ] || [ -L "$WORKSPACE_DIR/$f" ]; then
             move_deprecated_to_backup "$WORKSPACE_DIR" "$f" workspace "$WORKSPACE_DIR/$f" || true
         fi
@@ -7133,7 +7134,9 @@ for f in "${NEW_FILES[@]}" "${UPDATED_FILES[@]}"; do
         # NEW_FILES entry for one silently fell through this loop and never
         # reached disk. None of them carry a USER-SPACE block, so the same
         # helper as the subdir arms is enough.
-        .claude/skills/*|.claude/hooks/*|.claude/rules/*|.claude/rules-lazy/*|.claude/lib/*|.claude/bin/*|.claude/config/*|.claude/detectors/*|.claude/scripts/*|.claude/agents/*|.claude/styles/*|.claude/templates/*|.claude/*.yaml|.claude/*.yml|.claude/*.example)
+        # .codex/* (WP-592 F6): Codex reads its hooks only from the folder it is
+        # started in, so the template's copy one level down never protected anyone.
+        .claude/skills/*|.claude/hooks/*|.claude/rules/*|.claude/rules-lazy/*|.claude/lib/*|.claude/bin/*|.claude/config/*|.claude/detectors/*|.claude/scripts/*|.claude/agents/*|.claude/styles/*|.claude/templates/*|.claude/*.yaml|.claude/*.yml|.claude/*.example|.codex/*)
             src="$SCRIPT_DIR/$f"
             dst="$WORKSPACE_DIR/$f"
             if is_author_mode && [ -f "$dst" ]; then

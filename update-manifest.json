@@ -237,7 +237,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-codex-guard-adapter.py",
-      "sha256": "16e74087b18214df9102e59ca8facf3cbd25e2e49e08862902e02b65eb42f7de"
+      "sha256": "6b6bcf3597a3075d8654e927dc155096ef40a5e3f3f5731d4bf3927c5fd7ac56"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-executed-command-scope.sh",
@@ -485,7 +485,7 @@
     },
     {
       "path": ".claude/scripts/guard-readiness.sh",
-      "sha256": "64c7e0fff0fa448a2e712c8db37a2e9e351493d23aedbe8db487e5ce2dac3780"
+      "sha256": "202de42b96fbb02a29450df17b42811c1db403359e84d894d4d625016f22784f"
     },
     {
       "path": ".claude/scripts/light-onboarding-state.sh",
@@ -993,11 +993,11 @@
     },
     {
       "path": ".codex/hooks.json",
-      "sha256": "8fb1d6fee3864a63e5145efcab02c86f3528a7f0c75811dec283abffe74c7580"
+      "sha256": "626e7b1829c6101501202fb14d91006849555c4445cf26efa9947ce67b5aa865"
     },
     {
       "path": ".codex/hooks/guard_adapter.py",
-      "sha256": "faaeb9da2a08b93dd47d8a9372178ab0352a519d94fa93fa6e6b47ca812656b4"
+      "sha256": "af37a7376fa105963028b61a2d71215c7e68e09698024d3ff629ea9b50865813"
     },
     {
       "path": ".githooks/commit-msg",
@@ -1057,7 +1057,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "22f94c32d3db8e746df8089d5c54879e83cad7ff7c5c8002917bae004b37c7a7"
+      "sha256": "27d6e12a6c9bd0b76f4fc4d3c9a72909b8dc0a77dcc0e5b7208e44cddc99b4b8"
     },
     {
       "path": "CLAUDE.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "2c7c7d10bdf149edd63b25e6501728195ed01044845f845016972e3201d00467"
+      "sha256": "e7a5a09ec4ae36a3df05364568b2c52a4f73d3c0db933ec52e761609308a82d1"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -3681,7 +3681,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "dcd1c458afcd1a7cb747091b73e59f9d6d6c757e23f0f1d0325172502f139351"
+      "sha256": "836ca0f7bbb81956ec1f71d2ba1da9e110ff6b7b3394c6f53766eb1bd0daaf3b"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3725,7 +3725,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "b79b1af0a1d3673f95eb5c406aa940a70a7fc230e32b1a34d3cbc295814a8c07"
+      "sha256": "b293a36c31a7918a7a0407d5e955cd0f728616716c41c46c6b95d9dff9e2766d"
     }
   ],
   "excluded_paths": [
@@ -3826,6 +3826,7 @@
     "scripts/tests/test_check_card_terms.py",
     "scripts/tests/test_check_changelog_fields.py",
     "scripts/tests/test_close_verify_fallback.py",
+    "scripts/tests/test_codex_hooks_delivered.sh",
     "scripts/tests/test_copy_to_aisystant.py",
     "scripts/tests/test_critical_alert_notify_outcome.sh",
     "scripts/tests/test_day_close_prepare.py",

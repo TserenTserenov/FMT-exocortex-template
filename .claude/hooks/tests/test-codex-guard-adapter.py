@@ -322,7 +322,7 @@ def test_config_parity():
     for event, groups in codex["hooks"].items():
         for g in groups:
             for h in g["hooks"]:
-                words = h["command"].split('guard_adapter.py" ', 1)[1].split(" ", 1)
+                words = h["command"].rsplit('/guard_adapter.py" ', 1)[1].split(" ", 1)
                 guard, options = words[0], (words[1] if len(words) > 1 else "")
                 wired.add(guard)
                 check(f"{guard}: файл есть", (TEMPLATE / ".claude" / "hooks" / guard).is_file(), True)
@@ -334,8 +334,40 @@ def test_config_parity():
     check("подключён весь минимальный набор", wired, MINIMAL_SET)
 
 
+def test_command_finds_adapter():
+    """Every hook command of .codex/hooks.json reaches the adapter of the folder Codex runs it in.
+
+    A workspace is not a git repository and may sit inside an unrelated one (dotfiles in the home
+    folder); a git workspace runs the hook from a nested folder. A stub adapter prints its path.
+    """
+    codex = json.loads((TEMPLATE / ".codex" / "hooks.json").read_text())
+    commands = {h["command"].rsplit('/guard_adapter.py" ', 1)[0] + '/guard_adapter.py"'
+                for groups in codex["hooks"].values() for g in groups for h in g["hooks"]}
+    check("у всех проверок одна строка поиска переходника", len(commands), 1)
+    command = commands.pop()
+    site = Path(tempfile.mkdtemp()).resolve()
+    try:
+        layouts = {  # name -> (workspace holding .codex/, folder the hook runs in)
+            "папка без git": (site / "plain", site / "plain"),
+            "папка внутри чужого git, путь с пробелом": (site / "home" / "ws one", site / "home" / "ws one"),
+            "вложенная папка хранилища git": (site / "repo", site / "repo" / "sub"),
+        }
+        subprocess.run(["git", "init", "-q", str(site / "home")], check=True)
+        subprocess.run(["git", "init", "-q", str(site / "repo")], check=True)
+        for name, (workspace, cwd) in layouts.items():
+            stub = workspace / ".codex" / "hooks" / "guard_adapter.py"
+            stub.parent.mkdir(parents=True, exist_ok=True)
+            cwd.mkdir(parents=True, exist_ok=True)
+            stub.write_text("print(__file__)\n")
+            out = subprocess.run(["sh", "-c", command], cwd=cwd, capture_output=True, text=True, timeout=20)
+            check(f"переходник найден: {name}", out.stdout.strip(), str(stub))
+    finally:
+        cleanup(site)
+
+
 if __name__ == "__main__":
     test_config_parity()
+    test_command_finds_adapter()
     test_answer_forms()
     test_patch_split()
     test_review_findings()

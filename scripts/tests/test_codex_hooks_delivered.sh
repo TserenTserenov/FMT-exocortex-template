@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# WP-592 F6: the Codex guards reach the user's workspace.
+#
+# Codex reads project hooks only from the folder it is started in, the workspace. setup.sh used to
+# copy only .claude/ there, so .codex/ stayed in the template folder one level down and the ten
+# guards of #1703 protected no installed user; and each hook command found the adapter through
+# `git rev-parse --show-toplevel`, which fails in a workspace (not a git repository).
+#
+# This runs a real full-mode setup.sh (SETUP_CI=1, as test_issue_extensions_dir_missing.sh) into a
+# disposable workspace, then plays Codex: the first PreToolUse command of the delivered
+# .codex/hooks.json runs from the workspace with an `rm -rf` envelope and must deny it.
+# Red before the fix (no .codex/ in the workspace), green after.
+set -euo pipefail
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+TMP=$(cd "$TMP" && pwd -P)
+WORKSPACE="$TMP/workspace"
+FAKE_HOME="$TMP/home"
+mkdir -p "$WORKSPACE" "$FAKE_HOME"
+PASS=0
+FAIL=0
+ok() { PASS=$((PASS + 1)); }
+bad() { FAIL=$((FAIL + 1)); echo "FAIL: $1"; }
+
+# setup.sh's own exit code is not asserted: later steps can fail for reasons unrelated to .codex/
+# (see test_issue_extensions_dir_missing.sh); its output is kept as debug context.
+SETUP_OUT=$(HOME="$FAKE_HOME" SETUP_CI=1 GITHUB_USER=issue-test WORKSPACE_DIR="$WORKSPACE" \
+    GOVERNANCE_REPO="DS-strategy" \
+    GIT_AUTHOR_NAME="issue-test" GIT_AUTHOR_EMAIL="issue-test@test.local" \
+    GIT_COMMITTER_NAME="issue-test" GIT_COMMITTER_EMAIL="issue-test@test.local" \
+    bash "$ROOT/setup.sh" 2>&1) || true
+
+for f in .codex/hooks.json .codex/hooks/guard_adapter.py; do
+    if cmp -s "$ROOT/$f" "$WORKSPACE/$f"; then ok; else bad "$f is not delivered to the workspace as in the template"; fi
+done
+
+if [ -f "$WORKSPACE/.codex/hooks.json" ]; then
+    CMD=$(jq -r '.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks[]
+                 | select(.command | endswith("destructive-guard.sh")) | .command' "$WORKSPACE/.codex/hooks.json")
+    [ -n "$CMD" ] || bad "no destructive-guard.sh command for Bash in the delivered hooks.json"
+    VICTIM="$WORKSPACE/victim"
+    mkdir -p "$VICTIM"
+    ENVELOPE=$(jq -nc --arg c "rm -rf $VICTIM" --arg d "$WORKSPACE" \
+        '{hook_event_name:"PreToolUse",session_id:"t",cwd:$d,tool_name:"Bash",tool_input:{command:$c}}')
+    # The hook runs from the workspace with a clean environment: no IWE_ROOT or CLAUDE_PROJECT_DIR
+    # of the machine that runs the test, as under a Codex started by the user.
+    HOOK_OUT=$(cd "$WORKSPACE" && printf '%s' "$ENVELOPE" \
+        | env -u IWE_ROOT -u CLAUDE_PROJECT_DIR HOME="$FAKE_HOME" sh -c "$CMD" 2>&1) || true
+    DECISION=$(printf '%s' "$HOOK_OUT" | jq -r '.hookSpecificOutput.permissionDecision // empty' 2>/dev/null || true)
+    if [ "$DECISION" = deny ]; then ok; else bad "the delivered Codex hook did not deny rm -rf from the workspace: $HOOK_OUT"; fi
+    if [ -d "$VICTIM" ]; then ok; else bad "the victim folder is gone"; fi
+fi
+
+# update.sh, statically: running it from a disposable tree once reverted files of the real template
+# checkout (see the issue #891 test in this folder), so its case labels are read, not run.
+# expect_count NAME REGEX WANT — REGEX matches WANT lines of update.sh.
+expect_count() {
+    local got
+    got=$(grep -cE "$2" "$ROOT/update.sh" || true)
+    if [ "$got" -eq "$3" ]; then ok; else bad "update.sh: $1 ($got of $3 lines)"; fi
+}
+expect_count ".codex/* is copied with the guards in Step 6 and repair_pass" '^ *\.claude/skills/\*\|\.claude/hooks/\*\|.*\|\.codex/\*\)$' 2
+expect_count "an edited .codex/ copy is kept aside like a hook" '^ *\.claude/hooks/\*\|\.codex/\*\)$' 1
+expect_count "the previous .codex/ copy is recorded before the template moves" 'case "\$fpath" in .*\.claude/hooks/\*\|\.codex/\*\|' 1
+expect_count "a deprecated .codex/ file is moved out of the workspace" 'case "\$f" in \.claude/\*\|\.codex/\*\)$' 1
+
+if [ "$FAIL" -gt 0 ]; then
+    echo "--- setup.sh output (last 20 lines) ---"
+    echo "$SETUP_OUT" | tail -20
+fi
+echo "codex-hooks-delivered: $PASS passed, $FAIL failed"
+[ "$FAIL" -eq 0 ]
