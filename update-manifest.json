@@ -517,7 +517,7 @@
     },
     {
       "path": ".claude/settings.json",
-      "sha256": "ce73c1fdc2eaa4fba0f9ba2522431f15e81ab1ae5c748d5e6b3b1be90d980db4"
+      "sha256": "b01898b16398e9230e3adf25c8ff58478ffec6eceb967d56acf8589a0644cbbb"
     },
     {
       "path": ".claude/skills-catalog.yaml",
@@ -992,6 +992,10 @@
       "sha256": "54356facf8d596bad78889791927b0d8977d75a836cffbcc184d7611905af673"
     },
     {
+      "path": ".codex/config.toml",
+      "sha256": "80f47477349c9a30c715e05ec147eb89d20bc39a0708190e5881ebc6fb202e28"
+    },
+    {
       "path": ".codex/hooks.json",
       "sha256": "2bcdcfb54771cf00fae398f38b0b82fd181248a312102e4c9aac3dfa56cd92ef"
     },
@@ -1093,7 +1097,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "c7273a78e3409320e6b7c242c800ca78d1e13743cfdfdd64f4c5ba8e3d6ed58e"
+      "sha256": "d8088ef5b74cc8b0a98af2dfef15ff74ab9039468d3f1a3983bfbbd9b263a5c5"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",

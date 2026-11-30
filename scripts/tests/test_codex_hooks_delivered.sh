@@ -32,9 +32,17 @@ SETUP_OUT=$(HOME="$FAKE_HOME" SETUP_CI=1 GITHUB_USER=issue-test WORKSPACE_DIR="$
     GIT_COMMITTER_NAME="issue-test" GIT_COMMITTER_EMAIL="issue-test@test.local" \
     bash "$ROOT/setup.sh" 2>&1) || true
 
-for f in .codex/hooks.json .codex/hooks/guard_adapter.py; do
+for f in .codex/hooks.json .codex/hooks/guard_adapter.py .codex/config.toml; do
     if cmp -s "$ROOT/$f" "$WORKSPACE/$f"; then ok; else bad "$f is not delivered to the workspace as in the template"; fi
 done
+
+# Agent labels (WP-592 F6): Codex's shell commands and Claude Code's get their own IWE_AGENT, so an
+# agent started from a terminal of the other one does not write session marks under its name.
+if grep -qxF '[shell_environment_policy]' "$WORKSPACE/.codex/config.toml" 2>/dev/null \
+    && grep -qxF 'set = { IWE_AGENT = "codex" }' "$WORKSPACE/.codex/config.toml"; then ok
+else bad "the delivered .codex/config.toml does not set IWE_AGENT=codex for shell commands"; fi
+LABEL=$(jq -r '.env.IWE_AGENT // empty' "$WORKSPACE/.claude/settings.json" 2>/dev/null || true)
+if [ "$LABEL" = claude-code ]; then ok; else bad "the workspace .claude/settings.json env.IWE_AGENT is '$LABEL', not claude-code"; fi
 
 if [ -f "$WORKSPACE/.codex/hooks.json" ]; then
     CMD=$(jq -r '.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks[]
