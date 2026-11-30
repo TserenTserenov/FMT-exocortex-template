@@ -993,7 +993,7 @@
     },
     {
       "path": ".codex/config.toml",
-      "sha256": "80f47477349c9a30c715e05ec147eb89d20bc39a0708190e5881ebc6fb202e28"
+      "sha256": "18d76462da507c44b016fcd23ce243cb55360b909948d45fa9874bcd54b93c8b"
     },
     {
       "path": ".codex/hooks.json",
@@ -1061,7 +1061,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "87a3ea983e80bfffbbf212e693d08260d7788afa54edec13a7c3281ebd2906a2"
+      "sha256": "29da91f0b37d2945dd224277403b3c740ae22c773e22cf5810ad00f91a409d74"
     },
     {
       "path": "CLAUDE.md",
@@ -1097,7 +1097,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "d8088ef5b74cc8b0a98af2dfef15ff74ab9039468d3f1a3983bfbbd9b263a5c5"
+      "sha256": "4d3f79be7b90c033e860945f5cb4e541dada6b12654bbb67841917bdb3025fb8"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -3729,7 +3729,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "4ffb4de84723b1911edacd3602178dd33c00dab91d3ed6736f9b84742dea62e3"
+      "sha256": "e809c48d007c71e676233302db14902fee95e8d697fb7f9cf447cfefb14e0a73"
     }
   ],
   "excluded_paths": [

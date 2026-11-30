@@ -72,6 +72,7 @@ expect_count() {
 expect_count ".codex/* is copied with the guards in Step 6 and repair_pass" '^ *\.claude/skills/\*\|\.claude/hooks/\*\|.*\|\.codex/\*\)$' 2
 expect_count "an edited .codex/ copy is kept aside like a hook" '^ *\.claude/hooks/\*\|\.codex/\*\)$' 1
 expect_count "the previous .codex/ copy is recorded before the template moves" 'case "\$fpath" in .*\.claude/hooks/\*\|\.codex/\*\|' 1
+expect_count "the user's own .codex/config.toml is kept, not replaced" '^ *\.codex/config\.toml\)$' 1
 expect_count "a deprecated .codex/ file is moved out of the workspace" 'case "\$f" in \.claude/\*\|\.codex/\*\)$' 1
 
 if [ "$FAIL" -gt 0 ]; then

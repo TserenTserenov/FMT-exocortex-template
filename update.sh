@@ -3566,6 +3566,18 @@ copy_platform_file_preserving_user_space() {
                     return 1
                 fi
                 ;;
+            # The project config of Codex is the user's too (model, MCP servers, sandbox); the template
+            # one only names the agent. A copy other than the previous template's is never replaced:
+            # a missing agent label is named once per update, the file stays as it is.
+            .codex/config.toml)
+                if [ "$(hash_file "$src")" != "$(hash_file "$dst")" ] && ! rule_was_safe_to_update "$fpath"; then
+                    if ! grep -qE '^[^#]*IWE_AGENT[[:space:]]*=[[:space:]]*"codex"' "$dst"; then
+                        echo "  ⚠ $fpath — ваш файл настроек Codex оставлен как есть, но в нём нет имени агента для скриптов IWE."
+                        echo "    Добавьте в него раздел из шаблона, если такого раздела ещё нет: diff \"$src\" \"$dst\""
+                    fi
+                    return 1
+                fi
+                ;;
             # .codex/ (WP-592 F6) wires the same guards for Codex: an edited copy is kept aside like a hook.
             .claude/hooks/*|.codex/*)
                 if [ "$(hash_file "$src")" != "$(hash_file "$dst")" ] && ! rule_was_safe_to_update "$fpath"; then
