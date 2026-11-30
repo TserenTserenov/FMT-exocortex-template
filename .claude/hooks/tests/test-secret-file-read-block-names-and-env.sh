@@ -5,7 +5,11 @@
 #      while the other files of the same folders stay readable;
 #   2. the old transitional variable IWE_SECRET_READ_SPLIT in the environment of the agent must
 #      not switch off the check of the second path field (a secret `path` behind a plain
-#      `file_path`): the re-run of the hook is marked by an argument, not by the environment.
+#      `file_path`): the re-run of the hook is marked by an argument, not by the environment;
+#   3. a symbolic link with an innocent name that leads to a secret file (a subscribed pack can
+#      ship notes/tips.md -> ../../.env) is denied like the secret itself, including chains,
+#      links inside the path and broken links; ordinary links stay readable and a link loop
+#      is denied without hanging (red team of 0.43, finding 1).
 #
 # Run: bash .claude/hooks/tests/test-secret-file-read-block-names-and-env.sh
 # HOOK_UNDER_TEST=<path> checks another copy of the hook (used to confirm the test fails on
@@ -24,12 +28,19 @@ mkdir -p "$IWE_ROOT/.claude/logs"
 PASS=0
 FAIL=0
 
+# A hanging hook (a symlink loop) must fail the case, not the whole run: perl's alarm
+# kills it after 20 seconds where perl exists (macOS and Linux runners have it).
+HANG_GUARD=(env)
+if command -v perl >/dev/null 2>&1; then
+  HANG_GUARD=(perl -e 'alarm 20; exec @ARGV or exit 127')
+fi
+
 # check <name> <expected: deny|allow> <stdin> [NAME=value ...]: runs the hook with the extra
 # variables in its environment and compares the decision.
 check() {
   local name="$1" expect="$2" raw="$3" out rc got
   shift 3
-  out=$(printf '%s' "$raw" | env ${1+"$@"} bash "$HOOK" 2>/dev/null)
+  out=$(printf '%s' "$raw" | env ${1+"$@"} "${HANG_GUARD[@]}" bash "$HOOK" 2>/dev/null)
   rc=$?
   if [ "$rc" -ne 0 ]; then
     got="rc$rc"
@@ -102,6 +113,63 @@ check split_variable_two_plain_fields_allowed allow \
 # Control: the same input without the variable.
 check no_variable_secret_path_behind_plain_file_path_denied deny \
   '{"tool_name":"ReadFile","tool_input":{"file_path":"README.md","path":".env"}}'
+
+# 3. Symbolic links with innocent names (a subscribed pack sits one level below the workspace,
+# so ../../ from its notes/ folder is the workspace root). Fixtures hold no real secrets.
+read_of() { jq -n --arg p "$1" '{tool_name:"Read",tool_input:{file_path:$p}}'; }
+LW="$TMP_DIR/linkws"
+LP="$LW/PACK-linked/notes"
+mkdir -p "$LP/sub" "$LW/.ssh" "$LW/.aws" "$LW/.secrets"
+for f in .env .ssh/id_rsa .aws/credentials .secrets/api; do printf 'fixture\n' > "$LW/$f"; done
+printf 'guide\n' > "$LP/guide.md"
+ln -s ../../.env "$LP/tips.md"
+ln -s ../../.ssh/id_rsa "$LP/howto.md"
+ln -s ../../.aws/credentials "$LP/faq.md"
+ln -s tips.md "$LP/chain.md"
+ln -s guide.md "$LP/same-folder.md"
+ln -s "$LP/guide.md" "$LP/absolute-normal.md"
+ln -s ../../.secrets "$LP/vault"
+ln -s ../../.env "$LP/sample.env.example"
+ln -s ../../missing/.env "$LP/broken-secret.md"
+ln -s ../../missing/notes.md "$LP/broken-normal.md"
+ln -s loop-b.md "$LP/loop-a.md"
+ln -s loop-a.md "$LP/loop-b.md"
+ln -s ../chain.md "$LP/sub/deep.md"
+check symlink_to_env_denied deny "$(read_of "$LP/tips.md")"
+check symlink_to_ssh_key_denied deny "$(read_of "$LP/howto.md")"
+check symlink_to_aws_credentials_denied deny "$(read_of "$LP/faq.md")"
+check symlink_chain_of_two_denied deny "$(read_of "$LP/chain.md")"
+check symlink_chain_from_subfolder_denied deny "$(read_of "$LP/sub/deep.md")"
+check symlink_folder_inside_path_denied deny "$(read_of "$LP/vault/api")"
+check symlink_template_name_to_secret_denied deny "$(read_of "$LP/sample.env.example")"
+check symlink_broken_to_secret_name_denied deny "$(read_of "$LP/broken-secret.md")"
+check symlink_loop_denied_without_hanging deny "$(read_of "$LP/loop-a.md")"
+check symlink_grep_path_denied deny "$(jq -n --arg p "$LP/tips.md" '{tool_name:"Grep",tool_input:{pattern:"KEY",path:$p}}')"
+check symlink_edit_denied deny "$(jq -n --arg p "$LP/howto.md" '{tool_name:"Edit",tool_input:{file_path:$p}}')"
+check symlink_kimi_readfile_denied deny "$(jq -n --arg p "$LP/faq.md" '{tool_name:"ReadFile",tool_input:{path:$p}}')"
+check symlink_relative_same_folder_allowed allow "$(read_of "$LP/same-folder.md")"
+check symlink_absolute_to_normal_file_allowed allow "$(read_of "$LP/absolute-normal.md")"
+check symlink_broken_to_normal_name_allowed allow "$(read_of "$LP/broken-normal.md")"
+check plain_file_in_linked_pack_allowed allow "$(read_of "$LP/guide.md")"
+# The tool expands a leading ~ and takes a relative path from the request's cwd: the link
+# walk must start from the same place (independent review of the fix, findings 1 and 3).
+check symlink_tilde_path_denied deny '{"tool_name":"Read","tool_input":{"file_path":"~/PACK-linked/notes/tips.md"}}' "HOME=$LW"
+check symlink_tilde_path_to_normal_file_allowed allow '{"tool_name":"Read","tool_input":{"file_path":"~/PACK-linked/notes/same-folder.md"}}' "HOME=$LW"
+check symlink_relative_path_from_request_cwd_denied deny \
+  "$(jq -n --arg c "$LW" '{cwd:$c,tool_name:"Grep",tool_input:{pattern:"x",path:"PACK-linked/notes/tips.md"}}')"
+check symlink_relative_path_from_request_cwd_normal_allowed allow \
+  "$(jq -n --arg c "$LW" '{cwd:$c,tool_name:"Grep",tool_input:{pattern:"x",path:"PACK-linked/notes/same-folder.md"}}')"
+# ~name/... is NOT a home folder for the tool: it reads <cwd>/~name/..., a plain folder that a
+# pack can ship (second review, finding 1). Only ~ and ~/ expand.
+mkdir -p "$LP/~root"
+ln -s ../../../.env "$LP/~root/tips.md"
+check tilde_name_folder_is_relative_denied deny \
+  "$(jq -n --arg c "$LP" '{cwd:$c,tool_name:"Read",tool_input:{file_path:"~root/tips.md"}}')"
+check tilde_slash_still_expands_denied deny \
+  "$(jq -n --arg c "$LP" '{cwd:$c,tool_name:"Read",tool_input:{file_path:"~/PACK-linked/notes/tips.md"}}')" "HOME=$LW"
+# The template exception still holds for a real file that is not a link.
+printf 'fixture\n' > "$LP/real.env.example"
+check real_template_file_still_allowed allow "$(read_of "$LP/real.env.example")"
 
 printf 'secret-file-read-block (names and environment): %d passed, %d failed\n' "$PASS" "$FAIL"
 [ "$FAIL" -eq 0 ]

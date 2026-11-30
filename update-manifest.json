@@ -189,7 +189,7 @@
     },
     {
       "path": ".claude/hooks/secret-file-read-block.sh",
-      "sha256": "256ac139423a95eb459b9531cc618c01a4e3a61f3e3d4b482299fff21302e6a9"
+      "sha256": "cdd30eeda4c3c4a0c3a759764ed89d03db495b021a44937584602ac9211c23db"
     },
     {
       "path": ".claude/hooks/secret-leak-block.sh",
@@ -329,7 +329,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-secret-file-read-block-names-and-env.sh",
-      "sha256": "88bf95fcc7f22ee75bfe9910cff83190c90810dabc0597ecc83ff007bec5f8f6"
+      "sha256": "d98a49b4df2dda7c6106b710dea9b3513977216a74311d9879610b742fe9b0e8"
     },
     {
       "path": ".claude/hooks/tests/test-secret-leak-block-heredoc-in-dollar-paren.sh",
@@ -773,11 +773,15 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/SKILL.md",
-      "sha256": "0446d3e9764bda5a39f77dc0b512d0bba615ed5fa765a5a770530dc6f4c1da32"
+      "sha256": "f865b8ff4f7edde9c56eff5930d7b065d602279c64a49820c331837d43a1210c"
     },
     {
       "path": ".claude/skills/pack-subscribe/catalog.py",
       "sha256": "9b1d57e4a2ba1949c88178df579d40ddaa53d24da088834645cbb6b160de6f35"
+    },
+    {
+      "path": ".claude/skills/pack-subscribe/check-pack-symlinks.sh",
+      "sha256": "8225381da0c8ddcf3dde894eca4dca9af75233754b99af8836892965c28c1be2"
     },
     {
       "path": ".claude/skills/pack-subscribe/pack-catalog.yaml",
@@ -789,7 +793,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriptions-extension.md",
-      "sha256": "d1325cd6bde62c1dd3a5c6809551416cee7abe55c6d3d0bba40712e67cc1a67e"
+      "sha256": "984332b605533190caafe688e0c85c1eccb3c398e250698fb74df640bc6c6315"
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
@@ -1065,7 +1069,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1b011d9dbeec87322fe41b16771510fab62a38719409dd226e1fd7ea39f654e6"
+      "sha256": "6f225fed0dfd0a97c01a098bee26d6887c0c19079990b873ecbf9f7d3f196947"
     },
     {
       "path": "CLAUDE.md",
@@ -4039,6 +4043,7 @@
     "scripts/tests/test_normalize_en_phase_labels.py",
     "scripts/tests/test_notify_optional_gate.sh",
     "scripts/tests/test_pack_subscribe_catalog.py",
+    "scripts/tests/test_pack_subscribe_symlinks.sh",
     "scripts/tests/test_pending_lock.py",
     "scripts/tests/test_pending_phases_sweep.sh",
     "scripts/tests/test_release_notice_build.py",
