@@ -593,7 +593,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "154e33cfa87ad205a63eac453ed334027fb2dedc988c19fa12ee78764891c5ba"
+      "sha256": "b987a8bf02529387d0634869835ab254bdc9fd0bb32b6fc9667b011ce7137013"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -1057,7 +1057,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0eded615800e11b2ef1a522fdaded663a6197c63b686dd8a4d8d9b89115a3b6d"
+      "sha256": "49718c79e024293afbeb31e4341c391afa9319d3f273163de9cf16559a8d0aad"
     },
     {
       "path": "CLAUDE.md",

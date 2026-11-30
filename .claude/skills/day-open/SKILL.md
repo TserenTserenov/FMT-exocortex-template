@@ -13,7 +13,7 @@ routing:
   executor: sonnet
   deterministic: false
 audience: user
-runs_on: [claude, kimi]
+runs_on: [claude, kimi, codex]
 ---
 
 # Day Open (протокол открытия дня)
