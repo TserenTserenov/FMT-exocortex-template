@@ -1061,7 +1061,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0bb8e9acbeb7fc897a2a77bcb0aa836a6bbf0aae891d04b765b0ddeda2135693"
+      "sha256": "7e67a6ca23c3dfa2eafa00e918866bcecb3b600fa69b0362fadce23e7217b4f4"
     },
     {
       "path": "CLAUDE.md",
@@ -1213,7 +1213,7 @@
     },
     {
       "path": "docs/inter-agent-handoff.md",
-      "sha256": "7b8d55ba22c7320048321b390b6946354c6de1f35692d4f67f5e9ea4b86dc184"
+      "sha256": "625da65dde79bde1d5f12ec38c4e782e0cbcfae532abb7db91dcdbae5673e28b"
     },
     {
       "path": "docs/maintaining-skills.md",
