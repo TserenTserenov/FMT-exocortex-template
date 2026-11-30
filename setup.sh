@@ -867,6 +867,7 @@ fi
 echo "[4b] Installing skills, hooks, rules, rules-lazy, lib, bin, config, detectors, scripts, styles..."
 if $DRY_RUN; then
     echo "  [DRY RUN] Would copy .claude/{skills,hooks,rules,rules-lazy,lib,bin,config,detectors,scripts,agents,styles}/ → $WORKSPACE_DIR/.claude/"
+    echo "  [DRY RUN] Would copy .codex/ → $WORKSPACE_DIR/.codex/"
 else
     mkdir -p "$WORKSPACE_DIR/.claude"
     # lib/config/detectors — runtime dependencies of the capture bus (capture-bus.sh) and detectors
@@ -903,6 +904,13 @@ else
         cp "$f" "$WORKSPACE_DIR/.claude/$name"
         echo "  ✓ .claude/$name"
     done
+    # WP-592 F6: Codex reads hooks only from the folder it is started in (the workspace),
+    # never from this template folder one level down. The adapter finds the guards next to itself.
+    if [ -d "$TEMPLATE_DIR/.codex" ]; then
+        mkdir -p "$WORKSPACE_DIR/.codex"
+        cp -r "$TEMPLATE_DIR/.codex/." "$WORKSPACE_DIR/.codex/"
+        echo "  ✓ .codex/ → $WORKSPACE_DIR/.codex/"
+    fi
 fi
 
 # Resolves IWE_TIER: env var → ~/.iwe/config.yaml → default T1

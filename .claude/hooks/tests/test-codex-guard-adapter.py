@@ -7,6 +7,7 @@ guards of the template check the apply_patch paths Codex 0.169 actually sends (c
 Run: python3 .claude/hooks/tests/test-codex-guard-adapter.py
 """
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,8 @@ from pathlib import Path
 TEMPLATE = Path(__file__).resolve().parents[3]
 ADAPTER = TEMPLATE / ".codex" / "hooks" / "guard_adapter.py"
 SECRET_MATCHER = ("--matcher", "Read|Edit|MultiEdit|Grep")  # as in .claude/settings.json
+# What a .codex/hooks.json command passes to the adapter it found: "<guard> [options]".
+ADAPTER_ARGS = re.compile(r'exec python3 "\$d/\.codex/hooks/guard_adapter\.py" (.*?); fi;')
 FAILED = []
 PASSED = [0]
 
@@ -322,7 +325,7 @@ def test_config_parity():
     for event, groups in codex["hooks"].items():
         for g in groups:
             for h in g["hooks"]:
-                words = h["command"].split('guard_adapter.py" ', 1)[1].split(" ", 1)
+                words = ADAPTER_ARGS.search(h["command"]).group(1).split(" ", 1)
                 guard, options = words[0], (words[1] if len(words) > 1 else "")
                 wired.add(guard)
                 check(f"{guard}: файл есть", (TEMPLATE / ".claude" / "hooks" / guard).is_file(), True)
@@ -334,8 +337,69 @@ def test_config_parity():
     check("подключён весь минимальный набор", wired, MINIMAL_SET)
 
 
+def is_deny(out):
+    """A hook command's answer is a deny in the form of either event, not a failure."""
+    if out.returncode != 0 or not out.stdout.strip():
+        return False
+    answer = json.loads(out.stdout)
+    return (answer.get("decision") == "block"
+            or answer.get("hookSpecificOutput", {}).get("permissionDecision") == "deny")
+
+
+def test_command_finds_adapter():
+    """Every hook command of .codex/hooks.json reaches the adapter of the folder Codex runs it in.
+
+    The command walks up from the hook's folder to the nearest .codex/hooks/guard_adapter.py: a
+    workspace is not a git repository, may sit inside an unrelated one (dotfiles in the home folder),
+    and Codex may run the hook from a nested folder. A stub adapter prints its path. With no adapter
+    above, the command answers a deny in the form of its event (Codex lets a failed hook through).
+    """
+    codex = json.loads((TEMPLATE / ".codex" / "hooks.json").read_text())
+    by_event = {}
+    for event, groups in codex["hooks"].items():
+        for g in groups:
+            for h in g["hooks"]:
+                m = ADAPTER_ARGS.search(h["command"])
+                by_event.setdefault(event, set()).add(h["command"][:m.start(1)] + "ARGS" + h["command"][m.end(1):])
+    check("одна строка поиска на событие", {e: len(c) for e, c in by_event.items()},
+          {e: 1 for e in by_event})
+    site = Path(tempfile.mkdtemp()).resolve()
+    try:
+        layouts = {  # name -> (workspace holding .codex/, folder the hook runs in)
+            "папка без git": (site / "plain", site / "plain"),
+            "внутри чужого git, путь с пробелом": (site / "home" / "ws one", site / "home" / "ws one"),
+            "вложенная папка внутри чужого git": (site / "home" / "ws one", site / "home" / "ws one" / "notes"),
+            "вложенная папка хранилища git": (site / "repo", site / "repo" / "sub"),
+        }
+        subprocess.run(["git", "init", "-q", str(site / "home")], check=True)
+        subprocess.run(["git", "init", "-q", str(site / "repo")], check=True)
+        bare = site / "bare"
+        bare.mkdir()
+        for event, commands in by_event.items():
+            command = commands.pop().replace("ARGS", "destructive-guard.sh")
+            for name, (workspace, cwd) in layouts.items():
+                stub = workspace / ".codex" / "hooks" / "guard_adapter.py"
+                stub.parent.mkdir(parents=True, exist_ok=True)
+                cwd.mkdir(parents=True, exist_ok=True)
+                stub.write_text("print(__file__)\n")
+                out = subprocess.run(["sh", "-c", command], cwd=cwd, input="{}", capture_output=True,
+                                     text=True, timeout=20)
+                check(f"{event}: переходник найден: {name}", out.stdout.strip(), str(stub))
+            check(f"{event}: нет переходника выше — запрет",
+                  is_deny(subprocess.run(["sh", "-c", command], cwd=bare, input="{}", capture_output=True,
+                                         text=True, timeout=20)), True)
+            # The agent removed the folder the hook runs in: pwd fails, the walk-up must end in a deny.
+            gone = site / f"gone-{event}"
+            gone.mkdir()
+            check(f"{event}: папка проверки удалена — запрет",
+                  is_deny(subprocess.run(["sh", "-c", 'cd "$1" && rmdir "$1" && eval "$2"', "sh", str(gone), command],
+                                         input="{}", capture_output=True, text=True, timeout=20)), True)
+    finally:
+        cleanup(site)
+
 if __name__ == "__main__":
     test_config_parity()
+    test_command_finds_adapter()
     test_answer_forms()
     test_patch_split()
     test_review_findings()
