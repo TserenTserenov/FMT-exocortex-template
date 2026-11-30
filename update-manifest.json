@@ -1057,7 +1057,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "77934c4a1489933d27314c855ad064f5d06ecf0b7509005462cdf9dc871474d5"
+      "sha256": "665fc89e7f537b9f294e79b8ada20b0dbbc657c2b4a521f61c3ecb3239d50dd7"
     },
     {
       "path": "CLAUDE.md",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "05e3eaf59f2637ce5a588930dfa2681990195877a2b5a3cacab516b3ef7f51ff"
+      "sha256": "a3006dd6d3796ba189adb5193f033c627b56ad90410df7d794657153225fb43e"
     },
     {
       "path": "docs/DATA-POLICY.md",
