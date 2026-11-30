@@ -237,7 +237,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-codex-guard-adapter.py",
-      "sha256": "d49f87b1fcbeef5fb4ec77e48c6e925b120364f72098353bc0f9b654764940ea"
+      "sha256": "8cc8780b1c6a03a367fa2f06b5a635f03b6e6b049d8357db894ed8b0683de997"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-executed-command-scope.sh",
@@ -993,7 +993,7 @@
     },
     {
       "path": ".codex/hooks.json",
-      "sha256": "c917386e3979a3107f144569653b641c7f9b19583bb164c677de5b9cc5bcbd4b"
+      "sha256": "2bcdcfb54771cf00fae398f38b0b82fd181248a312102e4c9aac3dfa56cd92ef"
     },
     {
       "path": ".codex/hooks/guard_adapter.py",

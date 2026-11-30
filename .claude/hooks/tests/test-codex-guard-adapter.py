@@ -337,6 +337,15 @@ def test_config_parity():
     check("подключён весь минимальный набор", wired, MINIMAL_SET)
 
 
+def is_deny(out):
+    """A hook command's answer is a deny in the form of either event, not a failure."""
+    if out.returncode != 0 or not out.stdout.strip():
+        return False
+    answer = json.loads(out.stdout)
+    return (answer.get("decision") == "block"
+            or answer.get("hookSpecificOutput", {}).get("permissionDecision") == "deny")
+
+
 def test_command_finds_adapter():
     """Every hook command of .codex/hooks.json reaches the adapter of the folder Codex runs it in.
 
@@ -376,12 +385,15 @@ def test_command_finds_adapter():
                 out = subprocess.run(["sh", "-c", command], cwd=cwd, input="{}", capture_output=True,
                                      text=True, timeout=20)
                 check(f"{event}: переходник найден: {name}", out.stdout.strip(), str(stub))
-            out = subprocess.run(["sh", "-c", command], cwd=bare, input="{}", capture_output=True,
-                                 text=True, timeout=20)
-            answer = json.loads(out.stdout) if out.returncode == 0 and out.stdout.strip() else None
-            denied = bool(answer) and (answer.get("decision") == "block" or
-                                       answer.get("hookSpecificOutput", {}).get("permissionDecision") == "deny")
-            check(f"{event}: нет переходника выше — запрет", denied, True)
+            check(f"{event}: нет переходника выше — запрет",
+                  is_deny(subprocess.run(["sh", "-c", command], cwd=bare, input="{}", capture_output=True,
+                                         text=True, timeout=20)), True)
+            # The agent removed the folder the hook runs in: pwd fails, the walk-up must end in a deny.
+            gone = site / f"gone-{event}"
+            gone.mkdir()
+            check(f"{event}: папка проверки удалена — запрет",
+                  is_deny(subprocess.run(["sh", "-c", 'cd "$1" && rmdir "$1" && eval "$2"', "sh", str(gone), command],
+                                         input="{}", capture_output=True, text=True, timeout=20)), True)
     finally:
         cleanup(site)
 
