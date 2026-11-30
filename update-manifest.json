@@ -237,7 +237,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-codex-guard-adapter.py",
-      "sha256": "6b6bcf3597a3075d8654e927dc155096ef40a5e3f3f5731d4bf3927c5fd7ac56"
+      "sha256": "d49f87b1fcbeef5fb4ec77e48c6e925b120364f72098353bc0f9b654764940ea"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-executed-command-scope.sh",
@@ -485,7 +485,7 @@
     },
     {
       "path": ".claude/scripts/guard-readiness.sh",
-      "sha256": "202de42b96fbb02a29450df17b42811c1db403359e84d894d4d625016f22784f"
+      "sha256": "bc145938c4a1eac452bf4d7a2a7599f56d55eb0b22580c056c62304383c0d584"
     },
     {
       "path": ".claude/scripts/light-onboarding-state.sh",
@@ -993,11 +993,11 @@
     },
     {
       "path": ".codex/hooks.json",
-      "sha256": "626e7b1829c6101501202fb14d91006849555c4445cf26efa9947ce67b5aa865"
+      "sha256": "c917386e3979a3107f144569653b641c7f9b19583bb164c677de5b9cc5bcbd4b"
     },
     {
       "path": ".codex/hooks/guard_adapter.py",
-      "sha256": "af37a7376fa105963028b61a2d71215c7e68e09698024d3ff629ea9b50865813"
+      "sha256": "46c0a3f1bc6ff5350c153bb707350d77cff5d1d298c0eb3462420ebb21fedaf3"
     },
     {
       "path": ".githooks/commit-msg",
@@ -1057,7 +1057,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "27d6e12a6c9bd0b76f4fc4d3c9a72909b8dc0a77dcc0e5b7208e44cddc99b4b8"
+      "sha256": "93bff779cbf5d148b2f113ddf8b02fffff04a4e7c3d34ff9f50c15b6a87278a3"
     },
     {
       "path": "CLAUDE.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "e7a5a09ec4ae36a3df05364568b2c52a4f73d3c0db933ec52e761609308a82d1"
+      "sha256": "03c84e52cf75a16d588d871d35d2ca245579ef2bff2dc0dc56a1bd064e457abf"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -3725,7 +3725,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "b293a36c31a7918a7a0407d5e955cd0f728616716c41c46c6b95d9dff9e2766d"
+      "sha256": "4ffb4de84723b1911edacd3602178dd33c00dab91d3ed6736f9b84742dea62e3"
     }
   ],
   "excluded_paths": [

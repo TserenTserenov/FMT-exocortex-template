@@ -3520,7 +3520,10 @@ backup_hook_before_overwrite() {
     if [ -z "$HOOKS_BACKUP_RUN" ]; then
         HOOKS_BACKUP_RUN="$WORKSPACE_DIR/.backups/hooks-pre-update/$(date -u +%Y%m%dT%H%M%SZ)-$$"
     fi
-    HOOK_BACKUP_FILE="$HOOKS_BACKUP_RUN/${fpath#.claude/hooks/}"
+    case "$fpath" in
+        .codex/*) HOOK_BACKUP_FILE="$HOOKS_BACKUP_RUN/codex/${fpath#.codex/}" ;;
+        *) HOOK_BACKUP_FILE="$HOOKS_BACKUP_RUN/${fpath#.claude/hooks/}" ;;
+    esac
     [ ! -L "$WORKSPACE_DIR/.backups" ] && mkdir -p "$(dirname "$HOOK_BACKUP_FILE")" && cp -p "$dst" "$HOOK_BACKUP_FILE"
 }
 
@@ -3530,6 +3533,9 @@ report_replaced_hooks_summary() {
     echo "  ⚠ Защитные хуки с вашими правками заменены версией шаблона (${#HOOKS_REPLACED[@]}); ваши версии — в $HOOKS_BACKUP_RUN"
     printf '    %s\n' "${HOOKS_REPLACED[@]}"
     echo "    Свои изменения переносите в extensions/ — туда обновление не пишет."
+    case " ${HOOKS_REPLACED[*]} " in *" .codex/"*)
+        echo "    .codex/ обновление заменяет целиком: свои строки в .codex/hooks.json верните из копии после обновления." ;;
+    esac
 }
 
 report_secret_scan_gap_summary() {
@@ -3673,6 +3679,7 @@ print_extra_write_targets() {
     fi
     echo "Кроме перечисленного, обычный запуск (без --check) также пишет — это зоны возможной перезаписи, пофайлового прогноза для них превью не строит (issue #350):"
     echo "  • $WORKSPACE_DIR/.claude/ — рабочие копии скиллов, хуков, правил"
+    echo "  • $WORKSPACE_DIR/.codex/ — подключение защитных проверок для Codex"
     echo "  • $CLAUDE_MEMORY_DIR — рабочие копии memory-файлов"
     echo "  • $WORKSPACE_DIR/.iwe-runtime/ — пересобирается целиком из шаблона"
     echo "  • $WORKSPACE_DIR/.exocortex.env, $SCRIPT_DIR/.claude.md.base, $SCRIPT_DIR/update-manifest.json"
@@ -7847,7 +7854,7 @@ def _locally_excluded(rel):
     return any(rel == e.rstrip("/") or rel.startswith(e.rstrip("/") + "/")
                for e in local_excluded)
 
-L1_DIRS = [".claude/hooks", ".claude/rules", ".claude/skills"]
+L1_DIRS = [".claude/hooks", ".claude/rules", ".claude/skills", ".codex"]
 L1_PREFIXES = ["memory/protocol-"]
 
 orphans = []

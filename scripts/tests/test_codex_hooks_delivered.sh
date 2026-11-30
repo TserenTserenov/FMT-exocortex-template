@@ -38,7 +38,7 @@ done
 
 if [ -f "$WORKSPACE/.codex/hooks.json" ]; then
     CMD=$(jq -r '.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks[]
-                 | select(.command | endswith("destructive-guard.sh")) | .command' "$WORKSPACE/.codex/hooks.json")
+                 | select(.command | contains("guard_adapter.py\" destructive-guard.sh;")) | .command' "$WORKSPACE/.codex/hooks.json")
     [ -n "$CMD" ] || bad "no destructive-guard.sh command for Bash in the delivered hooks.json"
     VICTIM="$WORKSPACE/victim"
     mkdir -p "$VICTIM"
