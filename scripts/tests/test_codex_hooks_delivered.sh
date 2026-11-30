@@ -75,6 +75,32 @@ expect_count "the previous .codex/ copy is recorded before the template moves" '
 expect_count "the user's own .codex/config.toml is kept, not replaced" '^ *\.codex/config\.toml\)$' 1
 expect_count "a deprecated .codex/ file is moved out of the workspace" 'case "\$f" in \.claude/\*\|\.codex/\*\)$' 1
 
+# The .codex/config.toml arm, run as update.sh defines it: the copy function is extracted and
+# called with stubs for its two lookups, the script itself is not run (see the note above).
+COPY_FN=$(awk '/^copy_platform_file_preserving_user_space\(\) \{/,/^}/' "$ROOT/update.sh")
+if [ -z "$COPY_FN" ]; then
+    bad "update.sh: copy_platform_file_preserving_user_space not found"
+else
+    eval "$COPY_FN"
+    hash_file() { cksum < "$1"; }
+    rule_was_safe_to_update() { [ "$PREVIOUS_TEMPLATE_COPY" = yes ]; }
+    # config_case NAME CONTENT PREVIOUS_TEMPLATE_COPY WANT(kept|replaced) WANT_HINT(yes|no)
+    config_case() {
+        local dst="$TMP/config-$1.toml" out state hint=no
+        printf '%s\n' "$2" > "$dst"
+        PREVIOUS_TEMPLATE_COPY=$3
+        out=$(copy_platform_file_preserving_user_space "$ROOT/.codex/config.toml" "$dst" .codex/config.toml 2>&1) || true
+        if cmp -s "$ROOT/.codex/config.toml" "$dst"; then state=replaced; else state=kept; fi
+        case "$out" in *"нет имени агента"*) hint=yes ;; esac
+        if [ "$state" = "$4" ] && [ "$hint" = "$5" ]; then ok
+        else bad "update .codex/config.toml, $1: $state, hint $hint (want $4, hint $5)"; fi
+    }
+    config_case own-with-label $'model = "o3"\n[shell_environment_policy.set]\nIWE_AGENT = "codex"' no kept no
+    config_case own-without-label 'model = "o3"' no kept yes
+    config_case own-commented-label $'model = "o3"\n# IWE_AGENT = "codex"' no kept yes
+    config_case previous-template 'an older template copy' yes replaced no
+fi
+
 if [ "$FAIL" -gt 0 ]; then
     echo "--- setup.sh output (last 20 lines) ---"
     echo "$SETUP_OUT" | tail -20

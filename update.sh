@@ -3568,7 +3568,7 @@ copy_platform_file_preserving_user_space() {
                 ;;
             # The project config of Codex is the user's too (model, MCP servers, sandbox); the template
             # one only names the agent. A copy other than the previous template's is never replaced:
-            # a missing agent label is named once per update, the file stays as it is.
+            # the file stays as it is, and a missing agent label is named.
             .codex/config.toml)
                 if [ "$(hash_file "$src")" != "$(hash_file "$dst")" ] && ! rule_was_safe_to_update "$fpath"; then
                     if ! grep -qE '^[^#]*IWE_AGENT[[:space:]]*=[[:space:]]*"codex"' "$dst"; then

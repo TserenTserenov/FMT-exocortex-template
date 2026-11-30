@@ -3729,7 +3729,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "e809c48d007c71e676233302db14902fee95e8d697fb7f9cf447cfefb14e0a73"
+      "sha256": "a814e167d9cd3b52dd1e117af59b0528194d3ff5a68c4e928d0eee24dd505b08"
     }
   ],
   "excluded_paths": [
