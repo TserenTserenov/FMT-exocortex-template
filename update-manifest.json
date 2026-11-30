@@ -517,7 +517,7 @@
     },
     {
       "path": ".claude/settings.json",
-      "sha256": "b01898b16398e9230e3adf25c8ff58478ffec6eceb967d56acf8589a0644cbbb"
+      "sha256": "ce73c1fdc2eaa4fba0f9ba2522431f15e81ab1ae5c748d5e6b3b1be90d980db4"
     },
     {
       "path": ".claude/skills-catalog.yaml",
@@ -992,10 +992,6 @@
       "sha256": "54356facf8d596bad78889791927b0d8977d75a836cffbcc184d7611905af673"
     },
     {
-      "path": ".codex/config.toml",
-      "sha256": "18d76462da507c44b016fcd23ce243cb55360b909948d45fa9874bcd54b93c8b"
-    },
-    {
       "path": ".codex/hooks.json",
       "sha256": "2bcdcfb54771cf00fae398f38b0b82fd181248a312102e4c9aac3dfa56cd92ef"
     },
@@ -1061,7 +1057,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "29da91f0b37d2945dd224277403b3c740ae22c773e22cf5810ad00f91a409d74"
+      "sha256": "7f089a447f3d9d1e808420a088a2fad1718d1ac5563f670f0edf652d64367075"
     },
     {
       "path": "CLAUDE.md",
@@ -1097,7 +1093,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "4d3f79be7b90c033e860945f5cb4e541dada6b12654bbb67841917bdb3025fb8"
+      "sha256": "c7273a78e3409320e6b7c242c800ca78d1e13743cfdfdd64f4c5ba8e3d6ed58e"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -1105,7 +1101,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "a3006dd6d3796ba189adb5193f033c627b56ad90410df7d794657153225fb43e"
+      "sha256": "1b84b32a17d5ef89716afd950d8a927f67f73dab5f35db9c636ba9c78d207e24"
     },
     {
       "path": "docs/DATA-POLICY.md",
@@ -1193,7 +1189,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "eef5dc7b130d286899380d43975b04053a0362225b167a37a7c931630a17af99"
+      "sha256": "a1db7c17271d28f640e2af5c34421739ae3470e634d7ee727a96dad5eba4f2fd"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
@@ -3729,7 +3725,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "a814e167d9cd3b52dd1e117af59b0528194d3ff5a68c4e928d0eee24dd505b08"
+      "sha256": "4ffb4de84723b1911edacd3602178dd33c00dab91d3ed6736f9b84742dea62e3"
     }
   ],
   "excluded_paths": [
