@@ -625,7 +625,7 @@
     },
     {
       "path": ".claude/skills/fpf/SKILL.md",
-      "sha256": "c20cc2a872af9e22729b31562a2bc9e7c091cdd2a4fbf5ba7089fe5a81b481c2"
+      "sha256": "df9f6bb2b029968858669b04289ccb81bffc8f529efb0747eb6fb230de0701af"
     },
     {
       "path": ".claude/skills/integration-gate/SKILL.md",
@@ -725,7 +725,7 @@
     },
     {
       "path": ".claude/skills/ke/SKILL.md",
-      "sha256": "8085e8db1474a2acbb6b6852f9d2dffca2abcc77f6641a2bcc25116bdaee2605"
+      "sha256": "a67dcb95c771065b237638c72635f73362f3222003338b46f4f7129982a1997c"
     },
     {
       "path": ".claude/skills/kimi-peer-writer/SKILL.md",
