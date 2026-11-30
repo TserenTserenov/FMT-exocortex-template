@@ -517,7 +517,7 @@
     },
     {
       "path": ".claude/settings.json",
-      "sha256": "ce73c1fdc2eaa4fba0f9ba2522431f15e81ab1ae5c748d5e6b3b1be90d980db4"
+      "sha256": "b01898b16398e9230e3adf25c8ff58478ffec6eceb967d56acf8589a0644cbbb"
     },
     {
       "path": ".claude/skills-catalog.yaml",
@@ -992,6 +992,10 @@
       "sha256": "54356facf8d596bad78889791927b0d8977d75a836cffbcc184d7611905af673"
     },
     {
+      "path": ".codex/config.toml",
+      "sha256": "18d76462da507c44b016fcd23ce243cb55360b909948d45fa9874bcd54b93c8b"
+    },
+    {
       "path": ".codex/hooks.json",
       "sha256": "2bcdcfb54771cf00fae398f38b0b82fd181248a312102e4c9aac3dfa56cd92ef"
     },
@@ -1057,7 +1061,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7f089a447f3d9d1e808420a088a2fad1718d1ac5563f670f0edf652d64367075"
+      "sha256": "c9e4a8c432fc98ba33683ee566e81bd093950e7e1b9e28f4cf9d1a50f715684f"
     },
     {
       "path": "CLAUDE.md",
@@ -1093,7 +1097,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "c7273a78e3409320e6b7c242c800ca78d1e13743cfdfdd64f4c5ba8e3d6ed58e"
+      "sha256": "4d3f79be7b90c033e860945f5cb4e541dada6b12654bbb67841917bdb3025fb8"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -3725,7 +3729,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "4ffb4de84723b1911edacd3602178dd33c00dab91d3ed6736f9b84742dea62e3"
+      "sha256": "a814e167d9cd3b52dd1e117af59b0528194d3ff5a68c4e928d0eee24dd505b08"
     }
   ],
   "excluded_paths": [

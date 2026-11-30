@@ -32,9 +32,17 @@ SETUP_OUT=$(HOME="$FAKE_HOME" SETUP_CI=1 GITHUB_USER=issue-test WORKSPACE_DIR="$
     GIT_COMMITTER_NAME="issue-test" GIT_COMMITTER_EMAIL="issue-test@test.local" \
     bash "$ROOT/setup.sh" 2>&1) || true
 
-for f in .codex/hooks.json .codex/hooks/guard_adapter.py; do
+for f in .codex/hooks.json .codex/hooks/guard_adapter.py .codex/config.toml; do
     if cmp -s "$ROOT/$f" "$WORKSPACE/$f"; then ok; else bad "$f is not delivered to the workspace as in the template"; fi
 done
+
+# Agent labels (WP-592 F6): Codex's shell commands and Claude Code's get their own IWE_AGENT, so an
+# agent started from a terminal of the other one does not write session marks under its name.
+if grep -qxF '[shell_environment_policy]' "$WORKSPACE/.codex/config.toml" 2>/dev/null \
+    && grep -qxF 'set = { IWE_AGENT = "codex" }' "$WORKSPACE/.codex/config.toml"; then ok
+else bad "the delivered .codex/config.toml does not set IWE_AGENT=codex for shell commands"; fi
+LABEL=$(jq -r '.env.IWE_AGENT // empty' "$WORKSPACE/.claude/settings.json" 2>/dev/null || true)
+if [ "$LABEL" = claude-code ]; then ok; else bad "the workspace .claude/settings.json env.IWE_AGENT is '$LABEL', not claude-code"; fi
 
 if [ -f "$WORKSPACE/.codex/hooks.json" ]; then
     CMD=$(jq -r '.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks[]
@@ -64,7 +72,34 @@ expect_count() {
 expect_count ".codex/* is copied with the guards in Step 6 and repair_pass" '^ *\.claude/skills/\*\|\.claude/hooks/\*\|.*\|\.codex/\*\)$' 2
 expect_count "an edited .codex/ copy is kept aside like a hook" '^ *\.claude/hooks/\*\|\.codex/\*\)$' 1
 expect_count "the previous .codex/ copy is recorded before the template moves" 'case "\$fpath" in .*\.claude/hooks/\*\|\.codex/\*\|' 1
+expect_count "the user's own .codex/config.toml is kept, not replaced" '^ *\.codex/config\.toml\)$' 1
 expect_count "a deprecated .codex/ file is moved out of the workspace" 'case "\$f" in \.claude/\*\|\.codex/\*\)$' 1
+
+# The .codex/config.toml arm, run as update.sh defines it: the copy function is extracted and
+# called with stubs for its two lookups, the script itself is not run (see the note above).
+COPY_FN=$(awk '/^copy_platform_file_preserving_user_space\(\) \{/,/^}/' "$ROOT/update.sh")
+if [ -z "$COPY_FN" ]; then
+    bad "update.sh: copy_platform_file_preserving_user_space not found"
+else
+    eval "$COPY_FN"
+    hash_file() { cksum < "$1"; }
+    rule_was_safe_to_update() { [ "$PREVIOUS_TEMPLATE_COPY" = yes ]; }
+    # config_case NAME CONTENT PREVIOUS_TEMPLATE_COPY WANT(kept|replaced) WANT_HINT(yes|no)
+    config_case() {
+        local dst="$TMP/config-$1.toml" out state hint=no
+        printf '%s\n' "$2" > "$dst"
+        PREVIOUS_TEMPLATE_COPY=$3
+        out=$(copy_platform_file_preserving_user_space "$ROOT/.codex/config.toml" "$dst" .codex/config.toml 2>&1) || true
+        if cmp -s "$ROOT/.codex/config.toml" "$dst"; then state=replaced; else state=kept; fi
+        case "$out" in *"нет имени агента"*) hint=yes ;; esac
+        if [ "$state" = "$4" ] && [ "$hint" = "$5" ]; then ok
+        else bad "update .codex/config.toml, $1: $state, hint $hint (want $4, hint $5)"; fi
+    }
+    config_case own-with-label $'model = "o3"\n[shell_environment_policy.set]\nIWE_AGENT = "codex"' no kept no
+    config_case own-without-label 'model = "o3"' no kept yes
+    config_case own-commented-label $'model = "o3"\n# IWE_AGENT = "codex"' no kept yes
+    config_case previous-template 'an older template copy' yes replaced no
+fi
 
 if [ "$FAIL" -gt 0 ]; then
     echo "--- setup.sh output (last 20 lines) ---"
