@@ -125,7 +125,7 @@
     },
     {
       "path": ".claude/hooks/memory-write-permission.sh",
-      "sha256": "3ab74ec1d2b79ee8882e12574fa6329896381f9945c626467aba1fc2e31b8757"
+      "sha256": "238376a7fe477dc9340aba5b8b042791cd19b8e2560703ad699dd62697082b18"
     },
     {
       "path": ".claude/hooks/pack-creator-spf-guard.sh",
@@ -145,7 +145,7 @@
     },
     {
       "path": ".claude/hooks/protocol-artifact-validate.sh",
-      "sha256": "441fa6ce6c05387afac650cc7d1095dee7291f798c9487b7c2344b199adb7467"
+      "sha256": "0998d73519091a90e6b5a970fb81c0dd78eadfb126d5d295795066930142413d"
     },
     {
       "path": ".claude/hooks/protocol-completion-reminder.sh",
@@ -189,7 +189,7 @@
     },
     {
       "path": ".claude/hooks/secret-file-read-block.sh",
-      "sha256": "daa0e72ac581bc4ba85634a5123ac19441d66ca580cb6586f43a21c921716811"
+      "sha256": "256ac139423a95eb459b9531cc618c01a4e3a61f3e3d4b482299fff21302e6a9"
     },
     {
       "path": ".claude/hooks/secret-leak-block.sh",
@@ -205,7 +205,7 @@
     },
     {
       "path": ".claude/hooks/session-open-gate.sh",
-      "sha256": "4917d42fdbe0bd2d7c620afc5fb12759ef413efee1b1007f0e7ee7b5beada0a7"
+      "sha256": "ffd72a39c8f3974d53bf7529fc56e636263916b4c95ba34ec94a04d1ccba334a"
     },
     {
       "path": ".claude/hooks/session-start-hooks-bootstrap.sh",
@@ -237,7 +237,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-codex-guard-adapter.py",
-      "sha256": "16e74087b18214df9102e59ca8facf3cbd25e2e49e08862902e02b65eb42f7de"
+      "sha256": "8cc8780b1c6a03a367fa2f06b5a635f03b6e6b049d8357db894ed8b0683de997"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-executed-command-scope.sh",
@@ -313,11 +313,11 @@
     },
     {
       "path": ".claude/hooks/tests/test-memory-write-permission.sh",
-      "sha256": "1c6aee25c5a0f16c04f6f93ce94f11c7b2b0f1dc9964a49aa38dfdd80d296ce4"
+      "sha256": "f76fab176291ae644326244b122d70b06f0a79a8685b587fa654d8d72ff79fab"
     },
     {
       "path": ".claude/hooks/tests/test-protocol-artifact-validate-mandatory-fail-closed.sh",
-      "sha256": "266d312e3a4ee33d0621cac8db590be55af809eb5280353a73944b04e7670c46"
+      "sha256": "7f890645be5e9b70a5cefa4e26f6e4aa58765b32783088c53dd0a5b1ac147aea"
     },
     {
       "path": ".claude/hooks/tests/test-protocol-stop-gate-quick-close-exempt.sh",
@@ -326,6 +326,10 @@
     {
       "path": ".claude/hooks/tests/test-protocol-stop-gate-task-replacement.sh",
       "sha256": "6e038e043b43c36f020219a2c08f1ec2483f1090eb2d78b5d0eec9b2c578f699"
+    },
+    {
+      "path": ".claude/hooks/tests/test-secret-file-read-block-names-and-env.sh",
+      "sha256": "88bf95fcc7f22ee75bfe9910cff83190c90810dabc0597ecc83ff007bec5f8f6"
     },
     {
       "path": ".claude/hooks/tests/test-secret-leak-block-heredoc-in-dollar-paren.sh",
@@ -337,7 +341,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-session-open-gate.sh",
-      "sha256": "36d17ff94353238dcd0b2a5f264022b81737c82495aebbd8b5672709632535ba"
+      "sha256": "d4cd342dafe034e3ec6a8378c49469765dcc73cf55a771199a113f358cb90bc1"
     },
     {
       "path": ".claude/hooks/tests/test_issue_1184_stop_gate_block_once.sh",
@@ -481,7 +485,7 @@
     },
     {
       "path": ".claude/scripts/guard-readiness.sh",
-      "sha256": "64c7e0fff0fa448a2e712c8db37a2e9e351493d23aedbe8db487e5ce2dac3780"
+      "sha256": "bc145938c4a1eac452bf4d7a2a7599f56d55eb0b22580c056c62304383c0d584"
     },
     {
       "path": ".claude/scripts/light-onboarding-state.sh",
@@ -517,7 +521,7 @@
     },
     {
       "path": ".claude/skills-catalog.yaml",
-      "sha256": "fbb3bd72903eb490ad34c4a6b4994636330a1d5e75c9857b4d5f116a33a01b5a"
+      "sha256": "aa28339736c0084df410283282383bf11bf26152b932db7520af1fff4d2c0601"
     },
     {
       "path": ".claude/skills/SKILL-INDEX.yaml",
@@ -537,7 +541,7 @@
     },
     {
       "path": ".claude/skills/archgate/SKILL.md",
-      "sha256": "1d27d9cc07654d6676999fcdc4bf96760ef8f99b9a4d38c75cf601b5efcb178d"
+      "sha256": "8da546cb4df0b5b786f240b8500b85910b012cff24ea98945da5449b0bf8d559"
     },
     {
       "path": ".claude/skills/artifactor/SKILL.md",
@@ -577,7 +581,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "1a913f1687808af7e67c2e6f4eea8fcf9d6d5b710b0110a54ef78a18a5a7b3ec"
+      "sha256": "737a578198d57d0279d5574e088fb3bbadce464dea8175712121271b17963c5a"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -589,7 +593,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "154e33cfa87ad205a63eac453ed334027fb2dedc988c19fa12ee78764891c5ba"
+      "sha256": "9f642759fb212f752639a5b63a58b812507227c156527f88eecc07299e56bcf3"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -629,7 +633,7 @@
     },
     {
       "path": ".claude/skills/iwe-bug-report/SKILL.md",
-      "sha256": "ae4fb32eef936ed4a5a0acd825344ea767172db6f3867c2d376aab6096d587f5"
+      "sha256": "e1e8c10f38580974c3b3aeb0f64271952f67fb47a5204110c34acf43b8b2f882"
     },
     {
       "path": ".claude/skills/iwe-platform-redteam/SKILL.md",
@@ -737,7 +741,7 @@
     },
     {
       "path": ".claude/skills/month-close/SKILL.md",
-      "sha256": "f4810c54a4537a0d70d5c95664abfbe826520844b55871e9585f1b6804b93e2f"
+      "sha256": "872f2798649c16a669069fc209b7895b3171664594e49ab80b351e8e8bac13fe"
     },
     {
       "path": ".claude/skills/onboarding/SKILL.md",
@@ -813,7 +817,7 @@
     },
     {
       "path": ".claude/skills/repo-new/SKILL.md",
-      "sha256": "19c8cf84102b994ae5d50f0451535fe59b565184e5d13f2446943827431a6a23"
+      "sha256": "3ff15ac74a58b5ce1e3098ec3681e46eb6e944973c0e4440a41cc9f6571df3a5"
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/CLAUDE.md",
@@ -909,7 +913,7 @@
     },
     {
       "path": ".claude/skills/strategy-session/SKILL.md",
-      "sha256": "8a6af8eeacc762a581cb0fb1be5b60e7e2d6cd87603de57134a7d49425f0a111"
+      "sha256": "d33dc38436a45bcdbbbc5df589aaa5fe1e2a66218cc840c4d24a5161239e5d99"
     },
     {
       "path": ".claude/skills/think/SKILL.md",
@@ -933,7 +937,7 @@
     },
     {
       "path": ".claude/skills/verify/SKILL.md",
-      "sha256": "472d3752857754ee20b3a69b9727627dd9097ea93390a68507d18b22627a9dfd"
+      "sha256": "a642a6aa58ae823e95f8f4e2bff24be08f9fe08f42826532eadf535979bbf691"
     },
     {
       "path": ".claude/skills/verify/verify-fpf-subsection.md",
@@ -957,7 +961,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "594cf612b0bd9b427935912e2716fe4d392aa19bd30759476b930f29be65e0e0"
+      "sha256": "18b4549b929198bd69b282f40710ef1ecd5ef91a6081d970f23b8524e3d30f26"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -989,11 +993,11 @@
     },
     {
       "path": ".codex/hooks.json",
-      "sha256": "8fb1d6fee3864a63e5145efcab02c86f3528a7f0c75811dec283abffe74c7580"
+      "sha256": "2bcdcfb54771cf00fae398f38b0b82fd181248a312102e4c9aac3dfa56cd92ef"
     },
     {
       "path": ".codex/hooks/guard_adapter.py",
-      "sha256": "faaeb9da2a08b93dd47d8a9372178ab0352a519d94fa93fa6e6b47ca812656b4"
+      "sha256": "46c0a3f1bc6ff5350c153bb707350d77cff5d1d298c0eb3462420ebb21fedaf3"
     },
     {
       "path": ".githooks/commit-msg",
@@ -1005,7 +1009,7 @@
     },
     {
       "path": ".githooks/pre-commit",
-      "sha256": "ab8d9a4265fb3ed2fa503b8891c831dacb8ae029f01715509eae34ad41208d86"
+      "sha256": "f33253b8685d2d796f88a6673d15e4ccc54400a9a5375ae87d9b1bc46df5a394"
     },
     {
       "path": ".github/workflows/cloud-scheduler.yml",
@@ -1053,7 +1057,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "797daa54a0e344bef1f17e6140f1a03eafb411241f030b617495ce42eb890516"
+      "sha256": "a6f2f5bfa410f0470029041b6d93d22beed4ace26af31bf3c29c106125becaaa"
     },
     {
       "path": "CLAUDE.md",
@@ -1089,7 +1093,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "36f667cde0d0fea191692479336702a79d93a5de4e956b9d675063e891e6d84c"
+      "sha256": "03c84e52cf75a16d588d871d35d2ca245579ef2bff2dc0dc56a1bd064e457abf"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -1097,7 +1101,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "1d06fc5ed4e09c7ff58bf7f0d1afa4911eae08fd8519dd2cfa71b5043fc0b57c"
+      "sha256": "f4fb82b7cadbf83db8ea40588c7f44e2a53fdc1023035bfc4a2efbc672e37778"
     },
     {
       "path": "docs/DATA-POLICY.md",
@@ -1125,7 +1129,7 @@
     },
     {
       "path": "docs/LEARNING-PATH.md",
-      "sha256": "21f62931837b9fec7c5ae34fa88a3deb0916c6a2f66383f7fd43a4614ab6b29b"
+      "sha256": "445fc00940b2249e65b8442de9b744b34fe0d56ece9c86c56f6b72409b5bb333"
     },
     {
       "path": "docs/PACK-CREATION.md",
@@ -1185,7 +1189,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "79da1be7bcc2f84c281b93e3e9494011091ca8b6154b3a0d1fbef258cdb7036b"
+      "sha256": "5df9d32963ff2799bfd3f4aa1c3d1da565edd76a5aee133314ef80c66c682385"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
@@ -1245,7 +1249,7 @@
     },
     {
       "path": "docs/onboarding/web-connect-guide.md",
-      "sha256": "99bff7469b833764ca68ffc391690d35c4803bb15c2977e837cf3cc4ea9e7460"
+      "sha256": "ff6958dc6e2c82e8dc815fd4cdb151d16478c98ab664a28d06413cdd0088db8f"
     },
     {
       "path": "docs/principles-vs-skills.md",
@@ -1305,7 +1309,7 @@
     },
     {
       "path": "extensions/agent-inbox/SPEC.md",
-      "sha256": "97b8964b08a0cdd112b1058a87206f2fd154811d7886b4db263e445f8c01acff"
+      "sha256": "1f87c7a94ab86b1667e44352a6330168e1bd65e8e8f9308e5f648dde59a4a9c7"
     },
     {
       "path": "extensions/agent-inbox/scripts/config/pipeline-security-whitelist.yaml",
@@ -1425,7 +1429,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "96b78fd9a4cc5121f9f70717060d3b1047dc2fb498743d4d7ac59b42cc0dcd29"
+      "sha256": "a8f3ea5c2a614cbda1eddf96a9595a846c6e2f3b681c8ddd4509b90d21da9847"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -2085,7 +2089,7 @@
     },
     {
       "path": "roles/strategist/prompts/session-prep.md",
-      "sha256": "7c4856d52adbe61565e4aa8d13e136f26800cac5821c55410c666981cf18d187"
+      "sha256": "f2bebcc80d834f1f07821d0543262d1bf9e02de322c3a4eb645dfe890d6f0191"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-monthly.md",
@@ -2717,7 +2721,7 @@
     },
     {
       "path": "scripts/install-hooks.sh",
-      "sha256": "456ddb52697adb2f81ff9e6eacd5602668832ea646283c50fc107c2bbe5622ce"
+      "sha256": "20a27a9c8b893b0c602f3f04b66597a115d2a240097f6bd9eca5e3deb8198ee2"
     },
     {
       "path": "scripts/isolate-push.sh",
@@ -3085,7 +3089,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "c7d3351da1b4cfe5fa09ec84caaa36a7a64e898a40e87ddd00ccc263c1592d2d"
+      "sha256": "b809240aa764f9c996fe3c647ffb4eec4f4f7aaa8094d2a47806574362eb83c8"
     },
     {
       "path": "scripts/session-manifest-write.sh",
@@ -3205,7 +3209,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "42a561ad2e371d7e5ea2d27928dc79a1faa3b658539ba5348a05869dcf23b81f"
+      "sha256": "815fe9c236f026aa9de466e0c5f136801f4482b7b1f89f4ef6f03c0fc2de88f1"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3281,11 +3285,11 @@
     },
     {
       "path": "scripts/tests/test_hook_classification.sh",
-      "sha256": "31ce270bfd515be579cc9e03b4c875d5364fbcf5419d1f5c2a21a8425fd0408d"
+      "sha256": "dca3047457c8598dae1c01c316195c9cec95f5c57887caa86539ae3419f1c22b"
     },
     {
       "path": "scripts/tests/test_install_hooks.py",
-      "sha256": "b5c36f8d133293a6ab30f91bac37aacec290741bd7b8b591090721f68e176586"
+      "sha256": "a224524bc7a0973d0e0d1c37e787ae06b468a46df162c00c081989a952c90b18"
     },
     {
       "path": "scripts/tests/test_issue_1032_strategy_session_offline.sh",
@@ -3417,7 +3421,7 @@
     },
     {
       "path": "scripts/tests/test_update_settings_merge_drift.sh",
-      "sha256": "2dcb6e415044e10273a7cde2a65a362e24434ae4b304ec7ff7db430967c2ed33"
+      "sha256": "793e9d6108a5c8d203ba801a2d69e4a619f3b709b52957118bc8ace656f278f8"
     },
     {
       "path": "scripts/tests/test_upgrade_worktree_cleanup.sh",
@@ -3429,7 +3433,7 @@
     },
     {
       "path": "scripts/update-derived-snapshot.py",
-      "sha256": "f07f4b33b1902a10e5448f4c5eb35ea75bdba1c16c65c8e957b2996df88f3bbd"
+      "sha256": "f38f7587e9fcdc569c38af7a21e89f9ac48543b43258957ce8cabfb85cb133d6"
     },
     {
       "path": "scripts/validate-fmt-scripts.sh",
@@ -3445,7 +3449,7 @@
     },
     {
       "path": "scripts/validate-staged-artifacts.sh",
-      "sha256": "87914a30cc798eff81d18d0e6b72383b7896af974279a6e6755ac4dbaca95c5e"
+      "sha256": "9054027c9a408004e39d7e4b303215e32d2318ef1d6f3030c9ce02fa90473df2"
     },
     {
       "path": "scripts/verify-context-budget.sh",
@@ -3577,7 +3581,7 @@
     },
     {
       "path": "seed/strategy/scripts/install-hooks.sh",
-      "sha256": "456ddb52697adb2f81ff9e6eacd5602668832ea646283c50fc107c2bbe5622ce"
+      "sha256": "20a27a9c8b893b0c602f3f04b66597a115d2a240097f6bd9eca5e3deb8198ee2"
     },
     {
       "path": "seed/strategy/scripts/isolate-push.sh",
@@ -3669,7 +3673,7 @@
     },
     {
       "path": "seed/strategy/scripts/update-derived-snapshot.py",
-      "sha256": "98d3bd5cce3c7c1f4ba253efcd2aee191031cb01dfddde2e1babc55db5df7b7c"
+      "sha256": "86ee13dc234b45b627a432da768d745f2c594f6b3aeaa5d2d2f48048d1b97dac"
     },
     {
       "path": "sessions/00-index.md",
@@ -3677,7 +3681,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "b2d57fa71346b46155c8ccb91fe42c4e9b85479071ea0cdc1c9c7207e458babd"
+      "sha256": "836ca0f7bbb81956ec1f71d2ba1da9e110ff6b7b3394c6f53766eb1bd0daaf3b"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3721,15 +3725,18 @@
     },
     {
       "path": "update.sh",
-      "sha256": "5695fec50b03e5debc14a2dc4a81a7fbf66afab83d4dadffc1b6d2ba2029b95e"
+      "sha256": "4ffb4de84723b1911edacd3602178dd33c00dab91d3ed6736f9b84742dea62e3"
     }
   ],
   "excluded_paths": [
+    ".githooks/test-urgent-action-check.py",
+    ".githooks/urgent-action-check",
     ".github/author-sourced-paths.txt",
     ".github/scripts/author-source-gate.sh",
     ".github/scripts/test-author-source-gate.sh",
     ".github/workflows/author-source-gate.yml",
     ".github/workflows/nightly-template-audit.yml",
+    ".github/workflows/urgent-sender-action.yml",
     "docs/developer/README.md",
     "docs/developer/card-template.md",
     "docs/developer/code-style.md",
@@ -3819,6 +3826,7 @@
     "scripts/tests/test_check_card_terms.py",
     "scripts/tests/test_check_changelog_fields.py",
     "scripts/tests/test_close_verify_fallback.py",
+    "scripts/tests/test_codex_hooks_delivered.sh",
     "scripts/tests/test_copy_to_aisystant.py",
     "scripts/tests/test_critical_alert_notify_outcome.sh",
     "scripts/tests/test_day_close_prepare.py",
@@ -3920,6 +3928,10 @@
     "scripts/tests/test_issue_1659_strategy.sh",
     "scripts/tests/test_issue_1670_secret_scan_bytes.sh",
     "scripts/tests/test_issue_1688_hooks_path_kept.sh",
+    "scripts/tests/test_issue_1691_guide_switch.sh",
+    "scripts/tests/test_issue_1692_bug_report_commit.sh",
+    "scripts/tests/test_issue_1706_sweep_path.sh",
+    "scripts/tests/test_issue_1709_arch_refs.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",
@@ -4048,7 +4060,6 @@
     "scripts/tests/test_validate_skill_hook_claims_path.sh",
     "scripts/tests/test_week_pool.py",
     "scripts/tests/test_wp568_strategist_auth_and_retry_message.sh",
-    "scripts/tests/test_wp592_caller_identity.sh",
     "scripts/tests/test_wp_inbox_bundle_signal.sh",
     "scripts/tests/wp-inbox-close-gate-smoke.sh",
     "scripts/tests/wp-sync-bundle-origin-pinned-smoke.sh",
@@ -4160,6 +4171,7 @@
     "setup/test-update-modified-skill.sh",
     "setup/test-update-plan-executor.sh",
     "setup/test-update-publish-gate-delivery.sh",
+    "setup/test-update-rate-limit-hint.sh",
     "setup/test-update-rc-channel.sh",
     "setup/test-update-release-channel.sh",
     "setup/test-update-self-overwrite.sh",

@@ -1703,6 +1703,28 @@ sys.exit(0 if quiet else 1)
 PY
 }
 
+# One phrase for the drift warning, chosen by the merge report: what the workspace settings.json
+# carries (or lacks) that makes update.sh leave it alone. The warning used to say "own hooks"
+# every time, also for an install with only an own value, an old platform value or nothing own
+# (finding 4 of the rc.2 check of 0.42.2).
+settings_drift_summary() {
+    "$PY_BIN" - "$1" <<'PY' 2>/dev/null
+import json, sys
+with open(sys.argv[1], encoding="utf-8") as handle:
+    r = json.load(handle)
+parts = []
+if r.get("hooks_only_in_workspace", 0) > 0:
+    parts.append("в ней есть ваши хуки, которых нет в шаблоне")
+if r.get("conflicts"):
+    parts.append("в ней ваши значения настроек, отличные от шаблона")
+if r.get("retired_defaults_replaced"):
+    parts.append("в ней значение, которое платформа ставила раньше и позже отозвала")
+if not parts:
+    parts.append("своих хуков и значений в ней нет, она отстаёт от шаблона")
+print("; ".join(parts))
+PY
+}
+
 # The settings merge warning must compare the template with the workspace, not
 # depend on this run having downloaded a changed template file.  Forks normally
 # fast-forward their template mirror before update.sh, which otherwise leaves
@@ -1725,14 +1747,15 @@ report_settings_merge_drift() {
     # as the cmp -s match above. A merger failure does NOT count as quiet
     # (that would hide real drift behind a parse error); it falls through
     # to the existing warn path below.
-    local probe_file quiet=false
+    local probe_file quiet=false summary="сравнить её с шаблоном не удалось"
     if probe_file=$(build_settings_merge_report "$src" "$dst" \
         "$TMPDIR_UPDATE/settings-merge-probe.json"); then
         settings_merge_report_is_quiet "$probe_file" && quiet=true
+        summary=$(settings_drift_summary "$probe_file") || summary="что в ней своё, определить не удалось"
     fi
     $quiet && return 0
 
-    echo "  ⚠ .claude/settings.json — платформа обновила hooks/permissions, workspace-копия НЕ тронута (несёт пользовательские хуки)."
+    echo "  ⚠ .claude/settings.json — платформа обновила hooks/permissions, workspace-копия НЕ тронута ($summary)."
     if $CHECK_ONLY; then
         echo "    Режим --check: предпросмотр не записан. Запустите update.sh без --check, чтобы получить безопасный план слияния."
         return 0
@@ -1769,6 +1792,8 @@ RULES_SAFE_TO_UPDATE="|"
 HOOKS_BACKUP_RUN=""
 HOOK_BACKUP_FILE=""
 HOOKS_REPLACED=()
+# Governance repositories whose own pre-commit never calls the secret scan (issue #1670, point 4).
+SECRET_SCAN_GAPS=()
 SKILLS_BACKUP_RUN=""
 SKILLS_REPLACED=()
 PLATFORM_BACKUP_FILE=""
@@ -2811,6 +2836,15 @@ backfill_platform_hooks() {
         bash "$target_installer" "$governance_dir"; then
         return 1
     fi
+    # issue #1670, point 4: the installer keeps a pre-commit of the user's own; when it never calls
+    # the secret scan, the final summary says so (the installer already printed the line to add).
+    local secret_scan_rc=0
+    IWE_TEMPLATE="$SCRIPT_DIR" IWE_ROOT="$WORKSPACE_DIR" \
+        bash "$target_installer" --check-secret-scan "$governance_dir" || secret_scan_rc=$?
+    if [ "$secret_scan_rc" -eq 3 ]; then
+        SECRET_SCAN_GAPS+=("$governance_repo")
+    fi
+    return 0
 }
 
 backfill_executor_catalog() {
@@ -3404,7 +3438,7 @@ workspace_copy_matches() {
 # user's own edit. Called before the template clone moves, so SRC is the previous version.
 record_rule_workspace_state() {
     local fpath="$1" src dst
-    case "$fpath" in .claude/rules/*|.claude/hooks/*|.claude/skills/*/SKILL.md) ;; *) return 0 ;; esac
+    case "$fpath" in .claude/rules/*|.claude/hooks/*|.codex/*|.claude/skills/*/SKILL.md) ;; *) return 0 ;; esac
     src="$SCRIPT_DIR/$fpath"
     dst="$WORKSPACE_DIR/$fpath"
     if [ ! -f "$dst" ] || { [ -f "$src" ] && workspace_copy_matches "$fpath" "$src" "$dst"; }; then
@@ -3486,7 +3520,10 @@ backup_hook_before_overwrite() {
     if [ -z "$HOOKS_BACKUP_RUN" ]; then
         HOOKS_BACKUP_RUN="$WORKSPACE_DIR/.backups/hooks-pre-update/$(date -u +%Y%m%dT%H%M%SZ)-$$"
     fi
-    HOOK_BACKUP_FILE="$HOOKS_BACKUP_RUN/${fpath#.claude/hooks/}"
+    case "$fpath" in
+        .codex/*) HOOK_BACKUP_FILE="$HOOKS_BACKUP_RUN/codex/${fpath#.codex/}" ;;
+        *) HOOK_BACKUP_FILE="$HOOKS_BACKUP_RUN/${fpath#.claude/hooks/}" ;;
+    esac
     [ ! -L "$WORKSPACE_DIR/.backups" ] && mkdir -p "$(dirname "$HOOK_BACKUP_FILE")" && cp -p "$dst" "$HOOK_BACKUP_FILE"
 }
 
@@ -3496,6 +3533,16 @@ report_replaced_hooks_summary() {
     echo "  ⚠ Защитные хуки с вашими правками заменены версией шаблона (${#HOOKS_REPLACED[@]}); ваши версии — в $HOOKS_BACKUP_RUN"
     printf '    %s\n' "${HOOKS_REPLACED[@]}"
     echo "    Свои изменения переносите в extensions/ — туда обновление не пишет."
+    case " ${HOOKS_REPLACED[*]} " in *" .codex/"*)
+        echo "    .codex/ обновление заменяет целиком: свои строки в .codex/hooks.json верните из копии после обновления." ;;
+    esac
+}
+
+report_secret_scan_gap_summary() {
+    [ "${#SECRET_SCAN_GAPS[@]}" -gt 0 ] || return 0
+    echo ""
+    echo "  ⚠ Сохранения в ${SECRET_SCAN_GAPS[*]} НЕ проверяются на секреты: свой pre-commit не вызывает pre-commit-secret-scan.sh."
+    echo "    Свой pre-commit обновление не меняет; строка для вставки в его начало напечатана выше, в разделе «Platform hooks»."
 }
 
 report_replaced_skills_summary() {
@@ -3519,7 +3566,8 @@ copy_platform_file_preserving_user_space() {
                     return 1
                 fi
                 ;;
-            .claude/hooks/*)
+            # .codex/ (WP-592 F6) wires the same guards for Codex: an edited copy is kept aside like a hook.
+            .claude/hooks/*|.codex/*)
                 if [ "$(hash_file "$src")" != "$(hash_file "$dst")" ] && ! rule_was_safe_to_update "$fpath"; then
                     if ! backup_hook_before_overwrite "$fpath" "$dst"; then
                         echo "  ⚠ $fpath — ваша версия хука не заменена: не удалось сохранить её копию. Сверьте: diff \"$src\" \"$dst\""
@@ -3631,6 +3679,7 @@ print_extra_write_targets() {
     fi
     echo "Кроме перечисленного, обычный запуск (без --check) также пишет — это зоны возможной перезаписи, пофайлового прогноза для них превью не строит (issue #350):"
     echo "  • $WORKSPACE_DIR/.claude/ — рабочие копии скиллов, хуков, правил"
+    echo "  • $WORKSPACE_DIR/.codex/ — подключение защитных проверок для Codex"
     echo "  • $CLAUDE_MEMORY_DIR — рабочие копии memory-файлов"
     echo "  • $WORKSPACE_DIR/.iwe-runtime/ — пересобирается целиком из шаблона"
     echo "  • $WORKSPACE_DIR/.exocortex.env, $SCRIPT_DIR/.claude.md.base, $SCRIPT_DIR/update-manifest.json"
@@ -3933,6 +3982,29 @@ github_api_get() {
     return "$result"
 }
 
+# An anonymous GitHub API call that ends in an HTTP error may be the rate limit (60 requests per
+# hour for one address); curl then says only "error: 403". The /rate_limit endpoint is not
+# counted itself, so ask it, and if the limit is used up name the reason and the way out.
+# Silent when a token or an authenticated gh is in use, when the probe fails or the limit is not used up.
+github_rate_limit_hint() {
+    local flat remaining reset_epoch reset_time=""
+    [ -z "${GH_TOKEN:-}${GITHUB_TOKEN:-}" ] || return 0
+    if command -v gh >/dev/null 2>&1 && \
+       GH_DEBUG='' DEBUG='' GH_PROMPT_DISABLED=1 gh auth status --hostname github.com >/dev/null 2>&1; then
+        return 0
+    fi
+    # shellcheck disable=SC2086
+    flat=$(curl ${CURL_BASE_OPTS:-} ${_CURL_SSL_OPT:-} -sSfL "https://api.github.com/rate_limit" 2>/dev/null | tr -d ' \n\r') || return 0
+    remaining=$(printf '%s' "$flat" | sed -n 's/.*"rate":{[^}]*"remaining":\([0-9][0-9]*\).*/\1/p')
+    [ "$remaining" = "0" ] || return 0
+    reset_epoch=$(printf '%s' "$flat" | sed -n 's/.*"rate":{[^}]*"reset":\([0-9][0-9]*\).*/\1/p')
+    if [ -n "$reset_epoch" ]; then
+        reset_time=$(date -d "@$reset_epoch" '+%H:%M' 2>/dev/null || date -r "$reset_epoch" '+%H:%M' 2>/dev/null || true)
+    fi
+    echo "  Причина: исчерпан лимит анонимных запросов к GitHub (60 в час с одного адреса)${reset_time:+; сбросится около $reset_time по времени этого компьютера}." >&2
+    echo "  Что делать: подождать и повторить либо задать токен GitHub (достаточно обычного, без особых прав): GH_TOKEN=<токен> bash update.sh — с токеном лимит 5000 в час." >&2
+}
+
 resolve_delivery_ref() {
     local resolved_ref release_tag release_json commit_json api_status
     local rc_tag refs_json latest_tag
@@ -3961,6 +4033,7 @@ resolve_delivery_ref() {
             fi
             if [ "$api_status" -ne 0 ]; then
                 echo "ОШИБКА: не удалось получить список rc-тегов (API недоступен, страница $page)." >&2
+                github_rate_limit_hint
                 echo "  Канал rc fail-closed: без списка кандидатов обновление не выполняется." >&2
                 exit "$EXIT_NETWORK"
             fi
@@ -4030,6 +4103,7 @@ print(sha)'); then
             # Unlike the release channel (a tag is a valid pin), rc is fail-closed
             # here too: an unpinned SHA = an unverifiable snapshot (cold review).
             echo "ОШИБКА: не удалось закрепить кандидат $rc_tag по SHA коммита." >&2
+            github_rate_limit_hint
             echo "  Канал rc fail-closed: обновление по подвижному имени тега не выполняется." >&2
             exit "$EXIT_NETWORK"
         fi
@@ -4114,6 +4188,7 @@ print(sha)'); then
         # of unverified main — exactly what the release channel protects against. The explicit
         # main channel remains the only road to a moving branch.
         echo "ОШИБКА: не удалось определить последний релиз (нет релизов или API недоступен)." >&2
+        github_rate_limit_hint
         echo "  Release-канал работает только от опубликованного релиза (fail-closed, #501)." >&2
         echo "  Повторите позже, либо осознанно выберите подвижную ветку:" >&2
         echo "    IWE_UPDATE_CHANNEL=main bash update.sh" >&2
@@ -4599,7 +4674,7 @@ for entry in data.get('files', []):
             # them). repair_pass() iterates the WHOLE manifest (every declared
             # path, not just subdirectories), so a missing/stale loose file needs
             # the same repair arm as the subdir ones, or it is silently skipped.
-            .claude/skills/*|.claude/hooks/*|.claude/rules/*|.claude/rules-lazy/*|.claude/lib/*|.claude/bin/*|.claude/config/*|.claude/detectors/*|.claude/scripts/*|.claude/agents/*|.claude/styles/*|.claude/templates/*|.claude/*.yaml|.claude/*.yml|.claude/*.example)
+            .claude/skills/*|.claude/hooks/*|.claude/rules/*|.claude/rules-lazy/*|.claude/lib/*|.claude/bin/*|.claude/config/*|.claude/detectors/*|.claude/scripts/*|.claude/agents/*|.claude/styles/*|.claude/templates/*|.claude/*.yaml|.claude/*.yml|.claude/*.example|.codex/*)
                 dst="$WORKSPACE_DIR/$fpath"
                 if [ ! -f "$dst" ]; then
                     skip_author_readonly_target "$fpath" "$dst" && continue
@@ -5965,6 +6040,7 @@ if [ "$TOTAL_CHANGES" -eq 0 ]; then
     report_author_skip_summary
     report_replaced_hooks_summary
     report_replaced_skills_summary
+    report_secret_scan_gap_summary
     report_executable_index_mismatches manifest
     # WP-7 F267 stage 1: an install with nothing to update still gets its capability record.
     if ! $CHECK_ONLY && [ -f "$SCRIPT_DIR/scripts/iwe-capabilities.sh" ]; then
@@ -6723,12 +6799,12 @@ move_deprecated_to_backup() {
 }
 
 # remove_propagated_copies REL — move away the copies of a deprecated template
-# file that update.sh propagated out of SCRIPT_DIR: workspace .claude/ (L1 files)
+# file that update.sh propagated out of SCRIPT_DIR: workspace .claude/ (L1 files), .codex/
 # and the Claude memory dir (relative path from memory/, not basename,
 # symmetric with repair_pass() delivery, issue #287).
 remove_propagated_copies() {
     local f="$1" mem_rel
-    case "$f" in .claude/*)
+    case "$f" in .claude/*|.codex/*)
         if [ -f "$WORKSPACE_DIR/$f" ] || [ -L "$WORKSPACE_DIR/$f" ]; then
             move_deprecated_to_backup "$WORKSPACE_DIR" "$f" workspace "$WORKSPACE_DIR/$f" || true
         fi
@@ -7065,7 +7141,9 @@ for f in "${NEW_FILES[@]}" "${UPDATED_FILES[@]}"; do
         # NEW_FILES entry for one silently fell through this loop and never
         # reached disk. None of them carry a USER-SPACE block, so the same
         # helper as the subdir arms is enough.
-        .claude/skills/*|.claude/hooks/*|.claude/rules/*|.claude/rules-lazy/*|.claude/lib/*|.claude/bin/*|.claude/config/*|.claude/detectors/*|.claude/scripts/*|.claude/agents/*|.claude/styles/*|.claude/templates/*|.claude/*.yaml|.claude/*.yml|.claude/*.example)
+        # .codex/* (WP-592 F6): Codex reads its hooks only from the folder it is
+        # started in, so the template's copy one level down never protected anyone.
+        .claude/skills/*|.claude/hooks/*|.claude/rules/*|.claude/rules-lazy/*|.claude/lib/*|.claude/bin/*|.claude/config/*|.claude/detectors/*|.claude/scripts/*|.claude/agents/*|.claude/styles/*|.claude/templates/*|.claude/*.yaml|.claude/*.yml|.claude/*.example|.codex/*)
             src="$SCRIPT_DIR/$f"
             dst="$WORKSPACE_DIR/$f"
             if is_author_mode && [ -f "$dst" ]; then
@@ -7776,7 +7854,7 @@ def _locally_excluded(rel):
     return any(rel == e.rstrip("/") or rel.startswith(e.rstrip("/") + "/")
                for e in local_excluded)
 
-L1_DIRS = [".claude/hooks", ".claude/rules", ".claude/skills"]
+L1_DIRS = [".claude/hooks", ".claude/rules", ".claude/skills", ".codex"]
 L1_PREFIXES = ["memory/protocol-"]
 
 orphans = []
@@ -7994,6 +8072,7 @@ fi
 report_author_skip_summary
 report_replaced_hooks_summary
 report_replaced_skills_summary
+report_secret_scan_gap_summary
 echo "=========================================="
 echo ""
 echo "Перезапустите Claude Code для применения обновлений в memory/."
