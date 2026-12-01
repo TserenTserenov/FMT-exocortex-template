@@ -19,7 +19,7 @@ TEMPLATE = Path(__file__).resolve().parents[3]
 ADAPTER = TEMPLATE / ".codex" / "hooks" / "guard_adapter.py"
 SECRET_MATCHER = ("--matcher", "Read|Edit|MultiEdit|Grep")  # as in .claude/settings.json
 # What a .codex/hooks.json command passes to the adapter it found: "<guard> [options]".
-ADAPTER_ARGS = re.compile(r'exec python3 "\$d/\.codex/hooks/guard_adapter\.py" (.*?); fi;')
+ADAPTER_ARGS = re.compile(r'python3 "\$r/\.codex/hooks/guard_adapter\.py" (.*?)\); then ')
 FAILED = []
 PASSED = [0]
 
@@ -312,7 +312,22 @@ MINIMAL_SET = {  # the pilot's minimal set, WP-592 F6 (27.11)
 }
 
 
-def test_config_parity():
+def platform_handlers(codex):
+    """(event, handler, match) for the platform's own entries of a hooks.json.
+
+    In an installed workspace the file also holds the user's own Codex hooks (kept by the update
+    merge, #1730): an entry that does not run the adapter with a guard of the minimal set is the
+    user's and is not checked here (early checks of 01.12, finding В: such an entry crashed this test).
+    """
+    for event, groups in codex["hooks"].items():
+        for g in groups:
+            for h in g["hooks"]:
+                m = ADAPTER_ARGS.search(h.get("command") or "") if isinstance(h, dict) else None
+                if m and m.group(1).split(" ", 1)[0] in MINIMAL_SET:
+                    yield event, h, m
+
+
+def test_config_parity(hooks_file=None):
     """.codex/hooks.json wires the whole set, each guard on the event Claude uses and with its matcher."""
     claude = {}
     settings = json.loads((TEMPLATE / ".claude" / "settings.json").read_text())
@@ -321,20 +336,38 @@ def test_config_parity():
             for h in g["hooks"]:
                 claude[(event, Path(h["command"].split()[0]).name)] = g.get("matcher", "")
     wired = set()
-    codex = json.loads((TEMPLATE / ".codex" / "hooks.json").read_text())
-    for event, groups in codex["hooks"].items():
-        for g in groups:
-            for h in g["hooks"]:
-                words = ADAPTER_ARGS.search(h["command"]).group(1).split(" ", 1)
-                guard, options = words[0], (words[1] if len(words) > 1 else "")
-                wired.add(guard)
-                check(f"{guard}: файл есть", (TEMPLATE / ".claude" / "hooks" / guard).is_file(), True)
-                check(f"{guard}: событие как у Claude", (event, guard) in claude, True)
-                if "--matcher" in options:
-                    matcher = options.split("--matcher ", 1)[1].split('"')[1]
-                    check(f"{guard}: matcher как у Claude", matcher, claude.get((event, guard)))
-                check(f"{guard}: лимит выше предела сторожа", h["timeout"] >= 60, True)
+    codex = json.loads((hooks_file or TEMPLATE / ".codex" / "hooks.json").read_text())
+    for event, h, m in platform_handlers(codex):
+        words = m.group(1).split(" ", 1)
+        guard, options = words[0], (words[1] if len(words) > 1 else "")
+        wired.add(guard)
+        check(f"{guard}: файл есть", (TEMPLATE / ".claude" / "hooks" / guard).is_file(), True)
+        check(f"{guard}: событие как у Claude", (event, guard) in claude, True)
+        if "--matcher" in options:
+            matcher = options.split("--matcher ", 1)[1].split('"')[1]
+            check(f"{guard}: matcher как у Claude", matcher, claude.get((event, guard)))
+        check(f"{guard}: лимит выше предела сторожа", h["timeout"] >= 60, True)
     check("подключён весь минимальный набор", wired, MINIMAL_SET)
+
+
+def test_config_parity_with_user_entries():
+    """A workspace hooks.json with the user's own entries (kept by the update) is checked, not crashed on."""
+    codex = json.loads((TEMPLATE / ".codex" / "hooks.json").read_text())
+    codex["hooks"]["PreToolUse"][0]["hooks"].append({"type": "command", "command": "my-lint.sh", "timeout": 5})
+    codex["hooks"]["PreToolUse"].append({"matcher": "Bash", "hooks": [{"type": "command", "command": "echo mine"}]})
+    codex["hooks"]["Stop"] = [{"hooks": [{"type": "command", "command": "notify.sh"}]}]
+    site = Path(tempfile.mkdtemp()).resolve()
+    try:
+        (site / "hooks.json").write_text(json.dumps(codex))
+        before, crash = (PASSED[0], len(FAILED)), None
+        try:
+            test_config_parity(site / "hooks.json")
+        except Exception as exc:  # the crash itself is the finding under test
+            crash = f"{type(exc).__name__}: {exc}"
+        check("свои записи пользователя не роняют проверку", crash, None)
+        check("проверены записи платформы, а не пользователя", (len(FAILED) - before[1], PASSED[0] - before[0] > 0), (0, True))
+    finally:
+        cleanup(site)
 
 
 def is_deny(out):
@@ -346,48 +379,79 @@ def is_deny(out):
             or answer.get("hookSpecificOutput", {}).get("permissionDecision") == "deny")
 
 
-def test_command_finds_adapter():
-    """Every hook command of .codex/hooks.json reaches the adapter of the folder Codex runs it in.
-
-    The command walks up from the hook's folder to the nearest .codex/hooks/guard_adapter.py: a
-    workspace is not a git repository, may sit inside an unrelated one (dotfiles in the home folder),
-    and Codex may run the hook from a nested folder. A stub adapter prints its path. With no adapter
-    above, the command answers a deny in the form of its event (Codex lets a failed hook through).
-    """
+def launch_lines():
+    """{event: the one launch line of that event with the adapter's arguments as ARGS}."""
     codex = json.loads((TEMPLATE / ".codex" / "hooks.json").read_text())
     by_event = {}
-    for event, groups in codex["hooks"].items():
-        for g in groups:
-            for h in g["hooks"]:
-                m = ADAPTER_ARGS.search(h["command"])
-                by_event.setdefault(event, set()).add(h["command"][:m.start(1)] + "ARGS" + h["command"][m.end(1):])
-    check("одна строка поиска на событие", {e: len(c) for e, c in by_event.items()},
-          {e: 1 for e in by_event})
+    for event, h, m in platform_handlers(codex):
+        by_event.setdefault(event, set()).add(h["command"][:m.start(1)] + "ARGS" + h["command"][m.end(1):])
+    check("одна строка поиска на событие", {e: len(c) for e, c in by_event.items()}, {e: 1 for e in by_event})
+    return {event: commands.pop() for event, commands in by_event.items()}
+
+
+# A stub adapter that answers a deny naming its own file, then the completion token, as the real one.
+STUB_NAMING_ITSELF = (
+    "import json, os, sys\nsys.stdin.read()\n"
+    "print(json.dumps({'hookSpecificOutput': {'permissionDecision': 'deny', 'permissionDecisionReason': __file__}}))\n"
+    "print(os.environ.get('IWE_ADAPTER_DONE', ''))\n")
+
+
+def hook(command, cwd, home, extra_env=None):
+    """Run a hook command as Codex does: sh -c, the envelope on stdin, a clean environment."""
+    env = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "HOME": str(home), **(extra_env or {})}
+    return subprocess.run(["sh", "-c", command], cwd=cwd, input="{}", capture_output=True, text=True,
+                          timeout=20, env=env)
+
+
+def deny_reason(out):
+    """The reason of a deny answer in either event's form, else None."""
+    if not is_deny(out):
+        return None
+    answer = json.loads(out.stdout)
+    return answer.get("reason") or answer.get("hookSpecificOutput", {}).get("permissionDecisionReason")
+
+
+def test_command_finds_adapter():
+    """Every hook command of .codex/hooks.json runs the workspace's adapter, the topmost one above it.
+
+    A workspace is not a git repository, may sit inside an unrelated one (dotfiles in the home folder),
+    and Codex may run the hook from a nested folder. A subscribed pack or another clone inside the
+    workspace may ship its own .codex/hooks/guard_adapter.py (0.43 red team, finding 2): the topmost
+    adapter runs, never the nearer one, and the Codex home folder (~/.codex) does not count. With no
+    adapter above, the command answers a deny in the form of its event (Codex lets a failed hook through).
+    """
     site = Path(tempfile.mkdtemp()).resolve()
     try:
+        home = site / "h"
         layouts = {  # name -> (workspace holding .codex/, folder the hook runs in)
             "папка без git": (site / "plain", site / "plain"),
-            "внутри чужого git, путь с пробелом": (site / "home" / "ws one", site / "home" / "ws one"),
-            "вложенная папка внутри чужого git": (site / "home" / "ws one", site / "home" / "ws one" / "notes"),
+            "внутри чужого git, путь с пробелом": (home / "ws one", home / "ws one"),
+            "вложенная папка внутри чужого git": (home / "ws one", home / "ws one" / "notes"),
             "вложенная папка хранилища git": (site / "repo", site / "repo" / "sub"),
+            "пак со своим переходником внутри рабочей папки": (home / "ws one", home / "ws one" / "PACK-x" / "sub"),
         }
-        subprocess.run(["git", "init", "-q", str(site / "home")], check=True)
+        foreign = home / "ws one" / "PACK-x" / ".codex" / "hooks" / "guard_adapter.py"
+        codex_home = home / ".codex" / "hooks" / "guard_adapter.py"
+        subprocess.run(["git", "init", "-q", str(home)], check=True)
         subprocess.run(["git", "init", "-q", str(site / "repo")], check=True)
+        subprocess.run(["git", "init", "-q", str(home / "ws one" / "PACK-x")], check=True)
         bare = site / "bare"
         bare.mkdir()
-        for event, commands in by_event.items():
-            command = commands.pop().replace("ARGS", "destructive-guard.sh")
+        for stub in [foreign, codex_home] + [w / ".codex" / "hooks" / "guard_adapter.py" for w, _ in layouts.values()]:
+            stub.parent.mkdir(parents=True, exist_ok=True)
+            stub.write_text(STUB_NAMING_ITSELF)
+        for event, line in launch_lines().items():
+            command = line.replace("ARGS", "destructive-guard.sh")
             for name, (workspace, cwd) in layouts.items():
-                stub = workspace / ".codex" / "hooks" / "guard_adapter.py"
-                stub.parent.mkdir(parents=True, exist_ok=True)
                 cwd.mkdir(parents=True, exist_ok=True)
-                stub.write_text("print(__file__)\n")
-                out = subprocess.run(["sh", "-c", command], cwd=cwd, input="{}", capture_output=True,
-                                     text=True, timeout=20)
-                check(f"{event}: переходник найден: {name}", out.stdout.strip(), str(stub))
-            check(f"{event}: нет переходника выше — запрет",
-                  is_deny(subprocess.run(["sh", "-c", command], cwd=bare, input="{}", capture_output=True,
-                                         text=True, timeout=20)), True)
+                check(f"{event}: переходник рабочей папки: {name}", deny_reason(hook(command, cwd, home)),
+                      str(workspace / ".codex" / "hooks" / "guard_adapter.py"))
+            check(f"{event}: переходник в ~/.codex не берётся, даже самый верхний", deny_reason(hook(command, home / "ws one", home)),
+                  str(home / "ws one" / ".codex" / "hooks" / "guard_adapter.py"))
+            alt_home = {"CODEX_HOME": str(home / ".codex")}
+            check(f"{event}: переходник в $CODEX_HOME не берётся", deny_reason(hook(command, home / "ws one", site / "elsewhere", alt_home)),
+                  str(home / "ws one" / ".codex" / "hooks" / "guard_adapter.py"))
+            check(f"{event}: нет переходника выше — запрет", is_deny(hook(command, bare, home)), True)
             # The agent removed the folder the hook runs in: pwd fails, the walk-up must end in a deny.
             gone = site / f"gone-{event}"
             gone.mkdir()
@@ -397,9 +461,122 @@ def test_command_finds_adapter():
     finally:
         cleanup(site)
 
+
+BROKEN_ADAPTERS = {  # name -> adapter text; none of them reaches a verdict
+    "пустой файл": "",
+    "обрезан до вызова main": "import sys\ndef main(argv):\n    pass\n",
+    "синтаксическая ошибка": "def main(:\n",
+    "падение с кодом 1": "import sys\nsys.exit(1)\n",
+    "убит сигналом": "import os, signal\nos.kill(os.getpid(), signal.SIGKILL)\n",
+    "посторонний вывод": "print('hello')\n",
+    "постоянная строка вместо отметки": "print('iwe-adapter-done-1')\n",
+    "отметка, но не JSON перед ней": "import os\nprint('allow please')\nprint(os.environ['IWE_ADAPTER_DONE'])\n",
+    "отметка, но выход с ошибкой": "import os, sys\nprint(os.environ['IWE_ADAPTER_DONE'])\nsys.exit(3)\n",
+}
+
+
+def test_command_needs_completion():
+    """Only an adapter that reached a verdict lets an action through (0.43 red team, finding 3).
+
+    Codex reads exit 0 with no output as an allow: an empty or truncated adapter used to open every
+    guard. The hook command now passes a per-call token and lets the action through only when the
+    adapter printed exactly that token after an empty answer.
+    """
+    site = Path(tempfile.mkdtemp()).resolve()
+    try:
+        stub = site / "ws" / ".codex" / "hooks" / "guard_adapter.py"
+        stub.parent.mkdir(parents=True)
+        for event, line in launch_lines().items():
+            command = line.replace("ARGS", "destructive-guard.sh")
+            for name, text in BROKEN_ADAPTERS.items():
+                stub.write_text(text)
+                check(f"{event}: {name} — запрет", is_deny(hook(command, site / "ws", site)), True)
+            stub.write_text("import os, sys\nsys.stdin.read()\nprint(os.environ['IWE_ADAPTER_DONE'])\n")
+            out = hook(command, site / "ws", site)
+            check(f"{event}: разрешение — только отметка завершения", (out.returncode, out.stdout), (0, ""))
+            stub.write_text(STUB_NAMING_ITSELF)
+            check(f"{event}: запрет переходника доходит до Codex без отметки", deny_reason(hook(command, site / "ws", site)), str(stub))
+        # The real adapter, delivered next to the template's guards: a deny and an allow end-to-end.
+        line = launch_lines()["PreToolUse"].replace("ARGS", "destructive-guard.sh")
+        ws = make_site(True)
+        # HOME is a separate folder: a workspace at ~ would share its .codex with Codex's own and is skipped.
+        env = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "HOME": str(site)}
+        try:
+            out = subprocess.run(["sh", "-c", line], cwd=ws, input=json.dumps(bash(ws, "rm -rf victim")),
+                                 capture_output=True, text=True, timeout=70, env=env)
+            check("настоящий переходник: rm -rf → запрет", is_deny(out), True)
+            out = subprocess.run(["sh", "-c", line], cwd=ws, input=json.dumps(bash(ws, "ls")),
+                                 capture_output=True, text=True, timeout=70, env=env)
+            check("настоящий переходник: ls → разрешение без вывода", (out.returncode, out.stdout), (0, ""))
+        finally:
+            cleanup(ws)
+    finally:
+        cleanup(site)
+
+
+def test_done_token():
+    """The adapter prints the token it was given last, after a deny or alone; without one, nothing."""
+    site = make_site(False)
+    try:
+        env = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "HOME": str(site), "IWE_ADAPTER_DONE": "tok-42"}
+        adapter = [sys.executable, str(site / ".codex" / "hooks" / "guard_adapter.py")]
+        ls = json.dumps(bash(site, "ls"))
+        out = subprocess.run(adapter + ["allow.sh"], input=ls, capture_output=True, text=True, env=env, timeout=30)
+        check("разрешение: только отметка", out.stdout, "tok-42\n")
+        out = subprocess.run(adapter + ["exit2.sh"], input=ls, capture_output=True, text=True, env=env, timeout=30)
+        check("запрет: JSON, затем отметка", (out.stdout.splitlines()[-1], json.loads(out.stdout.splitlines()[0])["hookSpecificOutput"]["permissionDecision"]),
+              ("tok-42", "deny"))
+        out = subprocess.run(adapter + ["allow.sh"], input="{oops", capture_output=True, text=True, env=env, timeout=30)
+        check("ошибка входа: запрет и отметка", out.stdout.splitlines()[-1], "tok-42")
+        (site / ".claude" / "hooks" / "token.sh").write_text('#!/usr/bin/env bash\ncat >/dev/null; printf "%s" "${IWE_ADAPTER_DONE:-}" >&2; exit 2\n')
+        out = subprocess.run(adapter + ["token.sh"], input=ls, capture_output=True, text=True, env=env, timeout=30)
+        check("проверка не видит отметку", json.loads(out.stdout.splitlines()[0])["hookSpecificOutput"]["permissionDecisionReason"],
+              "заблокировано проверкой token.sh")
+    finally:
+        cleanup(site)
+
+
+def test_own_files():
+    """A patch onto the files the workspace's guards run from is a deny; a nested clone's copy is not."""
+    site = make_site(True)
+    try:
+        (site / ".codex" / "hooks.json").write_text("{}\n")
+        (site / "FMT-exocortex-template" / ".codex" / "hooks").mkdir(parents=True)
+        (site / "FMT-exocortex-template" / ".codex" / "hooks.json").write_text("{}\n")
+        (site / "notes").mkdir()
+        (site / "notes" / "link.json").symlink_to(site / ".codex" / "hooks.json")
+        refused = {
+            "правка .codex/hooks.json": "*** Update File: .codex/hooks.json\n@@\n-{}\n+{\"hooks\": {}}",
+            "удаление .codex/hooks.json": f"*** Delete File: {site}/.codex/hooks.json",
+            "пустой переходник": "*** Delete File: .codex/hooks/guard_adapter.py\n*** Add File: .codex/hooks/guard_adapter.py\n+",
+            "новый файл в .codex/hooks": "*** Add File: .codex/hooks/x.py\n+x",
+            "другой регистр букв": "*** Add File: .Codex/Hooks/x.py\n+x",
+            "путь через ..": "*** Add File: notes/../.codex/hooks.json\n+{\"hooks\": {}}",
+            "перенос на место hooks.json": "*** Add File: notes/a.json\n+{}\n*** Update File: notes/a.json\n*** Move to: .codex/hooks.json\n@@\n-{}\n+{\"x\": 1}",
+            "по ссылке на hooks.json": "*** Update File: notes/link.json\n@@\n-{}\n+{\"hooks\": {}}",
+            "замена проверки в .claude/hooks": "*** Delete File: .claude/hooks/destructive-guard.sh",
+        }
+        for name, body in refused.items():
+            got = run(site, "extensions-gate.sh", patch(site, body))
+            check(f"свои файлы: {name} → запрет", (got[0], "защитные проверки" in got[1]), ("deny", True))
+        shell = bash(site, "apply_patch <<'EOF'\n*** Begin Patch\n*** Add File: .codex/hooks.json\n+{\"hooks\": {}}\n*** End Patch\nEOF")
+        got = run(site, "extensions-gate.sh", shell, args=("--matcher", "Edit|Write"))
+        check("свои файлы: заплатка через оболочку → запрет", (got[0], "защитные проверки" in got[1]), ("deny", True))
+        clone = patch(site, "*** Update File: FMT-exocortex-template/.codex/hooks.json\n@@\n-{}\n+{\"hooks\": {}}")
+        check("копия шаблона внутри рабочей папки остаётся правимой", run(site, "extensions-gate.sh", clone), ("allow", ""))
+        check("соседний файл .codex/config.toml не задет", run(site, "extensions-gate.sh", patch(site, "*** Add File: .codex/config.toml\n+x")), ("allow", ""))
+        post = patch(site, "*** Add File: .codex/hooks/x.py\n+x", event="PostToolUse")
+        check("после действия свои файлы не проверяются этим правилом", run(site, "record.sh", post), ("allow", ""))
+    finally:
+        cleanup(site)
+
 if __name__ == "__main__":
     test_config_parity()
+    test_config_parity_with_user_entries()
     test_command_finds_adapter()
+    test_command_needs_completion()
+    test_done_token()
+    test_own_files()
     test_answer_forms()
     test_patch_split()
     test_review_findings()

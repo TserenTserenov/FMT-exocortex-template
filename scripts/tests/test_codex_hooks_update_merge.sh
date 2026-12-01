@@ -229,7 +229,7 @@ report_lines() {
 
 echo "--- U: the merge script alone ---"
 MERGER="$TEMPLATE_DIR/.claude/scripts/codex-hooks-merge.py"
-for rev in 0a74508a e5594b69 e08d29c6 740a8376 a098b823; do
+for rev in 0a74508a e5594b69 e08d29c6 740a8376 a098b823 280802c7; do  # 280802c7: nearest-adapter walk, before the 0.43 red-team fix
     git -C "$TEMPLATE_DIR" show "$rev:$HOOKS" > "$TEST_ROOT/unit-$rev.json" 2>/dev/null \
         || rm -f "$TEST_ROOT/unit-$rev.json"
 done
@@ -264,6 +264,23 @@ for path in olds:
           rc == 0 and body == template_bytes and not lines)
 if not olds:
     print("ok U: (no git history here: old layouts skipped)")
+
+# 0.43 red team, findings 2-3: the user's entries next to the nearest-adapter launch line of 280802c7
+# survive the move to the topmost-adapter line with the completion token.
+nearest = os.path.join(root, "unit-280802c7.json")
+if os.path.exists(nearest):
+    data = json.load(open(nearest, encoding="utf-8"))
+    data["hooks"]["PreToolUse"][0]["hooks"].append({"type": "command", "command": "my-lint.sh"})
+    data["hooks"]["Stop"] = [{"hooks": [{"type": "command", "command": "notify.sh"}]}]
+    rc, body, lines = run(data, "nearest-own")
+    merged = json.loads(body) if body else {}
+    platform = [h for g in merged.get("hooks", {}).get("PreToolUse", []) for h in g["hooks"] if "guard_adapter.py" in h.get("command", "")]
+    check("nearest-walk layout with own entries: every platform line becomes the template's",
+          rc == 0 and platform == [h for g in template["hooks"]["PreToolUse"] for h in g["hooks"]])
+    check("nearest-walk layout with own entries: both own entries kept",
+          merged["hooks"]["PreToolUse"][0]["hooks"][-1] == {"type": "command", "command": "my-lint.sh"}
+          and merged["hooks"].get("Stop") == data["hooks"]["Stop"]
+          and sorted(e for k, e in lines if k == "kept") == ["PreToolUse [Bash]: my-lint.sh", "Stop [*]: notify.sh"])
 
 bash = template["hooks"]["PreToolUse"][0]
 destructive = next(h for h in bash["hooks"] if "destructive-guard.sh" in h["command"])

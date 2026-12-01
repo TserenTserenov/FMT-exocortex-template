@@ -1,10 +1,24 @@
 #!/usr/bin/env python3
 """Codex adapter for the template's Claude Code guards (WP-592 F6).
 
-Usage, from .codex/hooks.json (the folder is the nearest one at or above the hook's working
-directory that holds this adapter; a workspace is not a git repository and may sit inside an
-unrelated one; with no adapter above, the hook command answers a deny itself):
-    python3 "<folder>/.codex/hooks/guard_adapter.py" <guard> [--agent codex] [--matcher REGEX]
+Usage, from .codex/hooks.json:
+    IWE_ADAPTER_DONE=<token> python3 "<folder>/.codex/hooks/guard_adapter.py" <guard> [--agent codex] [--matcher REGEX]
+
+Which adapter runs (0.43 red team, finding 2). The hook command walks up from the hook's working
+directory and takes the TOPMOST folder that holds .codex/hooks/guard_adapter.py, skipping the Codex
+home folder (~/.codex, $CODEX_HOME). A workspace is not a git repository, may sit inside an
+unrelated one, and holds repositories of its own: a subscribed pack or any clone under the workspace
+can ship its own .codex/hooks/guard_adapter.py, and the nearest match ran that file instead of the
+workspace's. Nothing above the workspace is written by a clone, so the topmost match is the
+workspace. With no adapter found, the hook command answers a deny itself.
+
+Completion signal (0.43 red team, finding 3). Codex reads exit 0 with no output as an allow, so an
+empty, truncated or broken adapter opened every guard. The hook command passes a per-call token in
+IWE_ADAPTER_DONE; the adapter prints it as its last stdout line once it has reached a verdict, after
+the deny JSON or alone for an allow. The hook command strips the token and passes the rest to Codex
+only when the token is there, the adapter exited 0 and the rest is empty or starts with "{"; anything
+else (no token, a crash, a kill, a syntax error, other text) is the hook command's own deny. Run by
+hand without IWE_ADAPTER_DONE, the adapter prints no token.
 
 <guard> is a file name in .claude/hooks (for example extensions-gate.sh); REGEX is the guard's matcher
 in .claude/settings.json, so the guard sees exactly the Claude tools it sees under Claude Code.
@@ -31,6 +45,12 @@ answer is a deny: an error never becomes an allow (Codex itself treats a failed 
 
 The guards find the workspace through CLAUDE_PROJECT_DIR and IWE_ROOT; both are set to the folder
 that holds this .codex/, so a guard never reads another workspace's state.
+
+Own files (0.43 red team, finding 3). A patch that writes, moves or deletes the files that make the
+guards run in this workspace - .codex/hooks.json, .codex/hooks/**, .claude/hooks/** of the folder
+that holds this .codex/ - is a deny whatever the guard, before any guard runs. The same paths in a
+nested clone (the template clone's .codex/, a pack) are not this workspace's and stay editable.
+Shell writes to them are destructive-guard.sh's job; an arbitrary program can still write them.
 """
 import json
 import os
@@ -48,8 +68,25 @@ LENIENT = re.compile(r"(?s)\A\s*<<\s*(['\"]?)(\w+)\1[ \t]*\n(.*)\n\2\s*\Z")
 PATCH_WORD = re.compile(r"\bapply_?patch\b")
 
 
+# The paths, relative to ROOT, whose change switches the guards of this workspace off or replaces them.
+OWN_FILES = (".codex/hooks.json",)
+OWN_FOLDERS = (".codex/hooks", ".claude/hooks")
+DONE_TOKEN = "IWE_ADAPTER_DONE"
+
+
 class AdapterError(Exception):
     """The adapter cannot evaluate the call: the answer is a deny."""
+
+
+def finish(text=None):
+    """Print the answer (none for an allow), then the completion token the hook command asked for."""
+    if text is not None:
+        print(text)
+    token = os.environ.get(DONE_TOKEN)
+    if token:
+        print(token)
+    sys.stdout.flush()
+    sys.exit(0)
 
 
 def answer(event, reason):
@@ -60,8 +97,7 @@ def answer(event, reason):
         out = {"hookSpecificOutput": {"hookEventName": "PreToolUse",
                                       "permissionDecision": "deny",
                                       "permissionDecisionReason": reason}}
-    print(json.dumps(out, ensure_ascii=False))
-    sys.exit(0)
+    finish(json.dumps(out, ensure_ascii=False))
 
 
 # --- the patch, read the way Codex 0.169 reads it (codex-rs/apply-patch) --------------------------
@@ -329,6 +365,28 @@ def claude_calls(envelope, event, deadline):
                   for patch in patches for name, ti in patch_calls(patch, cwd, event, deadline)]
 
 
+def own_file_reason(calls):
+    """The reason to refuse a patch that writes one of this workspace's guard files, else None.
+
+    The path is compared as written (normalised) and as it resolves on disk, so a link that points
+    at a guard file is caught too; case is ignored, as on the default macOS file system.
+    """
+    root = str(ROOT).casefold()
+    files = {f"{root}/{name}" for name in OWN_FILES}
+    folders = [f"{root}/{name}" for name in OWN_FOLDERS]
+    for call in calls:
+        path = call["tool_input"].get("file_path") if call["tool_name"] in ("Write", "Edit") else None
+        if not isinstance(path, str):
+            continue
+        for spelling in {os.path.normpath(path), os.path.realpath(path)}:
+            key = spelling.casefold()
+            if key in files or any(key == f or key.startswith(f + "/") for f in folders):
+                return (f"правка {spelling} запрещена: это файл, через который работают защитные проверки "
+                        "рабочей папки (.codex/hooks.json, .codex/hooks/, .claude/hooks/). Его меняет обновление "
+                        "платформы или человек сам, не агент.")
+    return None
+
+
 # --- the guard and its answer ---------------------------------------------------------------------
 
 def guard_verdict(guard, call, agent, deadline):
@@ -336,7 +394,7 @@ def guard_verdict(guard, call, agent, deadline):
     left = deadline - time.monotonic()
     if left <= 1:
         raise AdapterError(f"проверки не уложились в {DEADLINE} с на всё действие")
-    env = dict(os.environ)
+    env = {k: v for k, v in os.environ.items() if k != DONE_TOKEN}
     # Always this workspace, even when the caller's shell exports another IWE_ROOT: a guard reading
     # another workspace's open sessions let a commit through in the live probe of 27.11.
     env["CLAUDE_PROJECT_DIR"] = str(ROOT)
@@ -417,15 +475,19 @@ def main(argv):
         guard, agent, matcher = parse_args(argv)
         if shutil.which("jq") is None:
             raise AdapterError("jq не установлен, проверки не могут разобрать вход")
+        every_call = claude_calls(envelope, event, deadline)
+        own = own_file_reason(every_call) if event == "PreToolUse" else None
+        if own:
+            answer(event, own)
         # Like Claude Code, the guard sees only the tools its matcher names; the rest is not its job.
-        calls = [c for c in claude_calls(envelope, event, deadline) if matcher is None or matcher.fullmatch(c["tool_name"])]
+        calls = [c for c in every_call if matcher is None or matcher.fullmatch(c["tool_name"])]
         for call in calls:
             reason = guard_verdict(guard, call, agent, deadline)
             if reason:
                 answer(event, reason)
     except Exception as exc:  # any failure is a deny; Codex would read a traceback as an allow
         answer(event, f"проверка не может оценить действие ({type(exc).__name__}: {exc}) — действие не пропущено")
-    sys.exit(0)
+    finish()
 
 
 if __name__ == "__main__":

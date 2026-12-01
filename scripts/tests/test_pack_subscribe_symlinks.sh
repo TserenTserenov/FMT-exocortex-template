@@ -2,7 +2,7 @@
 # Regression for the red team of 0.43, finding 1 (WP-529 F1): a subscribed pack could ship a
 # symbolic link with an innocent name (notes/tips.md -> ../../.env) that git keeps on clone.
 # .claude/skills/pack-subscribe/check-pack-symlinks.sh refuses links that lead outside the pack;
-# the connect block of SKILL.md and the update loop of templates/subscriptions-extension.md call
+# the connect block of SKILL.md and (through update-pack.sh) the update loop of templates/subscriptions-extension.md call
 # it. The two blocks are taken from the markdown files themselves (the text the agent follows)
 # and run against disposable repositories; no network, the real workspace is not touched.
 set -uo pipefail
@@ -175,7 +175,7 @@ LOOP=$(awk '/^\*\*Автообновление\.\*\*/ {f=1; next} f && /^```bash
 if [ -n "$LOOP" ]; then ok "update loop found in the template"; else bad "update loop not found"; fi
 UW="$TMP/uw"
 mkdir -p "$UW/extensions" "$UW/.claude/skills/pack-subscribe"
-cp "$CHECK" "$UW/.claude/skills/pack-subscribe/"
+cp "$CHECK" "$SKILL_DIR/update-pack.sh" "$UW/.claude/skills/pack-subscribe/"
 # shellcheck disable=SC2016 # backquotes are the markdown of the subscription line
 { cat "$SKILL_DIR/templates/subscriptions-extension.md"; echo '- `PACK-up` — автор tester, подключён 2026-11-30'; } \
   > "$UW/extensions/protocol-open.after.pack-subscriptions.md"
@@ -183,19 +183,28 @@ make_origin "$TMP/origin-up"
 git clone -q -- "$TMP/origin-up" "$UW/PACK-up"
 OUT=$(IWE_WORKSPACE="$UW" bash -c "$LOOP" 2>&1)
 expect_lacks "clean pack: no warning" "НЕ ИСПОЛЬЗОВАТЬ" "$OUT"
+printf 'more\n' >> "$TMP/origin-up/notes/guide.md"
+git -C "$TMP/origin-up" commit -qam "plain change"
+OUT=$(IWE_WORKSPACE="$UW" bash -c "$LOOP" 2>&1)
+expect_has "a clean commit is applied and reported" "PACK-up: обновлён, новых коммитов: 1" "$OUT"
+HEAD_BEFORE=$(git -C "$UW/PACK-up" rev-parse HEAD)
 ln -s "../../$E" "$TMP/origin-up/notes/tips.md"
 git -C "$TMP/origin-up" add -A
 git -C "$TMP/origin-up" commit -q -m "add link"
 OUT=$(IWE_WORKSPACE="$UW" bash -c "$LOOP" 2>&1)
-expect_has "pull still reports the update" "PACK-up: обновлён, новых коммитов: 1" "$OUT"
+expect_lacks "a commit with an outside link is not applied (0.43: judged before the working tree)" "PACK-up: обновлён" "$OUT"
 expect_has "warning names the pack" "PACK-up: НЕ ИСПОЛЬЗОВАТЬ" "$OUT"
 expect_has "warning names the link" "notes/tips.md -> ../../$E" "$OUT"
-if [ -L "$UW/PACK-up/notes/tips.md" ]; then ok "nothing is deleted after the warning"; else bad "the link was removed"; fi
-# Offline (pull fails): the existing copy is still checked.
+if [ ! -e "$UW/PACK-up/notes/tips.md" ] && [ ! -L "$UW/PACK-up/notes/tips.md" ]; then ok "the link never reaches the pack folder"; else bad "the link is in the pack folder"; fi
+expect_has "the copy stays on its commit" "$HEAD_BEFORE" "$(git -C "$UW/PACK-up" rev-parse HEAD)"
+# A link already on disk (from an earlier manual pull) is reported even when the update fails offline.
+ln -s "../../$E" "$UW/PACK-up/notes/old-link.md"
 git -C "$UW/PACK-up" remote set-url origin "$TMP/no-such-origin"
 OUT=$(IWE_WORKSPACE="$UW" bash -c "$LOOP" 2>&1)
-expect_has "failed pull is reported" "PACK-up: не обновился" "$OUT"
-expect_has "failed pull still checks the copy" "PACK-up: НЕ ИСПОЛЬЗОВАТЬ" "$OUT"
+expect_has "failed update is reported" "PACK-up: не обновился" "$OUT"
+expect_has "failed update still checks the copy" "PACK-up: НЕ ИСПОЛЬЗОВАТЬ" "$OUT"
+expect_has "the link on disk is named" "notes/old-link.md -> ../../$E" "$OUT"
+if [ -L "$UW/PACK-up/notes/old-link.md" ]; then ok "nothing is deleted after the warning"; else bad "the link was removed"; fi
 
 echo "pack-subscribe symlinks: $PASSES passed, $FAILS failed"
 [ "$FAILS" -eq 0 ]

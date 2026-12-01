@@ -2177,7 +2177,8 @@ WRITE_TARGETS_PL='
 '
 WRITE_TARGETS=$(printf '%s' "$CMD_EXEC" | HEREDOC_EMPTY="$HEREDOC_EMPTY" perl -e "$WRITE_TARGETS_PL") || fail_check "perl, разбор целей записи"
 
-# Protective files (.claude/hooks, .claude/bin, settings*.json) by any spelling of their path
+# Protective files (.claude/hooks, .claude/bin, settings*.json; since 0.43 also .codex/hooks.json and
+# .codex/hooks/, the Codex wiring of the same guards) by any spelling of their path
 # (issue #1567, F1 of the v0.42.0 red team): `.claude//hooks/x`, `./.claude/./hooks/x`,
 # `.claude/x/../hooks/x`, `.claude/hook?/x`, `.claude/{hooks,x}/x` named the same file and passed a
 # literal match. The target is normalised before the comparison: braces expanded, empty and `.`
@@ -2223,10 +2224,15 @@ PROTECTED_TARGET_PL='
       push @parts, $p;
     }
     for my $k (0 .. $#parts - 1) {
-      next unless names($parts[$k], ".claude");
       my $next = $parts[$k + 1];
-      return 1 if ($k + 1 < $#parts && (names($next, "hooks") || names($next, "bin")))
-               || ($k + 1 == $#parts && (names($next, "settings.json") || names($next, "settings.local.json")));
+      if (names($parts[$k], ".claude")) {
+        return 1 if ($k + 1 < $#parts && (names($next, "hooks") || names($next, "bin")))
+                 || ($k + 1 == $#parts && (names($next, "settings.json") || names($next, "settings.local.json")));
+      }
+      # The Codex wiring of the same guards (0.43 red team, finding 3): .codex/hooks.json, .codex/hooks/.
+      if (names($parts[$k], ".codex")) {
+        return 1 if ($k + 1 < $#parts && names($next, "hooks")) || ($k + 1 == $#parts && names($next, "hooks.json"));
+      }
     }
     return 0;
   }
@@ -2269,7 +2275,7 @@ PROTECTED_TARGET_PL='
   else { print "MISS"; }
 '
 # The literal spelling is checked first, before the perl pass expands anything.
-if matches "$CMD_EXEC" -iE '(>|>>|>\||(^|[[:space:];|&])tee([[:space:]]+-[a-z]+)*)[[:space:]]*["'"'"']?[^[:space:];|&]*\.claude/(hooks/|bin/|settings(\.local)?\.json)'; then
+if matches "$CMD_EXEC" -iE '(>|>>|>\||(^|[[:space:];|&])tee([[:space:]]+-[a-z]+)*)[[:space:]]*["'"'"']?[^[:space:];|&]*\.(claude/(hooks/|bin/|settings(\.local)?\.json)|codex/hooks(/|\.json))'; then
   PROTECTED_TARGET=HIT
 else
   PROTECTED_TARGET=$(printf '%s' "$WRITE_TARGETS" | perl -e "$PROTECTED_TARGET_PL") || fail_check "perl, сравнение целей записи"
@@ -2279,7 +2285,7 @@ case "$PROTECTED_TARGET" in
   ASK*) UNRESOLVED_ASK="цель записи не удалось разобрать ($(printf '%s' "${PROTECTED_TARGET#ASK?}" | head -c 200)): слишком много вариантов в фигурных скобках, неверный шаблон или превышено время — подтверди запись вручную." ;;
 esac
 if [ "$PROTECTED_TARGET" = "HIT" ]; then
-  block "запись перенаправлением или tee в .claude/hooks, .claude/bin или settings.json запрещена — так затирают защитные проверки (в любом написании пути: .claude//hooks, ./.claude/./hooks, шаблоны и фигурные скобки). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота."
+  block "запись перенаправлением или tee в .claude/hooks, .claude/bin, settings.json или .codex/hooks запрещена — так затирают защитные проверки (в любом написании пути: .claude//hooks, ./.claude/./hooks, шаблоны и фигурные скобки). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота."
 fi
 
 # Write targets read from the text alone, fail-closed (rc.2 red team, finding B). The scanner above
@@ -2323,7 +2329,7 @@ TEXT_TARGETS_SUB='
     $w =~ s{^\./}{};
     return $w;
   }
-  sub protected_text { return $_[0] =~ m{(?:^|/)\.claude/+(?:hooks|bin)(?:/|$)|(?:^|/)\.claude/+settings(?:\.local)?\.json$}i; }
+  sub protected_text { return $_[0] =~ m{(?:^|/)\.claude/+(?:hooks|bin)(?:/|$)|(?:^|/)\.claude/+settings(?:\.local)?\.json$|(?:^|/)\.codex/+hooks(?:/|\.json$|$)}i; }
   sub text_targets {
     my $s = shift;
     my @t;
@@ -2380,7 +2386,7 @@ case "$TEXT_TARGETS" in
   *) TEXT_PROTECTED=$(printf '%s\n' "$TEXT_TARGETS" | perl -e "$PROTECTED_TARGET_PL") || fail_check "perl, сравнение целей по тексту" ;;
 esac
 case "$TEXT_PROTECTED" in
-  HIT|BLOCK) block "запись в .claude/hooks, .claude/bin или settings.json запрещена в любом написании пути — и через подстановку перед ним (\$(pwd)/.claude//hooks, \`pwd\`/…, \$HOME/…), \$'…', tee после <(…). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
+  HIT|BLOCK) block "запись в .claude/hooks, .claude/bin, settings.json или .codex/hooks запрещена в любом написании пути — и через подстановку перед ним (\$(pwd)/.claude//hooks, \`pwd\`/…, \$HOME/…), \$'…', tee после <(…). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
 esac
 
 # Temporary-file variables (WP-7 F316, 22.11; hardened after the red-team review 25.11):
@@ -2590,7 +2596,7 @@ COMMENT_TAIL_PL="$TEXT_TARGETS_SUB""$TEMP_TARGET_SUB"'
     my $w = index($l, ">");
     my $t = index($l, "tee");
     $w = $t if $w < 0 || ($t >= 0 && $t < $w);
-    $block = 1 if $w >= 0 && substr($l, $w) =~ /\.claude.*(?:hooks|bin|settings)/;
+    $block = 1 if $w >= 0 && substr($l, $w) =~ /\.claude.*(?:hooks|bin|settings)|\.codex.*hooks/;
     for my $t (@found) {
       push @targets, $t;
       next if $t =~ m{^/dev/(null|stdout|stderr|tty|fd/\d+)$};
@@ -2616,7 +2622,7 @@ if [ -n "$COMMENT_TAIL" ] && [ "$COMMENT_TAIL" != "BLOCK" ]; then
   esac
 fi
 case "$COMMENT_TAIL" in
-  BLOCK) block "после комментария с кавычкой, обратной кавычкой или << (или подстановки \$(…) с кавычкой внутри) идёт запись в .claude/hooks, .claude/bin или settings.json — такой текст сбивает разбор команды, поэтому защитные файлы проверяются по тексту. Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
+  BLOCK) block "после комментария с кавычкой, обратной кавычкой или << (или подстановки \$(…) с кавычкой внутри) идёт запись в .claude/hooks, .claude/bin, settings.json или .codex/hooks — такой текст сбивает разбор команды, поэтому защитные файлы проверяются по тексту. Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
   *ASK*) COMMENT_ASK="перенаправление «>» или tee после комментария с кавычкой или << (или подстановки \$(…) с кавычкой внутри) ($(printf '%s\n' "$COMMENT_TAIL" | awk -F'\t' '$1 == "ASK" { print $2; exit }')): такой текст сбивает разбор команды, поэтому запись в рабочий файл подтверждается вручную." ;;
 esac
 
