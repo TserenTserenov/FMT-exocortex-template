@@ -37,7 +37,7 @@ IWE разделён на три слоя. Слой определяет, нас
 
 1. Открой рабочую папку IWE в Codex (приложение ChatGPT с Codex или расширение VS Code) — Codex читает `AGENTS.md`.
 2. Разреши проверки: доверие проекту и доверие проверкам (`/hooks`), затем проверка готовности — `docs/CHATGPT-CODEX-SETUP.md`, «Защитные проверки». Без этих разрешений Codex работает без проверок и не предупреждает об этом.
-3. Скиллы, отмеченные для Codex, установка кладёт в `.agents/skills` (`docs/AGENT-VENDOR-SETUP.md`, Шаг 5), в том числе открытие и закрытие дня.
+3. Скиллы, отмеченные для Codex, установка и обновление кладут в `.agents/skills` (`docs/AGENT-VENDOR-SETUP.md`, Шаг 5), в том числе открытие и закрытие дня.
 
 Что работает у Codex, Kimi и Claude Code — таблица в `docs/AGENT-VENDOR-SETUP.md`, «Первый день с новым агентом».
 
@@ -68,7 +68,7 @@ hermes mcp login aisystant
 Если ты используешь Cursor, Copilot, Gemini или другой ассистент (не Codex, не Kimi и не Hermes) — следующие компоненты L1 требуют замены или адаптации:
 
 - **Формат CLAUDE.md** — читается Claude Code при старте. Codex и Kimi читают `AGENTS.md` (уже в шаблоне). Другие ассистенты используют иные форматы (`.cursorrules`, системный промпт и т.д.)
-- **`.claude/hooks/`** — события (pre-commit, post-tool) — механизм Claude Code CLI; для Codex те же проверки подключает `.codex/hooks.json`
+- **`.claude/hooks/`** — события (pre-commit, post-tool) — механизм Claude Code CLI; для Codex десять защитных проверок из них подключает `.codex/hooks.json`
 - **Скиллы и слэш-команды** (`/day-open`, `/ke`, `/archgate`) — внутри Claude Code; Codex и Kimi подключают скиллы своим способом (см. выше)
 - **MCP-серверы** — Hermes поддерживает. Другие ассистенты — зависит от реализации.
 - **Выбор модели** (Opus / Sonnet / Haiku) — специфика Anthropic API

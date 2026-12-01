@@ -232,7 +232,7 @@ A: Да, четыре агента поддерживаются из короб�
 - **Kimi Code** (VS Code) — читает `AGENTS.md` автоматически при открытии репо. Кастомизация: `extensions/` или `AGENTS-agent-blocks.md`. Скиллы подключаются через `extra_skill_dirs` ([KIMI-SETUP.md](docs/KIMI-SETUP.md)); защитных проверок шаблон к Kimi не подключает.
 - **Hermes Agent** — подключи Aisystant MCP через настройки Hermes, и он получит инструкции автоматически.
 
-Что из IWE работает у каждого агента — таблица в [AGENT-VENDOR-SETUP.md](docs/AGENT-VENDOR-SETUP.md), «Первый день с новым агентом». Для других агентов (Cursor, Copilot, Gemini) потребуется адаптация. Подробнее: [PORTABILITY.md](docs/PORTABILITY.md).
+Что из IWE работает в Claude Code, Codex и Kimi Code — таблица в [AGENT-VENDOR-SETUP.md](docs/AGENT-VENDOR-SETUP.md), «Первый день с новым агентом». Для других агентов (Cursor, Copilot, Gemini) потребуется адаптация. Подробнее: [PORTABILITY.md](docs/PORTABILITY.md).
 Минимальная установка (`setup.sh --core`) работает без привязки к конкретному агенту.
 
 **Q: Работает ли на Linux/Windows?**
