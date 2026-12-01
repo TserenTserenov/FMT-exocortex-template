@@ -60,13 +60,15 @@ fi
 { [ -r "$DRY_RUN_LIB" ] && . "$DRY_RUN_LIB"; } || fail "$DRY_RUN_LIB missing — cannot locate dry-run state (run update.sh)"
 dry_run_resolve_paths || fail "$DRY_RUN_ERR"
 # issue #1124: only the PreToolUse hook dry-run-gate.sh blocks writes during a
-# rehearsal, and only Claude Code runs it (from .claude/settings.json). Kimi
-# Code CLI, Codex and other runtimes do not, so a rehearsal there writes for
-# real while looking protected. Refuse instead of failing open. A runtime that
-# does run the hook says so with IWE_DRY_RUN_HOOKED_RUNTIME=1; the test-mode
+# rehearsal. Claude Code runs it from .claude/settings.json; Codex runs it from
+# .codex/hooks.json only after the user's two trusts, which this script cannot
+# see; Kimi Code CLI and other runtimes do not run it. A rehearsal outside
+# Claude Code could write for real while looking protected. Refuse instead of
+# failing open. A runtime that does run the hook says so with
+# IWE_DRY_RUN_HOOKED_RUNTIME=1; the test-mode
 # override (private dir + marker) is not a rehearsal of the real host.
 if [ "$DRY_RUN_TEST_MODE" != 1 ] && [ "${CLAUDECODE:-}" != 1 ] && [ "${IWE_DRY_RUN_HOOKED_RUNTIME:-}" != 1 ]; then
-    fail "репетиция защищена только в Claude Code: запись блокирует хук dry-run-gate.sh, а другие агенты (Kimi Code CLI, Codex и т.п.) хуки из .claude/settings.json не запускают — репетиция у них писала бы по-настоящему (issue #1124). Запустите /audit-installation из Claude Code. Если ваша среда сама вызывает .claude/hooks/dry-run-gate.sh перед каждым инструментом, подтвердите это: IWE_DRY_RUN_HOOKED_RUNTIME=1"
+    fail "репетиция подтверждённо защищена только в Claude Code: запись блокирует хук dry-run-gate.sh, Codex вызывает его только после двух ваших разрешений (доверие проекту и /hooks), которых этот скрипт не видит, а Kimi Code CLI и другие агенты не вызывают совсем — репетиция у них могла бы писать по-настоящему (issue #1124). Запустите /audit-installation из Claude Code. Если ваша среда сама вызывает .claude/hooks/dry-run-gate.sh перед каждым инструментом, подтвердите это: IWE_DRY_RUN_HOOKED_RUNTIME=1"
 fi
 DRY_DIR="$DRY_RUN_DIR"
 SENTINEL="$DRY_RUN_SENTINEL"
