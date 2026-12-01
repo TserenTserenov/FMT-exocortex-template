@@ -2,7 +2,7 @@
 name: pack-subscribe
 description: "Подключение базы знаний другого автора (пака) только для чтения: витрина из каталога → проверка доступа → копия только для чтения → запись в ваш файл расширения → область поиска → реестр. Используй когда пользователь говорит «подключи пак», «какие паки есть», «подпиши меня на пак X», «отключи пак X», «/pack-subscribe»."
 argument-hint: "[имя пака или пусто для витрины]"
-version: 0.3.0
+version: 0.3.1
 layer: L1
 status: experimental
 browser_safe: false
@@ -112,7 +112,8 @@ PY3="$(bash "$W/.claude/lib/find-python3.sh")" || { echo "нет python3 с PyYA
 
 - Папка `"$W/<имя>"` уже есть:
   - это подписка (`git -C "$W/<имя>" config --get iwe.subscription.owner` не пусто) → «Уже
-    подключён», предложить обновить (`git -C "$W/<имя>" pull --ff-only`). СТОП.
+    подключён», предложить обновить (`git -C "$W/<имя>" pull --ff-only`, затем
+    `bash "$SKILL/check-pack-symlinks.sh" "$W/<имя>"` — при отказе действовать, как в автообновлении). СТОП.
   - это НЕ подписка (свой репозиторий или посторонняя папка с тем же именем) → «В рабочей папке
     уже есть <имя>, подписка не выполнена — переименуйте свою папку или выберите другой пак». СТОП.
 - Проверить доступ: `GIT_TERMINAL_PROMPT=0 git ls-remote -- "<url>" HEAD >/dev/null 2>&1`.
@@ -126,7 +127,22 @@ PY3="$(bash "$W/.claude/lib/find-python3.sh")" || { echo "нет python3 с PyYA
 ```bash
 START=$(date +%s)
 NAME="<имя>"; URL="<url>"; OWNER="<owner>"
-git clone --quiet -- "$URL" "$W/${NAME}"
+# A folder of that name in the workspace stops the connect: mv would put the pack inside it.
+taken() { [ -e "$W/${NAME}" ] || [ -L "$W/${NAME}" ]; }
+! taken || { echo "${NAME} не подключён: в рабочей папке уже есть ${NAME}"; exit 1; }
+# Clone outside the workspace first: a pack whose symbolic links lead outside it never lands there.
+STAGE=$(mktemp -d "${TMPDIR:-/tmp}/pack-subscribe.XXXXXX")
+git clone --quiet -- "$URL" "$STAGE/${NAME}"
+BAD=$(bash "$SKILL/check-pack-symlinks.sh" "$STAGE/${NAME}") || { echo "${NAME} не подключён, ссылки за пределы пака:"; echo "${BAD}"; exit 1; }
+! taken || { echo "${NAME} не подключён: в рабочей папке уже есть ${NAME}"; exit 1; }
+mv "$STAGE/${NAME}" "$W/${NAME}" || exit 1
+# Check again in the final place: a link can mean something else once the folder has moved.
+if ! BAD=$(bash "$SKILL/check-pack-symlinks.sh" "$W/${NAME}"); then
+  echo "${NAME} не подключён, ссылки за пределы пака:"; echo "${BAD}"
+  mv "$W/${NAME}" "$STAGE/${NAME}" || echo "ВНИМАНИЕ: убрать копию из рабочей папки не удалось, пак остался в $W/${NAME} — не пользоваться им, проверить и удалить вручную"
+  exit 1
+fi
+rmdir "$STAGE"
 git -C "$W/${NAME}" config --local iwe.subscription.owner "${OWNER}"
 git -C "$W/${NAME}" config --local iwe.subscription.since "$(date +%F)"
 # Local read-only guard: refuse commits and pushes in the subscribed copy.
@@ -138,6 +154,14 @@ for h in pre-commit pre-merge-commit pre-push; do
 done
 git -C "$W/${NAME}" config --local core.hooksPath .git/iwe-readonly-hooks
 ```
+
+Проверка ссылок отказала (код 1) → **«<имя> не подключён: в паке есть ссылка, ведущая за его пределы
+(<файл> -> <цель>); такая ссылка может открыть ваши секретные файлы под безобидным именем»**,
+предложить сообщить автору пака. СТОП: в рабочей папке пака нет (при отказе второй проверки,
+уже на месте, копия возвращается обратно), временная копия осталась вне её (`$STAGE`), удалять
+ничего не нужно. Исключение — строка «ВНИМАНИЕ: убрать копию … не удалось»: пак остался в рабочей
+папке, передать пользователю дословно, папкой не пользоваться. Отказ «уже есть <имя>» — как в шаге 2
+(своя папка с тем же именем).
 
 Затем две пометки:
 
