@@ -480,6 +480,10 @@
       "sha256": "39e14176892023597366818e5d8afeba763a72403999da362c385e0235245cd5"
     },
     {
+      "path": ".claude/scripts/codex-hooks-merge.py",
+      "sha256": "104a77e9c259cf5b81c7e4c3f5bce71de22e51a65b5aef631b8239f21fb0f52d"
+    },
+    {
       "path": ".claude/scripts/generate-rules-registry.py",
       "sha256": "f9784c2ac2aa91f566ef3fc8abcbadddc889917d72b5f205c3d000fabd729e60"
     },
@@ -1061,7 +1065,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7e67a6ca23c3dfa2eafa00e918866bcecb3b600fa69b0362fadce23e7217b4f4"
+      "sha256": "1b011d9dbeec87322fe41b16771510fab62a38719409dd226e1fd7ea39f654e6"
     },
     {
       "path": "CLAUDE.md",
@@ -1097,7 +1101,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "4d3f79be7b90c033e860945f5cb4e541dada6b12654bbb67841917bdb3025fb8"
+      "sha256": "d25d8441499f98a59d1eb765f107d8fcbb88db287e5271a6fe2cefdc92f1b465"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -3729,7 +3733,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "a814e167d9cd3b52dd1e117af59b0528194d3ff5a68c4e928d0eee24dd505b08"
+      "sha256": "215a44506b61bbfd98e47cf7d20c2c63707cb532eca0e148331280348ade9894"
     }
   ],
   "excluded_paths": [
@@ -3831,6 +3835,7 @@
     "scripts/tests/test_check_changelog_fields.py",
     "scripts/tests/test_close_verify_fallback.py",
     "scripts/tests/test_codex_hooks_delivered.sh",
+    "scripts/tests/test_codex_hooks_update_merge.sh",
     "scripts/tests/test_copy_to_aisystant.py",
     "scripts/tests/test_critical_alert_notify_outcome.sh",
     "scripts/tests/test_day_close_prepare.py",

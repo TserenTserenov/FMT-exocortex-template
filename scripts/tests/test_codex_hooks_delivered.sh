@@ -73,6 +73,8 @@ expect_count ".codex/* is copied with the guards in Step 6 and repair_pass" '^ *
 expect_count "an edited .codex/ copy is kept aside like a hook" '^ *\.claude/hooks/\*\|\.codex/\*\)$' 1
 expect_count "the previous .codex/ copy is recorded before the template moves" 'case "\$fpath" in .*\.claude/hooks/\*\|\.codex/\*\|' 1
 expect_count "the user's own .codex/config.toml is kept, not replaced" '^ *\.codex/config\.toml\)$' 1
+# WP-529, 0.43 early checks finding A: the workspace .codex/hooks.json is merged; the run itself is in test_codex_hooks_update_merge.sh.
+expect_count "the user's own entries in .codex/hooks.json are merged, not replaced" 'if merge_codex_hooks "\$src" "\$dst"; then' 1
 expect_count "a deprecated .codex/ file is moved out of the workspace" 'case "\$f" in \.claude/\*\|\.codex/\*\)$' 1
 
 # The .codex/config.toml arm, run as update.sh defines it: the copy function is extracted and
