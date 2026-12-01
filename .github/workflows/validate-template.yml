@@ -860,6 +860,13 @@ jobs:
           bash scripts/tests/pull-on-touch-ff-only-smoke.sh
           python3 scripts/tests/day-open-no-autostash-smoke.py
 
+      # WP-529 F1/F3: a subscribed pack never gets a link out of the pack, neither
+      # on connect nor through the pull-on-touch fast-forward (judged before merge).
+      - name: Subscribed packs refuse links that lead outside the pack
+        run: |
+          bash scripts/tests/test_pack_subscribe_symlinks.sh
+          bash scripts/tests/test_pull_on_touch_pack_symlinks.sh
+
       # Issues #942/#944: calendar_source switch and stale priorities.yaml.
       - name: Run Day Open calendar switch and stale priorities test
         run: bash scripts/tests/test_issues_942_944_day_open.sh
