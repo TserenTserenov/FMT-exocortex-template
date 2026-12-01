@@ -11,14 +11,16 @@
 # The second form judges a commit before it reaches the working tree (WP-529 F3: the pull-on-touch
 # hook checks the fetched commit of a subscribed pack before fast-forwarding to it). The tree of the
 # revision is rebuilt in a temporary folder named like the pack: folders, empty files and the links
-# with their exact text, read with git ls-tree and git cat-file; then the same rules below judge it.
+# with their exact text, read with git ls-tree and git cat-file; then the same rules below judge
+# it. Nothing is ever written outside that temporary folder (see rebuild).
 # Exit:  0 - every link stays inside the folder;
 #        1 - offending links, one line each on stdout: "<path in pack> -> <link text> (<reason>)";
 #            a newline inside a name is printed as \n;
 #        2 - usage error (no such folder);
-#        3 - --rev only: the revision cannot be judged (git error, a link text with a NUL byte, a
-#            path git itself would refuse to check out, an entry that cannot be rebuilt); the
-#            reason is on stderr. Callers treat it as a refusal.
+#        3 - --rev only: the revision cannot be judged (git error, a link text with a NUL byte, an
+#            entry name git itself would refuse to check out — "/" inside, "", ".", "..", ".git" —,
+#            a duplicate name, an entry that cannot be rebuilt); the reason is on stderr. Callers
+#            treat it as a refusal.
 # A link is refused when its text is absolute, when the text leads outside the folder, or when
 # following it on disk hop by hop (links inside the path included) ends outside the folder,
 # takes more than HOP_LIMIT hops (a loop), or cannot be judged: a ".." below a missing part
@@ -44,45 +46,63 @@ cannot() {
   exit 3
 }
 
-# rebuild <repo> <revision> <folder>: recreates the tree of the revision inside the empty folder.
-# Every entry is created only under a real folder this function made and only where nothing exists
-# yet, so a crafted tree (".." in a path, a duplicate name, a path below a link) cannot write
-# outside the folder; any such entry stops the check instead.
+# rebuild <repo> <tree>: recreates the tree inside $MIRROR_ROOT from one recursive listing.
+# git ls-tree -r -t prints a folder right before its content, so a stack of the folders this
+# function created tells each entry's parent and its own name. An entry whose own name holds "/"
+# (git fsck: fullPathname; fetch accepts it by default) would otherwise pass for a deeper path and
+# could lead below a rebuilt link and outside the rebuild (red team of #1738); it stops the check,
+# as do "", ".", ".." and ".git". The one exception cannot escape: a name like "x/y" that follows
+# the still open folder "x" is placed into that folder, inside the rebuild. Writes go only to
+# "<folder made here>/<one name>" where nothing exists yet, after the folder's real location
+# (cd -P) is checked to be exactly its place in the rebuild; files are created with noclobber, so
+# a link at that name is never written through.
 rebuild() {
-  local repo="$1" rev="$2" dest="$3" list entry meta path parent hash text size
-  list="$dest.list"
-  git -C "$repo" ls-tree -r -t -z --full-tree "$rev^{commit}" > "$list" 2>/dev/null \
-    || cannot "git ls-tree failed for $rev"
+  local repo="$1" tree="$2" entry meta path parent name hash text size n=0 top
+  local open=()
+  git -C "$repo" ls-tree -r -t -z "$tree" >| "$LIST" 2>/dev/null || cannot "git ls-tree failed for $tree"
   while IFS= read -r -d '' entry; do
     meta="${entry%%$'\t'*}"
     path="${entry#*$'\t'}"
     [ "$meta" != "$entry" ] || cannot "unreadable tree entry"
+    printable "$path"
+    parent=""
+    while [ "$n" -gt 0 ]; do
+      top="${open[$((n - 1))]}"
+      case "$path" in
+        "$top"/*) parent="$top"; break ;;
+      esac
+      n=$((n - 1))
+    done
+    name="${path#"$parent"/}"
+    [ -n "$parent" ] || name="$path"
+    case "$name" in
+      '' | . | .. | */* | [.][gG][iI][tT]) cannot "entry name git refuses to check out: $SHOWN" ;;
+    esac
+    { cd -P -- "$MIRROR_ROOT${parent:+/$parent}" 2>/dev/null && [ "$PWD" = "$MIRROR_ROOT${parent:+/$parent}" ]; } \
+      || cannot "folder outside the rebuild: $SHOWN"
+    path="$MIRROR_ROOT/$path"
+    { [ ! -e "$path" ] && [ ! -L "$path" ]; } || cannot "duplicate entry: $SHOWN"
     hash="${meta##* }"
-    case "/$path/" in
-      *//* | */./* | */../* | */[.][gG][iI][tT]/*) printable "$path"; cannot "path git refuses to check out: $SHOWN" ;;
-    esac
-    parent="$dest"
-    case "$path" in
-      */*) parent="$dest/${path%/*}" ;;
-    esac
-    { [ -d "$parent" ] && [ ! -L "$parent" ]; } || { printable "$path"; cannot "entry outside a folder: $SHOWN"; }
-    { [ ! -e "$dest/$path" ] && [ ! -L "$dest/$path" ]; } || { printable "$path"; cannot "duplicate entry: $SHOWN"; }
     case "$meta" in
-      "040000 tree "* | "160000 commit "*) mkdir -- "$dest/$path" || cannot "mkdir failed" ;;
+      "040000 tree "*)
+        mkdir -- "$path" || cannot "mkdir failed: $SHOWN"
+        open[n]="${path#"$MIRROR_ROOT"/}"
+        n=$((n + 1))
+        ;;
+      "160000 commit "*) mkdir -- "$path" || cannot "mkdir failed: $SHOWN" ;;
       "120000 blob "*)
         size=$(git -C "$repo" cat-file -s "$hash" 2>/dev/null) || cannot "git cat-file failed"
         # The trailing x keeps trailing newlines of the link text.
         text=$(git -C "$repo" cat-file blob "$hash" 2>/dev/null && printf x) || cannot "git cat-file failed"
         text="${text%x}"
         # Bash drops NUL bytes while git would cut the link at the first one: refuse to guess.
-        [ "$(printf '%s' "$text" | wc -c | tr -d ' ')" = "$size" ] || { printable "$path"; cannot "link text with a NUL byte: $SHOWN"; }
-        ln -s -- "$text" "$dest/$path" 2>/dev/null || { printable "$path"; cannot "link cannot be rebuilt: $SHOWN"; }
+        [ "$(printf '%s' "$text" | wc -c | tr -d ' ')" = "$size" ] || cannot "link text with a NUL byte: $SHOWN"
+        ln -s -- "$text" "$path" 2>/dev/null || cannot "link cannot be rebuilt: $SHOWN"
         ;;
-      "100"???" blob "*) : > "$dest/$path" || cannot "file cannot be created" ;;
-      *) printable "$path"; cannot "unknown entry type ($meta): $SHOWN" ;;
+      "100"???" blob "*) { : > "$path"; } 2>/dev/null || cannot "file cannot be created: $SHOWN" ;;
+      *) cannot "unknown entry type ($meta): $SHOWN" ;;
     esac
-  done < "$list"
-  rm -f -- "$list"
+  done < "$LIST"
 }
 
 # printable <text>: sets SHOWN to the text with newlines spelled as \n.
@@ -99,9 +119,16 @@ if [ "${1:-}" = --rev ]; then
   trap 'rm -rf -- "$MIRROR_BASE"' EXIT
   # The folder carries the pack's name: a link that leaves the pack and comes back by name
   # ("../PACK-x/a.md") is judged exactly as in the real folder.
-  mkdir -- "$MIRROR_BASE/${repo_dir##*/}" || cannot "no temporary folder"
-  rebuild "$repo_dir" "$3" "$MIRROR_BASE/${repo_dir##*/}"
-  set -- "$MIRROR_BASE/${repo_dir##*/}"
+  mkdir -- "$MIRROR_BASE/${repo_dir##*/}" "$MIRROR_BASE/work" || cannot "no temporary folder"
+  MIRROR_ROOT=$(cd -P -- "$MIRROR_BASE/${repo_dir##*/}" && pwd) || cannot "no temporary folder"
+  # The listing file lives beside the rebuild, never inside it.
+  LIST="$MIRROR_BASE/work/entries"
+  root_tree=$(git -C "$repo_dir" rev-parse --verify --quiet "$3^{tree}" 2>/dev/null) \
+    || cannot "unknown revision $3"
+  set -C
+  rebuild "$repo_dir" "$root_tree"
+  set +C
+  set -- "$MIRROR_ROOT"
 fi
 [ "$#" -eq 1 ] && [ -d "$1" ] || usage
 cd -P -- "$1" || exit 2

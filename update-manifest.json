@@ -157,7 +157,7 @@
     },
     {
       "path": ".claude/hooks/pull-on-touch.sh",
-      "sha256": "26c4e9cf462e2aac7915324c8ce22e41feaea78034079d8816987a67a6341197"
+      "sha256": "d429e190da2b3a9a426e563b531eea0b0b912e261840e25c497ea9560658a7ec"
     },
     {
       "path": ".claude/hooks/residency-gate-init.sh",
@@ -781,7 +781,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/check-pack-symlinks.sh",
-      "sha256": "9c2f710ef81d232373cc62f130196574715e1a812b9ce673b2bb3af6ad09158e"
+      "sha256": "3c9bde6069e3389f8fb6a844e53025c8af3a32d44cbd04c507b14b97eeff9f78"
     },
     {
       "path": ".claude/skills/pack-subscribe/pack-catalog.yaml",
@@ -1069,7 +1069,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "581accac260580ba85ca6e5f379d0ae3587d42f85886cc9c63cadb03d0b9feaf"
+      "sha256": "3328ffd79545503bacacef248f3abc4d329863233a04a8455451c6ddbd831853"
     },
     {
       "path": "CLAUDE.md",
