@@ -581,7 +581,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "1a913f1687808af7e67c2e6f4eea8fcf9d6d5b710b0110a54ef78a18a5a7b3ec"
+      "sha256": "263f7500d385a035e12c2e191dc7f6e0913dfee52cbf45afcec05ac9222f369e"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "0931b939e1dd96794d0d748b3038c9884b662e66719fe0b117848794aade6cdc"
+      "sha256": "8b60df47db569512bd1afc8ee6cff3de93a28a7d1cae51c9879e7e087892204e"
     },
     {
       "path": "docs/BRANCH-PROTECTION-EMERGENCY.md",
