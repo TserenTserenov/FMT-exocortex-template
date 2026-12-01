@@ -1061,7 +1061,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "df9316894df22e4b4950973e1b5f4f3a568eeef5416aaaf52e742dfa2081fe24"
+      "sha256": "e5767f299f14299d21a8e851ed5c479309e2eb1caf953891cccf25382e1deefd"
     },
     {
       "path": "CLAUDE.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "8b60df47db569512bd1afc8ee6cff3de93a28a7d1cae51c9879e7e087892204e"
+      "sha256": "9b91479f2020cd115e5bcef702b847afbfd7eb7e369d5ab74139b86458cc4ad8"
     },
     {
       "path": "docs/BRANCH-PROTECTION-EMERGENCY.md",
@@ -1213,7 +1213,7 @@
     },
     {
       "path": "docs/inter-agent-handoff.md",
-      "sha256": "65e133b17508929dad3109dc4544d722a82dff4c8126288148e5de138c8fa667"
+      "sha256": "3c264421cd3878a5c6ccf8c5fd7f8bfe500b7b8109b0ac4a0a0a264878e7306a"
     },
     {
       "path": "docs/maintaining-skills.md",
