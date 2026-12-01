@@ -3527,14 +3527,66 @@ backup_hook_before_overwrite() {
     [ ! -L "$WORKSPACE_DIR/.backups" ] && mkdir -p "$(dirname "$HOOK_BACKUP_FILE")" && cp -p "$dst" "$HOOK_BACKUP_FILE"
 }
 
+# merge_codex_hooks SRC DST — WP-529, 0.43 early checks (finding A): the workspace
+# .codex/hooks.json holds the platform's Codex guards and the user's own Codex hooks, and a
+# whole-file replacement lost the latter on every update. .claude/scripts/codex-hooks-merge.py
+# brings the platform entries to SRC and keeps every other entry where it is (the platform
+# marker is described there); the reuse of the settings.json merge helpers is noted there too.
+# The workspace copy is saved under .backups/hooks-pre-update/ before the merge is written.
+# Returns 0 — the merge is in CODEX_HOOKS_MERGED, differs from DST, DST is saved, the kept
+# entries are named; 1 — the merge equals DST, nothing to write; 2 — no merge (no python3, or
+# DST is not JSON of the hooks.json shape): the caller replaces DST as a whole, as before;
+# 3 — the copy of DST could not be saved: DST must stay as it is.
+merge_codex_hooks() {
+    local src="$1" dst="$2" merger="$SCRIPT_DIR/.claude/scripts/codex-hooks-merge.py" report rc=0 kept removed
+    CODEX_HOOKS_MERGED="$TMPDIR_UPDATE/codex-hooks.merged.json"
+    if ! py_available || [ ! -f "$merger" ]; then
+        echo "  ⚠ .codex/hooks.json — ваши записи не слить с записями платформы: нет python3 или $merger; файл заменяется целиком"
+        return 2
+    fi
+    report=$("$PY_BIN" "$merger" "$src" "$dst" "$CODEX_HOOKS_MERGED" 2>"$TMPDIR_UPDATE/codex-hooks-merge.err") || rc=$?
+    if [ "$rc" -eq 2 ]; then
+        echo "  ⚠ .codex/hooks.json — ваш файл не читается как JSON подключения хуков ($(head -1 "$TMPDIR_UPDATE/codex-hooks-merge.err")); файл заменяется целиком"
+        return 2
+    elif [ "$rc" -ne 0 ]; then
+        echo "  ⚠ .codex/hooks.json — слить ваши записи с записями платформы не удалось ($(head -1 "$TMPDIR_UPDATE/codex-hooks-merge.err")); файл заменяется целиком"
+        return 2
+    fi
+    cmp -s "$CODEX_HOOKS_MERGED" "$dst" && return 1
+    if ! backup_hook_before_overwrite .codex/hooks.json "$dst"; then
+        echo "  ⚠ .codex/hooks.json — не обновлён: не удалось сохранить копию вашей версии. Сверьте: diff \"$src\" \"$dst\""
+        return 3
+    fi
+    kept=$(codex_hooks_merge_entries kept "$report")
+    removed=$(codex_hooks_merge_entries removed "$report")
+    if [ -n "$kept" ]; then
+        echo "  ✓ .codex/hooks.json — записи платформы обновлены, ваши записи сохранены ($kept); прежняя версия: $HOOK_BACKUP_FILE"
+    else
+        echo "  ✓ .codex/hooks.json — записи платформы обновлены, своих записей в файле нет; прежняя версия: $HOOK_BACKUP_FILE"
+    fi
+    if [ -n "$removed" ]; then
+        echo "  ⚠ .codex/hooks.json — убраны записи с проверками платформы, которых шаблон под этим событием и фильтром не подключает ($removed); они остались в копии: $HOOK_BACKUP_FILE"
+    fi
+}
+
+# codex_hooks_merge_entries KIND REPORT — "N: a; b" for the KIND lines of the merge report
+# (codex-hooks-merge.py prints "<kind><TAB><entry>"), empty when there are none.
+codex_hooks_merge_entries() {
+    printf '%s\n' "$2" | awk -F '\t' -v kind="$1" '
+        $1 == kind { list = list (n++ ? "; " : "") substr($0, length(kind) + 2) }
+        END { if (n) printf "%d: %s", n, list }'
+}
+
 report_replaced_hooks_summary() {
     [ "${#HOOKS_REPLACED[@]}" -gt 0 ] || return 0
     echo ""
     echo "  ⚠ Защитные хуки с вашими правками заменены версией шаблона (${#HOOKS_REPLACED[@]}); ваши версии — в $HOOKS_BACKUP_RUN"
     printf '    %s\n' "${HOOKS_REPLACED[@]}"
     echo "    Свои изменения переносите в extensions/ — туда обновление не пишет."
-    case " ${HOOKS_REPLACED[*]} " in *" .codex/"*)
-        echo "    .codex/ обновление заменяет целиком: свои строки в .codex/hooks.json верните из копии после обновления." ;;
+    # .codex/hooks.json is replaced as a whole only when it could not be merged (the reason is
+    # printed above it); a merged one keeps the user's entries (merge_codex_hooks).
+    case " ${HOOKS_REPLACED[*]} " in *" .codex/hooks.json "*)
+        echo "    .codex/hooks.json слить не удалось (причина — выше), он заменён целиком: свои записи верните из копии." ;;
     esac
 }
 
@@ -3554,7 +3606,7 @@ report_replaced_skills_summary() {
 }
 
 copy_platform_file_preserving_user_space() {
-    local src="$1" dst="$2" fpath="$3" user_section=""
+    local src="$1" dst="$2" fpath="$3" user_section="" merge_rc
     if [ -f "$dst" ]; then
         case "$fpath" in
             .claude/rules/*)
@@ -3579,14 +3631,26 @@ copy_platform_file_preserving_user_space() {
                 fi
                 ;;
             # .codex/ (WP-592 F6) wires the same guards for Codex: an edited copy is kept aside like a hook.
+            # .codex/hooks.json also holds the user's own Codex hooks (WP-529, 0.43 finding A): it is merged, and
+            # replaced as a whole only when the merge cannot read it (merge_codex_hooks).
             .claude/hooks/*|.codex/*)
                 if [ "$(hash_file "$src")" != "$(hash_file "$dst")" ] && ! rule_was_safe_to_update "$fpath"; then
-                    if ! backup_hook_before_overwrite "$fpath" "$dst"; then
-                        echo "  ⚠ $fpath — ваша версия хука не заменена: не удалось сохранить её копию. Сверьте: diff \"$src\" \"$dst\""
-                        return 1
+                    merge_rc=2
+                    if [ "$fpath" = .codex/hooks.json ]; then
+                        if merge_codex_hooks "$src" "$dst"; then merge_rc=0; else merge_rc=$?; fi
                     fi
-                    echo "  ⚠ $fpath — ваша версия хука заменена версией шаблона; копия: $HOOK_BACKUP_FILE"
-                    HOOKS_REPLACED+=("$fpath")
+                    case "$merge_rc" in
+                        0) src="$CODEX_HOOKS_MERGED" ;;  # the merge is written below, its copy is kept
+                        1|3) return 1 ;;  # nothing to change, or the copy could not be saved
+                        *)
+                            if ! backup_hook_before_overwrite "$fpath" "$dst"; then
+                                echo "  ⚠ $fpath — ваша версия хука не заменена: не удалось сохранить её копию. Сверьте: diff \"$src\" \"$dst\""
+                                return 1
+                            fi
+                            echo "  ⚠ $fpath — ваша версия хука заменена версией шаблона; копия: $HOOK_BACKUP_FILE"
+                            HOOKS_REPLACED+=("$fpath")
+                            ;;
+                    esac
                 fi
                 ;;
             .claude/skills/*/SKILL.md)
