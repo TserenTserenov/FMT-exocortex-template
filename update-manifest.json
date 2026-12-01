@@ -829,7 +829,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "1a9c11bbc5b4bb72128742df3d4b2848d321540d28c418b626ac76cccd0d4bb7"
+      "sha256": "be40cbd5cbfea1118b1e6493ad702b432ea0873eb07c42506b8c8d7e1d5321f5"
     },
     {
       "path": "REPO-TYPE.md",
@@ -913,7 +913,7 @@
     },
     {
       "path": "docs/PORTABILITY.md",
-      "sha256": "e1be6f804fbb49442c6f9b3b226759d6ccd812795e92de1b3e0aa75ec3c599c2"
+      "sha256": "c0fb581355c0265dc2cfe787504a34c8ad6a298fc9d90cdb48268dfaaf3bb05a"
     },
     {
       "path": "docs/QUICK-START.md",

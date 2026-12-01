@@ -1,5 +1,675 @@
-files_translated: []
-last_run_utc: '2026-12-01T15:22:09Z'
-last_synced_sha: b092bab7ae1ae1a711db8f02184967576cb80e3f
+files_translated:
+- README.md
+- docs/PORTABILITY.md
+last_run_utc: '2026-12-01T16:28:13Z'
+last_synced_sha: 280802c72bd4d013b522193050191ce874d9607c
 schema_version: 1
-unapproved_terms: []
+unapproved_terms:
+- file: README.md
+  source: local-glossary
+  term_en: Artifact
+  term_ru: Артефакт
+- file: README.md
+  source: local-glossary
+  term_en: Architecture
+  term_ru: Архитектура
+- file: README.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: README.md
+  source: local-glossary
+  term_en: Knowledge
+  term_ru: Знание
+- file: README.md
+  source: local-glossary
+  term_en: pipeline
+  term_ru: Конвейер
+- file: README.md
+  source: local-glossary
+  term_en: Configuration
+  term_ru: Конфигурация
+- file: README.md
+  source: local-glossary
+  term_en: Knowledge Domain
+  term_ru: Область знаний
+- file: README.md
+  source: local-glossary
+  term_en: Ontology
+  term_ru: Онтология
+- file: README.md
+  source: local-glossary
+  term_en: Experience
+  term_ru: Опыт
+- file: README.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: README.md
+  source: local-glossary
+  term_en: Assessment
+  term_ru: Оценка
+- file: README.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: README.md
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: README.md
+  source: local-glossary
+  term_en: Progress
+  term_ru: Прогресс
+- file: README.md
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: README.md
+  source: local-glossary
+  term_en: Review
+  term_ru: Ревью
+- file: README.md
+  source: local-glossary
+  term_en: Registry
+  term_ru: Реестр
+- file: README.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: README.md
+  source: local-glossary
+  term_en: Refactoring
+  term_ru: Рефакторинг
+- file: README.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: README.md
+  source: local-glossary
+  term_en: Environment
+  term_ru: Среда
+- file: README.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: README.md
+  source: local-glossary
+  term_en: System
+  term_ru: Система
+- file: README.md
+  source: local-glossary
+  term_en: double output
+  term_ru: Двойной выход
+- file: README.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: README.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: README.md
+  source: model
+  term_en: Exocortex
+  term_ru: Экзокортекс
+- file: README.md
+  source: model
+  term_en: ArchGate
+  term_ru: АрхГейт
+- file: README.md
+  source: model
+  term_en: Strategist
+  term_ru: Стратег
+- file: README.md
+  source: model
+  term_en: ORZ fractal
+  term_ru: ОРЗ-фрактал
+- file: README.md
+  source: model
+  term_en: governance repository
+  term_ru: Governance-репозиторий
+- file: README.md
+  source: model
+  term_en: 'Repository type:'
+  term_ru: 'Тип репозитория:'
+- file: README.md
+  source: model
+  term_en: Work context is scattered.
+  term_ru: Рабочий контекст разбросан.
+- file: README.md
+  source: model
+  term_en: Knowledge stays in your head.
+  term_ru: Знания остаются в голове.
+- file: README.md
+  source: model
+  term_en: AI replaces thinking instead of amplifying it.
+  term_ru: ИИ заменяет мышление, а не усиливает.
+- file: README.md
+  source: model
+  term_en: No system.
+  term_ru: Нет системы.
+- file: README.md
+  source: model
+  term_en: Time slips away.
+  term_ru: Время утекает.
+- file: README.md
+  source: model
+  term_en: 'Core principle: exoskeleton, not prosthetic.'
+  term_ru: 'Ключевой принцип: экзоскелет, не протез.'
+- file: README.md
+  source: model
+  term_en: ORZ
+  term_ru: ОРЗ
+- file: README.md
+  source: model
+  term_en: 5 repository families
+  term_ru: 5 семей репозиториев
+- file: README.md
+  source: model
+  term_en: work culture
+  term_ru: культура работы
+- file: README.md
+  source: model
+  term_en: accumulated base
+  term_ru: накопленная база
+- file: README.md
+  source: model
+  term_en: Entrepreneurs and executives
+  term_ru: Предприниматели и руководители
+- file: README.md
+  source: model
+  term_en: Engineers and developers
+  term_ru: Инженеры и разработчики
+- file: README.md
+  source: model
+  term_en: Researchers and analysts
+  term_ru: Исследователи и аналитики
+- file: README.md
+  source: model
+  term_en: Anyone who does intellectual work
+  term_ru: Все, кто ведёт интеллектуальную работу
+- file: README.md
+  source: model
+  term_en: symbiosis with AI
+  term_ru: симбиоз с ИИ
+- file: README.md
+  source: model
+  term_en: Product development
+  term_ru: Разработка продукта
+- file: README.md
+  source: model
+  term_en: Documentation
+  term_ru: Ведение документации
+- file: README.md
+  source: model
+  term_en: Project coordination
+  term_ru: Координация проектов
+- file: README.md
+  source: model
+  term_en: Review and refactoring
+  term_ru: Ревью и рефакторинг
+- file: README.md
+  source: model
+  term_en: Taking a course
+  term_ru: Прохождение курса
+- file: README.md
+  source: model
+  term_en: Writing articles
+  term_ru: Написание статей
+- file: README.md
+  source: model
+  term_en: Building a knowledge base
+  term_ru: Построение базы знаний
+- file: README.md
+  source: model
+  term_en: 4 GiB of free RAM
+  term_ru: 4 ГиБ свободной оперативной памяти
+- file: README.md
+  source: model
+  term_en: Quick start
+  term_ru: Быстрый старт
+- file: README.md
+  source: model
+  term_en: Full installation
+  term_ru: Полная установка
+- file: README.md
+  source: model
+  term_en: Not on macOS or not using Claude Code?
+  term_ru: Не на macOS или не Claude Code?
+- file: README.md
+  source: model
+  term_en: Different agent or LLM?
+  term_ru: Другой агент или LLM?
+- file: README.md
+  source: model
+  term_en: '"Let''s run the first strategic session"'
+  term_ru: «Проведём первую стратегическую сессию»
+- file: README.md
+  source: model
+  term_en: Extensions (extensions/)
+  term_ru: Расширения (extensions/)
+- file: README.md
+  source: model
+  term_en: Parameters (params.yaml)
+  term_ru: Параметры (params.yaml)
+- file: README.md
+  source: model
+  term_en: Updates
+  term_ru: Обновления
+- file: README.md
+  source: model
+  term_en: '[Beginner''s guide](docs/onboarding/onboarding-guide.md)'
+  term_ru: '[Гайд для новичков](docs/onboarding/onboarding-guide.md)'
+- file: README.md
+  source: model
+  term_en: '[Quick start](docs/QUICK-START.md)'
+  term_ru: '[Быстрый старт](docs/QUICK-START.md)'
+- file: README.md
+  source: model
+  term_en: 'Q: Do I need an Anthropic subscription?'
+  term_ru: 'Q: Нужна ли подписка Anthropic?'
+- file: README.md
+  source: model
+  term_en: 'Q: Does it work with other AIs (not Claude)?'
+  term_ru: 'Q: Работает ли с другими ИИ (не Claude)?'
+- file: README.md
+  source: model
+  term_en: 'Q: Does it work on Linux/Windows?'
+  term_ru: 'Q: Работает ли на Linux/Windows?'
+- file: README.md
+  source: model
+  term_en: 'Q: What if the computer is off or sleeping — will automation stop?'
+  term_ru: 'Q: Что если компьютер выключен или спит — автоматика остановится?'
+- file: README.md
+  source: model
+  term_en: 'Q: What is a Pack?'
+  term_ru: 'Q: Что такое Pack?'
+- file: README.md
+  source: model
+  term_en: 'Q: Is my data safe?'
+  term_ru: 'Q: Безопасны ли мои данные?'
+- file: README.md
+  source: model
+  term_en: 'Q: How is IWE different from Obsidian / Notion / Logseq?'
+  term_ru: 'Q: Чем IWE отличается от Obsidian / Notion / Logseq?'
+- file: README.md
+  source: model
+  term_en: work environment
+  term_ru: рабочая среда
+- file: README.md
+  source: model
+  term_en: 'Q: Do I need to know how to program?'
+  term_ru: 'Q: Нужно ли программировать?'
+- file: README.md
+  source: model
+  term_en: 'Q: Can I use it without the Strategist?'
+  term_ru: 'Q: Можно ли без Стратега?'
+- file: README.md
+  source: model
+  term_en: 'Q: How do I configure the Strategizing day?'
+  term_ru: 'Q: Как настроить день стратегирования?'
+- file: README.md
+  source: model
+  term_en: 'Q: The clone landed in  instead of ?'
+  term_ru: 'Q: Клонирование попало в  вместо ?'
+- file: README.md
+  source: model
+  term_en: IWE Community
+  term_ru: Сообщество IWE
+- file: README.md
+  source: model
+  term_en: Work Product reviews
+  term_ru: Разборы рабочих продуктов
+- file: README.md
+  source: model
+  term_en: IWE installation and customisation experience
+  term_ru: Опыт установки и кастомизации IWE
+- file: README.md
+  source: model
+  term_en: Method discussions
+  term_ru: Обсуждение методов
+- file: README.md
+  source: model
+  term_en: Links and findings
+  term_ru: Ссылки и находки
+- file: README.md
+  source: model
+  term_en: '"IWE for Practitioners"'
+  term_ru: «IWE для практиков»
+- file: README.md
+  source: model
+  term_en: 'IWE team developers (level T4+):'
+  term_ru: 'Разработчикам команды IWE (уровень T4+):'
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Architecture
+  term_ru: Архитектура
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Interface
+  term_ru: Интерфейс
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Component
+  term_ru: Компонент
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Persona
+  term_ru: Персона
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Requirement
+  term_ru: Требование
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/PORTABILITY.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: ORZ
+  term_ru: ОРЗ
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: Bound to Claude Code and macOS
+  term_ru: Привязан к Claude Code и macOS
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: Universal — your logic
+  term_ru: Универсален — твоя логика
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: 'Rule:'
+  term_ru: 'Правило:'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: Works out of the box — no additional configuration needed.
+  term_ru: Работает из коробки — никакой дополнительной настройки не нужно.
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: 'Customization for Kimi:'
+  term_ru: 'Кастомизация для Kimi:'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: 'Skills and checks for Kimi:'
+  term_ru: 'Скиллы и проверки у Kimi:'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: 'Option A — through the interface:'
+  term_ru: 'Вариант А — через интерфейс:'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: 'Option B — through CLI:'
+  term_ru: 'Вариант Б — через CLI:'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: 'Important:'
+  term_ru: 'Важно:'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: CLAUDE.md format
+  term_ru: Формат CLAUDE.md
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: '** — events (pre-commit, post-tool) — a Claude Code CLI mechanism; for
+    Codex,  connects ten protective checks from them
+
+    -'
+  term_ru: "** — события (pre-commit, post-tool) — механизм Claude Code CLI; для Codex\
+    \ десять защитных проверок из них подключает \n-"
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: '(, , ) — internal to Claude Code; Codex and Kimi connect Skills their
+    own way (see above)
+
+    -'
+  term_ru: '(, , ) — внутри Claude Code; Codex и Kimi подключают скиллы своим способом
+    (см. выше)
+
+    -'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: '— Hermes supports them. Other assistants — depends on the implementation.
+
+    -'
+  term_ru: '— Hermes поддерживает. Другие ассистенты — зависит от реализации.
+
+    -'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: (Opus / Sonnet / Haiku) — specific to the Anthropic API
+  term_ru: (Opus / Sonnet / Haiku) — специфика Anthropic API
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: "ORZ protocols as concepts, Pack/DS/Base architecture, memory and capture\
+    \ logic, everything in  and .\n\n---\n\n## What depends on macOS\n\nIf you are\
+    \ on Linux or Windows (WSL) — the following L1 components require replacement:\n\
+    \n| Component | macOS | Linux / WSL |\n|-----------|-------|-------------|\n|\
+    \ Automation timers |  +  |  timer or  |\n| Laptop wake |  |  /  |\n|  transcription\
+    \ | MLX Whisper (Apple Silicon) | Requires model replacement |\n| Paths | , Homebrew\
+    \ paths | Standard Linux paths |\n\n detects the OS automatically and skips macOS\
+    \ steps on Linux. Technical details for contributors: [PLATFORM-COMPAT.md](PLATFORM-COMPAT.md).\n\
+    \n---\n\n## What is universal (do not change)\n\nRegardless of platform and AI\
+    \ assistant — the following works without changes:\n\n-"
+  term_ru: "протоколы ОРЗ как концепции, Pack/DS/Base архитектура, логика memory и\
+    \ capture, всё в  и .\n\n---\n\n## Что зависит от macOS\n\nЕсли ты на Linux или\
+    \ Windows (WSL) — следующие компоненты L1 требуют замены:\n\n| Компонент | macOS\
+    \ | Linux / WSL |\n|-----------|-------|-------------|\n| Таймеры автоматизации\
+    \ |  +  |  timer или  |\n| Пробуждение ноутбука |  |  /  |\n| Транскрипция  |\
+    \ MLX Whisper (Apple Silicon) | Требует замены модели |\n| Пути | , Homebrew-пути\
+    \ | Стандартные Linux-пути |\n\n определяет ОС автоматически и пропускает macOS-шаги\
+    \ на Linux. Технические детали для контрибьюторов: [PLATFORM-COMPAT.md](PLATFORM-COMPAT.md).\n\
+    \n---\n\n## Что универсально (не трогай)\n\nНезависимо от платформы и ИИ-ассистента\
+    \ — следующее работает без изменений:\n\n-"
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: '(Opening → Work → Closing) — a principle, not a tool
+
+    -'
+  term_ru: '(Открытие → Работа → Закрытие) — принцип, не инструмент
+
+    -'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: '— organization of knowledge in files
+
+    -'
+  term_ru: '— организация знаний в файлах
+
+    -'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: '— knowledge capture logic
+
+    -'
+  term_ru: '— логика фиксации знаний
+
+    -'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: '(Day Open, Week Close, Strategy Session) — as concepts
+
+    -'
+  term_ru: '(Day Open, Week Close, Strategy Session) — как концепции
+
+    -'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: ', , personal Distinctions
+
+
+    ---
+
+
+    ## How to adapt to another platform
+
+
+    1. Transfer L3 (, ) without changes — this is your logic
+
+    2. Rewrite L1 to match the new assistant''s format (system prompt, , etc.)
+
+    3. Protocol concepts (ORZ, Pack, capture) — describe them in the new format: they
+    are platform-neutral
+
+
+    ---
+
+
+    ## Adding support for a new agent
+
+
+    > For developers who want to integrate an agent not yet listed here.
+
+
+    IWE is not tied to a specific LLM or agent. Any agent that satisfies the minimum
+    contract will work with IWE without changes to Pack, protocols, or L3.
+
+
+    ### Minimum contract
+
+
+    | Requirement | Why | Level |
+
+    |---|---|---|
+
+    | Reads an instruction file from the project | CLAUDE.md / AGENTS.md / system
+    prompt |'
+  term_ru: ', , личные различения
+
+
+    ---
+
+
+    ## Как адаптировать под другую платформу
+
+
+    1. Перенеси L3 (, ) без изменений — это твоя логика
+
+    2. Перепиши L1 под формат нового ассистента (системный промпт,  и т.д.)
+
+    3. Концепции протоколов (ОРЗ, Pack, capture) — опиши в новом формате: они платформенно-нейтральны
+
+
+    ---
+
+
+    ## Добавить поддержку нового агента
+
+
+    > Для разработчиков, которые хотят интегрировать агент, которого здесь ещё нет.
+
+
+    IWE не привязан к конкретному LLM или агенту. Любой агент, удовлетворяющий минимальному
+    контракту, будет работать с IWE без изменений в Pack, протоколах и L3.
+
+
+    ### Минимальный контракт
+
+
+    | Требование | Зачем | Уровень |
+
+    |---|---|---|
+
+    | Читает файл инструкций из проекта | CLAUDE.md / AGENTS.md / системный промпт
+    |'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: '|
+
+    | Tool use: edits files, runs commands | code changes, protocol scripts |'
+  term_ru: '|
+
+    | Tool use: редактирует файлы, запускает команды | правки кода, скрипты протоколов
+    |'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: '|
+
+    | MCP support | aisystant cloud: knowledge, Persona, Digital Twin | Optional |
+
+    | Headless / CLI mode | automations (cron, hooks) | Optional |
+
+
+    Without MCP the agent operates autonomously — only the cloud knowledge layer is
+    lost.
+
+    Without headless mode — manual launch instead of a schedule.
+
+
+    ### How to add an adapter
+
+
+    1.'
+  term_ru: '|
+
+    | Поддержка MCP | Aisystant cloud: знания, персона, Digital Twin | Опционально
+    |
+
+    | Headless / CLI режим | автоматизации (cron, хуки) | Опционально |
+
+
+    Без MCP агент работает автономно — теряется только облачный слой знаний.
+
+    Без headless-режима — ручной запуск вместо расписания.
+
+
+    ### Как добавить адаптер
+
+
+    1.'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: "— an adapter for the agent to read. Examples:\n   - Claude Code reads\
+    \ \n   - Kimi Code reads  (generated from CLAUDE.md by the  script)\n   - Hermes\
+    \ receives instructions through MCP \n   - Cursor — , Copilot — system prompt\
+    \ through \n\n2."
+  term_ru: "— адаптер для чтения агентом. Примеры:\n   - Claude Code читает \n   -\
+    \ Kimi Code читает  (генерируется из CLAUDE.md скриптом )\n   - Hermes получает\
+    \ инструкции через MCP \n   - Cursor — , Copilot — системный промпт через \n\n\
+    2."
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: '— include the CLI command name in  (via env or hardcoded in the script).
+
+
+    3.'
+  term_ru: '— включи имя CLI-команды в  (через env или хардкод в скрипте).
+
+
+    3.'
+- file: docs/PORTABILITY.md
+  source: model
+  term_en: '— add a section to this file (PORTABILITY.md) following the same pattern
+    as Kimi Code and Hermes Agent above.
+
+
+    4.'
+  term_ru: '— добавь раздел в этот файл (PORTABILITY.md) по аналогии с Kimi Code и
+    Hermes Agent выше.
+
+
+    4.'
