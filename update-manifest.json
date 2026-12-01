@@ -157,7 +157,7 @@
     },
     {
       "path": ".claude/hooks/pull-on-touch.sh",
-      "sha256": "b4e186d47265424b1b1cfb53c3d04367ace1e5a8b2d088196f6a52d519377989"
+      "sha256": "d429e190da2b3a9a426e563b531eea0b0b912e261840e25c497ea9560658a7ec"
     },
     {
       "path": ".claude/hooks/residency-gate-init.sh",
@@ -781,7 +781,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/check-pack-symlinks.sh",
-      "sha256": "8225381da0c8ddcf3dde894eca4dca9af75233754b99af8836892965c28c1be2"
+      "sha256": "3c9bde6069e3389f8fb6a844e53025c8af3a32d44cbd04c507b14b97eeff9f78"
     },
     {
       "path": ".claude/skills/pack-subscribe/pack-catalog.yaml",
@@ -1041,7 +1041,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "2447645be8d430ef4aff2748f48b6253d0b08e15ecfa42f94666e0882e7c3679"
+      "sha256": "97f9744c27224110c7cddc871490452e3a8fa86b38df463b720da9abce6aefcd"
     },
     {
       "path": ".gitignore",
@@ -1069,7 +1069,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0f936fb80cf4b6d8959463abd0b603339474af0d49df72507a07898378e81f55"
+      "sha256": "ebc634958161c805ff316f14c0672a55dd9ecd42d5dc81b1ad049cd9d65e6feb"
     },
     {
       "path": "CLAUDE.md",
@@ -4046,6 +4046,7 @@
     "scripts/tests/test_pack_subscribe_symlinks.sh",
     "scripts/tests/test_pending_lock.py",
     "scripts/tests/test_pending_phases_sweep.sh",
+    "scripts/tests/test_pull_on_touch_pack_symlinks.sh",
     "scripts/tests/test_release_notice_build.py",
     "scripts/tests/test_release_receipt.sh",
     "scripts/tests/test_residency_gate_skill_adapter.py",
