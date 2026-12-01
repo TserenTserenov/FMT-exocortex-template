@@ -4,7 +4,8 @@
 # (ReadFile, ReadMediaFile, WriteFile, StrReplaceFile; path in `path`) and an
 # envelope without hook_event_name / session_id are accepted too (issue #1657).
 #
-# Denies sensitive file paths before their content reaches Claude. The one-file
+# Denies sensitive file paths before their content reaches Claude; a path whose
+# symbolic links lead to a sensitive file is denied as well. The one-file
 # bypass is active only for a canonical existing regular file and needs three
 # fields set by the pilot for no more than 900 seconds:
 #   CC_ALLOW_SECRET_PATH=1
@@ -270,9 +271,17 @@ case "$target" in
     ;;
 esac
 
-target_original_n=$(printf '%s' "$target" | tr '[:upper:]' '[:lower:]') || security_failure
-target_written_n=$(printf '%s' "$target" | tr '\\' '/' | tr '[:upper:]' '[:lower:]') || security_failure
-target_n=$("$SECRET_BYPASS_PYTHON" - "$target" <<'PY_PATH'
+# match_secret_path <path>: applies the secret-name rules to one spelling of a path.
+# Sets `matched` (rule name, empty when no rule fires) and `template_hit` (1 when the
+# base name is a template copy such as *.example; such a name never matches).
+match_secret_path() {
+  local path_value="$1" target_original_n target_written_n target_n base base_n base_original_n
+  local candidate_path candidate_base pat
+  matched=""
+  template_hit=0
+  target_original_n=$(printf '%s' "$path_value" | tr '[:upper:]' '[:lower:]') || security_failure
+  target_written_n=$(printf '%s' "$path_value" | tr '\\' '/' | tr '[:upper:]' '[:lower:]') || security_failure
+  target_n=$("$SECRET_BYPASS_PYTHON" - "$path_value" <<'PY_PATH'
 import posixpath
 import re
 import sys
@@ -288,66 +297,169 @@ if windows:
     )
 print(posixpath.normpath(value).lower())
 PY_PATH
-) || security_failure
-base=$(basename "$target_n")
-base_n=$(printf '%s' "$base" | sed -E 's/[[:space:].]+$//' | tr '[:upper:]' '[:lower:]')
-base_original_n=$(basename "$target_original_n" | sed -E 's/[[:space:].]+$//') || security_failure
+  ) || security_failure
+  base=$(basename "$target_n")
+  base_n=$(printf '%s' "$base" | sed -E 's/[[:space:].]+$//' | tr '[:upper:]' '[:lower:]')
+  base_original_n=$(basename "$target_original_n" | sed -E 's/[[:space:].]+$//') || security_failure
 
-case "$base_original_n" in
-  *.example|*.sample|*.template|*.dist|*.example.*|*.sample.*)
-    log_decision "allow-template" "template-exception" "$target" || true
-    exit 0
-    ;;
-esac
-
-matched=""
-# Normalised aliases add denials; they must never remove a denial of the original spelling.
-for candidate_path in "$target_original_n" "$target_written_n" "$target_n"; do
-  case "/$candidate_path/" in
-    */.secrets/*) matched=".secrets/ dir" ;;
-    */.railway/*) matched=".railway/ dir" ;;
+  case "$base_original_n" in
+    *.example|*.sample|*.template|*.dist|*.example.*|*.sample.*)
+      template_hit=1
+      return 0
+      ;;
   esac
-  if [ -z "$matched" ]; then
-    case "$candidate_path" in
-      */secrets/*.yaml|*/secrets/*.yml|*/secrets/*.json|secrets/*.yaml|secrets/*.yml|secrets/*.json)
-        matched="secrets/ dir (sops)" ;;
-      */.aws/credentials|.aws/credentials) matched=".aws/credentials" ;;
+
+  # Normalised aliases add denials; they must never remove a denial of the original spelling.
+  for candidate_path in "$target_original_n" "$target_written_n" "$target_n"; do
+    case "/$candidate_path/" in
+      */.secrets/*) matched=".secrets/ dir" ;;
+      */.railway/*) matched=".railway/ dir" ;;
     esac
-  fi
-  [ -z "$matched" ] || break
-done
-if [ -z "$matched" ]; then
-  for candidate_base in "$base_original_n" "$base_n"; do
-  case "$candidate_base" in
-    .env|.env.*|*.env) matched="*.env" ;;
-    *.pem|*.key|*.p12|*.pfx) matched="private-key" ;;
-    *.token) matched="*.token" ;;
-    id_rsa|id_rsa.*|id_ed25519|id_ed25519.*|id_ecdsa|id_ecdsa.*) matched="ssh-key" ;;
-    *-secret.yaml|*-secret.yml|*-secret.json|*-secret.txt|*-secret.ini|*-secret.conf|secrets.yaml|secrets.yml|secrets.json|credentials.yaml|credentials.yml|credentials.json) matched="secret/creds file" ;;
-    .netrc|.proxy-env|.proxy-secret) matched=".netrc/proxy" ;;
-    .git-credentials) matched="git-credentials" ;;
-    wrangler.toml) matched="wrangler.toml" ;;
-  esac
-  [ -z "$matched" ] || break
+    if [ -z "$matched" ]; then
+      case "$candidate_path" in
+        */secrets/*.yaml|*/secrets/*.yml|*/secrets/*.json|secrets/*.yaml|secrets/*.yml|secrets/*.json)
+          matched="secrets/ dir (sops)" ;;
+        */.aws/credentials|.aws/credentials) matched=".aws/credentials" ;;
+      esac
+    fi
+    [ -z "$matched" ] || break
   done
+  if [ -z "$matched" ]; then
+    for candidate_base in "$base_original_n" "$base_n"; do
+    case "$candidate_base" in
+      .env|.env.*|*.env) matched="*.env" ;;
+      *.pem|*.key|*.p12|*.pfx) matched="private-key" ;;
+      *.token) matched="*.token" ;;
+      id_rsa|id_rsa.*|id_ed25519|id_ed25519.*|id_ecdsa|id_ecdsa.*) matched="ssh-key" ;;
+      *-secret.yaml|*-secret.yml|*-secret.json|*-secret.txt|*-secret.ini|*-secret.conf|secrets.yaml|secrets.yml|secrets.json|credentials.yaml|credentials.yml|credentials.json) matched="secret/creds file" ;;
+      .netrc|.proxy-env|.proxy-secret) matched=".netrc/proxy" ;;
+      .git-credentials) matched="git-credentials" ;;
+      wrangler.toml) matched="wrangler.toml" ;;
+    esac
+    [ -z "$matched" ] || break
+    done
+  fi
+
+  EXTRA="$HOME/.iwe/secret-read-extra.deny"
+  if [ -z "$matched" ] && [ -f "$EXTRA" ]; then
+    while IFS= read -r pat; do
+      [ -z "$pat" ] && continue
+      case "$pat" in \#*) continue ;; esac
+      # shellcheck disable=SC2254
+      for candidate_base in "$base_original_n" "$base_n"; do
+        # shellcheck disable=SC2254
+        case "$candidate_base" in $pat) matched="extra-file-policy"; break ;; esac
+      done
+      [ -z "$matched" ] || break
+      for candidate_path in "$target_original_n" "$target_written_n" "$target_n"; do
+        case "/$candidate_path/" in *"/$pat/"*) matched="extra-directory-policy"; break ;; esac
+      done
+      [ -z "$matched" ] || break
+    done < "$EXTRA"
+  fi
+  return 0
+}
+
+match_secret_path "$target"
+original_template_hit=$template_hit
+
+# Symbolic links (WP-529 F1, red team of 0.43): the rules above judge the spelling only,
+# so an innocent name such as notes/tips.md -> ../../.env (a subscribed pack can ship
+# one; git keeps links on clone) used to pass. Follow every link hop of every path
+# component, with a hop limit, and judge each intermediate path and the final target
+# by the same rules; any match denies. Links can only add a denial, never remove one.
+# Policy decisions:
+#   - a broken link is judged by the text it points to: tips.md -> ../../.env with no
+#     .env on disk is still denied, an ordinary missing target is allowed (the tool
+#     itself then reports the missing file);
+#   - more than SECRET_LINK_HOP_LIMIT hops (a loop, or a chain longer than any OS
+#     follows: Linux 40, macOS 32) is denied without hanging;
+#   - a path without links is not re-judged in its absolute form, so the verdict for
+#     ordinary files stays exactly as before.
+# The walk starts where the tool reads: a leading ~ or ~/ is expanded as the Read tool does,
+# and a relative path is taken from the request's cwd (the process cwd only without one).
+SECRET_LINK_HOP_LIMIT=64
+if [ -z "$matched" ]; then
+  request_cwd=$(printf '%s' "$input" | "$SECRET_BYPASS_JQ" -r '.cwd | if type == "string" then . else "" end') || security_failure
+  link_walk_done=""
+  while IFS= read -r -d '' link_record; do
+    case "$link_record" in
+      hop:*)
+        match_secret_path "${link_record#hop:}"
+        [ -z "$matched" ] || { matched="$matched (via symlink)"; break; }
+        ;;
+      end:ok) link_walk_done=ok ;;
+      end:limit) matched="symlink loop or over $SECRET_LINK_HOP_LIMIT hops"; break ;;
+      end:error) break ;;
+    esac
+  # stderr is dropped: an early break closes the pipe under the helper, and a failed
+  # helper is caught below by the missing end:ok record.
+  done < <("$SECRET_BYPASS_PYTHON" - "$target" "$SECRET_LINK_HOP_LIMIT" "$request_cwd" 2>/dev/null <<'PY_LINKS'
+import os
+import stat
+import sys
+
+value, limit, request_cwd = sys.argv[1], int(sys.argv[2]), sys.argv[3]
+out = sys.stdout.buffer
+
+
+def emit(tag, path=""):
+    out.write(tag.encode() + b":" + os.fsencode(path) + b"\0")
+
+
+try:
+    # Only a bare ~ and ~/ are expanded, as the Read tool does; ~name/... is read by the
+    # tool as an ordinary relative path, so it is judged as one.
+    path = os.path.expanduser(value) if value == "~" or value.startswith("~/") else value
+    if not path.startswith("/"):
+        base = request_cwd if request_cwd.startswith("/") else os.getcwd()
+        path = os.path.join(base, path)
+except OSError:
+    emit("end", "error")
+    sys.exit(0)
+pending = [part for part in path.split("/") if part]
+resolved = "/"
+hops = 0
+while pending:
+    name = pending.pop(0)
+    if name == ".":
+        continue
+    if name == "..":
+        resolved = os.path.dirname(resolved)
+        continue
+    candidate = os.path.join(resolved, name)
+    try:
+        is_link = stat.S_ISLNK(os.lstat(candidate).st_mode)
+        link = os.readlink(candidate) if is_link else ""
+    except OSError:
+        # Missing or unreadable component: the rest of the path is plain text.
+        resolved = os.path.join(candidate, *pending)
+        pending = []
+        break
+    if not is_link:
+        resolved = candidate
+        continue
+    hops += 1
+    if hops > limit:
+        emit("end", "limit")
+        sys.exit(0)
+    if link.startswith("/"):
+        resolved = "/"
+    pending = [part for part in link.split("/") if part] + pending
+    # The path as it reads after this hop; the final hop is the target itself.
+    emit("hop", os.path.join(resolved, *pending))
+if hops:
+    emit("hop", resolved)
+emit("end", "ok")
+PY_LINKS
+)
+  # A walk that neither matched nor finished (the helper failed) must not allow.
+  [ -n "$matched" ] || [ "$link_walk_done" = ok ] || security_failure
 fi
 
-EXTRA="$HOME/.iwe/secret-read-extra.deny"
-if [ -z "$matched" ] && [ -f "$EXTRA" ]; then
-  while IFS= read -r pat; do
-    [ -z "$pat" ] && continue
-    case "$pat" in \#*) continue ;; esac
-    # shellcheck disable=SC2254
-    for candidate_base in "$base_original_n" "$base_n"; do
-      # shellcheck disable=SC2254
-      case "$candidate_base" in $pat) matched="extra-file-policy"; break ;; esac
-    done
-    [ -z "$matched" ] || break
-    for candidate_path in "$target_original_n" "$target_written_n" "$target_n"; do
-      case "/$candidate_path/" in *"/$pat/"*) matched="extra-directory-policy"; break ;; esac
-    done
-    [ -z "$matched" ] || break
-  done < "$EXTRA"
+if [ -z "$matched" ] && [ "$original_template_hit" = 1 ]; then
+  log_decision "allow-template" "template-exception" "$target" || true
+  exit 0
 fi
 
 [ -n "$matched" ] || exit 0
