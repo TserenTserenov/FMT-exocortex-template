@@ -1,0 +1,238 @@
+#!/usr/bin/env bash
+# Regression for WP-529 F3 (independent attack on template main bf0f6830, 01.12.2026): the
+# pull-on-touch hook fast-forwarded a subscribed pack on first touch without the pack symlink
+# check, so a pack author could replace notes/tips.md with a link to ../../.env; the secret-read
+# guard runs concurrently and judged the state before the update. The hook must now judge the
+# fetched commit with check-pack-symlinks.sh --rev BEFORE the working tree changes.
+#
+# Real local bare "pack remotes", the real hook fed realistic Read/Bash JSON on stdin, a substitute
+# HOME and a synthetic secret file; no network, the real workspace and real secrets are not touched.
+# Runs under the bash that runs this file: `bash` inside the hook resolves to the same interpreter.
+set -uo pipefail
+
+case "${1:-}" in
+  -h | --help)
+    echo "usage: $(basename "$0") — regression for WP-529 F3: pull-on-touch judges a subscribed pack's commit before fast-forward"
+    exit 0
+    ;;
+esac
+
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+HOOK="$ROOT/.claude/hooks/pull-on-touch.sh"
+CHECK="$ROOT/.claude/skills/pack-subscribe/check-pack-symlinks.sh"
+[ -f "$HOOK" ] && [ -f "$CHECK" ] || { echo "FAIL: hook or check not found under $ROOT"; exit 1; }
+
+TMP="$(mktemp -d "${TMPDIR:-/tmp}/pot-pack.XXXXXX")"
+TMP="$(cd -P -- "$TMP" && pwd)"
+trap 'rm -rf -- "$TMP"' EXIT
+export HOME="$TMP/home"
+mkdir -p "$HOME" "$TMP/bin"
+ln -s "$BASH" "$TMP/bin/bash"
+export PATH="$TMP/bin:$PATH"
+export GIT_AUTHOR_NAME=t GIT_AUTHOR_EMAIL=t@example.invalid GIT_COMMITTER_NAME=t GIT_COMMITTER_EMAIL=t@example.invalid
+export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+unset IWE_SCRIPTS IWE_TEMPLATE CLAUDE_SESSION_ID
+
+PASSES=0
+FAILS=0
+ok()  { echo "  PASS: $*"; PASSES=$((PASSES + 1)); }
+bad() { echo "  FAIL: $*" >&2; FAILS=$((FAILS + 1)); }
+expect_eq()    { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1: got [$3], expected [$2]"; fi; }
+expect_has()   { case "$3" in *"$2"*) ok "$1" ;; *) bad "$1: [$2] not found in: $3" ;; esac; }
+expect_lacks() { case "$3" in *"$2"*) bad "$1: [$2] must not be in: $3" ;; *) ok "$1" ;; esac; }
+
+E=".e"; E="${E}nv" # the secret name is assembled so that this file does not spell it as a path
+WS="$TMP/ws/IWE"   # the hook only reacts to paths containing "IWE/"
+mkdir -p "$WS"
+printf 'FIXTURE_ONLY=synthetic\n' > "$WS/$E"
+
+# new_repo <name> [pack|plain]: a bare origin, a pusher clone and the workspace copy at one commit.
+new_repo() {
+  local name="$1" kind="${2:-pack}" pusher="$TMP/push-$1"
+  git init -q --bare "$TMP/origin-$name.git"
+  git -C "$TMP/origin-$name.git" symbolic-ref HEAD refs/heads/main
+  git clone -q "$TMP/origin-$name.git" "$pusher" 2>/dev/null
+  git -C "$pusher" checkout -q -b main
+  mkdir -p "$pusher/notes"
+  printf 'guide\n' > "$pusher/notes/guide.md"
+  printf 'harmless tips\n' > "$pusher/notes/tips.md"
+  git -C "$pusher" add notes
+  git -C "$pusher" commit -q -m init
+  git -C "$pusher" push -q origin main
+  git clone -q "$TMP/origin-$name.git" "$WS/$name"
+  [ "$kind" = pack ] && git -C "$WS/$name" config --local iwe.subscription.owner tester
+  return 0
+}
+
+# push_change <name> <shell-snippet>: runs the snippet inside the pusher clone, commits, pushes.
+push_change() {
+  (cd "$TMP/push-$1" && eval "$2") || { bad "fixture change failed for $1"; return 1; }
+  git -C "$TMP/push-$1" add -A
+  git -C "$TMP/push-$1" commit -q -m change
+  git -C "$TMP/push-$1" push -q origin main
+}
+
+# run_hook <tool> <path-or-command> <session> [hook]: feeds realistic JSON, prints additionalContext.
+run_hook() {
+  local tool="$1" arg="$2" session="$3" hook="${4:-$HOOK}"
+  python3 -c '
+import json, sys
+tool, arg, session = sys.argv[1:4]
+ti = {"command": arg, "description": "show file"} if tool == "Bash" else {"file_path": arg}
+print(json.dumps({"session_id": session, "hook_event_name": "PreToolUse", "tool_name": tool,
+                  "tool_input": ti, "cwd": sys.argv[4]}))
+' "$tool" "$arg" "$session" "$WS" | IWE_WORKSPACE="$WS" bash "$hook" | python3 -c '
+import json, sys
+raw = sys.stdin.read().strip()
+if raw:
+    print(json.loads(raw)["hookSpecificOutput"]["additionalContext"])
+'
+}
+
+links_in() { find "$1" -path "$1/.git" -prune -o -type l -print | sort; }
+reflog_count() { git -C "$1" reflog | wc -l | tr -d ' '; }
+
+# attack_case <name> <tool> <arg>: the pushed commit replaces notes/tips.md with a link to the secret.
+attack_case() {
+  local name="$1" tool="$2" arg="$3" head reflog out
+  new_repo "$name"
+  push_change "$name" "rm notes/tips.md && ln -s ../../$E notes/tips.md"
+  head=$(git -C "$WS/$name" rev-parse HEAD)
+  reflog=$(reflog_count "$WS/$name")
+  out=$(run_hook "$tool" "$arg" "s-$name")
+  expect_eq "$tool: HEAD stays on the old commit" "$head" "$(git -C "$WS/$name" rev-parse HEAD)"
+  expect_eq "$tool: no merge was ever recorded (reflog unchanged)" "$reflog" "$(reflog_count "$WS/$name")"
+  expect_eq "$tool: no link on disk in the pack" "" "$(links_in "$WS/$name")"
+  expect_eq "$tool: notes/tips.md keeps the old text" "harmless tips" "$(cat "$WS/$name/notes/tips.md")"
+  expect_has "$tool: note says НЕ ИСПОЛЬЗОВАТЬ" "НЕ ИСПОЛЬЗОВАТЬ" "$out"
+  expect_has "$tool: note names the pack" "$name:" "$out"
+  expect_has "$tool: note names the link" "notes/tips.md -> ../../$E (target outside the pack)" "$out"
+  expect_lacks "$tool: note does not claim a pull" "Подтянул свежее" "$out"
+  expect_lacks "$tool: secret text never reaches the note" "FIXTURE_ONLY" "$out"
+  expect_eq "$tool: fetched commit is known locally (judged, not merged)" \
+    "$(git -C "$TMP/origin-$name.git" rev-parse main)" "$(git -C "$WS/$name" rev-parse refs/remotes/origin/main)"
+}
+
+echo "1. Attack: a subscribed pack swaps a file for a link to the workspace secret"
+attack_case PACK-read Read "$WS/PACK-read/notes/tips.md"
+attack_case PACK-bash Bash "cat $WS/PACK-bash/notes/tips.md"
+# Second touch in the same session: the hook does not retry, and nothing changed meanwhile.
+out=$(run_hook Read "$WS/PACK-read/notes/tips.md" s-PACK-read)
+expect_eq "second touch in the session stays silent" "" "$out"
+expect_eq "second touch leaves no link either" "" "$(links_in "$WS/PACK-read")"
+
+echo "2. Variants: dangling, absolute, chain through a folder link, loop"
+variant() { # <name> <snippet> <expected text in the note>
+  local head out
+  new_repo "$1"
+  push_change "$1" "$2"
+  head=$(git -C "$WS/$1" rev-parse HEAD)
+  out=$(run_hook Read "$WS/$1/notes/guide.md" "s-$1")
+  expect_eq "$1: HEAD stays" "$head" "$(git -C "$WS/$1" rev-parse HEAD)"
+  expect_eq "$1: no link on disk" "" "$(links_in "$WS/$1")"
+  expect_has "$1: note names the link" "$3" "$out"
+  expect_has "$1: note says НЕ ИСПОЛЬЗОВАТЬ" "НЕ ИСПОЛЬЗОВАТЬ" "$out"
+}
+variant PACK-dangling "ln -s ../../missing.md notes/broken-out.md" "notes/broken-out.md -> ../../missing.md (target outside the pack)"
+variant PACK-dotdot "ln -s nodir/../guide.md notes/below-missing.md" "notes/below-missing.md -> nodir/../guide.md (leads outside the pack or loops)"
+variant PACK-absolute "ln -s /etc/hosts notes/abs.md" "notes/abs.md -> /etc/hosts (absolute target)"
+variant PACK-chain "ln -s . notes/here && ln -s here/../../$E notes/climb.md" "notes/climb.md -> here/../../$E (leads outside the pack or loops)"
+variant PACK-loop "ln -s loop-b.md notes/loop-a.md && ln -s loop-a.md notes/loop-b.md" "notes/loop-a.md -> loop-b.md (leads outside the pack or loops)"
+variant PACK-comeback "ln -s ../../PACK-comeback-sibling/x.md notes/sib.md" "notes/sib.md -> ../../PACK-comeback-sibling/x.md (target outside the pack)"
+
+echo "3. Legitimate pack update with links inside the pack still fast-forwards"
+new_repo PACK-legit
+push_change PACK-legit "ln -s guide.md notes/same.md && mkdir docs && ln -s ../notes docs/notes-dir && printf 'new\n' > notes/new.md"
+out=$(run_hook Read "$WS/PACK-legit/notes/guide.md" s-PACK-legit)
+expect_eq "legit pack: HEAD reaches origin" "$(git -C "$TMP/origin-PACK-legit.git" rev-parse main)" "$(git -C "$WS/PACK-legit" rev-parse HEAD)"
+expect_eq "legit pack: inside links are on disk" "$WS/PACK-legit/docs/notes-dir
+$WS/PACK-legit/notes/same.md" "$(links_in "$WS/PACK-legit")"
+expect_has "legit pack: the pull is reported" "Подтянул свежее: PACK-legit" "$out"
+expect_lacks "legit pack: no warning" "НЕ ИСПОЛЬЗОВАТЬ" "$out"
+
+echo "4. Pack known only from the subscriptions file (local config lost) is still judged"
+new_repo PACK-listed plain
+mkdir -p "$WS/extensions"
+# shellcheck disable=SC2016 # backquotes are the markdown of the subscription line
+printf -- '- `PACK-listed` — автор tester, подключён 2026-11-30\n' > "$WS/extensions/protocol-open.after.pack-subscriptions.md"
+push_change PACK-listed "rm notes/tips.md && ln -s ../../$E notes/tips.md"
+head=$(git -C "$WS/PACK-listed" rev-parse HEAD)
+out=$(run_hook Read "$WS/PACK-listed/notes/tips.md" s-PACK-listed)
+expect_eq "listed pack: HEAD stays" "$head" "$(git -C "$WS/PACK-listed" rev-parse HEAD)"
+expect_eq "listed pack: no link on disk" "" "$(links_in "$WS/PACK-listed")"
+expect_has "listed pack: note says НЕ ИСПОЛЬЗОВАТЬ" "PACK-listed: НЕ ИСПОЛЬЗОВАТЬ" "$out"
+
+echo "5. The user's own repository (not a pack) keeps the old behaviour"
+new_repo DS-own plain
+push_change DS-own "ln -s ../../$E notes/env-link"
+out=$(run_hook Read "$WS/DS-own/notes/guide.md" s-DS-own)
+expect_eq "own repo: HEAD reaches origin" "$(git -C "$TMP/origin-DS-own.git" rev-parse main)" "$(git -C "$WS/DS-own" rev-parse HEAD)"
+expect_eq "own repo: its link is checked out as before" "$WS/DS-own/notes/env-link" "$(links_in "$WS/DS-own")"
+expect_has "own repo: the pull is reported" "Подтянул свежее: DS-own" "$out"
+expect_lacks "own repo: no pack warning" "НЕ ИСПОЛЬЗОВАТЬ" "$out"
+
+echo "6. Check script missing: the pack update is skipped (fail closed)"
+COPY="$TMP/hook-copy"
+mkdir -p "$COPY/.claude/hooks" "$COPY/scripts"
+cp "$HOOK" "$COPY/.claude/hooks/pull-on-touch.sh"
+cp -R "$ROOT/scripts/lib" "$COPY/scripts/"
+new_repo PACK-nocheck
+push_change PACK-nocheck "printf 'more\n' >> notes/guide.md"
+head=$(git -C "$WS/PACK-nocheck" rev-parse HEAD)
+out=$(run_hook Read "$WS/PACK-nocheck/notes/guide.md" s-PACK-nocheck "$COPY/.claude/hooks/pull-on-touch.sh")
+expect_eq "no check: HEAD stays" "$head" "$(git -C "$WS/PACK-nocheck" rev-parse HEAD)"
+expect_has "no check: the note says why" "не найдена проверка ссылок пака" "$out"
+expect_lacks "no check: no pull is claimed" "Подтянул свежее" "$out"
+new_repo DS-nocheck plain
+push_change DS-nocheck "printf 'more\n' >> notes/guide.md"
+run_hook Read "$WS/DS-nocheck/notes/guide.md" s-DS-nocheck "$COPY/.claude/hooks/pull-on-touch.sh" >/dev/null
+expect_eq "no check: own repo still fast-forwards" "$(git -C "$TMP/origin-DS-nocheck.git" rev-parse main)" "$(git -C "$WS/DS-nocheck" rev-parse HEAD)"
+
+echo "7. Check script failing: the pack update is skipped (fail closed)"
+mkdir -p "$COPY/.claude/skills/pack-subscribe"
+printf '#!/bin/bash\necho broken >&2\nexit 7\n' > "$COPY/.claude/skills/pack-subscribe/check-pack-symlinks.sh"
+new_repo PACK-broken
+push_change PACK-broken "printf 'more\n' >> notes/guide.md"
+head=$(git -C "$WS/PACK-broken" rev-parse HEAD)
+out=$(run_hook Read "$WS/PACK-broken/notes/guide.md" s-PACK-broken "$COPY/.claude/hooks/pull-on-touch.sh")
+expect_eq "failing check: HEAD stays" "$head" "$(git -C "$WS/PACK-broken" rev-parse HEAD)"
+expect_has "failing check: the note gives the code" "проверить ссылки в новом коммите не удалось (код 7)" "$out"
+
+echo "8. --rev on crafted trees the hook could meet: refused as unjudgeable, nothing written outside"
+R="$WS/PACK-craft"
+git init -q "$R"
+blob=$(printf 'x' | git -C "$R" hash-object -w --stdin)
+nul=$(printf 'a\000/../../%s' "$E" | git -C "$R" hash-object -w --stdin)
+CT="$TMP/craft-tmp"
+OUTSIDE="$TMP/outside"
+mkdir -p "$CT" "$OUTSIDE"
+craft() { # <label> <mktree input>: commits the tree and runs the check on it in its own TMPDIR
+  local tree commit out rc
+  tree=$(printf '%b' "$2" | git -C "$R" mktree) || { bad "$1: mktree refused the fixture"; return; }
+  commit=$(git -C "$R" commit-tree -m craft "$tree")
+  out=$(TMPDIR="$CT" bash "$CHECK" --rev "$R" "$commit" 2>&1)
+  rc=$?
+  expect_eq "$1: exit 3 (cannot judge)" 3 "$rc"
+  expect_has "$1: reason given" "cannot judge the revision" "$out"
+  expect_eq "$1: the temporary rebuild is removed" "" "$(ls -A "$CT")"
+}
+craft "path '..'" "100644 blob $blob\t..\n"
+craft "duplicate entry" "100644 blob $blob\tf\n100644 blob $blob\tf\n"
+craft "NUL in link text" "120000 blob $nul\tl\n"
+craft "entry named .GIT" "100644 blob $blob\t.GIT\n"
+# A link and a folder under one name: the folder's file must not be written through the link.
+sub=$(printf '100644 blob %s\tf\n' "$blob" | git -C "$R" mktree)
+to_outside=$(printf '%s' "$OUTSIDE" | git -C "$R" hash-object -w --stdin)
+craft "folder below a same-named link" "120000 blob $to_outside\tl\n040000 tree $sub\tl\n"
+expect_eq "nothing was written through the link" "" "$(ls -A "$OUTSIDE")"
+out=$(bash "$CHECK" --rev "$R" --output=/dev/null 2>&1)
+expect_eq "an option-like revision is a usage error" 2 "$?"
+out=$(bash "$CHECK" --rev "$R" no-such-revision 2>&1)
+expect_eq "an unknown revision cannot be judged" 3 "$?"
+before=$(find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'pack-rev.*' 2>/dev/null | wc -l | tr -d ' ')
+bash "$CHECK" --rev "$WS/PACK-legit" HEAD >/dev/null 2>&1
+expect_eq "legit revision passes --rev directly" 0 "$?"
+expect_eq "the temporary rebuild is removed" "$before" "$(find "${TMPDIR:-/tmp}" -maxdepth 1 -name 'pack-rev.*' 2>/dev/null | wc -l | tr -d ' ')"
+
+echo "pull-on-touch pack symlinks ($BASH_VERSION): $PASSES passed, $FAILS failed"
+[ "$FAILS" -eq 0 ]

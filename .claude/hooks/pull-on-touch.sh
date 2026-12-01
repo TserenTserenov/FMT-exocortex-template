@@ -15,6 +15,9 @@
 #             NEVER does autostash: issue #1245 (16.10.2026, recurrence of
 #             bug-2026-07-17) — a conflict on stash restore silently drowned unsaved
 #             edits, the warning was visible only in the additionalContext of a single session.
+#             A subscribed pack (/pack-subscribe) is fast-forwarded only after its fetched
+#             commit passes check-pack-symlinks.sh --rev (WP-529 F3); a refused or unjudged
+#             commit leaves the old HEAD and a note in additionalContext.
 #   Refusals: NEVER blocks (always exit 0). Dirty tree / network failure / history
 #            diverged → pull skipped, a "data potentially stale" note in additionalContext.
 #   State: ~/.claude/state/repo-pulled-<session>.txt (one repo name per line).
@@ -85,6 +88,75 @@ for sync_lib in \
     fi
 done
 
+# WP-529 F3: a subscribed (foreign) pack must never be fast-forwarded to a commit
+# that brings a link out of the pack (notes/tips.md -> ../../.env): the
+# secret-read guard runs concurrently with this hook and judges the state
+# before the update. The commit is judged before the working tree changes, by
+# the one owner of the rules (pack-subscribe/check-pack-symlinks.sh --rev).
+SUBSCRIPTIONS_FILE="$IWE_ROOT/extensions/protocol-open.after.pack-subscriptions.md"
+PACK_CHECK_TIMEOUT=""
+command -v timeout >/dev/null 2>&1 && PACK_CHECK_TIMEOUT="timeout 30"
+
+# is_subscribed_pack <repo-name> <dir>: true for a pack connected by /pack-subscribe.
+# Both markers live outside the pack's tracked files, so its author cannot
+# remove them: the local git config key the skill has set on connect since its
+# first version, or the pack's line in the user's subscriptions file (covers a
+# copy whose local config was lost, e.g. a manual re-clone). An unreadable
+# config counts as a pack: the check then runs, it is never skipped.
+is_subscribed_pack() {
+    local owner rc line
+    owner=$(git -C "$2" config --local --get iwe.subscription.owner 2>/dev/null)
+    rc=$?
+    [ "$rc" -eq 0 ] && [ -n "$owner" ] && return 0
+    [ "$rc" -le 1 ] || return 0
+    [ -f "$SUBSCRIPTIONS_FILE" ] || return 1
+    while IFS= read -r line; do
+        case "$line" in
+            "- \`$1\`"*) return 0 ;;
+        esac
+    done < "$SUBSCRIPTIONS_FILE"
+    return 1
+}
+
+# pack_check_script: prints the path of check-pack-symlinks.sh next to this
+# hook's .claude folder or in the workspace; nothing when neither exists.
+pack_check_script() {
+    local candidate
+    for candidate in \
+        "$HOOK_DIR/../skills/pack-subscribe/check-pack-symlinks.sh" \
+        "$IWE_ROOT/.claude/skills/pack-subscribe/check-pack-symlinks.sh"; do
+        [ -r "$candidate" ] && { printf '%s' "$candidate"; return 0; }
+    done
+    return 1
+}
+
+# pack_update_refusal <repo-name> <dir> <commit>: silent and true when the commit
+# may be merged; otherwise prints the note for the agent and returns 1. Any
+# failure to judge the commit refuses the update (fail closed).
+pack_update_refusal() {
+    local repo="$1" dir="$2" target="$3" script out rc shown="" count=0 line
+    if ! script=$(pack_check_script); then
+        printf '%s' "${repo}: обновление подписанного пака пропущено — не найдена проверка ссылок пака (check-pack-symlinks.sh), без неё не обновляю; копия осталась на прежнем коммите, данные potentially stale."
+        return 1
+    fi
+    out=$($PACK_CHECK_TIMEOUT bash "$script" --rev "$dir" "$target" 2>&1)
+    rc=$?
+    [ "$rc" -eq 0 ] && return 0
+    if [ "$rc" -ne 1 ]; then
+        printf '%s' "${repo}: обновление подписанного пака пропущено — проверить ссылки в новом коммите не удалось (код ${rc}), без проверки не обновляю; копия осталась на прежнем коммите, данные potentially stale."
+        return 1
+    fi
+    # The link names come from the pack's author: show at most five, one line each.
+    while IFS= read -r line; do
+        [ -n "$line" ] || continue
+        count=$((count + 1))
+        [ "$count" -le 5 ] && shown="${shown}${shown:+; }${line}"
+    done <<< "$out"
+    [ "$count" -gt 5 ] && shown="${shown}; и ещё $((count - 5))"
+    printf '%s' "${repo}: НЕ ИСПОЛЬЗОВАТЬ до решения пользователя — в новом коммите подписанного пака есть ссылка за его пределы (она может открыть ваши секретные файлы под безобидным именем): ${shown}. Обновление не применено, копия осталась на прежнем коммите; не читать и не искать в этом паке, ничего не удалять, сообщить пользователю."
+    return 1
+}
+
 warns=""
 pulled=""
 while IFS= read -r repo; do
@@ -136,6 +208,13 @@ while IFS= read -r repo; do
                 || [ "$(git -C "$dir" symbolic-ref --quiet --short HEAD 2>/dev/null)" != "$branch" ] \
                 || [ "$(git -C "$dir" rev-parse HEAD 2>/dev/null)" != "$initial_head" ]; then
                 warns="${warns}${repo}: состояние изменилось или не проверено после fetch, обновление пропущено, данные potentially stale. "
+                continue
+            fi
+            # A subscribed pack: judge the fetched commit before it reaches the
+            # working tree; the merge below takes that exact commit, not the ref.
+            if is_subscribed_pack "$repo" "$dir" \
+                && ! refusal=$(pack_update_refusal "$repo" "$dir" "$target"); then
+                warns="${warns}${refusal} "
                 continue
             fi
             # The final check cannot exclude a later concurrent write. Explicitly

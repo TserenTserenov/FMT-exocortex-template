@@ -7,10 +7,18 @@
 # user's secrets under an innocent name. A pack has no reason to point outside its folder.
 #
 # Usage: check-pack-symlinks.sh <pack-folder>
+#        check-pack-symlinks.sh --rev <pack-folder> <revision>
+# The second form judges a commit before it reaches the working tree (WP-529 F3: the pull-on-touch
+# hook checks the fetched commit of a subscribed pack before fast-forwarding to it). The tree of the
+# revision is rebuilt in a temporary folder named like the pack: folders, empty files and the links
+# with their exact text, read with git ls-tree and git cat-file; then the same rules below judge it.
 # Exit:  0 - every link stays inside the folder;
 #        1 - offending links, one line each on stdout: "<path in pack> -> <link text> (<reason>)";
 #            a newline inside a name is printed as \n;
-#        2 - usage error (no such folder).
+#        2 - usage error (no such folder);
+#        3 - --rev only: the revision cannot be judged (git error, a link text with a NUL byte, a
+#            path git itself would refuse to check out, an entry that cannot be rebuilt); the
+#            reason is on stderr. Callers treat it as a refusal.
 # A link is refused when its text is absolute, when the text leads outside the folder, or when
 # following it on disk hop by hop (links inside the path included) ends outside the folder,
 # takes more than HOP_LIMIT hops (a loop), or cannot be judged: a ".." below a missing part
@@ -25,10 +33,77 @@ CDPATH=''
 
 HOP_LIMIT=64
 
-[ "$#" -eq 1 ] && [ -d "$1" ] || {
-  echo "usage: check-pack-symlinks.sh <pack-folder>" >&2
+usage() {
+  echo "usage: check-pack-symlinks.sh <pack-folder> | --rev <pack-folder> <revision>" >&2
   exit 2
 }
+
+# cannot <reason>: the revision cannot be judged.
+cannot() {
+  echo "check-pack-symlinks.sh: cannot judge the revision: $1" >&2
+  exit 3
+}
+
+# rebuild <repo> <revision> <folder>: recreates the tree of the revision inside the empty folder.
+# Every entry is created only under a real folder this function made and only where nothing exists
+# yet, so a crafted tree (".." in a path, a duplicate name, a path below a link) cannot write
+# outside the folder; any such entry stops the check instead.
+rebuild() {
+  local repo="$1" rev="$2" dest="$3" list entry meta path parent hash text size
+  list="$dest.list"
+  git -C "$repo" ls-tree -r -t -z --full-tree "$rev^{commit}" > "$list" 2>/dev/null \
+    || cannot "git ls-tree failed for $rev"
+  while IFS= read -r -d '' entry; do
+    meta="${entry%%$'\t'*}"
+    path="${entry#*$'\t'}"
+    [ "$meta" != "$entry" ] || cannot "unreadable tree entry"
+    hash="${meta##* }"
+    case "/$path/" in
+      *//* | */./* | */../* | */[.][gG][iI][tT]/*) printable "$path"; cannot "path git refuses to check out: $SHOWN" ;;
+    esac
+    parent="$dest"
+    case "$path" in
+      */*) parent="$dest/${path%/*}" ;;
+    esac
+    { [ -d "$parent" ] && [ ! -L "$parent" ]; } || { printable "$path"; cannot "entry outside a folder: $SHOWN"; }
+    { [ ! -e "$dest/$path" ] && [ ! -L "$dest/$path" ]; } || { printable "$path"; cannot "duplicate entry: $SHOWN"; }
+    case "$meta" in
+      "040000 tree "* | "160000 commit "*) mkdir -- "$dest/$path" || cannot "mkdir failed" ;;
+      "120000 blob "*)
+        size=$(git -C "$repo" cat-file -s "$hash" 2>/dev/null) || cannot "git cat-file failed"
+        # The trailing x keeps trailing newlines of the link text.
+        text=$(git -C "$repo" cat-file blob "$hash" 2>/dev/null && printf x) || cannot "git cat-file failed"
+        text="${text%x}"
+        # Bash drops NUL bytes while git would cut the link at the first one: refuse to guess.
+        [ "$(printf '%s' "$text" | wc -c | tr -d ' ')" = "$size" ] || { printable "$path"; cannot "link text with a NUL byte: $SHOWN"; }
+        ln -s -- "$text" "$dest/$path" 2>/dev/null || { printable "$path"; cannot "link cannot be rebuilt: $SHOWN"; }
+        ;;
+      "100"???" blob "*) : > "$dest/$path" || cannot "file cannot be created" ;;
+      *) printable "$path"; cannot "unknown entry type ($meta): $SHOWN" ;;
+    esac
+  done < "$list"
+  rm -f -- "$list"
+}
+
+# printable <text>: sets SHOWN to the text with newlines spelled as \n.
+printable() {
+  SHOWN="${1//$'\n'/\\n}"
+}
+
+if [ "${1:-}" = --rev ]; then
+  [ "$#" -eq 3 ] && [ -d "$2" ] && [ -n "$3" ] || usage
+  case "$3" in -*) usage ;; esac
+  repo_dir=$(cd -P -- "$2" && pwd) || usage
+  MIRROR_BASE=$(mktemp -d "${TMPDIR:-/tmp}/pack-rev.XXXXXX") || cannot "no temporary folder"
+  # rm -rf does not follow the rebuilt links, so cleanup never touches their targets.
+  trap 'rm -rf -- "$MIRROR_BASE"' EXIT
+  # The folder carries the pack's name: a link that leaves the pack and comes back by name
+  # ("../PACK-x/a.md") is judged exactly as in the real folder.
+  mkdir -- "$MIRROR_BASE/${repo_dir##*/}" || cannot "no temporary folder"
+  rebuild "$repo_dir" "$3" "$MIRROR_BASE/${repo_dir##*/}"
+  set -- "$MIRROR_BASE/${repo_dir##*/}"
+fi
+[ "$#" -eq 1 ] && [ -d "$1" ] || usage
 cd -P -- "$1" || exit 2
 ROOT=$PWD
 
@@ -96,11 +171,6 @@ physical_end() {
     [ -L "$path" ] || return 0
     text=$(readlink -- "$path") || return 1
   done
-}
-
-# printable <text>: sets SHOWN to the text with newlines spelled as \n.
-printable() {
-  SHOWN="${1//$'\n'/\\n}"
 }
 
 bad=0
