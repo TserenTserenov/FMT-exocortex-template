@@ -273,7 +273,7 @@ native_path() {
 }
 
 real_path() {
-  python3 -c 'import os, sys; print(os.path.realpath(sys.argv[1]).replace(os.sep, "/"))' \
+  python3 -I -c 'import os, sys; print(os.path.realpath(sys.argv[1]).replace(os.sep, "/"))' \
     "$(native_path "$1")" 2>/dev/null
 }
 

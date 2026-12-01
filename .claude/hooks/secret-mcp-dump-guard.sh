@@ -32,7 +32,7 @@ if ! command -v secret_bypass_check >/dev/null 2>&1 \
 fi
 
 make_mcp_payload() {
-  python3 - "$1" "${2:-}" <<'PYEOF'
+  python3 -I - "$1" "${2:-}" <<'PYEOF'
 import json
 import sys
 

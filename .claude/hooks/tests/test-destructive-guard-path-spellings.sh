@@ -144,6 +144,8 @@ expect "codex: tee -a into the folder" block 'echo x | tee -a .codex/hooks/x.py'
 expect "codex: behind \$(pwd)" block 'echo x > $(pwd)/.codex//hooks.json'
 expect "codex: absolute" block 'echo x > "$HOME/IWE/.codex/hooks.json"'
 expect "codex: inside bash -c" block "bash -c 'echo x > .codex/hooks/guard_adapter.py'"
+expect "codex: the adapter of a folder above" block 'echo x > ../.codex/hooks/guard_adapter.py'
+expect "codex: hooks.json two folders above" block 'cat README.md >> ../../.codex/hooks.json'
 expect "codex: read hooks.json stays allowed" pass 'cat .codex/hooks.json'
 expect "codex: hooks.json elsewhere stays allowed" pass 'echo {} > /tmp/x/hooks.json'
 

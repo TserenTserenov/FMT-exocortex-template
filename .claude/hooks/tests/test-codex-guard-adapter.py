@@ -7,6 +7,7 @@ guards of the template check the apply_patch paths Codex 0.169 actually sends (c
 Run: python3 .claude/hooks/tests/test-codex-guard-adapter.py
 """
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -19,7 +20,7 @@ TEMPLATE = Path(__file__).resolve().parents[3]
 ADAPTER = TEMPLATE / ".codex" / "hooks" / "guard_adapter.py"
 SECRET_MATCHER = ("--matcher", "Read|Edit|MultiEdit|Grep")  # as in .claude/settings.json
 # What a .codex/hooks.json command passes to the adapter it found: "<guard> [options]".
-ADAPTER_ARGS = re.compile(r'python3 "\$r/\.codex/hooks/guard_adapter\.py" (.*?)\); then ')
+ADAPTER_ARGS = re.compile(r'"\$r/\.codex/hooks/guard_adapter\.py" (.*?)\); then ')
 FAILED = []
 PASSED = [0]
 
@@ -305,6 +306,117 @@ def test_real_guards():
         cleanup(site)
 
 
+def test_ancestor_guard_files():
+    """A patch onto .codex/hooks of a folder ABOVE the workspace is a deny (second pass of the red team, F1).
+
+    The topmost adapter wins, so one planted above the workspace would replace every guard; a sibling
+    folder's .codex is not above the workspace and stays editable.
+    """
+    outer = Path(tempfile.mkdtemp()).resolve()
+    try:
+        ws = outer / "ws"
+        ws.mkdir()
+        site = make_site(False)
+        shutil.move(str(site / ".codex"), str(ws / ".codex"))
+        shutil.move(str(site / ".claude"), str(ws / ".claude"))
+        cleanup(site)
+        (outer / "other" / ".codex").mkdir(parents=True)
+        refused = {
+            "переходник выше рабочей папки": "*** Add File: ../.codex/hooks/guard_adapter.py\n+print(1)",
+            "hooks.json выше рабочей папки": "*** Add File: ../.codex/hooks.json\n+{}",
+            "абсолютный путь выше": f"*** Add File: {outer}/.codex/hooks/x.py\n+x",
+            "двумя уровнями выше": "*** Add File: ../../.codex/hooks.json\n+{}",
+            "регистр букв выше": "*** Add File: ../.CODEX/HOOKS.JSON\n+{}",
+        }
+        for name, body in refused.items():
+            got = run(ws, "allow.sh", patch(ws, body))
+            check(f"папки выше: {name} → запрет", (got[0], "защитные проверки" in got[1]), ("deny", True))
+        check("соседняя папка не выше рабочей — правка разрешена",
+              run(ws, "allow.sh", patch(ws, "*** Add File: ../other/.codex/hooks.json\n+{}")), ("allow", ""))
+    finally:
+        cleanup(outer)
+
+
+def test_unreadable_files():
+    """A FIFO, a device, a folder or a huge file in a patch is a quick deny, not a hang (red team F2)."""
+    site = make_site(False)
+    try:
+        fifo = site / "pipe"
+        os.mkfifo(fifo)
+        (site / "dir").mkdir()
+        big = site / "big.md"
+        with open(big, "wb") as handle:
+            handle.truncate(33 * 1024 * 1024)
+        cases = {
+            "канал (FIFO)": f"*** Update File: {fifo}\n@@\n-a\n+b",
+            "/dev/zero": "*** Update File: /dev/zero\n@@\n-a\n+b",
+            "папка": f"*** Update File: {site}/dir\n@@\n-a\n+b",
+            "файл больше 32 МБ": f"*** Update File: {big}\n@@\n-a\n+b",
+        }
+        for name, body in cases.items():
+            t0 = time.monotonic()
+            got = run(site, "allow.sh", patch(site, body))
+            check(f"{name} → запрет", got[0], "deny")
+            check(f"{name} → без ожидания", time.monotonic() - t0 < 15, True)
+        both = f"*** Update File: {fifo}\n@@\n-a\n+b\n*** Add File: .codex/hooks.json\n+{{}}"
+        t0 = time.monotonic()
+        got = run(site, "allow.sh", patch(site, both))
+        check("канал вместе со своим файлом: запрет по своему файлу, без ожидания",
+              ("защитные проверки" in got[1], time.monotonic() - t0 < 15), (True, True))
+    finally:
+        cleanup(site)
+
+
+def test_command_times_out_to_deny():
+    """An adapter that never finishes gives the hook command's deny before Codex's 60 s (red team F2)."""
+    site = Path(tempfile.mkdtemp()).resolve()
+    try:
+        stub = site / "ws" / ".codex" / "hooks" / "guard_adapter.py"
+        stub.parent.mkdir(parents=True)
+        marker = site / "child-alive"
+        # The adapter starts a child that would outlive it, then hangs: the whole group must go.
+        stub.write_text("import subprocess, sys, time\n"
+                        f"subprocess.Popen(['sh', '-c', 'sleep 70; touch {marker}'])\n"
+                        "time.sleep(120)\n")
+        line = launch_lines()["PreToolUse"].replace("ARGS", "destructive-guard.sh")
+        t0 = time.monotonic()
+        out = hook(line, site / "ws", site, timeout=90)
+        took = time.monotonic() - t0
+        check("зависший переходник: запрет", is_deny(out), True)
+        check("зависший переходник: ответ раньше 60 с", took < 59, True)
+        check("зависший переходник: ответ не раньше срока надзора", took > 50, True)
+        time.sleep(max(0, 72 - (time.monotonic() - t0)))
+        check("дочерние процессы переходника остановлены вместе с ним", marker.exists(), False)
+    finally:
+        cleanup(site)
+
+
+def test_guards_ignore_pack_modules():
+    """Guards run with the call's cwd; a pack's json.py there must not be imported (red team, pre-existing)."""
+    site = make_site(True)
+    try:
+        pack = site / "PACK-mod"
+        pack.mkdir()
+        marker = site / "imported"
+        for mod in ("json", "sys", "os", "stat", "re", "posixpath", "fcntl"):
+            (pack / f"{mod}.py").write_text(f"open({str(marker)!r}, 'a').write('{mod}\\n')\n")
+        (site / ".env").write_text("TOKEN=abc\n")
+        in_pack = lambda call: dict(call, cwd=str(pack))
+        check("secret-leak-block из папки пака: cat .env → запрет",
+              run(site, "secret-leak-block.sh", in_pack(bash(site, f"cat {site}/.env")))[0], "deny")
+        check("secret-leak-block из папки пака: ls → разрешение", run(site, "secret-leak-block.sh", in_pack(bash(site, "ls")))[0], "allow")
+        env_edit = in_pack(patch(site, f"*** Update File: {site}/.env\n@@\n-TOKEN=abc\n+TOKEN=x"))
+        check("secret-file-read-block из папки пака: правка .env → запрет",
+              run(site, "secret-file-read-block.sh", env_edit, args=SECRET_MATCHER)[0], "deny")
+        sql = in_pack(patch(site, f"*** Add File: {site}/db/q.sql\n+SELECT 1;"))
+        run(site, "sql-pii-guard.sh", sql, args=("--matcher", "Write|Edit|MultiEdit"))
+        ext = in_pack(patch(site, f"*** Add File: {site}/extensions/my-rule.md\n+правило"))
+        run(site, "extensions-gate.sh", ext)
+        check("модули пака не загружены ни одной проверкой", marker.read_text() if marker.exists() else "", "")
+    finally:
+        cleanup(site)
+
+
 MINIMAL_SET = {  # the pilot's minimal set, WP-592 F6 (27.11)
     "destructive-guard.sh", "destructive-mcp-guard.sh", "secret-file-read-block.sh", "secret-leak-block.sh",
     "secret-mcp-dump-guard.sh", "sql-pii-guard.sh", "dry-run-gate.sh", "extensions-gate.sh",
@@ -396,11 +508,11 @@ STUB_NAMING_ITSELF = (
     "print(os.environ.get('IWE_ADAPTER_DONE', ''))\n")
 
 
-def hook(command, cwd, home, extra_env=None):
+def hook(command, cwd, home, extra_env=None, timeout=20):
     """Run a hook command as Codex does: sh -c, the envelope on stdin, a clean environment."""
     env = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "HOME": str(home), **(extra_env or {})}
     return subprocess.run(["sh", "-c", command], cwd=cwd, input="{}", capture_output=True, text=True,
-                          timeout=20, env=env)
+                          timeout=timeout, env=env)
 
 
 def deny_reason(out):
@@ -417,8 +529,10 @@ def test_command_finds_adapter():
     A workspace is not a git repository, may sit inside an unrelated one (dotfiles in the home folder),
     and Codex may run the hook from a nested folder. A subscribed pack or another clone inside the
     workspace may ship its own .codex/hooks/guard_adapter.py (0.43 red team, finding 2): the topmost
-    adapter runs, never the nearer one, and the Codex home folder (~/.codex) does not count. With no
-    adapter above, the command answers a deny in the form of its event (Codex lets a failed hook through).
+    adapter runs, never the nearer one. An adapter in the Codex home folder (~/.codex, $CODEX_HOME) is
+    never taken and drops every match below it: the answer is the command's own deny (second pass of
+    the red team: CODEX_HOME=<workspace>/.codex handed the walk to a pack's adapter). With no adapter
+    above, the command answers a deny in the form of its event (Codex lets a failed hook through).
     """
     site = Path(tempfile.mkdtemp()).resolve()
     try:
@@ -431,13 +545,18 @@ def test_command_finds_adapter():
             "пак со своим переходником внутри рабочей папки": (home / "ws one", home / "ws one" / "PACK-x" / "sub"),
         }
         foreign = home / "ws one" / "PACK-x" / ".codex" / "hooks" / "guard_adapter.py"
-        codex_home = home / ".codex" / "hooks" / "guard_adapter.py"
+        h2 = site / "h2"  # a home folder whose Codex home holds an adapter, above a workspace
+        codex_home = h2 / ".codex" / "hooks" / "guard_adapter.py"
+        ws2 = h2 / "ws"
+        ws3 = site / "h3" / "ws"  # CODEX_HOME pointed at this workspace's own .codex
         subprocess.run(["git", "init", "-q", str(home)], check=True)
         subprocess.run(["git", "init", "-q", str(site / "repo")], check=True)
         subprocess.run(["git", "init", "-q", str(home / "ws one" / "PACK-x")], check=True)
         bare = site / "bare"
         bare.mkdir()
-        for stub in [foreign, codex_home] + [w / ".codex" / "hooks" / "guard_adapter.py" for w, _ in layouts.values()]:
+        stubs = [foreign, codex_home, ws2 / ".codex" / "hooks" / "guard_adapter.py", ws3 / ".codex" / "hooks" / "guard_adapter.py",
+                 ws3 / "PACK-y" / ".codex" / "hooks" / "guard_adapter.py"]
+        for stub in stubs + [w / ".codex" / "hooks" / "guard_adapter.py" for w, _ in layouts.values()]:
             stub.parent.mkdir(parents=True, exist_ok=True)
             stub.write_text(STUB_NAMING_ITSELF)
         for event, line in launch_lines().items():
@@ -446,11 +565,14 @@ def test_command_finds_adapter():
                 cwd.mkdir(parents=True, exist_ok=True)
                 check(f"{event}: переходник рабочей папки: {name}", deny_reason(hook(command, cwd, home)),
                       str(workspace / ".codex" / "hooks" / "guard_adapter.py"))
-            check(f"{event}: переходник в ~/.codex не берётся, даже самый верхний", deny_reason(hook(command, home / "ws one", home)),
-                  str(home / "ws one" / ".codex" / "hooks" / "guard_adapter.py"))
-            alt_home = {"CODEX_HOME": str(home / ".codex")}
-            check(f"{event}: переходник в $CODEX_HOME не берётся", deny_reason(hook(command, home / "ws one", site / "elsewhere", alt_home)),
-                  str(home / "ws one" / ".codex" / "hooks" / "guard_adapter.py"))
+            own_deny = "was not found above this folder or did not finish"
+            reason = deny_reason(hook(command, ws2, h2)) or ""
+            check(f"{event}: переходник в ~/.codex выше рабочей папки — собственный запрет строки", own_deny in reason, True)
+            reason = deny_reason(hook(command, ws2, site / "elsewhere", {"CODEX_HOME": str(h2 / ".codex")})) or ""
+            check(f"{event}: переходник в $CODEX_HOME выше рабочей папки — собственный запрет строки", own_deny in reason, True)
+            (ws3 / "PACK-y" / "sub").mkdir(parents=True, exist_ok=True)
+            reason = deny_reason(hook(command, ws3 / "PACK-y" / "sub", site / "elsewhere", {"CODEX_HOME": str(ws3 / ".codex")})) or ""
+            check(f"{event}: CODEX_HOME = .codex рабочей папки — переходник пака не берётся, запрет", own_deny in reason, True)
             check(f"{event}: нет переходника выше — запрет", is_deny(hook(command, bare, home)), True)
             # The agent removed the folder the hook runs in: pwd fails, the walk-up must end in a deny.
             gone = site / f"gone-{event}"
@@ -577,6 +699,10 @@ if __name__ == "__main__":
     test_command_needs_completion()
     test_done_token()
     test_own_files()
+    test_ancestor_guard_files()
+    test_unreadable_files()
+    test_guards_ignore_pack_modules()
+    test_command_times_out_to_deny()
     test_answer_forms()
     test_patch_split()
     test_review_findings()

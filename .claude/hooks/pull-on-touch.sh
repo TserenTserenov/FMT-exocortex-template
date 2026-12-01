@@ -35,16 +35,13 @@ set -uo pipefail
 INPUT=$(cat)
 [ -z "$INPUT" ] && exit 0
 
-# Quick filter: no mention of a repo under IWE → nothing to pull.
-echo "$INPUT" | grep -q "IWE/" || exit 0
-
 IWE_ROOT="${IWE_WORKSPACE:-$HOME/IWE}"
 HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # emit_note <text>: the note for the agent in additionalContext; nothing for an empty text.
 emit_note() {
     [ -n "$1" ] || return 0
-    printf '%s' "$1" | python3 -c 'import sys,json; print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": sys.stdin.read()}}))'
+    printf '%s' "$1" | python3 -I -c 'import sys,json; print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": sys.stdin.read()}}))'
 }
 
 # WP-529 (0.43): the session-start block /pack-subscribe wrote into the subscriptions file before
@@ -52,6 +49,8 @@ emit_note() {
 # reads that file, and this hook runs before the read: update-pack.sh --migrate replaces a block
 # the platform shipped (byte for byte) with the current one, so the agent reads and runs the new
 # block. Any other text of the file stays as the user wrote it.
+# It runs before the "IWE/" filter below: the workspace folder need not be named IWE (0.43 red team,
+# second pass, F3); the file is looked up in $IWE_WORKSPACE and in the workspace that holds this hook.
 SUBSCRIPTIONS_FILE="$IWE_ROOT/extensions/protocol-open.after.pack-subscriptions.md"
 MIGRATE_NOTE=""
 case "$INPUT" in
@@ -59,15 +58,21 @@ case "$INPUT" in
         for updater in "$HOOK_DIR/../skills/pack-subscribe/update-pack.sh" \
             "$IWE_ROOT/.claude/skills/pack-subscribe/update-pack.sh"; do
             [ -r "$updater" ] || continue
-            MIGRATE_NOTE=$(bash "$updater" --migrate "$SUBSCRIPTIONS_FILE" 2>&1)
-            [ -z "$MIGRATE_NOTE" ] || MIGRATE_NOTE="${MIGRATE_NOTE}. "
+            for subs in "$SUBSCRIPTIONS_FILE" "$HOOK_DIR/../../extensions/protocol-open.after.pack-subscriptions.md"; do
+                [ -f "$subs" ] || continue
+                note=$(bash "$updater" --migrate "$subs" 2>&1)
+                [ -z "$note" ] || MIGRATE_NOTE="${MIGRATE_NOTE}${note}. "
+            done
             break
         done
         ;;
 esac
 
+# Quick filter: no mention of a repo under IWE → nothing to pull.
+echo "$INPUT" | grep -q "IWE/" || { emit_note "$MIGRATE_NOTE"; exit 0; }
+
 # Session name for the state file.
-SESSION_ID=$(echo "$INPUT" | python3 -c 'import sys,json; print(json.loads(sys.stdin.read()).get("session_id",""))' 2>/dev/null)
+SESSION_ID=$(echo "$INPUT" | python3 -I -c 'import sys,json; print(json.loads(sys.stdin.read()).get("session_id",""))' 2>/dev/null)
 [ -z "$SESSION_ID" ] && SESSION_ID="${CLAUDE_SESSION_ID:-default}"
 
 STATE_DIR="$HOME/.claude/state"
@@ -76,7 +81,7 @@ mkdir -p "$STATE_DIR"
 touch "$STATE_FILE"
 
 # Extract repo names (the first segment under IWE/) from a path (Read/Edit) or a command (Bash).
-REPOS=$(INPUT="$INPUT" IWE_ROOT="$IWE_ROOT" python3 -c '
+REPOS=$(INPUT="$INPUT" IWE_ROOT="$IWE_ROOT" python3 -I -c '
 import sys, json, re, os
 d = json.loads(os.environ["INPUT"])
 ti = d.get("tool_input", {}) or {}
@@ -187,7 +192,7 @@ pack_update_refusal() {
 # character (controls, bidi and other format marks, invalid bytes) shown as
 # "?", wrapped in «» and joined by "; ". The text comes from the pack's author.
 pack_names_as_data() {
-    python3 -c '
+    python3 -I -c '
 import sys
 LIMIT, SHOW = 120, 5
 lines = [l for l in sys.stdin.buffer.read().decode("utf-8", "replace").split("\n") if l.strip()]

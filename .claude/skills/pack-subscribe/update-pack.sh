@@ -17,17 +17,19 @@
 # its "potentially stale" notes.
 #
 # --migrate: the subscriptions file that /pack-subscribe wrote before this script existed holds a
-# session-start block that pulls first and checks after. A block byte-identical to one the platform
-# shipped (two versions) and the old one-line rule are replaced by the current ones from
-# templates/subscriptions-extension.md; any other text is left alone, a block of the user's own that
-# still pulls is named. The file is the user's, /pack-subscribe writes it; update.sh never does.
+# session-start block that pulls first and checks after. One such block whose bytes (LF line ends)
+# equal one the platform shipped (two versions, by sha256) and the old one-line rule are replaced by
+# the current ones from templates/subscriptions-extension.md; any other text is left alone. Nothing is
+# rewritten, and a line says why, when a block that pulls is the user's own, when the file is a link,
+# has CR line ends or holds more than one session-start block. The file is the user's; /pack-subscribe
+# writes it, update.sh never does.
 #
 # Exit, update: 0 updated or already current, the copy passes the check; 1 НЕ ИСПОЛЬЗОВАТЬ - a link out
 #               of the pack in the new commit (not applied) or in the copy on disk; 3 the new commit
 #               cannot be judged (not applied); 4 not updated (no copy, not on a branch, local edits,
 #               no network, rewritten history, state changed meanwhile); 2 usage.
-# Exit, migrate: 0 nothing to do or replaced (a line says so); 5 a block of the user's own still
-#               pulls (a line says so); 2 usage or the file cannot be rewritten.
+# Exit, migrate: 0 nothing to do or replaced (a line says so); 5 a block that pulls is left as it is
+#               for the user (a line says why); 2 usage or the file cannot be rewritten.
 # Every output line starts with the pack's name. Names and targets of links are the pack author's
 # text: at most five, each cut to 120 printable characters, shown as data.
 # Portable: bash 3.2 (macOS) and Linux.
@@ -48,7 +50,7 @@ usage() {
 # as_data: reads check lines on stdin, prints at most five as «…» lines, every non-printable
 # character (controls, bidi marks, invalid bytes) shown as "?". The text comes from the pack's author.
 as_data() {
-  python3 -c '
+  python3 -I -c '
 import sys
 LIMIT, SHOW = 120, 5
 lines = [l for l in sys.stdin.buffer.read().decode("utf-8", "replace").split("\n") if l.strip()]
@@ -64,9 +66,9 @@ if len(lines) > SHOW:
 
 migrate() {
   local file="$1"
-  [ -f "$file" ] || return 0
+  [ -f "$file" ] || [ -L "$file" ] || return 0
   [ -r "$TEMPLATE" ] || { echo "файл подписок: не найден шаблон $TEMPLATE, блок автообновления не проверен" >&2; return 2; }
-  python3 - "$file" "$TEMPLATE" <<'PY'
+  python3 -I - "$file" "$TEMPLATE" <<'PY'
 import hashlib, os, sys, tempfile
 
 # sha256 of the session-start block (from the "**Автообновление.**" line to its closing fence) as
@@ -79,9 +81,10 @@ OLD_RULE = "Чужие паки по подписке: читать и иска�
 RULE_PREFIX = "Чужие паки по подписке:"
 
 
-def region(lines):
-    """(start, end) of the session-start block, end exclusive; None when there is none."""
-    start = next((i for i, l in enumerate(lines) if l.startswith("**Автообновление.**")), None)
+def region(lines, start=None):
+    """(start, end) of the (first) session-start block, end exclusive; None when there is none."""
+    if start is None:
+        start = next((i for i, l in enumerate(lines) if l.startswith("**Автообновление.**")), None)
     if start is None:
         return None
     fence = next((i for i in range(start, len(lines)) if lines[i].startswith("```bash")), None)
@@ -91,28 +94,41 @@ def region(lines):
     return None if end is None else (start, end + 1)
 
 
+def by_hand(why):
+    print(f"файл подписок: {why} — блок автообновления, который вызывает git pull, не заменён; замените раздел "
+          "«Автообновление» блоком из .claude/skills/pack-subscribe/templates/subscriptions-extension.md "
+          "(там update-pack.sh)")
+    sys.exit(5)
+
+
 path, template = sys.argv[1:]
-text = open(path, encoding="utf-8").read()
-lines = text.split("\n")
+with open(path, encoding="utf-8", newline="") as handle:
+    text = handle.read()
 new = open(template, encoding="utf-8").read().split("\n")
 new_at = region(new)
 new_rule = next(l for l in new if l.startswith(RULE_PREFIX))
+plain = text.replace("\r\n", "\n").split("\n")
+starts = [i for i, l in enumerate(plain) if l.startswith("**Автообновление.**")]
+blocks = ["\n".join(plain[a:b]) for a, b in filter(None, (region(plain, i) for i in starts))]
+old = [b for b in blocks if hashlib.sha256(b.encode()).hexdigest() in OLD_BLOCKS]
+if not any(b in old or "pull" in b for b in blocks):
+    sys.exit(0)
+if os.path.islink(path):
+    by_hand("файл — ссылка на другой файл")
+if "\r" in text:
+    by_hand("в файле концы строк CR (Windows)")
+if len(starts) > 1:
+    by_hand(f"в файле {len(starts)} блока «Автообновление»")
+if not old:
+    by_hand("блок изменён вами")
+lines = text.split("\n")
 at = region(lines)
-if at is None:
-    sys.exit(0)
-block = "\n".join(lines[at[0]:at[1]])
-if hashlib.sha256(block.encode()).hexdigest() not in OLD_BLOCKS:
-    if block != "\n".join(new[new_at[0]:new_at[1]]) and "pull" in block:
-        print("файл подписок: блок автообновления изменён вами и всё ещё вызывает git pull — замените его блоком "
-              "из .claude/skills/pack-subscribe/templates/subscriptions-extension.md (там update-pack.sh)")
-        sys.exit(5)
-    sys.exit(0)
 lines[at[0]:at[1]] = new[new_at[0]:new_at[1]]
 lines = [new_rule if l == OLD_RULE else l for l in lines]
 folder = os.path.dirname(os.path.abspath(path))
 fd, tmp = tempfile.mkstemp(dir=folder, prefix=".pack-subscriptions-")
 try:
-    with os.fdopen(fd, "w", encoding="utf-8") as out:
+    with os.fdopen(fd, "w", encoding="utf-8", newline="") as out:
         out.write("\n".join(lines))
     os.chmod(tmp, os.stat(path).st_mode & 0o7777)
     os.replace(tmp, path)
@@ -198,6 +214,8 @@ update() {
   fi
   count=$(git -C "$dir" rev-list --count "${head}..${target}" 2>/dev/null) || count="?"
   echo "${name}: обновлён, новых коммитов: ${count}"
+  # The judged tree is on disk now; a link the status above does not show (an ignored file) is not.
+  disk_check "$name" "$dir" || return 1
   return 0
 }
 

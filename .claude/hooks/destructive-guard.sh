@@ -2178,8 +2178,10 @@ WRITE_TARGETS_PL='
 WRITE_TARGETS=$(printf '%s' "$CMD_EXEC" | HEREDOC_EMPTY="$HEREDOC_EMPTY" perl -e "$WRITE_TARGETS_PL") || fail_check "perl, разбор целей записи"
 
 # Protective files (.claude/hooks, .claude/bin, settings*.json; since 0.43 also .codex/hooks.json and
-# .codex/hooks/, the Codex wiring of the same guards) by any spelling of their path
-# (issue #1567, F1 of the v0.42.0 red team): `.claude//hooks/x`, `./.claude/./hooks/x`,
+# .codex/hooks/ in any folder, the workspace's and those above it included: the Codex wiring of the
+# same guards) by the spellings of their path written in the command (issue #1567, F1 of the v0.42.0
+# red team). Not caught: a path reached through a variable, a cd/pushd before the write, or a link to
+# the folder (0.43 red team, second pass, F5). `.claude//hooks/x`, `./.claude/./hooks/x`,
 # `.claude/x/../hooks/x`, `.claude/hook?/x`, `.claude/{hooks,x}/x` named the same file and passed a
 # literal match. The target is normalised before the comparison: braces expanded, empty and `.`
 # components dropped, `..` resolved; then every component is compared as a glob, so a pattern

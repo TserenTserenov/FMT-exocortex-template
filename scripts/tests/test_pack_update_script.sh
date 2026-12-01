@@ -216,10 +216,34 @@ sed 's/update-pack.sh" "$W\/${p}"/update-pack.sh" "$W\/${p}"; git -C "$W\/${p}" 
 cp "$EXT" "$TMP/own.md"
 OUT=$(bash "$UPDATE" --migrate "$EXT" 2>&1)
 expect_eq "own block that pulls: exit 5" 5 "$?"
-expect_has "own block that pulls: named" "всё ещё вызывает git pull" "$OUT"
+expect_has "own block that pulls: named" "блок изменён вами" "$OUT"
 expect_eq "own block that pulls: the file is untouched" "$(cat "$TMP/own.md")" "$(cat "$EXT")"
 OUT=$(bash "$UPDATE" --migrate "$TMP/no-such-file.md" 2>&1)
 expect_eq "no subscriptions file: exit 0, silent" "0:" "$?:$OUT"
+# Second pass of the red team (F4): a link, CR line ends or two blocks are left for the user, unchanged.
+if [ -s "$TMP/old-163d246f.md" ]; then
+  REAL="$TMP/real-subscriptions.md"
+  cat "$TMP/old-163d246f.md" "$TMP/list.md" > "$REAL"
+  cp "$REAL" "$TMP/real.before"
+  ln -sf "$REAL" "$EXT"
+  OUT=$(bash "$UPDATE" --migrate "$EXT" 2>&1)
+  expect_eq "file is a link: exit 5" 5 "$?"
+  expect_has "file is a link: named" "ссылка на другой файл" "$OUT"
+  if [ -L "$EXT" ] && cmp -s "$REAL" "$TMP/real.before"; then ok "file is a link: link and target unchanged"; else bad "file is a link: changed"; fi
+  rm -f "$EXT"
+  python3 -I -c 'import sys; d = open(sys.argv[1], "rb").read().replace(b"\n", b"\r\n"); open(sys.argv[2], "wb").write(d)' "$REAL" "$EXT"
+  cp "$EXT" "$TMP/crlf.before"
+  OUT=$(bash "$UPDATE" --migrate "$EXT" 2>&1)
+  expect_eq "CR line ends: exit 5" 5 "$?"
+  expect_has "CR line ends: named" "концы строк CR" "$OUT"
+  if cmp -s "$EXT" "$TMP/crlf.before"; then ok "CR line ends: file unchanged byte for byte"; else bad "CR line ends: file rewritten"; fi
+  cat "$TMP/old-163d246f.md" "$TMP/old-163d246f.md" "$TMP/list.md" > "$EXT"
+  cp "$EXT" "$TMP/two.before"
+  OUT=$(bash "$UPDATE" --migrate "$EXT" 2>&1)
+  expect_eq "two blocks: exit 5" 5 "$?"
+  expect_has "two blocks: named" "2 блока" "$OUT"
+  if cmp -s "$EXT" "$TMP/two.before"; then ok "two blocks: file unchanged"; else bad "two blocks: file rewritten"; fi
+fi
 
 echo "4. pull-on-touch migrates the file before the session-open protocol reads it"
 if [ -s "$TMP/old-163d246f.md" ]; then
@@ -239,6 +263,49 @@ print(json.loads(raw)["hookSpecificOutput"]["additionalContext"] if raw else "")
 else
   echo "  SKIP: no pre-0.43 block in this clone's history"
 fi
+
+echo "5. Migration where the hook's quick filter used to stop it, and from Codex's session start"
+if [ -s "$TMP/old-163d246f.md" ]; then
+  # A workspace folder not named IWE (red team second pass, F3): the hook used to exit on "IWE/".
+  NW="$TMP/ws/work"
+  mkdir -p "$NW/extensions"
+  cat "$TMP/old-163d246f.md" "$TMP/list.md" > "$NW/extensions/protocol-open.after.pack-subscriptions.md"
+  NOTE=$(printf '%s' '{"session_id":"s-noiwe","hook_event_name":"PreToolUse","tool_name":"Read","tool_input":{"file_path":"extensions/protocol-open.after.pack-subscriptions.md"}}' \
+    | (cd "$NW" && IWE_WORKSPACE="$NW" bash "$HOOK") | python3 -I -c '
+import json, sys
+raw = sys.stdin.read().strip()
+print(json.loads(raw)["hookSpecificOutput"]["additionalContext"] if raw else "")')
+  expect_has "hook, folder not named IWE: the note says the block was replaced" "устаревший блок автообновления" "$NOTE"
+  expect_lacks "hook, folder not named IWE: the file no longer pulls" "pull --ff-only" "$(cat "$NW/extensions/protocol-open.after.pack-subscriptions.md")"
+  # Codex has no pull-on-touch: its SessionStart entry of .codex/hooks.json runs the migration.
+  CW="$TMP/codex-ws"
+  mkdir -p "$CW/extensions" "$CW/.codex/hooks" "$CW/.claude/skills"
+  cp -R "$SKILL_DIR" "$CW/.claude/skills/"
+  printf 'raise SystemExit(0)\n' > "$CW/.codex/hooks/guard_adapter.py"
+  cat "$TMP/old-163d246f.md" "$TMP/list.md" > "$CW/extensions/protocol-open.after.pack-subscriptions.md"
+  START=$(jq -r '.hooks.SessionStart[0].hooks[0].command // empty' "$ROOT/.codex/hooks.json")
+  expect_has "hooks.json has a SessionStart entry that migrates" "update-pack.sh\" --migrate" "$START"
+  OUT=$(cd "$CW" && printf '%s' '{"hook_event_name":"SessionStart","source":"startup"}' | HOME="$TMP/home" sh -c "$START")
+  expect_eq "Codex session start: the hook exits 0" 0 "$?"
+  expect_eq "Codex session start: the note goes to the agent" "SessionStart|1" \
+    "$(printf '%s' "$OUT" | python3 -I -c 'import json,sys; d=json.load(sys.stdin)["hookSpecificOutput"]; print(d["hookEventName"] + "|" + str(int("устаревший блок" in d["additionalContext"])))')"
+  expect_lacks "Codex session start: the file no longer pulls" "pull --ff-only" "$(cat "$CW/extensions/protocol-open.after.pack-subscriptions.md")"
+  OUT=$(cd "$CW" && printf '{}' | HOME="$TMP/home" sh -c "$START")
+  expect_eq "Codex session start, second time: silent" "0:" "$?:$OUT"
+fi
+
+echo "6. A link the status does not show is still caught after a successful update"
+new_pack PACK-ignored
+push_change PACK-ignored "printf 'cache/\n' > .gitignore"
+run_update PACK-ignored
+expect_eq "ignored link: the pack ignores cache/ (setup)" "0" "$RC"
+push_change PACK-ignored "printf 'more\n' >> notes/guide.md"
+mkdir -p "$WS/PACK-ignored/cache"
+ln -s "../../$E" "$WS/PACK-ignored/cache/x"
+run_update PACK-ignored
+expect_eq "ignored link: the update itself is applied" "$(origin_head PACK-ignored)" "$(head_of PACK-ignored)"
+expect_eq "ignored link: exit 1" 1 "$RC"
+expect_has "ignored link: НЕ ИСПОЛЬЗОВАТЬ names it" "cache/x -> ../../$E" "$OUT"
 
 echo "pack update script ($BASH_VERSION): $PASSES passed, $FAILS failed"
 [ "$FAILS" -eq 0 ]
