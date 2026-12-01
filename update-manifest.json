@@ -1161,7 +1161,7 @@
     },
     {
       "path": "docs/PORTABILITY.md",
-      "sha256": "48d7302a1d4124d336574f90f737b48d68d5339bea12032ffb3bdf9a8b10b316"
+      "sha256": "d488c73f773cea98d39eedd2280c79dd88a1449b6411d6902177a94048b6e82d"
     },
     {
       "path": "docs/QUICK-START.md",
@@ -1793,7 +1793,7 @@
     },
     {
       "path": "memory/dry-run-contract.md",
-      "sha256": "60f467d27a33d8e8bd62a3277932f66be0a73a19f799d41a168ced278ecf69cb"
+      "sha256": "e28fa4c1e1ed170ff302dbf4c767f37615eceee062ec9a2e9f42944fbc14bdbb"
     },
     {
       "path": "memory/feedback_community_communication_style.md",
@@ -2649,7 +2649,7 @@
     },
     {
       "path": "scripts/dry-run-begin.sh",
-      "sha256": "2318ca7dd4adb1e77c8ea82ed83391541bc1c18db7c666b0825f0c8121119906"
+      "sha256": "7136979b37b0557d6e4e6429173d35372b760faf821f242971b417a89bcb173d"
     },
     {
       "path": "scripts/dry-run-complete.sh",

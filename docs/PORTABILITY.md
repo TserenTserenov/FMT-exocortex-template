@@ -29,7 +29,17 @@ IWE разделён на три слоя. Слой определяет, нас
 
 **Кастомизация для Kimi:** клади свои инструкции в `extensions/` или в `AGENTS-agent-blocks.md`. Они попадут в `AGENTS.md` после запуска `bash scripts/sync-agent-instructions.sh`. Не редактируй `AGENTS.md` вручную — он перезапишется.
 
-**Что не работает через Kimi:** скиллы (`/day-open`, `/ke`, `/archgate`) и хуки — это механизм Claude Code CLI. Для них нужен Claude Code.
+**Скиллы и проверки у Kimi:** скиллы IWE подключаются через `extra_skill_dirs` (`docs/KIMI-SETUP.md`, «Настройка скиллов IWE»). Защитных проверок (хуков) шаблон к Kimi не подключает: перед отправкой изменений проверяйте список файлов сами.
+
+---
+
+## Codex (OpenAI)
+
+1. Открой рабочую папку IWE в Codex (приложение ChatGPT с Codex или расширение VS Code) — Codex читает `AGENTS.md`.
+2. Разреши проверки: доверие проекту и доверие проверкам (`/hooks`), затем проверка готовности — `docs/CHATGPT-CODEX-SETUP.md`, «Защитные проверки». Без этих разрешений Codex работает без проверок и не предупреждает об этом.
+3. Скиллы, отмеченные для Codex, установка кладёт в `.agents/skills` (`docs/AGENT-VENDOR-SETUP.md`, Шаг 5), в том числе открытие и закрытие дня.
+
+Что работает у Codex, Kimi и Claude Code — таблица в `docs/AGENT-VENDOR-SETUP.md`, «Первый день с новым агентом».
 
 ---
 
@@ -55,11 +65,11 @@ hermes mcp login aisystant
 
 ## Что зависит от Claude Code
 
-Если ты используешь Cursor, Copilot, Gemini или другой ассистент (не Kimi и не Hermes) — следующие компоненты L1 требуют замены или адаптации:
+Если ты используешь Cursor, Copilot, Gemini или другой ассистент (не Codex, не Kimi и не Hermes) — следующие компоненты L1 требуют замены или адаптации:
 
-- **Формат CLAUDE.md** — читается Claude Code при старте. Kimi читает `AGENTS.md` (уже в шаблоне). Другие ассистенты используют иные форматы (`.cursorrules`, системный промпт и т.д.)
-- **`.claude/hooks/`** — события (pre-commit, post-tool) — механизм Claude Code CLI
-- **Скиллы и слэш-команды** (`/day-open`, `/ke`, `/archgate`) — работают только внутри Claude Code
+- **Формат CLAUDE.md** — читается Claude Code при старте. Codex и Kimi читают `AGENTS.md` (уже в шаблоне). Другие ассистенты используют иные форматы (`.cursorrules`, системный промпт и т.д.)
+- **`.claude/hooks/`** — события (pre-commit, post-tool) — механизм Claude Code CLI; для Codex те же проверки подключает `.codex/hooks.json`
+- **Скиллы и слэш-команды** (`/day-open`, `/ke`, `/archgate`) — внутри Claude Code; Codex и Kimi подключают скиллы своим способом (см. выше)
 - **MCP-серверы** — Hermes поддерживает. Другие ассистенты — зависит от реализации.
 - **Выбор модели** (Opus / Sonnet / Haiku) — специфика Anthropic API
 

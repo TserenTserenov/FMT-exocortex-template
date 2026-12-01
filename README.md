@@ -226,12 +226,13 @@ multiplier_enabled: true    # Мультипликатор IWE
 A: Для полной установки (Claude Code) — рекомендуется Claude Pro ($20/мес). При необходимости можно перейти на Claude Max (~$100/мес) для работы без ограничений. Для минимальной (`setup.sh --core`) — работает с любым AI CLI. Подробнее: [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
 
 **Q: Работает ли с другими ИИ (не Claude)?**
-A: Да, три агента поддерживаются из коробки:
+A: Да, четыре агента поддерживаются из коробки:
 - **Claude Code** — полная поддержка: читает `CLAUDE.md`, все скиллы и хуки работают.
-- **Kimi Code** (VS Code) — читает `AGENTS.md` автоматически при открытии репо. Кастомизация: `extensions/` или `AGENTS-agent-blocks.md`. Скиллы (`/day-open` и др.) через Claude Code.
+- **Codex** (OpenAI) — читает `AGENTS.md`. Скиллы, отмеченные для Codex (в том числе открытие и закрытие дня), получает через `.agents/skills`; защитные проверки — из `.codex/` рабочей папки после двух ваших разрешений. Подробнее: [CHATGPT-CODEX-SETUP.md](docs/CHATGPT-CODEX-SETUP.md).
+- **Kimi Code** (VS Code) — читает `AGENTS.md` автоматически при открытии репо. Кастомизация: `extensions/` или `AGENTS-agent-blocks.md`. Скиллы подключаются через `extra_skill_dirs` ([KIMI-SETUP.md](docs/KIMI-SETUP.md)); защитных проверок шаблон к Kimi не подключает.
 - **Hermes Agent** — подключи Aisystant MCP через настройки Hermes, и он получит инструкции автоматически.
 
-Для других агентов (Cursor, Copilot, Gemini) потребуется адаптация. Подробнее: [PORTABILITY.md](docs/PORTABILITY.md).
+Что из IWE работает у каждого агента — таблица в [AGENT-VENDOR-SETUP.md](docs/AGENT-VENDOR-SETUP.md), «Первый день с новым агентом». Для других агентов (Cursor, Copilot, Gemini) потребуется адаптация. Подробнее: [PORTABILITY.md](docs/PORTABILITY.md).
 Минимальная установка (`setup.sh --core`) работает без привязки к конкретному агенту.
 
 **Q: Работает ли на Linux/Windows?**
