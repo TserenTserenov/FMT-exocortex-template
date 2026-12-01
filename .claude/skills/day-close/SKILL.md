@@ -13,7 +13,7 @@ routing:
   executor: haiku
   deterministic: false
 audience: user
-runs_on: [claude, kimi]
+runs_on: [claude, kimi, codex]
 ---
 
 # Day Close (протокол закрытия дня)

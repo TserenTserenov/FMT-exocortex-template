@@ -585,7 +585,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "1a913f1687808af7e67c2e6f4eea8fcf9d6d5b710b0110a54ef78a18a5a7b3ec"
+      "sha256": "263f7500d385a035e12c2e191dc7f6e0913dfee52cbf45afcec05ac9222f369e"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -1069,7 +1069,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "6f225fed0dfd0a97c01a098bee26d6887c0c19079990b873ecbf9f7d3f196947"
+      "sha256": "7ec5415c44343ba20e4bb7b6d09d46fc0bb44d02abaad0e37716d6fe0d1cc607"
     },
     {
       "path": "CLAUDE.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "0931b939e1dd96794d0d748b3038c9884b662e66719fe0b117848794aade6cdc"
+      "sha256": "90dd07b06fb355f0e88da96fb430048543189e5ecddc6d3e35669d53335fa884"
     },
     {
       "path": "docs/BRANCH-PROTECTION-EMERGENCY.md",
@@ -1221,7 +1221,7 @@
     },
     {
       "path": "docs/inter-agent-handoff.md",
-      "sha256": "65e133b17508929dad3109dc4544d722a82dff4c8126288148e5de138c8fa667"
+      "sha256": "3c264421cd3878a5c6ccf8c5fd7f8bfe500b7b8109b0ac4a0a0a264878e7306a"
     },
     {
       "path": "docs/maintaining-skills.md",
