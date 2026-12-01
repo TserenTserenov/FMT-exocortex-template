@@ -625,7 +625,7 @@
     },
     {
       "path": ".claude/skills/find-method/SKILL.md",
-      "sha256": "c4a0bd1fe3a23e0efee9cd9da6e97b4f0d2b553008b745c743e324b82542305b"
+      "sha256": "167c72421215373a32618c032539d29d97d06012b39296f4fb00cc1ea93c9393"
     },
     {
       "path": ".claude/skills/fpf/SKILL.md",
@@ -1069,7 +1069,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c903ba3677b0088ce9f0d296d4f89119eb4c5f8f2b6ea02ae2e2f12d41c60550"
+      "sha256": "bbb7d5eafe8e0cb8e51bf8081ccafb87a75605e0017acc6fae054b04c9b3226c"
     },
     {
       "path": "CLAUDE.md",
