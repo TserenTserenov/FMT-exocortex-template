@@ -597,7 +597,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "288bf0623c9d4df13064cd141b45368da9341253e86be0c32d3828f32232bebd"
+      "sha256": "144fbb96268d6a76a1e7422ea70c9726f0f33ba53d6b2387d63be6a2a4615ac9"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -805,7 +805,7 @@
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
-      "sha256": "912783622b22820c5d15798fe44fb4e6e1187586b31792d1a6655e2b587cd8ae"
+      "sha256": "8ae8262415ef746b607afe1eeabc9a94b773ceadb5e4f52f3db17d4be83c635f"
     },
     {
       "path": ".claude/skills/peer-fanout/SKILL.md",
@@ -1077,7 +1077,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "a09f8c16b7a32d051d43744c6a8f0c586a9d8aa142ab8f1ec1c2bce8d9acde38"
+      "sha256": "c6c3c36617c4bdbccbb9f1518b8f6645e4ee06ec85102cf6a261921bd5558341"
     },
     {
       "path": "CLAUDE.md",

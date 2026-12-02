@@ -8,8 +8,14 @@
 #   2. The 7a3 block as written in the skill passes both.
 #   3. A python3 with PyYAML is found: both programs run, and the budget program
 #      gets --hours-scope week when the week sync answers hours-scope=week.
-#   4. No python3 with PyYAML: the block ends successfully, says the step was not
-#      done with the resolver's reason, and runs neither program.
+#      The block sets the day plan path itself (step 7a variables do not carry over
+#      to a separate command run).
+#   4. The week sync fails: the block still ends successfully and the budget program
+#      gets --hours-scope day.
+#   5. No python3 with PyYAML: the block ends successfully, says the step was not
+#      done with the resolver's reason, and runs neither program by any interpreter.
+#   6. The peer-conversation capability-check block (same defect type: a command name
+#      taken from a variable, `$ok && …`) passes the guard under both agents.
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
@@ -49,6 +55,10 @@ codex_guard_out() {
 
 awk '/^\*\*7a3\.\*\*/{s=1} s&&/^```bash/{b=1;next} b&&/^```/{exit} b{print}' "$SKILL" > "$TMP/step7a3.sh"
 [ -s "$TMP/step7a3.sh" ] || fail "could not extract the step 7a3 bash block"
+DAY="2026-12-02"
+GOV="$TMP/gov"
+mkdir -p "$GOV/current"
+sed -e "s#<governance-repo>#$GOV#g" -e "s#YYYY-MM-DD#$DAY#g" "$TMP/step7a3.sh" > "$TMP/step7a3.run.sh"
 
 # 1. Control.
 cat > "$TMP/old.sh" <<'EOF'
@@ -71,38 +81,63 @@ rc=$(claude_guard_rc "$TMP/step7a3.sh") || fail "Claude Code guard check could n
 out=$(codex_guard_out "$TMP/step7a3.sh") || fail "Codex adapter check failed"
 [ -z "$out" ] || fail "Codex adapter refused the step 7a3 block: $out"
 
-# Fake scripts folder: a resolver and two programs. The fake interpreter logs
-# each call with its arguments; the week sync answers hours-scope=week.
+# Fake scripts folder: a resolver and two programs. The fake interpreter logs each
+# call with its arguments; the week sync answers hours-scope=week, or fails with
+# code 3 when SYNC_FAILS=1. The programs themselves write a marker, so a run by
+# any other interpreter (a literal python3) is seen too.
 fake_scripts() {
-    rm -rf "$TMP/scripts" "$TMP/calls.log"
+    rm -rf "$TMP/scripts" "$TMP/calls.log" "$TMP/direct.log"
     mkdir -p "$TMP/scripts/lib"
-    touch "$TMP/scripts/day-open-week-sync-patch.py" "$TMP/scripts/day-open-budget-patch.py"
+    for prog in day-open-week-sync-patch.py day-open-budget-patch.py; do
+        printf 'open(%s, "a").write("%s\\n")\n' "'$TMP/direct.log'" "$prog" > "$TMP/scripts/$prog"
+    done
     cat > "$TMP/fake-python" <<EOF
 #!/bin/bash
 printf '%s\n' "\$*" >> "$TMP/calls.log"
-case "\$1" in *week-sync-patch.py) echo "hours-scope=week" ;; esac
+case "\$1" in
+    *week-sync-patch.py) [ "\${SYNC_FAILS:-0}" = 1 ] && exit 3; echo "hours-scope=week" ;;
+esac
 EOF
     chmod +x "$TMP/fake-python"
 }
+# Strict mode (-e): a failing program must not stop the block; that is what its
+# `|| true` guards are for.
 run_block() {
-    (cd "$TMP" && IWE_SCRIPTS="$TMP/scripts" IWE_ROOT="$TMP" DAYPLAN="$TMP/DayPlan.md" \
-        bash "$TMP/step7a3.sh") >"$TMP/run.out" 2>&1
+    (cd "$TMP" && env -u DAYPLAN IWE_SCRIPTS="$TMP/scripts" IWE_ROOT="$TMP" \
+        bash -e "$TMP/step7a3.run.sh") >"$TMP/run.out" 2>&1
 }
+found_python() { printf '#!/bin/bash\necho "%s"\n' "$TMP/fake-python" > "$TMP/scripts/lib/find-python3.sh"; }
 
 # 3. Python found.
-fake_scripts
-printf '#!/bin/bash\necho "%s"\n' "$TMP/fake-python" > "$TMP/scripts/lib/find-python3.sh"
+fake_scripts; found_python
 run_block || fail "block failed with a python3 found: $(cat "$TMP/run.out")"
-grep -q 'week-sync-patch.py .*--dayplan' "$TMP/calls.log" || fail "week sync did not run: $(cat "$TMP/calls.log" 2>/dev/null)"
+grep -qF "week-sync-patch.py --dayplan $GOV/current/DayPlan $DAY.md" "$TMP/calls.log" \
+    || fail "week sync did not run on the day plan: $(cat "$TMP/calls.log" 2>/dev/null)"
 grep -q 'budget-patch.py .*--hours-scope week' "$TMP/calls.log" \
     || fail "budget program did not get --hours-scope week: $(cat "$TMP/calls.log" 2>/dev/null)"
 
-# 4. No python3 with PyYAML.
+# 4. Week sync fails.
+fake_scripts; found_python
+SYNC_FAILS=1 run_block || fail "block failed when the week sync failed: $(cat "$TMP/run.out")"
+grep -q 'budget-patch.py .*--hours-scope day' "$TMP/calls.log" \
+    || fail "budget program did not fall back to --hours-scope day: $(cat "$TMP/calls.log" 2>/dev/null)"
+
+# 5. No python3 with PyYAML.
 fake_scripts
 printf '#!/bin/bash\necho "no python3 with PyYAML" >&2\nexit 1\n' > "$TMP/scripts/lib/find-python3.sh"
 run_block || fail "block failed without python3 instead of reporting it: $(cat "$TMP/run.out")"
 grep -q 'Шаг 7a3 не выполнен' "$TMP/run.out" || fail "no 'step not done' message when python3 is missing: $(cat "$TMP/run.out")"
 grep -q 'no python3 with PyYAML' "$TMP/run.out" || fail "the resolver's reason was swallowed"
 [ ! -e "$TMP/calls.log" ] || fail "a patch program ran although no suitable python3 was found: $(cat "$TMP/calls.log")"
+[ ! -e "$TMP/direct.log" ] || fail "a patch program ran by another interpreter: $(cat "$TMP/direct.log")"
 
-echo "PASS: step 7a3 passes the destructive guard (Claude Code and Codex adapter), runs with python3 found and stops cleanly without it"
+# 6. peer-conversation capability check.
+awk '/^\*\*§0в\.2/{s=1} s&&/^ *```bash/{b=1;next} b&&/^ *```/{exit} b{print}' \
+    "$ROOT/.claude/skills/peer-conversation/SKILL.md" > "$TMP/peer-check.sh"
+grep -q 'remaining+=' "$TMP/peer-check.sh" || fail "could not extract the peer-conversation capability-check block"
+rc=$(claude_guard_rc "$TMP/peer-check.sh") || fail "Claude Code guard check could not run"
+[ "$rc" -eq 0 ] || fail "Claude Code guard refused the peer-conversation check block (rc=$rc): $(head -c 300 "$TMP/guard.out")"
+out=$(codex_guard_out "$TMP/peer-check.sh") || fail "Codex adapter check failed"
+[ -z "$out" ] || fail "Codex adapter refused the peer-conversation check block: $out"
+
+echo "PASS: step 7a3 and the peer-conversation check pass the destructive guard (Claude Code and Codex adapter); 7a3 runs on its own day plan path, falls back to day hours, stops cleanly without python3"
