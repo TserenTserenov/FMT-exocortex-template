@@ -400,6 +400,7 @@ jobs:
           /bin/bash scripts/tests/test-wp529-f270-step0-no-downgrade.sh
           /bin/bash scripts/tests/test-wp529-f270-exec-bit.sh
           /bin/bash scripts/tests/test-wp529-f270-rollback-cleanup.sh
+          /bin/bash scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh
           /bin/bash scripts/tests/test-wp529-f270-settings-merge-report.sh
           /bin/bash scripts/tests/test-wp529-f270-core-mode-feeders.sh
           /bin/bash scripts/tests/test-wp529-f270-clone-memory-backup.sh
@@ -868,6 +869,14 @@ jobs:
           bash scripts/tests/test_pack_subscribe_symlinks.sh
           bash scripts/tests/test_pull_on_touch_pack_symlinks.sh
           bash scripts/tests/test_pack_update_script.sh
+
+      # WP-529, 0.43 early checks (01.12): a repeated setup.sh keeps the user's Codex config, merges
+      # .codex/hooks.json and keeps a copy of every hook it replaces; the merge keeps an own handler
+      # at its place inside a platform group.
+      - name: Repeated setup and Codex hooks merge keep the user's files
+        run: |
+          bash scripts/tests/test-wp529-043-setup-rerun-keeps-own-files.sh
+          bash scripts/tests/test_codex_hooks_update_merge.sh
 
       # Issues #942/#944: calendar_source switch and stale priorities.yaml.
       - name: Run Day Open calendar switch and stale priorities test

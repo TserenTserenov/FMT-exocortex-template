@@ -25,6 +25,8 @@
 # core.hooksPath repair. Divergent local content is assumed intentional; the
 # backup-then-overwrite dance existed only to make that destructive overwrite
 # less bad, so it's gone along with it.
+# A hook equal to an earlier version the template shipped is no local content: it
+# is brought to the current one (WP-529, earlier_template_version below).
 #
 # see WP-436 (force-push guard) + seed/strategy/.githooks/
 
@@ -243,13 +245,35 @@ copy_hook_atomically() {
   fi
 }
 
+# earlier_template_version <hook> <file>: true when <file> is byte for byte a version of <hook> that the
+# template shipped (scripts/governance-hooks-history.sha256 of the template): the user never edited it.
+# WP-529, 0.43 early checks (01.12): such a hook was kept as "differs from the canonical one", so an
+# installation never got a newer hook and every update said the secret scan was not called.
+earlier_template_version() {
+  local history="${CANONICAL_HOOKS_DIR%/seed/strategy/.githooks}/scripts/governance-hooks-history.sha256" digest
+  [ -f "$history" ] && [ ! -L "$history" ] || return 1
+  if command -v sha256sum >/dev/null 2>&1; then
+    digest=$(sha256sum < "$2") || return 1
+  elif command -v shasum >/dev/null 2>&1; then
+    digest=$(shasum -a 256 < "$2") || return 1
+  else
+    return 1
+  fi
+  grep -qxF "${digest%% *}  $1" "$history"
+}
+
 for hook in pre-commit pre-push; do
   target="$HOOK_DIR/$hook"
   source_hook="$CANONICAL_HOOKS_DIR/$hook"
 
   if [ ! -f "$target" ]; then
     copy_hook_atomically "$source_hook" "$target"
-  elif ! cmp -s "$source_hook" "$target"; then
+  elif cmp -s "$source_hook" "$target"; then
+    :
+  elif earlier_template_version "$hook" "$target"; then
+    copy_hook_atomically "$source_hook" "$target"
+    echo "✅ $hook: была прежняя версия шаблона без ваших правок — обновлён до текущей."
+  else
     echo "⚠️  $hook отличается от канонического шаблона — оставляю локальную версию (не самолечу контент, см. WP-484 в комментарии выше)."
   fi
 
