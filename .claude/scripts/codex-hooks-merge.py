@@ -12,8 +12,9 @@ Usage:
 --own-only (WP-529, 0.43 early checks, finding B): the template stops shipping .codex/hooks.json
 (a confirmed rollback to a release without it). The platform adapter leaves with it, and a platform
 line whose adapter is missing denies every Codex action, so the out file keeps only the user's own
-handlers: every platform handler goes, and so does any handler that calls the adapter at all (a
-guard of the user's own wired through it would deny every action too; it is reported "removed").
+handlers: every platform handler goes, and so does any handler whose text names the adapter file in
+any spelling (a relative path, a path through a variable: a guard of the user's own wired through it
+would deny every action too; it is reported "removed").
 Groups and events left without handlers are dropped.
 
 Which entries belong to the platform (the marker). A platform hook is a handler whose
@@ -63,6 +64,8 @@ _spec.loader.exec_module(_settings_merge)
 canonical = _settings_merge.canonical
 matcher_identity = _settings_merge._matcher_identity
 
+# --own-only drops a handler that names this file anywhere: after the rollback it is gone.
+ADAPTER_FILE = "guard_adapter.py"
 ADAPTER_CALL = re.compile(r"/\.codex/hooks/guard_adapter\.py[\"']?\s+([A-Za-z0-9._-]+)")
 # Guards the template wired through the adapter and later stopped wiring: an update drops
 # them from the workspace. Add a guard's file name here when it leaves .codex/hooks.json.
@@ -209,7 +212,7 @@ def own_only(template, workspace):
                 name = f"{event} [{group.get('matcher') or '*'}]: {describe(handler)}"
                 if is_platform(handler):
                     continue
-                if adapter_guards(handler):
+                if ADAPTER_FILE in canonical(handler):
                     removed.append(name)
                     continue
                 handlers.append(handler)

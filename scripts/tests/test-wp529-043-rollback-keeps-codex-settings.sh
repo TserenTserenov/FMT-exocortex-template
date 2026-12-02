@@ -69,6 +69,9 @@ pre[0]["hooks"].insert(1, {"type": "command", "command": "echo OWN-INSIDE"})
 own_guard = dict(pre[0]["hooks"][0])
 own_guard["command"] = own_guard["command"].replace("destructive-guard.sh", "my-guard.sh")
 pre.append({"matcher": "Bash", "hooks": [own_guard]})
+# Review F1: adapter calls in spellings the platform marker does not parse.
+pre.append({"matcher": "Bash", "hooks": [{"type": "command", "command": "python3 .codex/hooks/guard_adapter.py rel-guard.sh"}]})
+pre.append({"matcher": "Bash", "hooks": [{"type": "command", "command": 'A="$PWD/.codex/hooks"; python3 "$A/guard_adapter.py" var-guard.sh'}]})
 data["hooks"]["Stop"] = [{"hooks": [{"type": "command", "command": "echo OWN-STOP"}]}]
 json.dump(data, open(sys.argv[2], "w", encoding="utf-8"), indent=2)
 PY
@@ -76,12 +79,15 @@ PY
     platform) cp "$TEMPLATE_HOOKS" "$ws/.codex/hooks.json" ;;
     broken) printf '{ "hooks": { broken\n' > "$ws/.codex/hooks.json" ;;
   esac
+  chmod 0644 "$ws/.codex/hooks.json"
   cp "$ws/.codex/config.toml" "$TMP/$1.config-before"
   cp "$ws/.codex/hooks.json" "$TMP/$1.hooks-before"
 }
 
-# run_rollback NAME — the files a confirmed rollback queued, moved by the real loop.
+# run_rollback NAME [tracked] — the files a confirmed rollback queued, moved by the real loop under
+# set -e like update.sh; "tracked": the template clone's git keeps them (DEPRECATED_TRACKED_KEPT).
 run_rollback() (
+  set -euo pipefail
   # shellcheck disable=SC1090
   . "$FUNCS"
   WORKSPACE_DIR="$TMP/$1"
@@ -92,10 +98,16 @@ run_rollback() (
   py_available() { return 0; }
   CLAUDE_MEMORY_DIR=""
   REMOVED=0
-  DEPRECATED_FOUND=(.claude/scripts/codex-hooks-merge.py .codex/config.toml .codex/hooks.json .codex/hooks/guard_adapter.py)
+  local_queue=(.claude/scripts/codex-hooks-merge.py .codex/config.toml .codex/hooks.json .codex/hooks/guard_adapter.py)
+  DEPRECATED_FOUND=("${local_queue[@]}")
   DEPRECATED_TRACKED_KEPT=()
+  if [ "${2:-}" = tracked ]; then
+    DEPRECATED_FOUND=()
+    DEPRECATED_TRACKED_KEPT=("${local_queue[@]}")
+  fi
   # shellcheck disable=SC1090
   . "$TMP/move-loop.sh"
+  echo "LOOP-DONE"
 )
 
 backup_of() { printf '%s\n' "$TMP/$1/.backups/deprecated/run/workspace/$2"; }
@@ -121,10 +133,38 @@ then ok "hooks.json holds the user's own entries alone, no adapter call"
 else fail "hooks.json after rollback: $(cat "$ws/.codex/hooks.json" 2>/dev/null || echo missing)"; fi
 grep -q 'оставлены только ваши записи (2: PreToolUse \[Bash\]: echo OWN-INSIDE; Stop \[\*\]: echo OWN-STOP)' <<<"$out" \
   && ok "the kept entries are named with the path of the full copy" || fail "no line about the kept entries: $out"
-grep -q 'убраны ваши записи, которые вызывают переходник платформы.*guard_adapter.py my-guard.sh' <<<"$out" \
-  && ok "the own adapter call is named as dropped" || fail "no line about the own adapter call: $out"
+dropped=$(grep 'убраны ваши записи, которые вызывают переходник платформы.*(3: ' <<<"$out")
+grep -qF 'guard_adapter.py my-guard.sh' <<<"$dropped" && grep -qF 'python3 .codex/hooks/guard_adapter.py rel-guard.sh' <<<"$dropped" \
+  && grep -qF 'python3 "$A/guard_adapter.py" var-guard.sh' <<<"$dropped" \
+  && ok "own adapter calls in every spelling (path, relative, through a variable) are named as dropped" \
+  || fail "no line about the own adapter calls: $out"
+grep -q 'LOOP-DONE' <<<"$out" && ok "the move loop finishes under set -e" || fail "the move loop stopped under set -e: $out"
+[ "$(python3 -c 'import os, stat, sys; print(oct(stat.S_IMODE(os.stat(sys.argv[1]).st_mode)))' "$ws/.codex/hooks.json")" = 0o644 ] \
+  && ok "the kept hooks.json keeps the mode of the user's file (0644)" || fail "mode: $(ls -l "$ws/.codex/hooks.json")"
+# Round trip: an update back to the newer release merges the template into the kept file.
+if python3 "$ROOT/.claude/scripts/codex-hooks-merge.py" "$TEMPLATE_HOOKS" "$ws/.codex/hooks.json" "$TMP/own.reupdate" >/dev/null \
+   && python3 - "$TEMPLATE_HOOKS" "$TMP/own.reupdate" <<'PY'
+import json, sys
+template, merged = (json.load(open(p, encoding="utf-8"))["hooks"] for p in sys.argv[1:])
+platform = lambda h: "guard_adapter.py" in h.get("command", "")
+for event, groups in template.items():
+    got = [[h for h in g["hooks"] if platform(h)] for g in merged.get(event, [])]
+    assert [hs for hs in got if hs] == [g["hooks"] for g in groups], event
+own = [h["command"] for gs in merged.values() for g in gs for h in g["hooks"] if not platform(h)]
+assert sorted(own) == ["echo OWN-INSIDE", "echo OWN-STOP"], own
+PY
+then ok "re-update after the rollback: platform entries back, both own entries kept"
+else fail "re-update after the rollback: $(cat "$TMP/own.reupdate" 2>/dev/null | head -c 300)"; fi
 [ ! -e "$ws/.codex/hooks/guard_adapter.py" ] && [ -e "$(backup_of own .codex/hooks/guard_adapter.py)" ] \
   && ok "the adapter goes to the backup as before" || fail "adapter: $(ls "$ws/.codex/hooks" 2>&1)"
+
+echo "== the template clone's git keeps the files (DEPRECATED_TRACKED_KEPT) =="
+make_case tracked own own
+out=$(run_rollback tracked tracked 2>&1)
+ws="$TMP/tracked"
+cmp -s "$TMP/tracked.config-before" "$ws/.codex/config.toml" && ok "tracked: own config.toml stays" || fail "tracked: config.toml moved"
+grep -q 'оставлены только ваши записи (2: ' <<<"$out" && cmp -s "$TMP/tracked.hooks-before" "$(backup_of tracked .codex/hooks.json)" \
+  && ok "tracked: hooks.json split the same way, full copy in the backup" || fail "tracked: $out"
 
 echo "== template's own config.toml, platform entries alone =="
 make_case plain template platform

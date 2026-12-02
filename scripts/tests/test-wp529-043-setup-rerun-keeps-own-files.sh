@@ -10,10 +10,10 @@
 #     stay in their places, the previous file is kept in .backups/setup-pre-overwrite/<run>/;
 #   - an edited hook and an edited .claude/settings.json are replaced, a copy is kept and named;
 #   - a further run with nothing changed keeps no new copy.
-# Runs the real setup.sh (--core, SETUP_CI=1) three times into a disposable workspace and HOME.
+# Runs the real setup.sh (--core, SETUP_CI=1) four times into a disposable workspace and HOME.
 set -uo pipefail
 case "${1:-}" in
-  -h|--help) echo "usage: bash $0   (three real setup.sh --core runs into a temp workspace, about 30 s)"; exit 0 ;;
+  -h|--help) echo "usage: bash $0   (four real setup.sh --core runs into a temp workspace, about 40 s)"; exit 0 ;;
 esac
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
@@ -119,6 +119,15 @@ cp "$WS/.codex/hooks.json" "$TMP/hooks-after2.json"
 run_setup "$TMP/setup3.log"
 cmp -s "$TMP/hooks-after2.json" "$WS/.codex/hooks.json" && ok "hooks.json stays byte for byte" || fail "hooks.json changed again"
 [ "$(run_dirs)" -eq 1 ] && ok "no new backup folder" || fail "backup folders after the third run: $(run_dirs)"
+
+echo "== .codex/config.toml is a folder of the user's (review F6) =="
+rm -f "$WS/.codex/config.toml"
+mkdir "$WS/.codex/config.toml"
+: > "$WS/.codex/config.toml/mine"
+run_setup "$TMP/setup4.log"
+grep -q 'Is a directory' "$TMP/setup4.log" && fail "noise: $(grep -m1 'Is a directory' "$TMP/setup4.log")" || ok "no 'Is a directory' noise"
+[ -f "$WS/.codex/config.toml/mine" ] && grep -q '.codex/config.toml — на этом месте ваша папка, оставлена как есть' "$TMP/setup4.log" \
+  && ok "the folder stays and is named" || fail "the folder: $(ls -la "$WS/.codex" | head -5)"
 
 echo
 echo "setup-rerun-keeps-own-files: $PASSES passed, $FAILS failed"

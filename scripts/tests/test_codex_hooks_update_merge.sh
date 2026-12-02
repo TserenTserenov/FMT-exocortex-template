@@ -353,6 +353,10 @@ def run_own_only(data, name):
 data = json.loads(template_bytes)
 data["hooks"]["PreToolUse"][0]["hooks"].insert(1, mine)
 data["hooks"]["PreToolUse"].append({"matcher": "Bash", "hooks": [own_guard]})
+# Other spellings of an adapter call (review F1): a relative path, a path through a variable.
+relative = {"type": "command", "command": "python3 .codex/hooks/guard_adapter.py rel-guard.sh"}
+through_var = {"type": "command", "command": 'A="$PWD/.codex/hooks"; python3 "$A/guard_adapter.py" var-guard.sh'}
+data["hooks"]["PreToolUse"].append({"matcher": "Read", "hooks": [relative, through_var]})
 data["hooks"]["Stop"] = [{"hooks": [{"type": "command", "command": "notify.sh"}]}]
 data["model_note"] = "kept"
 rc, body, lines = run_own_only(data, "mixed")
@@ -360,9 +364,12 @@ check("--own-only: only the own handlers stay, each in its group",
       rc == 0 and body["hooks"] == {"PreToolUse": [{"matcher": "Bash", "hooks": [mine]}],
                                     "Stop": [{"hooks": [{"type": "command", "command": "notify.sh"}]}]})
 check("--own-only: other top-level keys stay", rc == 0 and body.get("model_note") == "kept")
-check("--own-only: the report names the kept handlers and the own adapter call as removed",
+check("--own-only: the report names the kept handlers and every own adapter call as removed",
       sorted(e for k, e in lines if k == "kept") == ["PreToolUse [Bash]: bash ~/own/second.sh", "Stop [*]: notify.sh"]
-      and [e for k, e in lines if k == "removed"] == ["PreToolUse [Bash]: guard_adapter.py my-guard.sh"])
+      and [e for k, e in lines if k == "removed"] == [
+          "PreToolUse [Bash]: guard_adapter.py my-guard.sh",
+          "PreToolUse [Read]: " + relative["command"],
+          "PreToolUse [Read]: " + through_var["command"]])
 rc, body, lines = run_own_only(template, "platform-only")
 check("--own-only: a file of platform entries alone leaves no hooks and reports nothing",
       rc == 0 and body["hooks"] == {} and not lines)

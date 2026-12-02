@@ -899,6 +899,10 @@ install_platform_tree() {
             cp "$src" "$dst"
             continue
         fi
+        if [ -d "$dst" ]; then
+            echo "  ○ $rel — на этом месте ваша папка, оставлена как есть (файл шаблона не установлен)."
+            continue
+        fi
         cmp -s "$src" "$dst" && continue
         case "$rel" in
             .codex/config.toml)

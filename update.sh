@@ -6917,7 +6917,8 @@ restore_own_codex_hooks() {
     kept=$(codex_hooks_merge_entries kept "$CODEX_HOOKS_OWN_REPORT")
     removed=$(codex_hooks_merge_entries removed "$CODEX_HOOKS_OWN_REPORT")
     if [ -n "$kept" ]; then
-        if [ ! -e "$dst" ] && cp "$CODEX_HOOKS_OWN_ONLY" "$dst"; then
+        # cp -p of the full copy first: the new file keeps the user's mode (the merge writes 0600).
+        if [ ! -e "$dst" ] && cp -p "$full" "$dst" && cat "$CODEX_HOOKS_OWN_ONLY" > "$dst"; then
             echo "    ✓ $dst — оставлены только ваши записи ($kept); записи платформы ушли вместе с её переходником .codex/hooks/guard_adapter.py, полный прежний файл: $full"
         else
             echo "    ⚠ $dst — ваши записи не вернулись на место; они в полном прежнем файле: $full"
