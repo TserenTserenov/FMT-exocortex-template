@@ -2,7 +2,7 @@
 name: day-open
 description: "Day Open protocol. Collects yesterday's commits, issues, notes, calendar, bot QA, Scout, world events — builds DayPlan and compact dashboard."
 argument-hint: ""
-version: 1.2.1
+version: 1.2.2
 layer: L1
 status: active
 browser_safe: false
@@ -143,15 +143,20 @@ fi
 **7a3.** Сверка таблицы плана дня с планом недели (выпуск 0.43). Запускать после того, как таблица «План на сегодня» дописана, и до шага 7b. Программа сама пересобирает таблицу: дела из приоритетов дня и вчерашнего переноса получают часы и пометки из плана недели; обязательные ежедневные РП остаются как есть; остальные строки остаются с пометкой «вне плана недели» или «не в приоритетах дня»; расхождения записываются строкой в «Требует внимания», а сбой — красной строкой в «🚨 Срочное». Таблицу после неё руками не переписывать, вывод программы не пересказывать:
 ```bash
 GOV="<governance-repo>"
-PY=$("${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/find-python3.sh" 2>/dev/null) || PY=python3
+DAYPLAN="$GOV/current/DayPlan YYYY-MM-DD.md"
 WEEKPLAN=$(ls -t "$GOV"/current/WeekPlan\ *.md 2>/dev/null | grep -v '(probe)' | head -1)
-SCOPE=$("$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-week-sync-patch.py" \
-  --dayplan "$DAYPLAN" --priorities "$GOV/current/priorities.yaml" --weekplan "$WEEKPLAN" \
-  --inbox "$GOV/inbox" --day-rhythm-config "${IWE_ROOT:-$HOME/IWE}/memory/day-rhythm-config.yaml") || true
-case "$SCOPE" in *hours-scope=week*) HOURS_SCOPE=week ;; *) HOURS_SCOPE=day ;; esac
-"$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-budget-patch.py" --dayplan "$DAYPLAN" \
-  --priorities "$GOV/current/priorities.yaml" --hours-scope "$HOURS_SCOPE" || true
+if PY=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/find-python3.sh"); then
+  SCOPE=$("$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-week-sync-patch.py" \
+    --dayplan "$DAYPLAN" --priorities "$GOV/current/priorities.yaml" --weekplan "$WEEKPLAN" \
+    --inbox "$GOV/inbox" --day-rhythm-config "${IWE_ROOT:-$HOME/IWE}/memory/day-rhythm-config.yaml") || true
+  case "$SCOPE" in *hours-scope=week*) HOURS_SCOPE=week ;; *) HOURS_SCOPE=day ;; esac
+  "$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-budget-patch.py" --dayplan "$DAYPLAN" \
+    --priorities "$GOV/current/priorities.yaml" --hours-scope "$HOURS_SCOPE" || true
+else
+  echo "Шаг 7a3 не выполнен: не найден python3 с PyYAML (причина выше)" >&2
+fi
 ```
+Если блок напечатал «Шаг 7a3 не выполнен», план дня не сверен с планом недели: записать это красной строкой в «🚨 Срочное» вместе с причиной, которую напечатал поиск python3. Путь плана дня задаётся в самом блоке: переменные шага 7a в отдельный запуск команды не переходят. Переменную с запасным `python3` здесь не заводить: сверке нужен PyYAML, а защитная проверка шаблона отказывает команде, чья программа задана переменной с двумя возможными значениями (И-40, 0.43).
 **7b.** `bash .claude/scripts/load-extensions.sh day-open checks` → Exit 0: выполнить верификацию. БЛОКИРУЮЩЕЕ: commit запрещён до прохождения всех checks.
 **7c.** `git commit` + `git push`.
 **7d.** Compact dashboard → вывести в VS Code по шаблону «Шаблон compact dashboard» из `templates.md`.

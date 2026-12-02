@@ -162,7 +162,7 @@ echo "адаптер: ${ADAPTER_PATH[$vendor]}" >&2
      ok=true
      if [[ ! -x "${ADAPTER_PATH[$vendor]}" ]]; then ok=false; fi  # адаптер отсутствует/не исполняем
      if [[ "$vendor" == hermes ]] && ! command -v hermes >/dev/null 2>&1; then ok=false; fi  # CLI hermes недоступен
-     $ok && remaining+=("$vendor") || :  # недоступный — кандидат на исключение (п. 3)
+     if [[ "$ok" == true ]]; then remaining+=("$vendor"); fi  # недоступный — кандидат на исключение (п. 3); не `$ok && …`: имя команды из переменной защитная проверка отклоняет
    done
    ```
    Живой probe-вызов CLI НЕ делать: ошибки всплывут при вызове по контракту адаптера (exit ≠ 0, Шаг 3.1/3р.1); vendor-specific знания сверх `hermes` в скилл не добавлять (иначе Шаг 0в расходится с адаптерами).
