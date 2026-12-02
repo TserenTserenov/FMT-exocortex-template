@@ -625,7 +625,7 @@
     },
     {
       "path": ".claude/skills/find-method/SKILL.md",
-      "sha256": "167c72421215373a32618c032539d29d97d06012b39296f4fb00cc1ea93c9393"
+      "sha256": "f973c010bdfa1c0dd6809bb32dff17e82a728fc1bf30a4f79a3c66ac1e610ae5"
     },
     {
       "path": ".claude/skills/fpf/SKILL.md",
@@ -1077,7 +1077,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "034ac9516f474c676f228d81c0b26f9936bdf2e01ca9e3cfd11e704cb76ec791"
+      "sha256": "046a0b83d942fcfe00f201dc0a2a2d244be325f85b0ab89c8e4184939ef4621c"
     },
     {
       "path": "CLAUDE.md",
@@ -3233,7 +3233,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "b11da23548e7b36d33b9fa3b20fc54cf7c6529cfc3317b3f38f03af7b12315dd"
+      "sha256": "20982e0aefd89725747b4d9af803e49030773246e23c6c8c72dc19c0f47b9d3d"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
