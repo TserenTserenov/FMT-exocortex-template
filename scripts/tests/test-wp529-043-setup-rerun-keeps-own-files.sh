@@ -12,6 +12,9 @@
 #   - a further run with nothing changed keeps no new copy.
 # Runs the real setup.sh (--core, SETUP_CI=1) three times into a disposable workspace and HOME.
 set -uo pipefail
+case "${1:-}" in
+  -h|--help) echo "usage: bash $0   (three real setup.sh --core runs into a temp workspace, about 30 s)"; exit 0 ;;
+esac
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 SETUP_SH="${SETUP_SH:-$ROOT/setup.sh}"
