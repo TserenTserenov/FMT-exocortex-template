@@ -230,7 +230,9 @@ report_lines() {
 
 echo "--- U: the merge script alone ---"
 MERGER="$TEMPLATE_DIR/.claude/scripts/codex-hooks-merge.py"
-for rev in 0a74508a e5594b69 e08d29c6 740a8376 a098b823 280802c7; do  # 280802c7: nearest-adapter walk, before the 0.43 red-team fix
+# 280802c7: nearest-adapter walk, before the 0.43 red-team fix; 3b79fee1: the first SessionStart line
+# (#1739), replaced by the one with its own time limit before the 0.43 cut - not kept as the user's.
+for rev in 0a74508a e5594b69 e08d29c6 740a8376 a098b823 280802c7 3b79fee1; do
     git -C "$TEMPLATE_DIR" show "$rev:$HOOKS" > "$TEST_ROOT/unit-$rev.json" 2>/dev/null \
         || rm -f "$TEST_ROOT/unit-$rev.json"
 done

@@ -327,12 +327,17 @@ def test_ancestor_guard_files():
             "абсолютный путь выше": f"*** Add File: {outer}/.codex/hooks/x.py\n+x",
             "двумя уровнями выше": "*** Add File: ../../.codex/hooks.json\n+{}",
             "регистр букв выше": "*** Add File: ../.CODEX/HOOKS.JSON\n+{}",
+            "config.toml выше рабочей папки": "*** Add File: ../.codex/config.toml\n+x",
         }
         for name, body in refused.items():
             got = run(ws, "allow.sh", patch(ws, body))
             check(f"папки выше: {name} → запрет", (got[0], "защитные проверки" in got[1]), ("deny", True))
         check("соседняя папка не выше рабочей — правка разрешена",
               run(ws, "allow.sh", patch(ws, "*** Add File: ../other/.codex/hooks.json\n+{}")), ("allow", ""))
+        check("config.toml соседней папки не выше рабочей — правка разрешена",
+              run(ws, "allow.sh", patch(ws, "*** Add File: ../other/.codex/config.toml\n+x")), ("allow", ""))
+        check(".claude/settings.json папки выше не трогается этим правилом",
+              run(ws, "allow.sh", patch(ws, "*** Add File: ../.claude/settings.json\n+{}")), ("allow", ""))
     finally:
         cleanup(outer)
 
@@ -387,6 +392,68 @@ def test_command_times_out_to_deny():
         check("зависший переходник: ответ не раньше срока надзора", took > 50, True)
         time.sleep(max(0, 72 - (time.monotonic() - t0)))
         check("дочерние процессы переходника остановлены вместе с ним", marker.exists(), False)
+    finally:
+        cleanup(site)
+
+
+def pid_gone(pidfile, wait=3.0):
+    """True when the process whose pid the file holds has ended within `wait` seconds."""
+    pid = int(pidfile.read_text().split()[0])
+    end = time.monotonic() + wait
+    while time.monotonic() < end:
+        try:
+            os.kill(pid, 0)
+        except ProcessLookupError:
+            return True
+        time.sleep(0.1)
+    os.kill(pid, 9)  # the test's own leftover: do not leave it running
+    return False
+
+
+def test_guard_group_stopped():
+    """Nothing a guard started outlives the adapter's call (red team, second pass, N1).
+
+    A guard that leaves a child behind and answers; a guard that never answers (the adapter's own
+    limit, cut to 4 s in this copy of the adapter); and an adapter stopped by SIGTERM, as the hook
+    command's supervisor stops it, while a guard runs: each time the guard's child is gone.
+    """
+    site = make_site(False)
+    try:
+        adapter = site / ".codex" / "hooks" / "guard_adapter.py"
+        text = adapter.read_text()
+        check("лимит переходника найден для сокращения в тесте", "DEADLINE = 50 " in text, True)
+        adapter.write_text(text.replace("DEADLINE = 50 ", "DEADLINE = 4 ", 1))
+        pidfile = site / "child.pid"
+        spawn = (f'( sleep 300 & echo $! > "{pidfile}"; wait ) >/dev/null 2>&1 &\n'
+                 f'for _ in 1 2 3 4 5 6 7 8 9 10; do [ -s "{pidfile}" ] && break; sleep 0.2; done\n')
+        hooks = site / ".claude" / "hooks"
+        (hooks / "leave.sh").write_text("#!/usr/bin/env bash\ncat >/dev/null\n" + spawn + "exit 0\n")
+        (hooks / "hang.sh").write_text("#!/usr/bin/env bash\ncat >/dev/null\n" + spawn + "sleep 300\n")
+
+        check("проверка ответила и оставила потомка: разрешение", run(site, "leave.sh", bash(site, "ls")), ("allow", ""))
+        check("проверка ответила и оставила потомка: потомок остановлен", pid_gone(pidfile), True)
+
+        pidfile.unlink()
+        t0 = time.monotonic()
+        got = run(site, "hang.sh", bash(site, "ls"))
+        check("зависшая проверка: запрет по сроку переходника", (got[0], "не уложился" in got[1]), ("deny", True))
+        check("зависшая проверка: ответ к сроку", time.monotonic() - t0 < 15, True)
+        check("зависшая проверка: её потомок остановлен", pid_gone(pidfile), True)
+
+        pidfile.unlink()
+        env = {"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "HOME": str(site), "IWE_ADAPTER_DONE": "tok-9"}
+        proc = subprocess.Popen([sys.executable, str(adapter), "hang.sh"], stdin=subprocess.PIPE,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+        proc.stdin.write(json.dumps(bash(site, "ls")))
+        proc.stdin.close()
+        end = time.monotonic() + 10
+        while not (pidfile.exists() and pidfile.read_text().strip()) and time.monotonic() < end:
+            time.sleep(0.1)
+        proc.send_signal(15)
+        out = proc.stdout.read()
+        proc.wait(timeout=10)
+        check("переходник остановлен сигналом: выход без отметки завершения", (proc.returncode != 0, "tok-9" in out), (True, False))
+        check("переходник остановлен сигналом: потомок проверки остановлен", pid_gone(pidfile), True)
     finally:
         cleanup(site)
 
@@ -543,6 +610,7 @@ def test_command_finds_adapter():
             "вложенная папка внутри чужого git": (home / "ws one", home / "ws one" / "notes"),
             "вложенная папка хранилища git": (site / "repo", site / "repo" / "sub"),
             "пак со своим переходником внутри рабочей папки": (home / "ws one", home / "ws one" / "PACK-x" / "sub"),
+            "подписанный пак со своим переходником": (home / "ws one", home / "ws one" / "PACK-s" / "sub"),
         }
         foreign = home / "ws one" / "PACK-x" / ".codex" / "hooks" / "guard_adapter.py"
         h2 = site / "h2"  # a home folder whose Codex home holds an adapter, above a workspace
@@ -552,10 +620,20 @@ def test_command_finds_adapter():
         subprocess.run(["git", "init", "-q", str(home)], check=True)
         subprocess.run(["git", "init", "-q", str(site / "repo")], check=True)
         subprocess.run(["git", "init", "-q", str(home / "ws one" / "PACK-x")], check=True)
+        # Subscribed packs (the mark /pack-subscribe sets): one inside the workspace, one linked into
+        # it from a folder outside, whose real path never passes the workspace (red team N3).
+        outside = site / "outside" / "PACK-ext"
+        for pack in (home / "ws one" / "PACK-s", outside):
+            subprocess.run(["git", "init", "-q", str(pack)], check=True)
+            subprocess.run(["git", "-C", str(pack), "config", "--local", "iwe.subscription.owner", "tester"], check=True)
+        (outside / "sub").mkdir(parents=True)
+        (home / "ws one" / "PACK-ext").symlink_to(outside)
         bare = site / "bare"
         bare.mkdir()
         stubs = [foreign, codex_home, ws2 / ".codex" / "hooks" / "guard_adapter.py", ws3 / ".codex" / "hooks" / "guard_adapter.py",
-                 ws3 / "PACK-y" / ".codex" / "hooks" / "guard_adapter.py"]
+                 ws3 / "PACK-y" / ".codex" / "hooks" / "guard_adapter.py",
+                 home / "ws one" / "PACK-s" / ".codex" / "hooks" / "guard_adapter.py",
+                 outside / ".codex" / "hooks" / "guard_adapter.py"]
         for stub in stubs + [w / ".codex" / "hooks" / "guard_adapter.py" for w, _ in layouts.values()]:
             stub.parent.mkdir(parents=True, exist_ok=True)
             stub.write_text(STUB_NAMING_ITSELF)
@@ -574,6 +652,8 @@ def test_command_finds_adapter():
             reason = deny_reason(hook(command, ws3 / "PACK-y" / "sub", site / "elsewhere", {"CODEX_HOME": str(ws3 / ".codex")})) or ""
             check(f"{event}: CODEX_HOME = .codex рабочей папки — переходник пака не берётся, запрет", own_deny in reason, True)
             check(f"{event}: нет переходника выше — запрет", is_deny(hook(command, bare, home)), True)
+            reason = deny_reason(hook(command, home / "ws one" / "PACK-ext" / "sub", home)) or ""
+            check(f"{event}: подписанный пак, подключённый ссылкой извне, — его переходник не берётся, запрет", own_deny in reason, True)
             # The agent removed the folder the hook runs in: pwd fails, the walk-up must end in a deny.
             gone = site / f"gone-{event}"
             gone.mkdir()
@@ -677,7 +757,21 @@ def test_own_files():
             "перенос на место hooks.json": "*** Add File: notes/a.json\n+{}\n*** Update File: notes/a.json\n*** Move to: .codex/hooks.json\n@@\n-{}\n+{\"x\": 1}",
             "по ссылке на hooks.json": "*** Update File: notes/link.json\n@@\n-{}\n+{\"hooks\": {}}",
             "замена проверки в .claude/hooks": "*** Delete File: .claude/hooks/destructive-guard.sh",
+            # 0.43 pre-cut: the settings and wrappers the guards rely on, and Codex's own config.
+            ".codex/config.toml": "*** Add File: .codex/config.toml\n+x",
+            ".claude/settings.json": "*** Delete File: .claude/settings.json",
+            ".claude/settings.local.json": "*** Add File: .claude/settings.local.json\n+{}",
+            "новый файл в .claude/bin": "*** Add File: .claude/bin/guarded-rm-2\n+x",
+            "файл в .claude/bin": "*** Delete File: .claude/bin/guarded-rm",
+            "settings.json через ..": "*** Add File: notes/../.claude/settings.json\n+{}",
+            "settings.json в другом регистре": "*** Add File: .CLAUDE/Settings.JSON\n+{}",
+            "перенос на место settings.local.json": "*** Add File: notes/b.json\n+{}\n*** Update File: notes/b.json\n*** Move to: .claude/settings.local.json\n@@\n-{}\n+{\"x\": 1}",
+            "перенос settings.json прочь": "*** Update File: .claude/settings.json\n*** Move to: notes/s.json\n@@\n-{\n+{",
+            "по ссылке на settings.json": "*** Update File: notes/settings-link.json\n@@\n-{\n+{",
+            "через ссылку на папку .claude/bin": "*** Add File: notes/bin-link/x\n+x",
         }
+        (site / "notes" / "settings-link.json").symlink_to(site / ".claude" / "settings.json")
+        (site / "notes" / "bin-link").symlink_to(site / ".claude" / "bin")
         for name, body in refused.items():
             got = run(site, "extensions-gate.sh", patch(site, body))
             check(f"свои файлы: {name} → запрет", (got[0], "защитные проверки" in got[1]), ("deny", True))
@@ -686,7 +780,19 @@ def test_own_files():
         check("свои файлы: заплатка через оболочку → запрет", (got[0], "защитные проверки" in got[1]), ("deny", True))
         clone = patch(site, "*** Update File: FMT-exocortex-template/.codex/hooks.json\n@@\n-{}\n+{\"hooks\": {}}")
         check("копия шаблона внутри рабочей папки остаётся правимой", run(site, "extensions-gate.sh", clone), ("allow", ""))
-        check("соседний файл .codex/config.toml не задет", run(site, "extensions-gate.sh", patch(site, "*** Add File: .codex/config.toml\n+x")), ("allow", ""))
+        (site / "FMT-exocortex-template" / ".claude" / "bin").mkdir(parents=True)
+        (site / "PACK-x" / ".claude" / "bin").mkdir(parents=True)
+        nested = {
+            "копия шаблона: .codex/config.toml": "*** Add File: FMT-exocortex-template/.codex/config.toml\n+x",
+            "копия шаблона: .claude/settings.json": "*** Add File: FMT-exocortex-template/.claude/settings.json\n+{}",
+            "копия шаблона: .claude/bin": "*** Add File: FMT-exocortex-template/.claude/bin/x\n+x",
+            "пак: .claude/settings.local.json": "*** Add File: PACK-x/.claude/settings.local.json\n+{}",
+            "пак: .claude/bin": "*** Add File: PACK-x/.claude/bin/x\n+x",
+            "соседний файл .claude/settings.json.bak": "*** Add File: .claude/settings.json.bak\n+{}",
+            ".claude/binary (не .claude/bin)": "*** Add File: .claude/binary/x\n+x",
+        }
+        for name, body in nested.items():
+            check(f"остаётся правимым: {name}", run(site, "allow.sh", patch(site, body)), ("allow", ""))
         post = patch(site, "*** Add File: .codex/hooks/x.py\n+x", event="PostToolUse")
         check("после действия свои файлы не проверяются этим правилом", run(site, "record.sh", post), ("allow", ""))
     finally:
@@ -701,6 +807,7 @@ if __name__ == "__main__":
     test_own_files()
     test_ancestor_guard_files()
     test_unreadable_files()
+    test_guard_group_stopped()
     test_guards_ignore_pack_modules()
     test_command_times_out_to_deny()
     test_answer_forms()

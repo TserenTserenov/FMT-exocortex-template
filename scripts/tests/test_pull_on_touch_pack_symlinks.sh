@@ -191,9 +191,11 @@ expect_lacks "own repo: no pack warning" "НЕ ИСПОЛЬЗОВАТЬ" "$out"
 
 echo "6. Check script missing: the pack update is skipped (fail closed)"
 COPY="$TMP/hook-copy"
-mkdir -p "$COPY/.claude/hooks" "$COPY/scripts"
+mkdir -p "$COPY/.claude/hooks" "$COPY/scripts" "$COPY/.claude/skills/pack-subscribe"
 cp "$HOOK" "$COPY/.claude/hooks/pull-on-touch.sh"
 cp -R "$ROOT/scripts/lib" "$COPY/scripts/"
+# Only the check is missing: the definition of a subscribed pack (shared with update-pack.sh) is there.
+cp "$ROOT/.claude/skills/pack-subscribe/subscription-lib.sh" "$COPY/.claude/skills/pack-subscribe/"
 new_repo PACK-nocheck
 push_change PACK-nocheck "printf 'more\n' >> notes/guide.md"
 head=$(git -C "$WS/PACK-nocheck" rev-parse HEAD)
@@ -313,6 +315,84 @@ push_change PACK-many "for i in 1 2 3 4 5 6; do ln -s ../../$E notes/more-\$i.md
 out=$(run_hook Read "$WS/PACK-many/notes/guide.md" s-PACK-many)
 expect_has "many: only five links are listed" "и ещё 1" "$out"
 expect_eq "many: five quoted items" "5" "$(printf '%s' "$out" | grep -o '«' | wc -l | tr -d ' ')"
+
+echo "11. A pack whose folder is named 'work' is judged and updated (low finding of #1738)"
+# The rebuild used to share its temporary folder with a folder named "work": mkdir failed, exit 3.
+new_repo work
+push_change work "printf 'more\n' >> notes/guide.md"
+bash "$CHECK" --rev "$WS/work" HEAD >/dev/null 2>&1
+expect_eq "pack named work: --rev judges it" 0 "$?"
+out=$(run_hook Read "$WS/work/notes/guide.md" s-work)
+expect_eq "pack named work: HEAD reaches origin" "$(git -C "$TMP/origin-work.git" rev-parse main)" "$(git -C "$WS/work" rev-parse HEAD)"
+expect_has "pack named work: the pull is reported" "Подтянул свежее: work" "$out"
+
+echo "12. The temporary rebuild is removed when a time limit stops the check (low finding of #1738)"
+# GNU timeout sends SIGTERM to the check and then to its whole process group. With thousands of
+# links the cleanup is still running when the second one comes, and it used to stop the cleanup:
+# the folder stayed. Played here with a slow readlink (the check is judging links when stopped) and
+# a slow rm (a large rebuild), and the two signals sent the way timeout sends them.
+SLOW="$TMP/slow-bin"
+mkdir -p "$SLOW" "$TMP/timeout-tmp"
+printf '#!/bin/sh\nsleep 30\nexec %s "$@"\n' "$(command -v readlink)" > "$SLOW/readlink"
+printf '#!/bin/sh\nsleep 1\nexec %s "$@"\n' "$(command -v rm)" > "$SLOW/rm"
+chmod +x "$SLOW/readlink" "$SLOW/rm"
+left=$(python3 - "$CHECK" "$WS/PACK-legit" "$TMP/timeout-tmp" "$SLOW" <<'PY'
+import os, signal, subprocess, sys, time
+check, pack, tmp, slow = sys.argv[1:]
+env = dict(os.environ, PATH=slow + os.pathsep + os.environ["PATH"], TMPDIR=tmp)
+p = subprocess.Popen(["bash", check, "--rev", pack, "HEAD"], env=env, start_new_session=True,
+                     stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+end = time.monotonic() + 20
+while not os.listdir(tmp) and time.monotonic() < end:
+    time.sleep(0.05)
+time.sleep(1)  # the rebuild is done, the slow readlink is running
+os.killpg(p.pid, signal.SIGTERM)
+time.sleep(0.4)  # the cleanup has started its slow rm
+os.killpg(p.pid, signal.SIGTERM)
+p.wait(timeout=30)
+time.sleep(2)  # a cleanup that survived has finished
+print(len(os.listdir(tmp)))
+PY
+)
+expect_eq "stopped twice during the cleanup: no temporary folder is left" 0 "$left"
+
+echo "13. A pack commit whose .gitattributes names a filter is not merged (git would run the filter's program)"
+SMUDGED="$TMP/smudge-ran"
+filter_case() { # <name> <attributes path> — the pushed commit names filter=evil there
+  local head out
+  new_repo "$1"
+  # Stands for a filter in the user's own git settings (git-lfs installs one globally).
+  git -C "$WS/$1" config filter.evil.smudge "touch '$SMUDGED'; cat"
+  git -C "$WS/$1" config filter.evil.clean cat
+  push_change "$1" "mkdir -p \"\$(dirname '$2')\" && printf '*.md filter=evil\n' > '$2' && printf 'x\n' > notes/new.md"
+  head=$(git -C "$WS/$1" rev-parse HEAD)
+  out=$(run_hook Read "$WS/$1/notes/guide.md" "s-$1")
+  expect_eq "$1: HEAD stays" "$head" "$(git -C "$WS/$1" rev-parse HEAD)"
+  expect_eq "$1: the filter's program never ran" "no" "$([ -e "$SMUDGED" ] && echo yes || echo no)"
+  expect_has "$1: the note names the filter" "filter=evil" "$out"
+  expect_has "$1: the update is skipped" "$1: обновление подписанного пака пропущено" "$out"
+  expect_lacks "$1: no pull is claimed" "Подтянул свежее" "$out"
+}
+filter_case PACK-filter-top .gitattributes
+filter_case PACK-filter-deep notes/deeper/.gitattributes
+filter_case PACK-filter-case .GITATTRIBUTES
+new_repo DS-filter plain
+push_change DS-filter "printf '*.md filter=evil\n' > .gitattributes"
+run_hook Read "$WS/DS-filter/notes/guide.md" s-DS-filter >/dev/null
+expect_eq "own repo with a filter: still fast-forwards (the user's own settings)" \
+  "$(git -C "$TMP/origin-DS-filter.git" rev-parse main)" "$(git -C "$WS/DS-filter" rev-parse HEAD)"
+
+echo "14. Without the shared definition of a subscribed pack no repository is fast-forwarded"
+NOLIB="$TMP/hook-nolib"
+mkdir -p "$NOLIB/.claude/hooks" "$NOLIB/scripts"
+cp "$HOOK" "$NOLIB/.claude/hooks/pull-on-touch.sh"
+cp -R "$ROOT/scripts/lib" "$NOLIB/scripts/"
+new_repo DS-nolib plain
+push_change DS-nolib "printf 'more\n' >> notes/guide.md"
+head=$(git -C "$WS/DS-nolib" rev-parse HEAD)
+out=$(run_hook Read "$WS/DS-nolib/notes/guide.md" s-DS-nolib "$NOLIB/.claude/hooks/pull-on-touch.sh")
+expect_eq "no library: HEAD stays" "$head" "$(git -C "$WS/DS-nolib" rev-parse HEAD)"
+expect_has "no library: the note names it" "subscription-lib.sh" "$out"
 
 echo "pull-on-touch pack symlinks ($BASH_VERSION): $PASSES passed, $FAILS failed"
 [ "$FAILS" -eq 0 ]

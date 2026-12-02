@@ -20,7 +20,9 @@ Groups and events left without handlers are dropped.
 Which entries belong to the platform (the marker). A platform hook is a handler whose
 command runs the platform adapter `.codex/hooks/guard_adapter.py` with the name of a guard
 the template wires (any guard named in the template's own hooks.json, or one listed in
-RETIRED_PLATFORM_GUARDS), or a handler equal to one of the template's handlers. The adapter
+RETIRED_PLATFORM_GUARDS), a handler that runs `.claude/skills/pack-subscribe/update-pack.sh
+--migrate` (the session-start entry, whatever its launch line; 0.43 pre-cut), or a handler equal
+to one of the template's handlers. The adapter
 path alone is not enough: it runs any file of .claude/hooks, so a user may wire a guard of
 their own through it, and that handler stays theirs. The guard name survives every format
 of the launch line the template has shipped so far (git rev-parse, then the walk up to the
@@ -70,6 +72,9 @@ ADAPTER_CALL = re.compile(r"/\.codex/hooks/guard_adapter\.py[\"']?\s+([A-Za-z0-9
 # Guards the template wired through the adapter and later stopped wiring: an update drops
 # them from the workspace. Add a guard's file name here when it leaves .codex/hooks.json.
 RETIRED_PLATFORM_GUARDS = frozenset()
+# The session-start entry: its launch line changes between versions, its role does not.
+MIGRATE_SCRIPT = "/.claude/skills/pack-subscribe/update-pack.sh"
+MIGRATE_ROLE = "update-pack.sh --migrate"
 EXIT_BAD_WORKSPACE = 2
 
 
@@ -99,14 +104,23 @@ def adapter_guards(handler):
     return set(ADAPTER_CALL.findall(command)) if isinstance(command, str) else set()
 
 
+def platform_roles(handler):
+    """What a handler does for the platform: the guards it runs through the adapter, and MIGRATE_ROLE."""
+    roles = adapter_guards(handler)
+    command = handler.get("command") if isinstance(handler, dict) else None
+    if isinstance(command, str) and MIGRATE_SCRIPT in command and "--migrate" in command:
+        roles.add(MIGRATE_ROLE)
+    return roles
+
+
 class PlatformMarker:
     def __init__(self, template_hooks):
         handlers = [h for groups in template_hooks.values() for g in groups for h in g["hooks"]]
-        self.guards = set().union(*(adapter_guards(h) for h in handlers)) | RETIRED_PLATFORM_GUARDS
+        self.guards = set().union(*(platform_roles(h) for h in handlers)) | RETIRED_PLATFORM_GUARDS
         self.handlers = {canonical(h) for h in handlers}
 
     def __call__(self, handler):
-        return canonical(handler) in self.handlers or bool(adapter_guards(handler) & self.guards)
+        return canonical(handler) in self.handlers or bool(platform_roles(handler) & self.guards)
 
 
 def handler_identity(handler):
@@ -227,8 +241,8 @@ def own_only(template, workspace):
 
 
 def wiring_key(event, group, handler):
-    """What a platform handler wires: its guard(s) under one event and matcher."""
-    guards = adapter_guards(handler)
+    """What a platform handler wires: its guard(s) or role under one event and matcher."""
+    guards = platform_roles(handler)
     return event, matcher_identity(group), tuple(sorted(guards)) if guards else canonical(handler)
 
 

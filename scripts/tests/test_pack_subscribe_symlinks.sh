@@ -175,7 +175,7 @@ LOOP=$(awk '/^\*\*Автообновление\.\*\*/ {f=1; next} f && /^```bash
 if [ -n "$LOOP" ]; then ok "update loop found in the template"; else bad "update loop not found"; fi
 UW="$TMP/uw"
 mkdir -p "$UW/extensions" "$UW/.claude/skills/pack-subscribe"
-cp "$CHECK" "$SKILL_DIR/update-pack.sh" "$UW/.claude/skills/pack-subscribe/"
+cp "$CHECK" "$SKILL_DIR/update-pack.sh" "$SKILL_DIR/subscription-lib.sh" "$UW/.claude/skills/pack-subscribe/"
 # shellcheck disable=SC2016 # backquotes are the markdown of the subscription line
 { cat "$SKILL_DIR/templates/subscriptions-extension.md"; echo '- `PACK-up` — автор tester, подключён 2026-11-30'; } \
   > "$UW/extensions/protocol-open.after.pack-subscriptions.md"

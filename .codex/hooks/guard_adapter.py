@@ -50,14 +50,21 @@ answer is a deny: an error never becomes an allow (Codex itself treats a failed 
 The guards find the workspace through CLAUDE_PROJECT_DIR and IWE_ROOT; both are set to the folder
 that holds this .codex/, so a guard never reads another workspace's state.
 
-Own files (0.43 red team, finding 3). A patch that writes, moves or deletes the files that decide
-which guards run - .codex/hooks.json and .codex/hooks/** of this workspace OR of any folder above it
-(the topmost adapter wins, so one planted above would replace every guard; ~/.codex/hooks.json is
-Codex's own user-level hooks file), and .claude/hooks/** of this workspace - is a deny whatever the
-guard. The paths are compared as written, after ".." and links are resolved, and without regard to
-letter case, BEFORE any file is read. The same paths in a nested clone (the template clone's .codex/,
-a pack) are below the workspace and stay editable. Shell redirections to them are
-destructive-guard.sh's job; an arbitrary program can still write them.
+Own files (0.43 red team, finding 3; extended before the 0.43 cut). A patch that writes, moves or
+deletes the files that decide which guards run - .codex/hooks.json, .codex/config.toml and
+.codex/hooks/** of this workspace OR of any folder above it (the topmost adapter wins, so one planted
+above would replace every guard; ~/.codex/ is Codex's own user folder, and config.toml can switch
+hooks off), and .claude/hooks/**, .claude/bin/**, .claude/settings.json and
+.claude/settings.local.json of this workspace - is a deny whatever the guard. The paths are compared
+as written, after ".." and links are resolved, and without regard to letter case, BEFORE any file is
+read. The same paths in a nested clone (the template clone's .codex/ and .claude/, a pack) are below
+the workspace and stay editable. Shell redirections to them are destructive-guard.sh's job; an
+arbitrary program can still write them.
+
+Guard processes (0.43 red team, second pass, N1). Each guard runs in a session of its own. When it
+answers, runs out of time, or the adapter stops for any reason it can handle (an error, SIGTERM from
+the hook command's supervisor), the guard's whole process group gets SIGTERM and, after GRACE_SECONDS,
+SIGKILL: a child the guard left behind does not outlive the call.
 
 Reading files (0.43 red team, second pass, F2). A file the patch touches is read only when it is a
 regular file of at most MAX_FILE_BYTES: it is opened without blocking and checked with fstat, so a
@@ -67,6 +74,7 @@ import json
 import os
 import re
 import shutil
+import signal
 import stat
 import subprocess
 import sys
@@ -75,6 +83,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
 DEADLINE = 50  # seconds for the whole call, below the 60 s hook timeout in .codex/hooks.json
+GRACE_SECONDS = 1  # between SIGTERM and SIGKILL to a guard's process group
 SHELL_PATCH = re.compile(r"(?s)\A\s*apply_?patch\s*<<\s*(['\"])(\w+)\1[ \t]*\n(\*\*\* Begin Patch\n.*\n\*\*\* End Patch)\n\2\s*\Z")
 LENIENT = re.compile(r"(?s)\A\s*<<\s*(['\"]?)(\w+)\1[ \t]*\n(.*)\n\2\s*\Z")
 PATCH_WORD = re.compile(r"\bapply_?patch\b")
@@ -413,19 +422,32 @@ class GuardFileDenied(AdapterError):
     """The patch writes a file that decides which guards run: the answer is a deny with this reason."""
 
 
+# Below the workspace only: folders whose whole content and single files that decide which guards
+# run and what they may do (.claude/bin holds guarded-rm and the other wrappers the guards allow).
+WORKSPACE_GUARD_FOLDERS = (".claude/hooks", ".claude/bin")
+WORKSPACE_GUARD_FILES = (".claude/settings.json", ".claude/settings.local.json")
+# In .codex/ of the workspace and of every folder above it: Codex reads hooks.json and config.toml
+# there (~/.codex is Codex's own user folder), and config.toml can switch the hooks off.
+CODEX_GUARD_FILES = ("hooks.json", "config.toml")
+
+
 def is_guard_file(key):
     """True when a casefolded absolute path names a file that decides which guards of this workspace run.
 
-    .claude/hooks/** of this workspace; .codex/hooks.json and .codex/hooks/** of this workspace or of
-    any folder above it (the topmost adapter wins); not those of a folder below it (a nested clone).
+    .claude/hooks/**, .claude/bin/**, .claude/settings.json and .claude/settings.local.json of this
+    workspace; .codex/hooks.json, .codex/config.toml and .codex/hooks/** of this workspace or of any
+    folder above it (the topmost adapter wins); not those of a folder below it (a nested clone).
     """
     root = str(ROOT).casefold()
-    if key == f"{root}/.claude/hooks" or key.startswith(f"{root}/.claude/hooks/"):
+    for folder in WORKSPACE_GUARD_FOLDERS:
+        if key == f"{root}/{folder}" or key.startswith(f"{root}/{folder}/"):
+            return True
+    if key in {f"{root}/{name}" for name in WORKSPACE_GUARD_FILES}:
         return True
     parts = key.split("/")
     for i, part in enumerate(parts[:-1]):
         tail = parts[i + 1]
-        if part != ".codex" or not (tail == "hooks" or (tail == "hooks.json" and i + 2 == len(parts))):
+        if part != ".codex" or not (tail == "hooks" or (tail in CODEX_GUARD_FILES and i + 2 == len(parts))):
             continue
         holder = "/".join(parts[:i]) or "/"
         if holder == "/" or root == holder or root.startswith(holder + "/"):
@@ -443,7 +465,8 @@ def refuse_guard_file(path):
         if is_guard_file(spelling.casefold()):
             raise GuardFileDenied(
                 f"правка {spelling} запрещена: это файл, через который работают защитные проверки "
-                "(.codex/hooks.json и .codex/hooks/ рабочей папки и папок выше неё, .claude/hooks/ рабочей "
+                "(.codex/hooks.json, .codex/config.toml и .codex/hooks/ рабочей папки и папок выше неё; "
+                ".claude/hooks/, .claude/bin/, .claude/settings.json и .claude/settings.local.json рабочей "
                 "папки). Его меняет обновление платформы или человек сам, не агент.")
 
 
@@ -462,17 +485,60 @@ def guard_verdict(guard, call, agent, deadline):
     if agent:
         env["IWE_AGENT"] = agent
     runner = ["python3"] if guard.suffix == ".py" else ["bash"]
+    # A session of its own, so the guard and everything it started form one process group to stop.
+    process = subprocess.Popen(runner + [str(guard)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                               stderr=subprocess.PIPE, text=True, env=env, cwd=call.get("cwd") or ROOT,
+                               start_new_session=True)
     try:
-        done = subprocess.run(runner + [str(guard)], input=json.dumps(call), capture_output=True,
-                              text=True, timeout=left, env=env, cwd=call.get("cwd") or ROOT)
+        stdout, stderr = process.communicate(json.dumps(call), timeout=left)
     except subprocess.TimeoutExpired:
         raise AdapterError(f"{guard.name} не уложился во время")
-    reason = done.stderr.strip()
-    if done.returncode == 2:
+    finally:  # answered, timed out or interrupted: nothing the guard started outlives it
+        stop_group(process)
+    reason = stderr.strip()
+    if process.returncode == 2:
         return reason or f"заблокировано проверкой {guard.name}"
-    if done.returncode != 0:
-        raise AdapterError(f"{guard.name} упал с кодом {done.returncode}: {reason}")
-    return json_block_reason(guard, done.stdout)
+    if process.returncode != 0:
+        raise AdapterError(f"{guard.name} упал с кодом {process.returncode}: {reason}")
+    return json_block_reason(guard, stdout)
+
+
+def signal_group(process, sig):
+    """Send sig to the process group of a guard; False when nothing of the group is left."""
+    process.poll()  # reap the guard itself once it has exited: a zombie leader can make killpg fail
+    try:
+        os.killpg(process.pid, sig)
+        return True
+    except ProcessLookupError:
+        return False
+    except PermissionError as exc:
+        print(f"guard_adapter: процессы проверки не остановить: {exc}", file=sys.stderr)
+        return False
+
+
+def stop_group(process):
+    """SIGTERM to the guard's process group, then SIGKILL to whatever is left after GRACE_SECONDS.
+
+    SIGTERM first lets a guard that runs its own timers and process groups (destructive-guard.sh)
+    stop them; SIGKILL then takes what ignored it.
+    """
+    if not signal_group(process, signal.SIGTERM):
+        return
+    end = time.monotonic() + GRACE_SECONDS
+    while time.monotonic() < end:
+        time.sleep(0.05)
+        if not signal_group(process, 0):
+            return
+    signal_group(process, signal.SIGKILL)
+    process.poll()
+
+
+def stop_on_signal(signum, _frame):
+    """SIGTERM/SIGHUP/SIGINT: leave through SystemExit so the running guard's group is stopped too.
+
+    The exit carries no completion token, so the hook command answers a deny.
+    """
+    sys.exit(128 + signum)
 
 
 def json_documents(text):
@@ -526,6 +592,8 @@ def parse_args(argv):
 
 def main(argv):
     deadline = time.monotonic() + DEADLINE
+    for signum in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+        signal.signal(signum, stop_on_signal)
     event = "PreToolUse"
     try:
         envelope = json.loads(sys.stdin.read())

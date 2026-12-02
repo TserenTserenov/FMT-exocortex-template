@@ -12,7 +12,10 @@
 # hook checks the fetched commit of a subscribed pack before fast-forwarding to it). The tree of the
 # revision is rebuilt in a temporary folder named like the pack: folders, empty files and the links
 # with their exact text, read with git ls-tree and git cat-file; then the same rules below judge
-# it. Nothing is ever written outside that temporary folder (see rebuild).
+# it. Nothing is ever written outside that temporary folder (see rebuild). The folder sits alone in
+# its own parent (tree/), so a pack of any name fits (a pack named "work" once collided with the
+# listing's folder and was never judged), and it is removed also when a caller's time limit stops
+# the check (SIGTERM, SIGINT, SIGHUP).
 # Exit:  0 - every link stays inside the folder;
 #        1 - offending links, one line each on stdout: "<path in pack> -> <link text> (<reason>)";
 #            a newline inside a name is printed as \n;
@@ -114,15 +117,25 @@ if [ "${1:-}" = --rev ]; then
   [ "$#" -eq 3 ] && [ -d "$2" ] && [ -n "$3" ] || usage
   case "$3" in -*) usage ;; esac
   repo_dir=$(cd -P -- "$2" && pwd) || usage
+  MIRROR_BASE=""
+  # rm -rf does not follow the rebuilt links, so cleanup never touches their targets. A signal
+  # (a caller's `timeout`) exits through the EXIT trap, so the folder goes then as well. GNU timeout
+  # signals this shell and then its whole process group: the cleanup ignores those signals (and
+  # rm inherits that), or the second one stops it half way and the folder stays (red team of #1738).
+  # shellcheck disable=SC2329 # invoked by the EXIT trap below
+  remove_mirror() {
+    trap '' HUP INT TERM
+    [ -z "$MIRROR_BASE" ] || rm -rf -- "$MIRROR_BASE"
+  }
+  trap remove_mirror EXIT
+  trap 'exit 3' HUP INT TERM
   MIRROR_BASE=$(mktemp -d "${TMPDIR:-/tmp}/pack-rev.XXXXXX") || cannot "no temporary folder"
-  # rm -rf does not follow the rebuilt links, so cleanup never touches their targets.
-  trap 'rm -rf -- "$MIRROR_BASE"' EXIT
   # The folder carries the pack's name: a link that leaves the pack and comes back by name
   # ("../PACK-x/a.md") is judged exactly as in the real folder.
-  mkdir -- "$MIRROR_BASE/${repo_dir##*/}" "$MIRROR_BASE/work" || cannot "no temporary folder"
-  MIRROR_ROOT=$(cd -P -- "$MIRROR_BASE/${repo_dir##*/}" && pwd) || cannot "no temporary folder"
-  # The listing file lives beside the rebuild, never inside it.
-  LIST="$MIRROR_BASE/work/entries"
+  mkdir -- "$MIRROR_BASE/tree" "$MIRROR_BASE/tree/${repo_dir##*/}" || cannot "no temporary folder"
+  MIRROR_ROOT=$(cd -P -- "$MIRROR_BASE/tree/${repo_dir##*/}" && pwd) || cannot "no temporary folder"
+  # The listing file lives beside the rebuild's parent, never inside it.
+  LIST="$MIRROR_BASE/entries"
   root_tree=$(git -C "$repo_dir" rev-parse --verify --quiet "$3^{tree}" 2>/dev/null) \
     || cannot "unknown revision $3"
   set -C

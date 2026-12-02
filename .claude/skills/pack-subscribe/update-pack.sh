@@ -14,22 +14,30 @@
 # manual pull). The check has no time limit here (pilot decision 1a, 01.12): a large pack that the
 # pull-on-touch hook leaves alone under its 30 s limit is updated by this script at session start.
 # Same order as .claude/hooks/pull-on-touch.sh, which keeps its own copy of it for its 30 s limit and
-# its "potentially stale" notes.
+# its "potentially stale" notes. Both take from subscription-lib.sh (next to this script) what a subscribed pack
+# is and whether a commit names a smudge filter (0.43 pre-cut): a repository without a subscription
+# mark (iwe.subscription.owner in its git config, or its line in the subscriptions file of the
+# workspace that holds it) is refused unchanged, and a commit whose .gitattributes names filter= is
+# not merged (git would run that filter's program from the user's settings; cannot be checked).
 #
 # --migrate: the subscriptions file that /pack-subscribe wrote before this script existed holds a
 # session-start block that pulls first and checks after. One such block whose bytes (LF line ends)
 # equal one the platform shipped (two versions, by sha256) and the old one-line rule are replaced by
 # the current ones from templates/subscriptions-extension.md; any other text is left alone. Nothing is
 # rewritten, and a line says why, when a block that pulls is the user's own, when the file is a link,
-# has CR line ends or holds more than one session-start block. The file is the user's; /pack-subscribe
-# writes it, update.sh never does.
+# has CR line ends or holds more than one session-start block. A file that is not a regular one (a
+# FIFO, a device, a folder, a dangling link), is larger than 4 MB or not UTF-8 is not read: one line
+# says so (Codex's session start runs this; a traceback must not reach the agent, a FIFO must not hang
+# it). The file is the user's; /pack-subscribe writes it, update.sh never does.
 #
 # Exit, update: 0 updated or already current, the copy passes the check; 1 НЕ ИСПОЛЬЗОВАТЬ - a link out
 #               of the pack in the new commit (not applied) or in the copy on disk; 3 the new commit
 #               cannot be judged (not applied); 4 not updated (no copy, not on a branch, local edits,
-#               no network, rewritten history, state changed meanwhile); 2 usage.
+#               no network, rewritten history, state changed meanwhile, not a subscribed pack); 2 usage.
+#               A commit whose .gitattributes names a filter is code 3 (cannot be judged).
 # Exit, migrate: 0 nothing to do or replaced (a line says so); 5 a block that pulls is left as it is
-#               for the user (a line says why); 2 usage or the file cannot be rewritten.
+#               for the user (a line says why); 2 usage, or the file cannot be read or rewritten (a
+#               line says why).
 # Every output line starts with the pack's name. Names and targets of links are the pack author's
 # text: at most five, each cut to 120 printable characters, shown as data.
 # Portable: bash 3.2 (macOS) and Linux.
@@ -39,6 +47,8 @@ CDPATH=''
 
 SELF_DIR=$(cd -P -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd) || exit 2
 CHECK="$SELF_DIR/check-pack-symlinks.sh"
+LIB="$SELF_DIR/subscription-lib.sh"
+SUBSCRIPTIONS="extensions/protocol-open.after.pack-subscriptions.md"
 TEMPLATE="$SELF_DIR/templates/subscriptions-extension.md"
 NO_PULL="Не выполнять git pull, git merge или git reset в папке пака, даже если git status это предлагает; обновлять только этим скриптом (.claude/skills/pack-subscribe/update-pack.sh)."
 
@@ -66,10 +76,10 @@ if len(lines) > SHOW:
 
 migrate() {
   local file="$1"
-  [ -f "$file" ] || [ -L "$file" ] || return 0
+  [ -e "$file" ] || [ -L "$file" ] || return 0
   [ -r "$TEMPLATE" ] || { echo "файл подписок: не найден шаблон $TEMPLATE, блок автообновления не проверен" >&2; return 2; }
   python3 -I - "$file" "$TEMPLATE" <<'PY'
-import hashlib, os, sys, tempfile
+import hashlib, os, stat, sys, tempfile
 
 # sha256 of the session-start block (from the "**Автообновление.**" line to its closing fence) as
 # /pack-subscribe shipped it in 6a6e2c8b and in 163d246f (#1731); both pull before the check.
@@ -79,6 +89,7 @@ OLD_BLOCKS = {
 }
 OLD_RULE = "Чужие паки по подписке: читать и искать — да, править — **никогда** (только `git pull`)."
 RULE_PREFIX = "Чужие паки по подписке:"
+MAX_BYTES = 4 * 1024 * 1024
 
 
 def region(lines, start=None):
@@ -101,9 +112,38 @@ def by_hand(why):
     sys.exit(5)
 
 
+def cannot_read(why):
+    print(f"файл подписок: {why} — блок автообновления в нём не проверен")
+    sys.exit(2)
+
+
+def read_subscriptions(path):
+    """The file's text, read only when it is a regular file of at most MAX_BYTES in UTF-8.
+
+    Opened without blocking and checked on the descriptor: a FIFO (or a link to one) never hangs.
+    """
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOCTTY", 0))
+    except OSError as exc:
+        cannot_read(f"не открывается ({exc.strerror})")
+    try:
+        info = os.fstat(fd)
+        if not stat.S_ISREG(info.st_mode):
+            cannot_read("не обычный файл (канал, устройство или папка)")
+        if info.st_size > MAX_BYTES:
+            cannot_read(f"больше {MAX_BYTES // (1024 * 1024)} МБ")
+        with os.fdopen(fd, "rb", closefd=False) as handle:
+            raw = handle.read(MAX_BYTES + 1)
+    finally:
+        os.close(fd)
+    try:
+        return raw.decode("utf-8")
+    except UnicodeDecodeError:
+        cannot_read("не текст в UTF-8")
+
+
 path, template = sys.argv[1:]
-with open(path, encoding="utf-8", newline="") as handle:
-    text = handle.read()
+text = read_subscriptions(path)
 new = open(template, encoding="utf-8").read().split("\n")
 new_at = region(new)
 new_rule = next(l for l in new if l.startswith(RULE_PREFIX))
@@ -154,8 +194,11 @@ disk_check() {
 
 # update <dir>: the update itself; returns the exit code described above.
 update() {
-  local dir="$1" name branch head target status out rc count
+  local dir="$1" name workspace branch head target status out rc count why
   name="${dir%/}"
+  workspace="${name%/*}"
+  [ "$workspace" != "$name" ] || workspace=.
+  [ -n "$workspace" ] || workspace=/
   name="${name##*/}"
   if [ ! -d "$dir/.git" ]; then
     echo "${name}: копии нет — подключить заново: /pack-subscribe ${name}"
@@ -164,6 +207,17 @@ update() {
   if [ ! -r "$CHECK" ]; then
     echo "${name}: не обновлён — не найдена проверка ссылок пака ($CHECK), без неё не обновляю; копия осталась на прежнем коммите. ${NO_PULL}"
     return 3
+  fi
+  # shellcheck source=subscription-lib.sh
+  if ! . "$LIB" 2>/dev/null; then
+    echo "${name}: не обновлён — не найдена библиотека подписок ($LIB), без неё не обновляю; копия осталась на прежнем коммите. ${NO_PULL}"
+    return 3
+  fi
+  # The workspace is the folder that holds the pack (/pack-subscribe clones into it), as written:
+  # a pack folder that is a link keeps the workspace it is linked from.
+  if ! is_subscribed_pack "$name" "$dir" "$workspace/$SUBSCRIPTIONS"; then
+    echo "${name}: не обновлён — это не подписанный пак: у копии нет пометки подписки (ни ключа iwe.subscription.owner в её настройках git, ни строки с её именем в $SUBSCRIPTIONS рабочей папки); этот скрипт обновляет только паки, подключённые через /pack-subscribe, копия не изменена"
+    return 4
   fi
   branch=$(git -C "$dir" symbolic-ref --quiet --short HEAD 2>/dev/null) || {
     echo "${name}: не обновлён — копия не на ветке, обновлять нечего"
@@ -201,6 +255,11 @@ update() {
   fi
   if [ "$rc" -ne 0 ]; then
     echo "${name}: не обновлён — проверить ссылки в новом коммите не удалось (код ${rc}), без проверки не обновляю; копия осталась на прежнем коммите. ${NO_PULL}"
+    disk_check "$name" "$dir" || return 1
+    return 3
+  fi
+  if ! why=$(pack_filters_refusal "$dir" "$target"); then
+    echo "${name}: не обновлён — ${why}; без проверки не обновляю, копия осталась на прежнем коммите. ${NO_PULL}"
     disk_check "$name" "$dir" || return 1
     return 3
   fi

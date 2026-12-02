@@ -284,7 +284,8 @@ print(json.loads(raw)["hookSpecificOutput"]["additionalContext"] if raw else "")
   printf 'raise SystemExit(0)\n' > "$CW/.codex/hooks/guard_adapter.py"
   cat "$TMP/old-163d246f.md" "$TMP/list.md" > "$CW/extensions/protocol-open.after.pack-subscriptions.md"
   START=$(jq -r '.hooks.SessionStart[0].hooks[0].command // empty' "$ROOT/.codex/hooks.json")
-  expect_has "hooks.json has a SessionStart entry that migrates" "update-pack.sh\" --migrate" "$START"
+  expect_has "hooks.json has a SessionStart entry that migrates" "\"--migrate\"" "$START"
+  expect_has "the SessionStart entry runs the workspace's update-pack.sh" "\"\$r/.claude/skills/pack-subscribe/update-pack.sh\"" "$START"
   OUT=$(cd "$CW" && printf '%s' '{"hook_event_name":"SessionStart","source":"startup"}' | HOME="$TMP/home" sh -c "$START")
   expect_eq "Codex session start: the hook exits 0" 0 "$?"
   expect_eq "Codex session start: the note goes to the agent" "SessionStart|1" \
@@ -306,6 +307,114 @@ run_update PACK-ignored
 expect_eq "ignored link: the update itself is applied" "$(origin_head PACK-ignored)" "$(head_of PACK-ignored)"
 expect_eq "ignored link: exit 1" 1 "$RC"
 expect_has "ignored link: НЕ ИСПОЛЬЗОВАТЬ names it" "cache/x -> ../../$E" "$OUT"
+
+echo "7. Only a subscribed pack is updated (0.43 pre-cut: the script updated any repository)"
+new_pack PACK-unmarked
+git -C "$WS/PACK-unmarked" config --local --unset iwe.subscription.owner
+push_change PACK-unmarked "printf 'more\n' >> notes/guide.md"
+head=$(head_of PACK-unmarked)
+run_update PACK-unmarked
+expect_eq "no subscription mark: exit 4, HEAD stays" "4 $head" "$RC $(head_of PACK-unmarked)"
+expect_has "no subscription mark: the refusal says why" "PACK-unmarked: не обновлён — это не подписанный пак" "$OUT"
+expect_eq "no subscription mark: nothing fetched either" "" "$(git -C "$WS/PACK-unmarked" for-each-ref refs/remotes/origin/main --format='%(objectname)' | grep -v "^$head$")"
+new_pack PACK-listed
+git -C "$WS/PACK-listed" config --local --unset iwe.subscription.owner
+push_change PACK-listed "printf 'more\n' >> notes/guide.md"
+# shellcheck disable=SC2016 # backquotes are the markdown of the subscription line
+printf -- '- `PACK-listed` — автор tester, подключён 2026-12-02\n' >> "$WS/extensions/protocol-open.after.pack-subscriptions.md"
+run_update PACK-listed
+expect_eq "only the line in the subscriptions file: updated" "0 $(origin_head PACK-listed)" "$RC $(head_of PACK-listed)"
+
+echo "8. A commit whose .gitattributes names a filter is not merged (git would run the filter's program)"
+SMUDGED="$TMP/smudge-ran"
+new_pack PACK-filter
+# Stands for a filter in the user's own git settings (git-lfs installs one globally).
+git -C "$WS/PACK-filter" config filter.evil.smudge "touch '$SMUDGED'; cat"
+git -C "$WS/PACK-filter" config filter.evil.clean cat
+push_change PACK-filter "mkdir -p docs && printf '*.md filter=evil\n' > docs/.gitattributes && printf 'x\n' > docs/a.md"
+head=$(head_of PACK-filter)
+run_update PACK-filter
+expect_eq "filter: exit 3 (cannot be judged), HEAD stays" "3 $head" "$RC $(head_of PACK-filter)"
+expect_eq "filter: its program never ran" "no" "$([ -e "$SMUDGED" ] && echo yes || echo no)"
+expect_has "filter: the note names it" "filter=evil" "$OUT"
+expect_has "filter: the note forbids a manual pull" "Не выполнять git pull" "$OUT"
+
+echo "9. --migrate reads only a regular UTF-8 file, and says so in one line"
+MW="$TMP/migrate-odd"
+mkdir -p "$MW"
+mkfifo "$MW/fifo"
+mkdir "$MW/folder"
+ln -s "$MW/fifo" "$MW/to-fifo.md"
+ln -s "$MW/missing" "$MW/dangling.md"
+printf '\377\376 not utf-8\n' > "$MW/latin.md"
+for case_ in fifo to-fifo.md dangling.md folder latin.md; do
+  OUT=$(python3 -I -c '
+import subprocess, sys
+try:
+    done = subprocess.run(["bash", sys.argv[1], "--migrate", sys.argv[2]], capture_output=True, text=True, timeout=20)
+    print(done.returncode, (done.stdout + done.stderr).strip(), sep="|")
+except subprocess.TimeoutExpired:
+    print("hang|")' "$UPDATE" "$MW/$case_")
+  expect_eq "$case_: exit 2" 2 "${OUT%%|*}"
+  expect_has "$case_: one line says the file is not checked" "файл подписок:" "$OUT"
+  expect_lacks "$case_: no traceback" "Traceback" "$OUT"
+  expect_eq "$case_: one line" 1 "$(printf '%s\n' "${OUT#*|}" | wc -l | tr -d ' ')"
+done
+
+echo "10. Codex's session start: a time limit, no traceback, no code from a pack linked from outside"
+if [ -n "${START:-}" ]; then
+  # run_start <folder> [command]: the SessionStart command's stdout, run as Codex runs it; "hang" after 70 s.
+  run_start() {
+    python3 -I -c '
+import subprocess, sys
+try:
+    sys.stdout.write(subprocess.run(["sh", "-c", sys.argv[2]], cwd=sys.argv[1], input="{}", capture_output=True,
+                                    text=True, timeout=70).stdout)
+except subprocess.TimeoutExpired:
+    sys.stdout.write("hang")' "$1" "${2:-$START}"
+  }
+  note_of() { python3 -I -c 'import json, sys; raw = sys.stdin.read().strip(); print(json.loads(raw)["hookSpecificOutput"]["additionalContext"] if raw.startswith("{") else raw)'; }
+  SUBS="$CW/extensions/protocol-open.after.pack-subscriptions.md"
+  rm -f "$SUBS"
+  mkfifo "$TMP/subs-fifo"
+  ln -s "$TMP/subs-fifo" "$SUBS"
+  NOTE=$(run_start "$CW" | note_of)
+  expect_has "subscriptions file is a link to a FIFO: one note, no wait" "файл подписок: не обычный файл" "$NOTE"
+  rm -f "$SUBS"
+  printf '\377\376 not utf-8\n' > "$SUBS"
+  NOTE=$(run_start "$CW" | note_of)
+  expect_has "subscriptions file not UTF-8: the note says so" "не текст в UTF-8" "$NOTE"
+  expect_lacks "subscriptions file not UTF-8: no traceback" "Traceback" "$NOTE"
+  # The time limit: an update-pack.sh that hangs, with the 55 s limit of the command cut to 3 s.
+  HW="$TMP/hang-ws"
+  mkdir -p "$HW/.codex/hooks" "$HW/.claude/skills/pack-subscribe"
+  printf 'raise SystemExit(0)\n' > "$HW/.codex/hooks/guard_adapter.py"
+  printf '#!/bin/bash\necho $$ > "%s"\nsleep 120\n' "$TMP/hang.pid" > "$HW/.claude/skills/pack-subscribe/update-pack.sh"
+  case "$START" in
+    *timeout=55*)
+      ok "the SessionStart command has its own 55 s limit"
+      t0=$(date +%s)
+      NOTE=$(run_start "$HW" "${START//timeout=55/timeout=3}" | note_of)
+      expect_eq "a hanging update-pack.sh: the command answers within the limit" 1 "$(( $(date +%s) - t0 < 20 ))"
+      expect_has "a hanging update-pack.sh: the note says it was stopped" "не уложилась в 55 с" "$NOTE"
+      if kill -0 "$(cat "$TMP/hang.pid" 2>/dev/null || echo 0)" 2>/dev/null; then bad "a hanging update-pack.sh: still running"; else ok "a hanging update-pack.sh: stopped"; fi
+      ;;
+    *) bad "the SessionStart command has no 55 s limit of its own" ;;
+  esac
+  # A pack folder in the workspace that is a link to a folder outside it: the walk from its real
+  # path meets the pack's own adapter and scripts, never the workspace's (red team N3).
+  OUTSIDE="$TMP/elsewhere/PACK-ext"
+  mkdir -p "$OUTSIDE/.codex/hooks" "$OUTSIDE/.claude/skills/pack-subscribe" "$OUTSIDE/extensions"
+  git init -q "$OUTSIDE"
+  git -C "$OUTSIDE" config --local iwe.subscription.owner tester
+  printf 'raise SystemExit(0)\n' > "$OUTSIDE/.codex/hooks/guard_adapter.py"
+  printf '#!/bin/bash\necho PACK-CODE-RAN\n' > "$OUTSIDE/.claude/skills/pack-subscribe/update-pack.sh"
+  printf 'x\n' > "$OUTSIDE/extensions/protocol-open.after.pack-subscriptions.md"
+  ln -s "$OUTSIDE" "$CW/PACK-ext"
+  expect_lacks "pack linked from outside: its update-pack.sh is not run" "PACK-CODE-RAN" "$(run_start "$CW/PACK-ext")"
+else
+  echo "  SKIP: no SessionStart command (section 5 skipped)"
+fi
 
 echo "pack update script ($BASH_VERSION): $PASSES passed, $FAILS failed"
 [ "$FAILS" -eq 0 ]
