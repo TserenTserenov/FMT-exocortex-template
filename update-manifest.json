@@ -157,7 +157,7 @@
     },
     {
       "path": ".claude/hooks/pull-on-touch.sh",
-      "sha256": "aab51f4d2be11b761f5ae192d0b53c27212f21db4fbc952560b6e1434e6f769c"
+      "sha256": "902fe708a30af1ebf142a8abb9af9bb0ca035a3a17dc26bf7f10d402cc199b99"
     },
     {
       "path": ".claude/hooks/residency-gate-init.sh",
@@ -237,7 +237,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-codex-guard-adapter.py",
-      "sha256": "843dcd718090a2e323e2d8da01519776341de3bb5a50d93599d1beea8ae815ca"
+      "sha256": "0ad5ae4df40d7f436dc53f75d65ae5ef5cfa37e240d98791a041669361fa42dc"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-executed-command-scope.sh",
@@ -481,7 +481,7 @@
     },
     {
       "path": ".claude/scripts/codex-hooks-merge.py",
-      "sha256": "d05dc729e526f74069ce3b50361ff32dcd554dd7eddaab786c2bf9a4cdc1dec5"
+      "sha256": "aa994d3a41bf069530015e30a48ad393f4c1455e30b8553543f374f439c8e950"
     },
     {
       "path": ".claude/scripts/generate-rules-registry.py",
@@ -781,11 +781,15 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/check-pack-symlinks.sh",
-      "sha256": "3c9bde6069e3389f8fb6a844e53025c8af3a32d44cbd04c507b14b97eeff9f78"
+      "sha256": "fcf61638a07f946e5a173358bd2221c7568b0ff3c86da26023d3db9fc16537d0"
     },
     {
       "path": ".claude/skills/pack-subscribe/pack-catalog.yaml",
       "sha256": "2a52c93d39475d9b6bd115830107a5502663a1850e05b4d2557ee7dabfe13b48"
+    },
+    {
+      "path": ".claude/skills/pack-subscribe/subscription-lib.sh",
+      "sha256": "29144a6cf03a4af2e9739c98a58cbf57a41d8e0ebd47503affa2dc54bb0b221d"
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriber-memo.md",
@@ -797,7 +801,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/update-pack.sh",
-      "sha256": "d42c533af05f617ad824d3c25ced62b8293f129610f32d52a7847345554a2bba"
+      "sha256": "1f07fdf69bd0980c7766d9c494299de9346ac6aa795630e92e04617af44fbd46"
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
@@ -1009,11 +1013,11 @@
     },
     {
       "path": ".codex/hooks.json",
-      "sha256": "5597c6c79106deda12d29ace2cf48c66149a0fcb1a36d8c6190f1aeab0377882"
+      "sha256": "beb16445046c55848a49faafc2ba3312ad330a04a29520f3aa5ef087944abc54"
     },
     {
       "path": ".codex/hooks/guard_adapter.py",
-      "sha256": "48615fc6d14d830b1e720d6aab62bcb6fa6e55e2b70cd92196cfa6753963a375"
+      "sha256": "6a8ce32ff9d60ba6f9bce4cde1c39b510e36d9ef75de527b7fafb8ac3e5cbac6"
     },
     {
       "path": ".githooks/commit-msg",
@@ -1073,7 +1077,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1d59de36268d8bc1b5a71839d019d1e78c3b122c93b9eb4da1e3ff17ff268cac"
+      "sha256": "deffb0bab96ff7c3a23994493d87eb8af222d6991d07955f32a2f8451068192a"
     },
     {
       "path": "CLAUDE.md",

@@ -20,7 +20,10 @@ Groups and events left without handlers are dropped.
 Which entries belong to the platform (the marker). A platform hook is a handler whose
 command runs the platform adapter `.codex/hooks/guard_adapter.py` with the name of a guard
 the template wires (any guard named in the template's own hooks.json, or one listed in
-RETIRED_PLATFORM_GUARDS), or a handler equal to one of the template's handlers. The adapter
+RETIRED_PLATFORM_GUARDS), a handler equal to one of the template's handlers, or the session-start
+entry (`.claude/skills/pack-subscribe/update-pack.sh --migrate`) of an earlier version, recognised
+by its exact launch line (RETIRED_MIGRATE_COMMANDS): a handler of the user's own that runs the
+migration is not the platform's and stays, named as kept. The adapter
 path alone is not enough: it runs any file of .claude/hooks, so a user may wire a guard of
 their own through it, and that handler stays theirs. The guard name survives every format
 of the launch line the template has shipped so far (git rev-parse, then the walk up to the
@@ -50,6 +53,7 @@ Helpers shared with the settings.json merge are taken from settings-merge-previe
 """
 
 import copy
+import hashlib
 import importlib.util
 import json
 import os
@@ -70,6 +74,14 @@ ADAPTER_CALL = re.compile(r"/\.codex/hooks/guard_adapter\.py[\"']?\s+([A-Za-z0-9
 # Guards the template wired through the adapter and later stopped wiring: an update drops
 # them from the workspace. Add a guard's file name here when it leaves .codex/hooks.json.
 RETIRED_PLATFORM_GUARDS = frozenset()
+# The session-start entry: its launch line changes between versions, its role does not.
+MIGRATE_SCRIPT = "/.claude/skills/pack-subscribe/update-pack.sh"
+MIGRATE_ROLE = "update-pack.sh --migrate"
+# sha256 of the session-start launch lines earlier versions shipped: an update replaces exactly
+# these. Add the old line's hash here whenever the template changes that line.
+RETIRED_MIGRATE_COMMANDS = frozenset({
+    "075cd72069bf077c0a54d7cae106a7ec354cd4651c07dfdb9e82a7ba69528129",  # 3b79fee1 (#1739)
+})
 EXIT_BAD_WORKSPACE = 2
 
 
@@ -99,14 +111,29 @@ def adapter_guards(handler):
     return set(ADAPTER_CALL.findall(command)) if isinstance(command, str) else set()
 
 
+def command_hash(handler):
+    command = handler.get("command") if isinstance(handler, dict) else None
+    return hashlib.sha256(command.encode("utf-8")).hexdigest() if isinstance(command, str) else None
+
+
 class PlatformMarker:
     def __init__(self, template_hooks):
         handlers = [h for groups in template_hooks.values() for g in groups for h in g["hooks"]]
-        self.guards = set().union(*(adapter_guards(h) for h in handlers)) | RETIRED_PLATFORM_GUARDS
+        self.migrate_lines = RETIRED_MIGRATE_COMMANDS | {
+            command_hash(h) for h in handlers
+            if MIGRATE_SCRIPT in (h.get("command") or "") and "--migrate" in (h.get("command") or "")}
+        self.guards = set().union(*(self.roles(h) for h in handlers)) | RETIRED_PLATFORM_GUARDS
         self.handlers = {canonical(h) for h in handlers}
 
+    def roles(self, handler):
+        """What a handler does for the platform: the guards it runs through the adapter, and MIGRATE_ROLE."""
+        roles = adapter_guards(handler)
+        if command_hash(handler) in self.migrate_lines:
+            roles.add(MIGRATE_ROLE)
+        return roles
+
     def __call__(self, handler):
-        return canonical(handler) in self.handlers or bool(adapter_guards(handler) & self.guards)
+        return canonical(handler) in self.handlers or bool(self.roles(handler) & self.guards)
 
 
 def handler_identity(handler):
@@ -180,13 +207,13 @@ def merge(template, workspace):
         groups = merge_event(user_hooks.get(event, []), template_hooks.get(event, []), is_platform)
         if groups or event in template_hooks:
             merged_hooks[event] = groups
-    wired = {wiring_key(event, group, h) for event, groups in template_hooks.items()
+    wired = {wiring_key(event, group, h, is_platform) for event, groups in template_hooks.items()
              for group in groups for h in group["hooks"]}
     removed = [
         f"{event} [{group.get('matcher') or '*'}]: {describe(handler)}"
         for event, groups in user_hooks.items() for group in groups
         for handler in group["hooks"]
-        if is_platform(handler) and wiring_key(event, group, handler) not in wired
+        if is_platform(handler) and wiring_key(event, group, handler, is_platform) not in wired
     ]
     merged = dict(workspace)
     merged["hooks"] = merged_hooks
@@ -226,9 +253,9 @@ def own_only(template, workspace):
     return result, kept, removed
 
 
-def wiring_key(event, group, handler):
-    """What a platform handler wires: its guard(s) under one event and matcher."""
-    guards = adapter_guards(handler)
+def wiring_key(event, group, handler, marker):
+    """What a platform handler wires: its guard(s) or role under one event and matcher."""
+    guards = marker.roles(handler)
     return event, matcher_identity(group), tuple(sorted(guards)) if guards else canonical(handler)
 
 

@@ -17,7 +17,9 @@
 #             edits, the warning was visible only in the additionalContext of a single session.
 #             A subscribed pack (/pack-subscribe) is fast-forwarded only after its fetched
 #             commit passes check-pack-symlinks.sh --rev (WP-529 F3); a refused or unjudged
-#             commit leaves the old HEAD and a note in additionalContext.
+#             commit leaves the old HEAD and a note in additionalContext. What a subscribed pack
+#             is, and the refusal of a commit whose .gitattributes names a smudge filter, come
+#             from pack-subscribe/subscription-lib.sh, shared with pack-subscribe/update-pack.sh.
 #             A touch of extensions/protocol-open.after.pack-subscriptions.md first lets
 #             pack-subscribe/update-pack.sh --migrate replace the pre-0.43 session-start block
 #             (pull first, check after) with the current one; the note says so.
@@ -130,26 +132,23 @@ done
 PACK_CHECK_TIMEOUT=""
 command -v timeout >/dev/null 2>&1 && PACK_CHECK_TIMEOUT="timeout 30"
 
-# is_subscribed_pack <repo-name> <dir>: true for a pack connected by /pack-subscribe.
-# Both markers live outside the pack's tracked files, so its author cannot
-# remove them: the local git config key the skill has set on connect since its
-# first version, or the pack's line in the user's subscriptions file (covers a
-# copy whose local config was lost, e.g. a manual re-clone). An unreadable
-# config counts as a pack: the check then runs, it is never skipped.
-is_subscribed_pack() {
-    local owner rc line
-    owner=$(git -C "$2" config --local --get iwe.subscription.owner 2>/dev/null)
-    rc=$?
-    [ "$rc" -eq 0 ] && [ -n "$owner" ] && return 0
-    [ "$rc" -le 1 ] || return 0
-    [ -f "$SUBSCRIPTIONS_FILE" ] || return 1
-    while IFS= read -r line; do
-        case "$line" in
-            "- \`$1\`"*) return 0 ;;
-        esac
-    done < "$SUBSCRIPTIONS_FILE"
-    return 1
-}
+# is_subscribed_pack and pack_filters_refusal (0.43 pre-cut): one definition with update-pack.sh,
+# next to this hook's .claude folder, in the workspace, or in the template (the places the
+# library above is looked up in). Without it no repository is fast-forwarded: the hook could
+# not tell a subscribed pack from the user's own repository.
+PACK_LIB_LOADED=false
+for pack_lib in "$HOOK_DIR/../skills/pack-subscribe/subscription-lib.sh" \
+    "$IWE_ROOT/.claude/skills/pack-subscribe/subscription-lib.sh" \
+    "${IWE_SCRIPTS:+$IWE_SCRIPTS/../.claude/skills/pack-subscribe/subscription-lib.sh}" \
+    "${IWE_TEMPLATE:+$IWE_TEMPLATE/.claude/skills/pack-subscribe/subscription-lib.sh}" \
+    "$IWE_ROOT/FMT-exocortex-template/.claude/skills/pack-subscribe/subscription-lib.sh"; do
+    [ -n "$pack_lib" ] && [ -r "$pack_lib" ] || continue
+    # shellcheck source=../skills/pack-subscribe/subscription-lib.sh
+    if . "$pack_lib"; then
+        PACK_LIB_LOADED=true
+        break
+    fi
+done
 
 # pack_check_script: prints the path of check-pack-symlinks.sh next to this
 # hook's .claude folder or in the workspace; nothing when neither exists.
@@ -167,7 +166,7 @@ pack_check_script() {
 # may be merged; otherwise prints the note for the agent and returns 1. Any
 # failure to judge the commit refuses the update (fail closed).
 pack_update_refusal() {
-    local repo="$1" dir="$2" target="$3" script out rc shown
+    local repo="$1" dir="$2" target="$3" script out rc shown why
     # After the fetch the remote-tracking branch already points to the refused
     # commit and `git status` suggests pulling it; say plainly not to.
     local no_pull="Не обновлять этот пак вручную (не выполнять git pull в его папке, даже если git status это предлагает; обновлять подписанный пак только через .claude/skills/pack-subscribe/update-pack.sh), пока автор пака его не исправит."
@@ -177,7 +176,11 @@ pack_update_refusal() {
     fi
     out=$($PACK_CHECK_TIMEOUT bash "$script" --rev "$dir" "$target" 2>&1)
     rc=$?
-    [ "$rc" -eq 0 ] && return 0
+    if [ "$rc" -eq 0 ]; then
+        why=$(pack_filters_refusal "$dir" "$target") && return 0
+        printf '%s' "${repo}: обновление подписанного пака пропущено — ${why}; копия осталась на прежнем коммите, данные potentially stale. ${no_pull}"
+        return 1
+    fi
     if [ "$rc" -ne 1 ]; then
         printf '%s' "${repo}: обновление подписанного пака пропущено — проверить ссылки в новом коммите не удалось (код ${rc}), без проверки не обновляю; копия осталась на прежнем коммите, данные potentially stale. ${no_pull}"
         return 1
@@ -215,6 +218,10 @@ while IFS= read -r repo; do
 
     if [ "$SYNC_LIB_LOADED" != true ]; then
         warns="${warns}${repo}: проверка свежести недоступна (не найдена библиотека git-sync-status.sh ни рядом с хуком, ни в \$IWE_SCRIPTS/lib, ни в шаблоне), данные potentially stale. "
+        continue
+    fi
+    if [ "$PACK_LIB_LOADED" != true ]; then
+        warns="${warns}${repo}: подтяжка пропущена — не найдена библиотека .claude/skills/pack-subscribe/subscription-lib.sh (по ней хук отличает подписанный пак от вашего хранилища), данные potentially stale. "
         continue
     fi
 
@@ -261,7 +268,7 @@ while IFS= read -r repo; do
             fi
             # A subscribed pack: judge the fetched commit before it reaches the
             # working tree; the merge below takes that exact commit, not the ref.
-            if is_subscribed_pack "$repo" "$dir" \
+            if is_subscribed_pack "$repo" "$dir" "$SUBSCRIPTIONS_FILE" \
                 && ! refusal=$(pack_update_refusal "$repo" "$dir" "$target"); then
                 warns="${warns}${refusal} "
                 continue

@@ -58,9 +58,11 @@ mkdir -p "$FAKE_HOME" "$STUB_DIR" "$SCRIPT_DIR/.claude/lib" "$SCRIPT_DIR/scripts
 OLD_HOOKS_FILE="$TEST_ROOT/old-hooks.json"
 if ! git -C "$TEMPLATE_DIR" show "$OLD_HOOKS_REV:$HOOKS" > "$OLD_HOOKS_FILE" 2>/dev/null; then
     # A shallow clone may lack the old revision: the current file with the launch line renamed
-    # stands in for it (the guard names stay, the bytes of every platform command differ).
+    # stands in for it (the guard names stay, the bytes of every platform command differ). That
+    # revision had no SessionStart entry: one renamed here would be no line the template ever
+    # shipped, so it is left out, as in the real file.
     # shellcheck disable=SC2016  # the $(pwd) of the launch line is literal text here
-    sed 's/d=\$(pwd -P)/d=$(pwd)/g' "$TEMPLATE_DIR/$HOOKS" > "$OLD_HOOKS_FILE"
+    sed 's/d=\$(pwd -P)/d=$(pwd)/g' "$TEMPLATE_DIR/$HOOKS" | jq 'del(.hooks.SessionStart)' > "$OLD_HOOKS_FILE"
 fi
 
 # --- upstream and the template clone -------------------------------------------------------------
@@ -230,7 +232,9 @@ report_lines() {
 
 echo "--- U: the merge script alone ---"
 MERGER="$TEMPLATE_DIR/.claude/scripts/codex-hooks-merge.py"
-for rev in 0a74508a e5594b69 e08d29c6 740a8376 a098b823 280802c7; do  # 280802c7: nearest-adapter walk, before the 0.43 red-team fix
+# 280802c7: nearest-adapter walk, before the 0.43 red-team fix; 3b79fee1: the first SessionStart line
+# (#1739), replaced by the one with its own time limit before the 0.43 cut - not kept as the user's.
+for rev in 0a74508a e5594b69 e08d29c6 740a8376 a098b823 280802c7 3b79fee1; do
     git -C "$TEMPLATE_DIR" show "$rev:$HOOKS" > "$TEST_ROOT/unit-$rev.json" 2>/dev/null \
         || rm -f "$TEST_ROOT/unit-$rev.json"
 done
@@ -263,7 +267,11 @@ for path in olds:
     rc, body, lines = run(None, f"old-{rev}", raw=open(path, encoding="utf-8").read())
     check(f"layout {rev} merges to the template byte for byte, nothing kept or removed",
           rc == 0 and body == template_bytes and not lines)
-if not olds:
+# CI checks out the full history (validate-template.yml, fetch-depth: 0): a missing layout there is
+# a failure, not a skip, or the job would pass with fewer checks.
+if os.environ.get("CI"):
+    check("every old layout is in the history (CI)", len(olds) == 7)
+elif not olds:
     print("ok U: (no git history here: old layouts skipped)")
 
 # 0.43 red team, findings 2-3: the user's entries next to the nearest-adapter launch line of 280802c7
@@ -282,6 +290,21 @@ if os.path.exists(nearest):
           merged["hooks"]["PreToolUse"][0]["hooks"][-1] == {"type": "command", "command": "my-lint.sh"}
           and merged["hooks"].get("Stop") == data["hooks"]["Stop"]
           and sorted(e for k, e in lines if k == "kept") == ["PreToolUse [Bash]: my-lint.sh", "Stop [*]: notify.sh"])
+
+# A handler of the user's own that runs the migration is theirs: only the exact launch lines the
+# template shipped are the platform's (red team of the pre-cut fix, L4).
+own_migrate = {"type": "command", "command": 'bash "$HOME/IWE/.claude/skills/pack-subscribe/update-pack.sh" --migrate x.md; my-start.sh'}
+own_mention = {"type": "command", "command": "echo update-pack.sh --migrate /.claude/skills/pack-subscribe/update-pack.sh"}
+data = json.loads(template_bytes)
+data["hooks"]["SessionStart"][0]["hooks"].append(own_migrate)
+data["hooks"]["PreToolUse"].append({"matcher": "Bash", "hooks": [own_mention]})
+rc, body, lines = run(data, "own-migrate")
+merged = json.loads(body) if body else {}
+check("own handlers that run or mention update-pack.sh --migrate stay, in every event",
+      rc == 0 and own_migrate in merged["hooks"]["SessionStart"][0]["hooks"]
+      and {"matcher": "Bash", "hooks": [own_mention]} in merged["hooks"]["PreToolUse"])
+check("own handlers that run or mention update-pack.sh --migrate are named as kept, none removed",
+      sorted(k for k, _ in lines) == ["kept", "kept"])
 
 bash = template["hooks"]["PreToolUse"][0]
 destructive = next(h for h in bash["hooks"] if "destructive-guard.sh" in h["command"])
