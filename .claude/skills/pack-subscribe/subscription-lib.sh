@@ -35,8 +35,11 @@ is_subscribed_pack() {
 # commit cannot be checked. An attributes file is any blob whose name, with format characters
 # (zero-width marks, which HFS+ ignores) removed, NFKC-normalised and case-folded, is .gitattributes:
 # the default macOS file systems open ".GITATTRIBUTES" and ".gitattributeſ" (long s) as that file.
-# Only attributes count: comment lines and the pattern (first word) are skipped; a macro line
-# ([attr]name filter=x) counts. The filter names are the pack author's text: letters, digits and ._-
+# Lines and words are split the way git's attribute parser splits them (attr.c): lines on "\n" only,
+# words on space, tab, CR and LF, so "*\rfilter=x" is the pattern "*" with the attribute filter=x (red
+# team, round 2: Python's splitlines() also broke the line at the CR). Only attributes count: a line
+# whose first non-blank character is "#" and the pattern (quoted C-style or up to the first blank) are
+# skipped; a macro line ([attr]name filter=x) counts. The filter names are the pack author's text: letters, digits and ._-
 # only, at most five. No python3, or git cannot list the commit: refused as well (cannot check).
 pack_filters_refusal() {
     local names rc
@@ -55,9 +58,12 @@ pack_filters_refusal() {
 # (A function of its own: bash 3.2 misparses a here-document inside $(...).)
 pack_filter_names() {
     python3 -I - "$1" "$2" 2>/dev/null <<'PY'
-import subprocess, sys, unicodedata
+import re, subprocess, sys, unicodedata
 
 repo, rev = sys.argv[1:]
+BLANK = b" \t\r\n"  # git's attr.c: blank characters between words
+SPLIT = re.compile(rb"[ \t\r\n]+")
+QUOTED = re.compile(rb'"(?:[^"\\]|\\.)*"', re.S)
 
 
 def is_attributes_name(name):
@@ -69,6 +75,27 @@ def git(*args):
     return subprocess.run(["git", "-C", repo, *args], capture_output=True, check=True).stdout
 
 
+def words(text):
+    """The blank-separated words of text, as git's attribute parser takes them."""
+    return [w for w in SPLIT.split(text) if w]
+
+
+def attributes(line):
+    """The attribute words of one line of an attributes file (git's parse_attr_line).
+
+    The pattern is the first word; a pattern in double quotes ends at its closing quote instead (git
+    falls back to the first reading when the C-unquoting fails): the words of both readings count.
+    """
+    line = line.lstrip(BLANK)
+    if not line or line.startswith(b"#"):
+        return []
+    found = words(line)[1:]
+    quoted = QUOTED.match(line)
+    if quoted:
+        found += words(line[quoted.end():])
+    return found
+
+
 found = []
 for entry in git("ls-tree", "-r", "-z", rev).split(b"\0"):
     if not entry:
@@ -77,11 +104,8 @@ for entry in git("ls-tree", "-r", "-z", rev).split(b"\0"):
     _mode, kind, oid = meta.split(b" ")
     if kind != b"blob" or not is_attributes_name(path.rsplit(b"/", 1)[-1].decode("utf-8", "replace")):
         continue
-    for line in git("cat-file", "blob", oid.decode()).decode("utf-8", "replace").splitlines():
-        words = line.split()
-        if not words or words[0].startswith("#"):
-            continue
-        found += [w[len("filter="):] for w in words[1:] if w.startswith("filter=")]
+    for line in git("cat-file", "blob", oid.decode()).split(b"\n"):
+        found += [w[len(b"filter="):].decode("utf-8", "replace") for w in attributes(line) if w.startswith(b"filter=")]
 if not found:
     sys.exit(0)
 shown = sorted({"".join(c if c.isascii() and (c.isalnum() or c in "._-") else "?" for c in n) or "?" for n in found})

@@ -427,6 +427,18 @@ out=$(run_hook Read "$WS/PACK-filter-longs/notes/guide.md" s-longs-2)
 expect_eq "long s: HEAD stays through both touches" "$head" "$(git -C "$WS/PACK-filter-longs" rev-parse HEAD)"
 expect_eq "long s: the filter's program never ran" "no" "$([ -e "$SMUDGED" ] && echo yes || echo no)"
 expect_has "long s: the note names the filter" "filter=evil" "$out"
+# Round 2 (F2): git takes the CR as a blank between words, so "*<CR>filter=evil" names the filter.
+new_repo PACK-filter-cr
+git -C "$WS/PACK-filter-cr" config filter.evil.smudge "touch '$SMUDGED'; cat"
+git -C "$WS/PACK-filter-cr" config filter.evil.clean cat
+push_change PACK-filter-cr "printf '*\\rfilter=evil\\n' > .gitattributes && printf 'x\\n' > notes/new.md"
+head=$(git -C "$WS/PACK-filter-cr" rev-parse HEAD)
+run_hook Read "$WS/PACK-filter-cr/notes/guide.md" s-cr-1 >/dev/null
+push_change PACK-filter-cr "printf 'y\\n' > notes/second.md"
+out=$(run_hook Read "$WS/PACK-filter-cr/notes/guide.md" s-cr-2)
+expect_eq "CR between pattern and filter: HEAD stays through both touches" "$head" "$(git -C "$WS/PACK-filter-cr" rev-parse HEAD)"
+expect_eq "CR between pattern and filter: the filter's program never ran" "no" "$([ -e "$SMUDGED" ] && echo yes || echo no)"
+expect_has "CR between pattern and filter: the note names the filter" "filter=evil" "$out"
 new_repo DS-filter plain
 push_change DS-filter "printf '*.md filter=evil\n' > .gitattributes"
 run_hook Read "$WS/DS-filter/notes/guide.md" s-DS-filter >/dev/null

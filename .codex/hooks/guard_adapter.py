@@ -15,9 +15,11 @@ found below it, so CODEX_HOME pointing at the workspace cannot hand the walk to 
 answer is then a deny. A folder on the way whose own .git/config (or the config its .git file points
 to) carries the subscription mark iwe.subscription.owner also drops every match found at it and below
 it (0.43 pre-cut): a subscribed pack that is a link to a folder outside the workspace, walked along its
-real path, never meets the workspace, and its own adapter must not be taken. The mark is read from
-that file directly, never by git's repository discovery, so a folder inside the pack that looks like a
-bare repository (HEAD, config, objects, refs - all committable) cannot hide it. With no adapter found,
+real path, never meets the workspace, and its own adapter must not be taken. The mark is read with
+`git -C / config --file <that file>`: from the root folder, so the folder the hook runs in cannot change
+the answer, even one git would take for a bare repository (HEAD, config, objects, refs - all
+committable), with a config git cannot parse. Any answer other than "key absent" (exit 1) - an error,
+no git - counts as marked: the walk then ends in a deny, never in the pack's adapter. With no adapter found,
 the hook command answers a deny itself.
 
 Completion signal (0.43 red team, finding 3). Codex reads exit 0 with no output as an allow, so an

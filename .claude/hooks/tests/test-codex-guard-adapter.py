@@ -711,7 +711,15 @@ def test_linked_pack_lookalikes():
             (lookalike / name / "keep").write_text("")
         (lookalike / "HEAD").write_text("ref: refs/heads/main\n")
         (lookalike / "config").write_text("[core]\n\trepositoryformatversion = 0\n\tbare = true\n")
-        for folder in (lookalike, bare / "plain", sep / "sub"):
+        # Round 2 (F1): a lookalike whose config git cannot parse made every mark query from that cwd
+        # exit 128, which the walk read as "no mark".
+        broken = bare / "sub-badcfg"
+        for name in ("objects", "refs"):
+            (broken / name).mkdir(parents=True)
+            (broken / name / "keep").write_text("")
+        (broken / "HEAD").write_text("ref: refs/heads/main\n")
+        (broken / "config").write_text("[core]\n\tbare = maybe\n")
+        for folder in (lookalike, broken, bare / "plain", sep / "sub"):
             (folder / ".codex" / "hooks").mkdir(parents=True)
             (folder / ".codex" / "hooks" / "guard_adapter.py").write_text(logging_stub)
         (ws / ".codex" / "hooks").mkdir(parents=True)
@@ -724,7 +732,10 @@ def test_linked_pack_lookalikes():
         commands = [(event, h["command"]) for event, h, _ in platform_handlers(codex)]
         check("проверяются все строки проверок (Bash, apply_patch, MCP, после действия)", len(commands), 15)
         own_deny = "was not found above this folder or did not finish"
-        for cwd in (ws / "PACK-bare" / "sub", ws / "PACK-bare" / "plain", ws / "PACK-sep" / "sub"):
+        query = subprocess.run(["git", "config", "--file", str(bare / ".git" / "config"), "--get", "iwe.subscription.owner"],
+                               cwd=broken, capture_output=True, text=True)
+        check("подделка с битыми настройками: запрос пометки из неё падает (условие опыта)", query.returncode, 128)
+        for cwd in (ws / "PACK-bare" / "sub", ws / "PACK-bare" / "sub-badcfg", ws / "PACK-bare" / "plain", ws / "PACK-sep" / "sub"):
             for event, command in commands:
                 reason = deny_reason(hook(command, cwd, home)) or ""
                 if own_deny not in reason:

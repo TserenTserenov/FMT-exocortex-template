@@ -393,6 +393,24 @@ expect_eq "filter= only in a comment: updated" "0 $(origin_head PACK-comment)" "
 filter_pack PACK-unset .gitattributes '*.png -filter binary'
 run_update PACK-unset
 expect_eq "-filter (unset): updated" "0 $(origin_head PACK-unset)" "$RC $(head_of PACK-unset)"
+# Round 2 (F2): git splits attribute lines on LF only and takes CR as a blank between words, so
+# "*<CR>filter=evil" names the filter; a line split at the CR as well hid it. Quoted pattern glued
+# to the attribute, form feed inside the pattern: also git's reading.
+filter_raw() { # <name> <printf format of the .gitattributes text>
+  new_pack "$1"
+  git -C "$WS/$1" config filter.evil.smudge "touch '$SMUDGED'; cat"
+  git -C "$WS/$1" config filter.evil.clean cat
+  push_change "$1" "printf '$2' > .gitattributes && printf 'x\n' > notes/payload.md"
+}
+for raw in 'cr-split|*\rfilter=evil\n' 'cr-split2|* text\rfilter=evil\n' 'quote-glue|"*"filter=evil\n' 'crlf|* filter=evil\r\n'; do
+  name="PACK-raw-${raw%%|*}"
+  filter_raw "$name" "${raw#*|}"
+  head=$(head_of "$name")
+  run_update "$name"
+  push_change "$name" "printf 'y\n' > notes/second.md"
+  run_update "$name"
+  expect_eq "${raw%%|*}: exit 3, HEAD stays through both updates" "3 $head" "$RC $(head_of "$name")"
+done
 expect_eq "no case of section 8 ran the filter's program" "no" "$([ -e "$SMUDGED" ] && echo yes || echo no)"
 
 echo "9. --migrate reads only a regular UTF-8 file, and says so in one line"
@@ -482,6 +500,11 @@ except subprocess.TimeoutExpired:
   rm -f "$OUTSIDE/.codex/hooks/guard_adapter.py"
   expect_eq "bare-repository lookalike: git takes it for a repository (fixture)" "." "$(git -C "$LOOK" rev-parse --git-dir 2>/dev/null)"
   expect_lacks "bare-repository lookalike in a linked pack: its update-pack.sh is not run" "PACK-CODE-RAN" "$(run_start "$CW/PACK-ext/sub")"
+  # Round 2 (F1): the same lookalike with a config git cannot parse made the mark query exit 128.
+  printf '[core]\n\tbare = maybe\n' > "$LOOK/config"
+  expect_eq "lookalike with a broken config: the mark query fails from there (fixture)" 128 \
+    "$(cd "$LOOK" && git config --file "$OUTSIDE/.git/config" --get iwe.subscription.owner >/dev/null 2>&1; echo $?)"
+  expect_lacks "lookalike with a broken config in a linked pack: its update-pack.sh is not run" "PACK-CODE-RAN" "$(run_start "$CW/PACK-ext/sub")"
 else
   bad "no SessionStart command in .codex/hooks.json"
 fi
