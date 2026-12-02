@@ -98,22 +98,52 @@ check "check-text --wp: текст отказа называет РП и два 
 
 # 10. archive-done-wp.sh refuses a WP with «новое» entries before touching anything,
 # even with IWE_ARCHIVE_ALLOW_PENDING=1, and archives it once every entry is processed.
-# A private copy of both scripts: no session-guard.sh next to them, no host state touched.
+# A private copy of both scripts plus lib/wp-num.sh (found next to the copy, so neither
+# IWE_TEMPLATE nor a host template clone is consulted): no session-guard.sh next to them,
+# no host state touched. IWE_ROOT points at an empty directory, so only
+# IWE_GOVERNANCE_REPO_PATH can lead the script to the repository.
 TOOLS=$(mktemp -d "${TMPDIR:-/tmp}/wp-inbox-tools.XXXXXX")
 trap 'rm -rf "$REPO" "$TOOLS"' EXIT
+mkdir -p "$TOOLS/lib" "$TOOLS/no-root"
 cp "$SCRIPT" "$(dirname "$SCRIPT")/archive-done-wp.sh" "$TOOLS/"
+# The template's archive-done-wp.sh needs lib/wp-num.sh (exit 4 without it); a copy of the
+# script that does not use the library runs this section without it.
+if [[ -f "$(dirname "$SCRIPT")/lib/wp-num.sh" ]]; then
+  cp "$(dirname "$SCRIPT")/lib/wp-num.sh" "$TOOLS/lib/"
+fi
+ARCH_OUT="$TOOLS/archive.out"
 printf -- '---\nwp: 7\nstatus: in_progress\n---\n' > "$REPO/inbox/WP-7/WP-7.md"
 mkdir -p "$REPO/archive/wp-contexts"
 git -C "$REPO" -c user.email=t@example.invalid -c user.name=t add -A
 git -C "$REPO" -c user.email=t@example.invalid -c user.name=t commit -qm wp7
-archive() { local rc=0; IWE_GOVERNANCE_REPO_PATH="$REPO" "$@" bash "$TOOLS/archive-done-wp.sh" 7 "$REPO" >/dev/null 2>&1 || rc=$?; echo "$rc"; }
+archive() {
+  local rc=0
+  IWE_GOVERNANCE_REPO_PATH="$REPO" "$@" \
+    bash "$TOOLS/archive-done-wp.sh" 7 "$TOOLS/no-root" >"$ARCH_OUT" 2>&1 || rc=$?
+  echo "$rc"
+}
+said() { grep -qF -- "$1" "$ARCH_OUT" && echo yes || echo no; }
 check "архивация при «новое»: код 1" "1" "$(archive env)"
+check "архивация при «новое»: отказ называет ящик и РП" "yes" "$(said 'РП-7 нельзя переносить в архив: в ящике входящих 1 записей «новое»')"
+check "архивация при «новое»: отказ называет оба выхода" "yes" "$(grep -c -e 'перенести выжимку и указатель записи в «Осталось»' -e 'получить согласие пилота на «учтено»' "$ARCH_OUT" | grep -qx 2 && echo yes || echo no)"
+check "архивация при «новое»: до переноса дело не дошло" "no" "$(said 'Архивирую WP-7')"
 check "архивация при «новое»: папка осталась в inbox" "yes" "$([[ -d "$REPO/inbox/WP-7" ]] && echo yes || echo no)"
 check "архивация при «новое»: карточка не тронута" "status: in_progress" "$(grep '^status:' "$REPO/inbox/WP-7/WP-7.md")"
 check "IWE_ARCHIVE_ALLOW_PENDING=1 не обходит ящик: код 1" "1" "$(archive env IWE_ARCHIVE_ALLOW_PENDING=1)"
+check "IWE_ARCHIVE_ALLOW_PENDING=1: отказ по ящику" "yes" "$(said 'РП-7 нельзя переносить в архив: в ящике входящих')"
+cp "$REPO/inbox/WP-7/INBOX.md" "$TOOLS/INBOX.keep"
+printf '## И-5 · 2026-11-03 · из РП-5 · разобрано 13.11\n' >> "$REPO/inbox/WP-7/INBOX.md"
+check "заголовок поправлен руками: код 1" "1" "$(archive env)"
+check "заголовок поправлен руками: отказ называет статус" "yes" "$(said 'заголовок записи без статуса «новое» или «учтено»')"
+cp "$TOOLS/INBOX.keep" "$REPO/inbox/WP-7/INBOX.md"
+mv "$TOOLS/wp-inbox.sh" "$TOOLS/wp-inbox.sh.off"
+check "ящик есть, wp-inbox.sh рядом нет: код 1" "1" "$(archive env)"
+check "ящик есть, wp-inbox.sh рядом нет: отказ это говорит" "yes" "$(said 'проверить ящик нельзя, не архивирую')"
+mv "$TOOLS/wp-inbox.sh.off" "$TOOLS/wp-inbox.sh"
 inbox mark --wp 7 --id 4 --by "перенесено в «Осталось» (тест)" >/dev/null
 check "после разбора: архивация прошла" "0" "$(archive env)"
 check "после разбора: папка в архиве" "yes" "$([[ -f "$REPO/archive/wp-contexts/WP-7/INBOX.md" ]] && echo yes || echo no)"
+check "после разбора: карточка помечена done" "status: done" "$(grep '^status:' "$REPO/archive/wp-contexts/WP-7/WP-7.md" 2>/dev/null)"
 
 # 11. Delivery id (WP-418 F10): the same id is written once; the entry carries it.
 mkdir -p "$REPO/inbox/WP-9"; printf -- '---\nwp: 9\n---\n' > "$REPO/inbox/WP-9/WP-9.md"
