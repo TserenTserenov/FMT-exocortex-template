@@ -12,7 +12,13 @@ ran that file instead of the workspace's. A clone writes nothing above the works
 match is the workspace; a patch onto an ancestor's .codex/hooks is refused (Own files, below). An
 adapter in the Codex home folder (~/.codex, $CODEX_HOME) is never taken and also drops every match
 found below it, so CODEX_HOME pointing at the workspace cannot hand the walk to a pack's adapter: the
-answer is then a deny. With no adapter found, the hook command answers a deny itself.
+answer is then a deny. A folder on the way whose own .git/config (or the config its .git file points
+to) carries the subscription mark iwe.subscription.owner also drops every match found at it and below
+it (0.43 pre-cut): a subscribed pack that is a link to a folder outside the workspace, walked along its
+real path, never meets the workspace, and its own adapter must not be taken. The mark is read from
+that file directly, never by git's repository discovery, so a folder inside the pack that looks like a
+bare repository (HEAD, config, objects, refs - all committable) cannot hide it. With no adapter found,
+the hook command answers a deny itself.
 
 Completion signal (0.43 red team, finding 3). Codex reads exit 0 with no output as an allow, so an
 empty, truncated or broken adapter opened every guard. The hook command passes a per-call token in
@@ -64,7 +70,9 @@ arbitrary program can still write them.
 Guard processes (0.43 red team, second pass, N1). Each guard runs in a session of its own. When it
 answers, runs out of time, or the adapter stops for any reason it can handle (an error, SIGTERM from
 the hook command's supervisor), the guard's whole process group gets SIGTERM and, after GRACE_SECONDS,
-SIGKILL: a child the guard left behind does not outlive the call.
+SIGKILL: a child the guard left behind in its process group does not outlive the call (a child that
+starts a session of its own leaves the group and is not reached; SIGKILL to the adapter itself
+leaves the guard running).
 
 Reading files (0.43 red team, second pass, F2). A file the patch touches is read only when it is a
 regular file of at most MAX_FILE_BYTES: it is opened without blocking and checked with fstat, so a
@@ -516,28 +524,39 @@ def signal_group(process, sig):
         return False
 
 
+STOP_SIGNALS = (signal.SIGTERM, signal.SIGHUP, signal.SIGINT)
+
+
 def stop_group(process):
     """SIGTERM to the guard's process group, then SIGKILL to whatever is left after GRACE_SECONDS.
 
     SIGTERM first lets a guard that runs its own timers and process groups (destructive-guard.sh)
-    stop them; SIGKILL then takes what ignored it.
+    stop them; SIGKILL then takes what ignored it. A stop signal to the adapter meanwhile waits until
+    the group is stopped (blocked here), so it cannot cut the wait short and skip the SIGKILL.
     """
-    if not signal_group(process, signal.SIGTERM):
-        return
-    end = time.monotonic() + GRACE_SECONDS
-    while time.monotonic() < end:
-        time.sleep(0.05)
-        if not signal_group(process, 0):
+    blocked = signal.pthread_sigmask(signal.SIG_BLOCK, STOP_SIGNALS)
+    try:
+        if not signal_group(process, signal.SIGTERM):
             return
-    signal_group(process, signal.SIGKILL)
-    process.poll()
+        end = time.monotonic() + GRACE_SECONDS
+        while time.monotonic() < end:
+            time.sleep(0.05)
+            if not signal_group(process, 0):
+                return
+        signal_group(process, signal.SIGKILL)
+        process.poll()
+    finally:
+        signal.pthread_sigmask(signal.SIG_SETMASK, blocked)
 
 
 def stop_on_signal(signum, _frame):
     """SIGTERM/SIGHUP/SIGINT: leave through SystemExit so the running guard's group is stopped too.
 
-    The exit carries no completion token, so the hook command answers a deny.
+    Later stop signals are ignored from here on: a second one must not interrupt that stop. The exit
+    carries no completion token, so the hook command answers a deny.
     """
+    for other in STOP_SIGNALS:
+        signal.signal(other, signal.SIG_IGN)
     sys.exit(128 + signum)
 
 
@@ -592,7 +611,7 @@ def parse_args(argv):
 
 def main(argv):
     deadline = time.monotonic() + DEADLINE
-    for signum in (signal.SIGTERM, signal.SIGHUP, signal.SIGINT):
+    for signum in STOP_SIGNALS:
         signal.signal(signum, stop_on_signal)
     event = "PreToolUse"
     try:

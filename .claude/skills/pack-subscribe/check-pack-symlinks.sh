@@ -128,7 +128,9 @@ if [ "${1:-}" = --rev ]; then
     [ -z "$MIRROR_BASE" ] || rm -rf -- "$MIRROR_BASE"
   }
   trap remove_mirror EXIT
-  trap 'exit 3' HUP INT TERM
+  # The first stop signal ignores the next ones at once: one arriving between this `exit` and the
+  # first line of remove_mirror would otherwise run `exit 3` again inside the cleanup.
+  trap 'trap "" HUP INT TERM; exit 3' HUP INT TERM
   MIRROR_BASE=$(mktemp -d "${TMPDIR:-/tmp}/pack-rev.XXXXXX") || cannot "no temporary folder"
   # The folder carries the pack's name: a link that leaves the pack and comes back by name
   # ("../PACK-x/a.md") is judged exactly as in the real folder.

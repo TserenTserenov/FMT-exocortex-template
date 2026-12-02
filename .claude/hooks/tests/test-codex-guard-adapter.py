@@ -454,6 +454,25 @@ def test_guard_group_stopped():
         proc.wait(timeout=10)
         check("переходник остановлен сигналом: выход без отметки завершения", (proc.returncode != 0, "tok-9" in out), (True, False))
         check("переходник остановлен сигналом: потомок проверки остановлен", pid_gone(pidfile), True)
+
+        # Red team of the pre-cut fix, L1: a second SIGTERM inside the grace second used to cut the
+        # wait short, and the SIGKILL that a guard ignoring SIGTERM needs was never sent.
+        pidfile.unlink()
+        (hooks / "deaf.sh").write_text("#!/usr/bin/env bash\ntrap '' TERM\ncat >/dev/null\n" + spawn + "sleep 300\n")
+        proc = subprocess.Popen([sys.executable, str(adapter), "deaf.sh"], stdin=subprocess.PIPE,
+                                stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env)
+        proc.stdin.write(json.dumps(bash(site, "ls")))
+        proc.stdin.close()
+        end = time.monotonic() + 10
+        while not (pidfile.exists() and pidfile.read_text().strip()) and time.monotonic() < end:
+            time.sleep(0.1)
+        proc.send_signal(15)
+        time.sleep(0.3)
+        proc.send_signal(15)
+        out = proc.stdout.read()
+        proc.wait(timeout=10)
+        check("два SIGTERM переходнику: выход без отметки завершения", (proc.returncode != 0, "tok-9" in out), (True, False))
+        check("два SIGTERM переходнику: потомок, не слышащий SIGTERM, остановлен", pid_gone(pidfile), True)
     finally:
         cleanup(site)
 
@@ -664,6 +683,60 @@ def test_command_finds_adapter():
         cleanup(site)
 
 
+def test_linked_pack_lookalikes():
+    """No line of .codex/hooks.json runs an adapter of a subscribed pack linked in from outside.
+
+    Red team of the pre-cut fix, S1: the mark was asked through git's repository discovery and only in
+    folders with an adapter, so a pack folder that looks like a bare repository (HEAD, config,
+    objects, refs - all committable) answered for itself, without the mark, and its adapter ran. The
+    walk now reads every folder's own .git/config, or the config a .git file points to.
+    """
+    site = Path(tempfile.mkdtemp()).resolve()
+    try:
+        home, ws, log = site / "h", site / "ws", site / "ran.log"
+        home.mkdir()
+        logging_stub = ("import os, sys\n"
+                        f"open({str(log)!r}, 'a').write(__file__ + '\\n')\n"
+                        "sys.stdin.read()\nprint(os.environ.get('IWE_ADAPTER_DONE', ''))\n")
+        bare = site / "outside" / "PACK-bare"
+        sep = site / "outside" / "PACK-sep"
+        subprocess.run(["git", "init", "-q", str(bare)], check=True)
+        (site / "gitdirs").mkdir()
+        subprocess.run(["git", "init", "-q", "--separate-git-dir", str(site / "gitdirs" / "PACK-sep"), str(sep)], check=True)
+        for pack in (bare, sep):
+            subprocess.run(["git", "-C", str(pack), "config", "--local", "iwe.subscription.owner", "tester"], check=True)
+        lookalike = bare / "sub"
+        for name in ("objects", "refs"):
+            (lookalike / name).mkdir(parents=True)
+            (lookalike / name / "keep").write_text("")
+        (lookalike / "HEAD").write_text("ref: refs/heads/main\n")
+        (lookalike / "config").write_text("[core]\n\trepositoryformatversion = 0\n\tbare = true\n")
+        for folder in (lookalike, bare / "plain", sep / "sub"):
+            (folder / ".codex" / "hooks").mkdir(parents=True)
+            (folder / ".codex" / "hooks" / "guard_adapter.py").write_text(logging_stub)
+        (ws / ".codex" / "hooks").mkdir(parents=True)
+        (ws / ".codex" / "hooks" / "guard_adapter.py").write_text(STUB_NAMING_ITSELF)
+        (ws / "PACK-bare").symlink_to(bare)
+        (ws / "PACK-sep").symlink_to(sep)
+        check("подделка голого хранилища: git сам принимает её за хранилище (условие опыта)",
+              subprocess.run(["git", "-C", str(lookalike), "rev-parse", "--git-dir"], capture_output=True, text=True).stdout.strip(), ".")
+        codex = json.loads((TEMPLATE / ".codex" / "hooks.json").read_text())
+        commands = [(event, h["command"]) for event, h, _ in platform_handlers(codex)]
+        check("проверяются все строки проверок (Bash, apply_patch, MCP, после действия)", len(commands), 15)
+        own_deny = "was not found above this folder or did not finish"
+        for cwd in (ws / "PACK-bare" / "sub", ws / "PACK-bare" / "plain", ws / "PACK-sep" / "sub"):
+            for event, command in commands:
+                reason = deny_reason(hook(command, cwd, home)) or ""
+                if own_deny not in reason:
+                    check(f"{event} из {cwd.relative_to(ws)}: собственный запрет строки", reason, own_deny)
+                    break
+            else:
+                check(f"все строки из {cwd.relative_to(ws)}: собственный запрет строки", True, True)
+        check("переходник пака не запускался ни разу", log.read_text() if log.exists() else "", "")
+    finally:
+        cleanup(site)
+
+
 BROKEN_ADAPTERS = {  # name -> adapter text; none of them reaches a verdict
     "пустой файл": "",
     "обрезан до вызова main": "import sys\ndef main(argv):\n    pass\n",
@@ -802,6 +875,7 @@ if __name__ == "__main__":
     test_config_parity()
     test_config_parity_with_user_entries()
     test_command_finds_adapter()
+    test_linked_pack_lookalikes()
     test_command_needs_completion()
     test_done_token()
     test_own_files()

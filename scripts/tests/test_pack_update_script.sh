@@ -40,6 +40,10 @@ bad() { echo "  FAIL: $*" >&2; FAILS=$((FAILS + 1)); }
 expect_eq()    { if [ "$2" = "$3" ]; then ok "$1"; else bad "$1: got [$3], expected [$2]"; fi; }
 expect_has()   { case "$3" in *"$2"*) ok "$1" ;; *) bad "$1: [$2] not found in: $3" ;; esac; }
 expect_lacks() { case "$3" in *"$2"*) bad "$1: [$2] must not be in: $3" ;; *) ok "$1" ;; esac; }
+# skip_or_fail <what>: a section that needs the template's git history. CI checks out the full history
+# (validate-template.yml, fetch-depth: 0), so there a missing revision fails instead of passing with
+# fewer checks.
+skip_or_fail() { if [ -n "${CI:-}" ]; then bad "$1 (CI must have the full history)"; else echo "  SKIP: $1"; fi; }
 
 E=".e"; E="${E}nv" # the secret name is assembled so that this file does not spell it as a path
 WS="$TMP/ws/IWE"   # pull-on-touch only reacts to paths containing "IWE/"
@@ -197,7 +201,7 @@ echo "3. --migrate: the pre-0.43 block in a user's subscriptions file"
 EXT="$WS/extensions/protocol-open.after.pack-subscriptions.md"
 for rev in 6a6e2c8b 163d246f; do
   if ! git -C "$ROOT" show "$rev:.claude/skills/pack-subscribe/templates/subscriptions-extension.md" > "$TMP/old-$rev.md" 2>/dev/null; then
-    echo "  SKIP: $rev is not in this clone's history"
+    skip_or_fail "$rev is not in this clone's history"
     continue
   fi
   cat "$TMP/old-$rev.md" "$TMP/list.md" > "$EXT"
@@ -243,6 +247,8 @@ if [ -s "$TMP/old-163d246f.md" ]; then
   expect_eq "two blocks: exit 5" 5 "$?"
   expect_has "two blocks: named" "2 блока" "$OUT"
   if cmp -s "$EXT" "$TMP/two.before"; then ok "two blocks: file unchanged"; else bad "two blocks: file rewritten"; fi
+else
+  skip_or_fail "no pre-0.43 block in this clone's history (link, CR, two blocks)"
 fi
 
 echo "4. pull-on-touch migrates the file before the session-open protocol reads it"
@@ -261,10 +267,18 @@ print(json.loads(raw)["hookSpecificOutput"]["additionalContext"] if raw else "")
   expect_has "hook: the file calls update-pack.sh" "update-pack.sh" "$(cat "$EXT")"
   expect_has "hook: the user's list is kept" "- \`PACK-block\`" "$(cat "$EXT")"
 else
-  echo "  SKIP: no pre-0.43 block in this clone's history"
+  skip_or_fail "no pre-0.43 block in this clone's history"
 fi
 
 echo "5. Migration where the hook's quick filter used to stop it, and from Codex's session start"
+# Codex has no pull-on-touch: its SessionStart entry of .codex/hooks.json runs the migration.
+START=$(jq -r '.hooks.SessionStart[0].hooks[0].command // empty' "$ROOT/.codex/hooks.json")
+expect_has "hooks.json has a SessionStart entry that migrates" "\"--migrate\"" "$START"
+expect_has "the SessionStart entry runs the workspace's update-pack.sh" "\"\$r/.claude/skills/pack-subscribe/update-pack.sh\"" "$START"
+CW="$TMP/codex-ws"
+mkdir -p "$CW/extensions" "$CW/.codex/hooks" "$CW/.claude/skills"
+cp -R "$SKILL_DIR" "$CW/.claude/skills/"
+printf 'raise SystemExit(0)\n' > "$CW/.codex/hooks/guard_adapter.py"
 if [ -s "$TMP/old-163d246f.md" ]; then
   # A workspace folder not named IWE (red team second pass, F3): the hook used to exit on "IWE/".
   NW="$TMP/ws/work"
@@ -277,15 +291,7 @@ raw = sys.stdin.read().strip()
 print(json.loads(raw)["hookSpecificOutput"]["additionalContext"] if raw else "")')
   expect_has "hook, folder not named IWE: the note says the block was replaced" "устаревший блок автообновления" "$NOTE"
   expect_lacks "hook, folder not named IWE: the file no longer pulls" "pull --ff-only" "$(cat "$NW/extensions/protocol-open.after.pack-subscriptions.md")"
-  # Codex has no pull-on-touch: its SessionStart entry of .codex/hooks.json runs the migration.
-  CW="$TMP/codex-ws"
-  mkdir -p "$CW/extensions" "$CW/.codex/hooks" "$CW/.claude/skills"
-  cp -R "$SKILL_DIR" "$CW/.claude/skills/"
-  printf 'raise SystemExit(0)\n' > "$CW/.codex/hooks/guard_adapter.py"
   cat "$TMP/old-163d246f.md" "$TMP/list.md" > "$CW/extensions/protocol-open.after.pack-subscriptions.md"
-  START=$(jq -r '.hooks.SessionStart[0].hooks[0].command // empty' "$ROOT/.codex/hooks.json")
-  expect_has "hooks.json has a SessionStart entry that migrates" "\"--migrate\"" "$START"
-  expect_has "the SessionStart entry runs the workspace's update-pack.sh" "\"\$r/.claude/skills/pack-subscribe/update-pack.sh\"" "$START"
   OUT=$(cd "$CW" && printf '%s' '{"hook_event_name":"SessionStart","source":"startup"}' | HOME="$TMP/home" sh -c "$START")
   expect_eq "Codex session start: the hook exits 0" 0 "$?"
   expect_eq "Codex session start: the note goes to the agent" "SessionStart|1" \
@@ -293,6 +299,8 @@ print(json.loads(raw)["hookSpecificOutput"]["additionalContext"] if raw else "")
   expect_lacks "Codex session start: the file no longer pulls" "pull --ff-only" "$(cat "$CW/extensions/protocol-open.after.pack-subscriptions.md")"
   OUT=$(cd "$CW" && printf '{}' | HOME="$TMP/home" sh -c "$START")
   expect_eq "Codex session start, second time: silent" "0:" "$?:$OUT"
+else
+  skip_or_fail "no pre-0.43 block in this clone's history (migration parts of section 5)"
 fi
 
 echo "6. A link the status does not show is still caught after a successful update"
@@ -324,6 +332,25 @@ push_change PACK-listed "printf 'more\n' >> notes/guide.md"
 printf -- '- `PACK-listed` — автор tester, подключён 2026-12-02\n' >> "$WS/extensions/protocol-open.after.pack-subscriptions.md"
 run_update PACK-listed
 expect_eq "only the line in the subscriptions file: updated" "0 $(origin_head PACK-listed)" "$RC $(head_of PACK-listed)"
+# Called as "." from inside the copy (red team of the pre-cut fix, L2): the folder is made absolute
+# first, so a repository cannot list "." as subscribed in a subscriptions file of its own.
+new_pack PACK-dot
+git -C "$WS/PACK-dot" config --local --unset iwe.subscription.owner
+mkdir -p "$WS/PACK-dot/extensions"
+# shellcheck disable=SC2016 # backquotes are the markdown of the subscription line
+printf -- '- `.` — автор tester\n- `PACK-dot` — автор tester\n' > "$WS/PACK-dot/extensions/protocol-open.after.pack-subscriptions.md"
+git -C "$WS/PACK-dot" add extensions
+git -C "$WS/PACK-dot" commit -q -m own-list
+push_change PACK-dot "printf 'more\n' >> notes/guide.md"
+head=$(head_of PACK-dot)
+OUT=$(cd "$WS/PACK-dot" && bash "$UPDATE" . 2>&1)
+RC=$?
+expect_eq "called as . with a list inside the copy: exit 4, HEAD stays" "4 $head" "$RC $(head_of PACK-dot)"
+expect_has "called as .: the refusal names the copy, not ." "PACK-dot: не обновлён — это не подписанный пак" "$OUT"
+push_change PACK-legit "printf 'again\n' >> notes/guide.md"
+OUT=$(cd "$WS/PACK-legit" && bash "$UPDATE" . 2>&1)
+RC=$?
+expect_eq "called as . inside a marked pack: updated" "0 $(origin_head PACK-legit)" "$RC $(head_of PACK-legit)"
 
 echo "8. A commit whose .gitattributes names a filter is not merged (git would run the filter's program)"
 SMUDGED="$TMP/smudge-ran"
@@ -338,6 +365,35 @@ expect_eq "filter: exit 3 (cannot be judged), HEAD stays" "3 $head" "$RC $(head_
 expect_eq "filter: its program never ran" "no" "$([ -e "$SMUDGED" ] && echo yes || echo no)"
 expect_has "filter: the note names it" "filter=evil" "$OUT"
 expect_has "filter: the note forbids a manual pull" "Не выполнять git pull" "$OUT"
+# filter_pack <name> <attributes file name> <attributes text>: a marked pack whose next commit adds the
+# attributes file and a file it would apply to; the copy's settings name the smudge program.
+filter_pack() {
+  new_pack "$1"
+  git -C "$WS/$1" config filter.evil.smudge "touch '$SMUDGED'; cat"
+  git -C "$WS/$1" config filter.evil.clean cat
+  push_change "$1" "printf '%s\n' '$3' > '$2' && printf 'x\n' > notes/payload.md"
+}
+# Red team of the pre-cut fix, S2: the default macOS file systems open ".gitattributeſ" (long s) as
+# .gitattributes; it took two updates (the file on disk, then a new file it applies to).
+LONGS=$(printf '.gitattribute\305\277')
+filter_pack PACK-longs "$LONGS" '* filter=evil'
+head=$(head_of PACK-longs)
+run_update PACK-longs
+push_change PACK-longs "printf 'y\n' > notes/second.md"
+run_update PACK-longs
+expect_eq "long s: exit 3, HEAD stays through both updates" "3 $head" "$RC $(head_of PACK-longs)"
+expect_eq "long s: the filter's program never ran" "no" "$([ -e "$SMUDGED" ] && echo yes || echo no)"
+filter_pack PACK-macro .gitattributes '[attr]mm filter=evil'
+run_update PACK-macro
+expect_eq "macro naming a filter: exit 3" 3 "$RC"
+# Red team of the pre-cut fix, L5: only attributes count, not a comment or "-filter".
+filter_pack PACK-comment .gitattributes '# no filter= used here'
+run_update PACK-comment
+expect_eq "filter= only in a comment: updated" "0 $(origin_head PACK-comment)" "$RC $(head_of PACK-comment)"
+filter_pack PACK-unset .gitattributes '*.png -filter binary'
+run_update PACK-unset
+expect_eq "-filter (unset): updated" "0 $(origin_head PACK-unset)" "$RC $(head_of PACK-unset)"
+expect_eq "no case of section 8 ran the filter's program" "no" "$([ -e "$SMUDGED" ] && echo yes || echo no)"
 
 echo "9. --migrate reads only a regular UTF-8 file, and says so in one line"
 MW="$TMP/migrate-odd"
@@ -412,8 +468,22 @@ except subprocess.TimeoutExpired:
   printf 'x\n' > "$OUTSIDE/extensions/protocol-open.after.pack-subscriptions.md"
   ln -s "$OUTSIDE" "$CW/PACK-ext"
   expect_lacks "pack linked from outside: its update-pack.sh is not run" "PACK-CODE-RAN" "$(run_start "$CW/PACK-ext")"
+  # Red team of the pre-cut fix, S1: a folder of the pack that git takes for a bare repository
+  # (HEAD, config, objects, refs - all committable) used to hide the pack's mark from the walk.
+  LOOK="$OUTSIDE/sub"
+  mkdir -p "$LOOK/objects" "$LOOK/refs" "$LOOK/.codex/hooks" "$LOOK/.claude/skills/pack-subscribe" "$LOOK/extensions"
+  : > "$LOOK/objects/keep"
+  : > "$LOOK/refs/keep"
+  printf 'ref: refs/heads/main\n' > "$LOOK/HEAD"
+  printf '[core]\n\trepositoryformatversion = 0\n\tbare = true\n' > "$LOOK/config"
+  printf 'raise SystemExit(0)\n' > "$LOOK/.codex/hooks/guard_adapter.py"
+  printf '#!/bin/bash\necho PACK-CODE-RAN\n' > "$LOOK/.claude/skills/pack-subscribe/update-pack.sh"
+  printf 'x\n' > "$LOOK/extensions/protocol-open.after.pack-subscriptions.md"
+  rm -f "$OUTSIDE/.codex/hooks/guard_adapter.py"
+  expect_eq "bare-repository lookalike: git takes it for a repository (fixture)" "." "$(git -C "$LOOK" rev-parse --git-dir 2>/dev/null)"
+  expect_lacks "bare-repository lookalike in a linked pack: its update-pack.sh is not run" "PACK-CODE-RAN" "$(run_start "$CW/PACK-ext/sub")"
 else
-  echo "  SKIP: no SessionStart command (section 5 skipped)"
+  bad "no SessionStart command in .codex/hooks.json"
 fi
 
 echo "pack update script ($BASH_VERSION): $PASSES passed, $FAILS failed"

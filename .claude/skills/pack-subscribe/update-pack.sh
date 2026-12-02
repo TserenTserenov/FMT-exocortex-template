@@ -17,7 +17,8 @@
 # its "potentially stale" notes. Both take from subscription-lib.sh (next to this script) what a subscribed pack
 # is and whether a commit names a smudge filter (0.43 pre-cut): a repository without a subscription
 # mark (iwe.subscription.owner in its git config, or its line in the subscriptions file of the
-# workspace that holds it) is refused unchanged, and a commit whose .gitattributes names filter= is
+# workspace that holds it; a relative folder such as "." is first made absolute, links kept) is
+# refused unchanged, and a commit whose .gitattributes names filter= is
 # not merged (git would run that filter's program from the user's settings; cannot be checked).
 #
 # --migrate: the subscriptions file that /pack-subscribe wrote before this script existed holds a
@@ -195,6 +196,12 @@ disk_check() {
 # update <dir>: the update itself; returns the exit code described above.
 update() {
   local dir="$1" name workspace branch head target status out rc count why
+  # The folder as an absolute path without "." or "..", links kept (cd -L): "update-pack.sh ." from
+  # inside a pack names the pack and its workspace, not "." and a workspace inside the pack (red team
+  # of the pre-cut fix, L2); a pack folder that is a link keeps the workspace it is linked from.
+  if [ -d "$dir" ]; then
+    dir=$(cd -L -- "$dir" && pwd -L) || dir="$1"
+  fi
   name="${dir%/}"
   workspace="${name%/*}"
   [ "$workspace" != "$name" ] || workspace=.

@@ -26,44 +26,66 @@ is_subscribed_pack() {
     return 1
 }
 
-# pack_filters_refusal <dir> <commit>: silent and true when no .gitattributes file of the commit (in
-# any folder) names a filter. Otherwise prints why the commit cannot be merged and returns 1.
+# pack_filters_refusal <dir> <commit>: silent and true when no attributes file of the commit (in any
+# folder) gives a filter. Otherwise prints why the commit cannot be merged and returns 1.
 #
 # A fast-forward checks the new files out, and git runs the "smudge" program of every filter= the
-# pack's .gitattributes names, taken from the user's own git settings (git-lfs installs one
-# globally). What that program writes into the folder is not what check-pack-symlinks.sh judged, so
-# such a commit cannot be checked. The names are the pack author's text: letters, digits and ._-
-# only, at most five.
+# pack's attributes name, taken from the user's own git settings (git-lfs installs one globally).
+# What that program writes into the folder is not what check-pack-symlinks.sh judged, so such a
+# commit cannot be checked. An attributes file is any blob whose name, with format characters
+# (zero-width marks, which HFS+ ignores) removed, NFKC-normalised and case-folded, is .gitattributes:
+# the default macOS file systems open ".GITATTRIBUTES" and ".gitattributeſ" (long s) as that file.
+# Only attributes count: comment lines and the pattern (first word) are skipped; a macro line
+# ([attr]name filter=x) counts. The filter names are the pack author's text: letters, digits and ._-
+# only, at most five. No python3, or git cannot list the commit: refused as well (cannot check).
 pack_filters_refusal() {
-    local listing entry hash text found="" names
-    if ! listing=$(git -C "$1" ls-tree -r "$2" 2>/dev/null); then
-        printf '%s' "прочитать файлы .gitattributes нового коммита не удалось"
-        return 1
+    local names rc
+    names=$(pack_filter_names "$1" "$2")
+    rc=$?
+    [ "$rc" -eq 0 ] && return 0
+    if [ "$rc" -eq 1 ] && [ -n "$names" ]; then
+        printf '%s' "файл атрибутов git (.gitattributes) в новом коммите называет фильтр (filter=${names}): при обновлении git запустил бы программу этого фильтра из ваших настроек git (например git-lfs), и то, что она запишет в папку, проверка ссылок не видит — такой коммит не проверить"
+    else
+        printf '%s' "прочитать файлы атрибутов git (.gitattributes) нового коммита не удалось (код ${rc}) — такой коммит не проверить"
     fi
-    # Lower case: a case-insensitive file system checks out .GITATTRIBUTES as .gitattributes. The
-    # object ids are lower-case hex already; a quoted path ends with a double quote.
-    listing=$(printf '%s\n' "$listing" | tr '[:upper:]' '[:lower:]' | grep -E '(	|/)\.gitattributes"?$')
-    while IFS= read -r entry; do
-        case "$entry" in
-            *" blob "*) ;;
-            *) continue ;;
-        esac
-        hash="${entry#* blob }"
-        hash="${hash%%	*}"
-        if ! text=$(git -C "$1" cat-file blob "$hash" 2>/dev/null); then
-            printf '%s' "прочитать файл .gitattributes нового коммита не удалось"
-            return 1
-        fi
-        case "$text" in
-            *filter=*) found="${found}${text}
-" ;;
-        esac
-    done <<EOF
-$listing
-EOF
-    [ -n "$found" ] || return 0
-    names=$(printf '%s' "$found" | grep -o 'filter=[^[:space:]]*' | sed 's/^filter=//' \
-        | LC_ALL=C tr -c 'A-Za-z0-9._\n-' '?' | sort -u | head -5 | paste -sd, -)
-    printf '%s' "файл .gitattributes в новом коммите называет фильтр (filter=${names:-?}): при обновлении git запустил бы программу этого фильтра из ваших настроек git (например git-lfs), и то, что она запишет в папку, проверка ссылок не видит — такой коммит не проверить"
     return 1
+}
+
+# pack_filter_names <dir> <commit>: exit 0 - no filter; 1 - the names on stdout; other - cannot read.
+# (A function of its own: bash 3.2 misparses a here-document inside $(...).)
+pack_filter_names() {
+    python3 -I - "$1" "$2" 2>/dev/null <<'PY'
+import subprocess, sys, unicodedata
+
+repo, rev = sys.argv[1:]
+
+
+def is_attributes_name(name):
+    name = "".join(c for c in name if unicodedata.category(c) != "Cf")
+    return unicodedata.normalize("NFKC", name).casefold() == ".gitattributes"
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, check=True).stdout
+
+
+found = []
+for entry in git("ls-tree", "-r", "-z", rev).split(b"\0"):
+    if not entry:
+        continue
+    meta, _, path = entry.partition(b"\t")
+    _mode, kind, oid = meta.split(b" ")
+    if kind != b"blob" or not is_attributes_name(path.rsplit(b"/", 1)[-1].decode("utf-8", "replace")):
+        continue
+    for line in git("cat-file", "blob", oid.decode()).decode("utf-8", "replace").splitlines():
+        words = line.split()
+        if not words or words[0].startswith("#"):
+            continue
+        found += [w[len("filter="):] for w in words[1:] if w.startswith("filter=")]
+if not found:
+    sys.exit(0)
+shown = sorted({"".join(c if c.isascii() and (c.isalnum() or c in "._-") else "?" for c in n) or "?" for n in found})
+print(",".join(shown[:5]))
+sys.exit(1)
+PY
 }

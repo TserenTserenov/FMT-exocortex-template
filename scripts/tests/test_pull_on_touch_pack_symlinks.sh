@@ -355,6 +355,43 @@ print(len(os.listdir(tmp)))
 PY
 )
 expect_eq "stopped twice during the cleanup: no temporary folder is left" 0 "$left"
+# Stress (red team of the pre-cut fix, L3): the check busy in its own loops over a large tree, and
+# SIGTERM to the shell and then to its group, twice, back to back, at 16 moments. A signal between
+# the first trap's `exit` and the cleanup's own `trap ''` used to run `exit` again inside the cleanup
+# (2 of 30 runs left a folder under bash 3.2 before the fix).
+BIG="$TMP/PACK-big-tree"
+git init -q "$BIG"
+mkdir -p "$BIG/n"
+i=0
+while [ "$i" -lt 3000 ]; do : > "$BIG/n/f$i"; i=$((i + 1)); done
+i=0
+while [ "$i" -lt 200 ]; do ln -s "f$i" "$BIG/n/l$i"; i=$((i + 1)); done
+git -C "$BIG" add n
+git -C "$BIG" commit -q -m big
+mkdir -p "$TMP/stress-tmp"
+left=$(python3 - "$BASH" "$CHECK" "$BIG" "$TMP/stress-tmp" <<'PY'
+import os, signal, subprocess, sys, time
+shell, check, pack, root = sys.argv[1:]
+left = 0
+for n in range(16):
+    tmp = os.path.join(root, str(n))
+    os.makedirs(tmp)
+    p = subprocess.Popen([shell, check, "--rev", pack, "HEAD"], env=dict(os.environ, TMPDIR=tmp),
+                         start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    time.sleep(0.05 + 0.09 * n)
+    for _ in range(2):
+        for send in (lambda: os.kill(p.pid, signal.SIGTERM), lambda: os.killpg(p.pid, signal.SIGTERM)):
+            try:
+                send()
+            except ProcessLookupError:
+                break  # the check has already finished: nothing to stop
+    p.wait(timeout=120)
+    time.sleep(0.3)
+    left += 1 if os.listdir(tmp) else 0
+print(left)
+PY
+)
+expect_eq "signal bursts at 16 moments: no temporary folder is left" 0 "$left"
 
 echo "13. A pack commit whose .gitattributes names a filter is not merged (git would run the filter's program)"
 SMUDGED="$TMP/smudge-ran"
@@ -376,6 +413,20 @@ filter_case() { # <name> <attributes path> — the pushed commit names filter=ev
 filter_case PACK-filter-top .gitattributes
 filter_case PACK-filter-deep notes/deeper/.gitattributes
 filter_case PACK-filter-case .GITATTRIBUTES
+# Red team of the pre-cut fix, S2: the default macOS file systems open ".gitattributeſ" (long s) as
+# .gitattributes. It took two updates: the file on disk first, then a new file it applies to.
+new_repo PACK-filter-longs
+git -C "$WS/PACK-filter-longs" config filter.evil.smudge "touch '$SMUDGED'; cat"
+git -C "$WS/PACK-filter-longs" config filter.evil.clean cat
+LONGS=$(printf '.gitattribute\305\277')
+push_change PACK-filter-longs "printf '* filter=evil\n' > '$LONGS' && printf 'x\n' > notes/new.md"
+head=$(git -C "$WS/PACK-filter-longs" rev-parse HEAD)
+run_hook Read "$WS/PACK-filter-longs/notes/guide.md" s-longs-1 >/dev/null
+push_change PACK-filter-longs "printf 'y\n' > notes/second.md"
+out=$(run_hook Read "$WS/PACK-filter-longs/notes/guide.md" s-longs-2)
+expect_eq "long s: HEAD stays through both touches" "$head" "$(git -C "$WS/PACK-filter-longs" rev-parse HEAD)"
+expect_eq "long s: the filter's program never ran" "no" "$([ -e "$SMUDGED" ] && echo yes || echo no)"
+expect_has "long s: the note names the filter" "filter=evil" "$out"
 new_repo DS-filter plain
 push_change DS-filter "printf '*.md filter=evil\n' > .gitattributes"
 run_hook Read "$WS/DS-filter/notes/guide.md" s-DS-filter >/dev/null
