@@ -29,6 +29,8 @@
 # Compatibility: bash 3.2+ (macOS), bash 4+ (Linux)
 
 set -uo pipefail
+# BSD grep (macOS) still honours GREP_OPTIONS; the checks below must not be inverted by it.
+unset GREP_OPTIONS
 
 WP_NUM="${1:-}"
 IWE="${2:-${IWE_ROOT:-$HOME/IWE}}"

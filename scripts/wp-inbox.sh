@@ -31,6 +31,9 @@
 # Compatible: bash 3.2+
 
 set -euo pipefail
+# BSD grep (macOS) still honours GREP_OPTIONS: `GREP_OPTIONS=-v` would invert every match
+# below, including the archive gate's header checks.
+unset GREP_OPTIONS
 
 die() { echo "wp-inbox: $*" >&2; exit "${2:-2}"; }
 
@@ -84,14 +87,20 @@ if [[ -n "$rev" ]]; then
     || die "ревизия '$rev' не найдена в $repo (для origin/main сначала git fetch)" 1
 fi
 
-# Mailbox text of WP number $1: from the working tree, or as committed at --rev.
+# CRLF line ends (a checkout with core.autocrlf=true): drop the CR right before each line
+# end and nothing else, so every reader sees the same headers as check-text. Byte mode.
+strip_cr() {
+  LC_ALL=C sed $'s/\r$//'
+}
+
+# Mailbox text of WP number $1: from the working tree, or as committed at --rev; CRLF read as LF.
 box_text() {
   local rel="inbox/WP-$1/INBOX.md"
   if [[ -n "$rev" ]]; then
     git -C "$repo" cat-file -e "$rev:$rel" 2>/dev/null || return 0
-    git -C "$repo" show "$rev:$rel"
+    git -C "$repo" show "$rev:$rel" | strip_cr
   elif [[ -f "$repo/$rel" ]]; then
-    cat "$repo/$rel"
+    strip_cr < "$repo/$rel"
   fi
 }
 
@@ -117,10 +126,8 @@ check_text() {
   who="${who:-РП}"
   local text bad entries fresh
   text=$(cat) || die "не удалось прочитать текст ящика из stdin" 2
-  # CRLF line ends (a checkout with core.autocrlf=true): drop the CR before each line end,
-  # so a processed mailbox is not taken for a hand-edited one. Only a CR right before the
-  # line end goes; a «новое» header stays «новое». Byte mode, as in filter_status.
-  text=$(printf '%s\n' "$text" | LC_ALL=C sed $'s/\r$//') || die "не удалось разобрать концы строк ящика" 2
+  # A processed CRLF mailbox must not read as a hand-edited one; a «новое» header stays «новое».
+  text=$(printf '%s\n' "$text" | strip_cr) || die "не удалось разобрать концы строк ящика" 2
   bad=$(printf '%s\n' "$text" | LC_ALL=C grep -E '^## И-' | LC_ALL=C grep -vE '^## И-[0-9]+ · [0-9]{4}-[0-9]{2}-[0-9]{2} · .* · (новое|учтено)$' || true)
   if [[ -n "$bad" ]]; then
     printf 'wp-inbox: %s нельзя переносить в архив: в ящике заголовок записи без статуса «новое» или «учтено»:\n%s\n' "$who" "$bad" >&2
@@ -219,6 +226,7 @@ case "$cmd" in
     if [[ -n "$delivery_id" && -f "$box" ]]; then
       # A «Доставка:» line above the first header (hand edit) has no entry number and is ignored.
       dup=$(LC_ALL=C awk -v want="Доставка: $delivery_id" '
+        { sub(/\r$/, "") }
         /^## И-[0-9]+ · / { n = $2; sub(/^И-/, "", n) }
         $0 == want { print n; exit }' "$box")
       if [[ -n "$dup" ]]; then
@@ -252,17 +260,33 @@ case "$cmd" in
   mark)
     [[ "$id" =~ ^[0-9]+$ && -n "$by" ]] || die "mark требует числовой --id и --by"
     [[ -f "$box" ]] || die "у РП-$n нет ящика входящих" 1
-    header=$(grep -E "^## И-$id · " "$box" || true)
+    header=$(LC_ALL=C grep -E "^## И-$id · " "$box" || true)
     [[ -n "$header" ]] || die "в ящике РП-$n нет записи И-$id" 1
+    header="${header%$'\r'}"
     if [[ "$header" == *" · учтено" ]]; then
       echo "И-$id уже учтена"
       exit 0
     fi
     tmp="$box.tmp.$$"
-    awk -v id="$id" -v by="$(one_line "$by")" '
-      $0 ~ ("^## И-" id " · ") { sub(/ · новое$/, " · учтено"); print; print "Учтено: " by; next }
+    # A CRLF header keeps its CR, and the «Учтено:» line gets one too: the file keeps its
+    # line ends. A header that does not end in « · новое» (hand-edited) is not rewritten:
+    # awk exits 3, the mailbox stays as it was, and mark refuses instead of reporting success.
+    rc=0
+    LC_ALL=C awk -v id="$id" -v by="$(one_line "$by")" '
+      $0 ~ ("^## И-" id " · ") {
+        cr = sub(/\r$/, "") ? "\r" : ""
+        if (!sub(/ · новое$/, " · учтено")) { bad = 1; exit 3 }
+        print $0 cr; print "Учтено: " by cr; next
+      }
       { print }
-    ' "$box" > "$tmp" && mv "$tmp" "$box"
+      END { if (bad) exit 3 }
+    ' "$box" > "$tmp" || rc=$?
+    if [[ "$rc" -ne 0 ]]; then
+      rm -f "$tmp"
+      [[ "$rc" -eq 3 ]] && die "заголовок И-$id в ящике РП-$n не оканчивается на « · новое» (правили руками?) — не меняю; верните вид «## И-$id · дата · из … · новое»" 1
+      die "не удалось переписать ящик РП-$n (awk, код $rc) — ящик не изменён" 1
+    fi
+    mv "$tmp" "$box"
     echo "И-$id помечена «учтено»"
     ;;
   *) die "неизвестная команда: $cmd" ;;
