@@ -465,7 +465,7 @@
     },
     {
       "path": ".claude/rules/wp-scope.md",
-      "sha256": "51fad9e336a2d4a9d2772ffaeaef5cc04bd28dc3ccd3adac00bf92b02074cafe"
+      "sha256": "904a1ca461c5dbf83912e999da621157bbb02fc882c7f14bb25fdf53a95ecf1e"
     },
     {
       "path": ".claude/runtime-overlay.yaml",
@@ -549,7 +549,7 @@
     },
     {
       "path": ".claude/skills/artifactor/SKILL.md",
-      "sha256": "f22eafd1c1cb91ba243abb587619e2c1dad142d4d83c94b1cbf72a0084d2d2cf"
+      "sha256": "e91f1adec3007df728135a05e1959b42aa745d66bee7a4b4e4f787367692757a"
     },
     {
       "path": ".claude/skills/audit-docs/.audit-context.yaml.example",
@@ -1073,7 +1073,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "37b4c872c11a610600cddf44a977d6163ca1ae08fe0fe1bad0e2d16856d3dc61"
+      "sha256": "153fb0c00941182e1d6f93bb321b196bdf1656f994319d0fb21c1557d7f86d71"
     },
     {
       "path": "CLAUDE.md",
@@ -2385,7 +2385,7 @@
     },
     {
       "path": "scripts/artifactor.py",
-      "sha256": "ebb245a2f9bf83b85ac02c59a8ccae38ed20333e662c9885f49920cfbd1d25cd"
+      "sha256": "52bdd1fb1e6ecfb8c898a863a6b1357d313416053c80b7375edded2e9acd2aaa"
     },
     {
       "path": "scripts/attestation-build-statement.sh",
