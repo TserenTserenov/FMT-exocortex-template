@@ -1096,12 +1096,30 @@ SHA=$(git -C "$REPO_ROOT" rev-parse HEAD)
 # приоритет уже единственная ручка).
 PRIORITY="normal"
 if is_ds_repo_by_origin "$REPO_ROOT"; then
-    IWE_AGENT=claude-code publish_commit "$REPO_ROOT" "$SHA" "$PRIORITY" "peer-session <SESSION_ID> deploy" \
+    # The receipt binds to the guard session id (semaphore file name), not to the
+    # peer-session slug. Same lookup as step 4.5.1; each call is a fresh shell.
+    GUARD_SEM_DIR="${IWE_WORKSPACE:-$HOME/IWE}/.iwe-runtime/sessions"
+    if [ -f "$GUARD_SEM_DIR/claude-code-<SESSION_ID>.open" ]; then
+        GUARD_SESSION_ID="<SESSION_ID>"
+    else
+        GUARD_SEM=$(grep -lxF "slug: <SESSION_ID>" "$GUARD_SEM_DIR"/claude-code-*.open 2>/dev/null) || true
+        GUARD_SESSION_ID=""
+        if [ "$(printf '%s\n' "$GUARD_SEM" | grep -c .)" -eq 1 ]; then
+            GUARD_SESSION_ID=$(basename "$GUARD_SEM" .open)
+            GUARD_SESSION_ID="${GUARD_SESSION_ID#claude-code-}"
+        else
+            echo "WARN: семафор сессии <SESSION_ID> не найден или не единственный — квитанция публикации может не записаться" >&2
+        fi
+    fi
+    IWE_AGENT=claude-code IWE_PUBLICATION_SESSION_ID="$GUARD_SESSION_ID" \
+        publish_commit "$REPO_ROOT" "$SHA" "$PRIORITY" "peer-session <SESSION_ID> deploy" \
         || { echo "publish_commit не удался — см. stderr/Telegram-алерт ds-publish.sh" >&2; exit 1; }
 else
     push_branch "$REPO_ROOT"
 fi
 ```
+
+> **`IWE_PUBLICATION_SESSION_ID` обязателен** (РП-484 Ф345, 02.12): без него охранник при нескольких открытых сессиях того же агента отказывается угадывать, и квитанция не записывается вовсе — живой случай РП-561 02.12, два опубликованных коммита без квитанций (`publication-receipt-gaps.log`, класс `no_identity`).
 
 > **Код возврата обязателен, не только текст в stderr** (найдено холодным ревью Ф9): `|| echo ...` без `exit 1` делает последней командой ветки `echo`, который сам всегда успешен — компаунд `if/else` тогда выглядит завершившимся успешно даже когда `publish_commit` реально упал (ровно тот сбой, ради обработки которого существует шлюз). `exit 1` в конце `||`-блока — обязательная часть паттерна, не опция.
 
