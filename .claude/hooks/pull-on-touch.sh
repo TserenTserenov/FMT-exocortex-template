@@ -18,6 +18,9 @@
 #             A subscribed pack (/pack-subscribe) is fast-forwarded only after its fetched
 #             commit passes check-pack-symlinks.sh --rev (WP-529 F3); a refused or unjudged
 #             commit leaves the old HEAD and a note in additionalContext.
+#             A touch of extensions/protocol-open.after.pack-subscriptions.md first lets
+#             pack-subscribe/update-pack.sh --migrate replace the pre-0.43 session-start block
+#             (pull first, check after) with the current one; the note says so.
 #   Refusals: NEVER blocks (always exit 0). Dirty tree / network failure / history
 #            diverged → pull skipped, a "data potentially stale" note in additionalContext.
 #   State: ~/.claude/state/repo-pulled-<session>.txt (one repo name per line).
@@ -32,13 +35,44 @@ set -uo pipefail
 INPUT=$(cat)
 [ -z "$INPUT" ] && exit 0
 
-# Quick filter: no mention of a repo under IWE → nothing to pull.
-echo "$INPUT" | grep -q "IWE/" || exit 0
-
 IWE_ROOT="${IWE_WORKSPACE:-$HOME/IWE}"
+HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+# emit_note <text>: the note for the agent in additionalContext; nothing for an empty text.
+emit_note() {
+    [ -n "$1" ] || return 0
+    printf '%s' "$1" | python3 -I -c 'import sys,json; print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": sys.stdin.read()}}))'
+}
+
+# WP-529 (0.43): the session-start block /pack-subscribe wrote into the subscriptions file before
+# update-pack.sh existed pulls a pack first and checks its links after. The session-open protocol
+# reads that file, and this hook runs before the read: update-pack.sh --migrate replaces a block
+# the platform shipped (byte for byte) with the current one, so the agent reads and runs the new
+# block. Any other text of the file stays as the user wrote it.
+# It runs before the "IWE/" filter below: the workspace folder need not be named IWE (0.43 red team,
+# second pass, F3); the file is looked up in $IWE_WORKSPACE and in the workspace that holds this hook.
+SUBSCRIPTIONS_FILE="$IWE_ROOT/extensions/protocol-open.after.pack-subscriptions.md"
+MIGRATE_NOTE=""
+case "$INPUT" in
+    *protocol-open.after.pack-subscriptions.md*)
+        for updater in "$HOOK_DIR/../skills/pack-subscribe/update-pack.sh" \
+            "$IWE_ROOT/.claude/skills/pack-subscribe/update-pack.sh"; do
+            [ -r "$updater" ] || continue
+            for subs in "$SUBSCRIPTIONS_FILE" "$HOOK_DIR/../../extensions/protocol-open.after.pack-subscriptions.md"; do
+                [ -f "$subs" ] || continue
+                note=$(bash "$updater" --migrate "$subs" 2>&1)
+                [ -z "$note" ] || MIGRATE_NOTE="${MIGRATE_NOTE}${note}. "
+            done
+            break
+        done
+        ;;
+esac
+
+# Quick filter: no mention of a repo under IWE → nothing to pull.
+echo "$INPUT" | grep -q "IWE/" || { emit_note "$MIGRATE_NOTE"; exit 0; }
 
 # Session name for the state file.
-SESSION_ID=$(echo "$INPUT" | python3 -c 'import sys,json; print(json.loads(sys.stdin.read()).get("session_id",""))' 2>/dev/null)
+SESSION_ID=$(echo "$INPUT" | python3 -I -c 'import sys,json; print(json.loads(sys.stdin.read()).get("session_id",""))' 2>/dev/null)
 [ -z "$SESSION_ID" ] && SESSION_ID="${CLAUDE_SESSION_ID:-default}"
 
 STATE_DIR="$HOME/.claude/state"
@@ -47,7 +81,7 @@ mkdir -p "$STATE_DIR"
 touch "$STATE_FILE"
 
 # Extract repo names (the first segment under IWE/) from a path (Read/Edit) or a command (Bash).
-REPOS=$(INPUT="$INPUT" IWE_ROOT="$IWE_ROOT" python3 -c '
+REPOS=$(INPUT="$INPUT" IWE_ROOT="$IWE_ROOT" python3 -I -c '
 import sys, json, re, os
 d = json.loads(os.environ["INPUT"])
 ti = d.get("tool_input", {}) or {}
@@ -63,12 +97,11 @@ for name in re.findall(r"IWE/([A-Za-z0-9._-]+)", blob):
 print("\n".join(out))
 ' 2>/dev/null)
 
-[ -z "$REPOS" ] && exit 0
+[ -z "$REPOS" ] && { emit_note "$MIGRATE_NOTE"; exit 0; }
 
 TO=""
 command -v timeout >/dev/null 2>&1 && TO="timeout 20"
 
-HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 # Issue #1475: the self-relative path exists only when the hook runs from the
 # template checkout itself. In an installed workspace the hook lives in
 # $WORKSPACE/.claude/hooks and the library stays in the template's scripts/lib.
@@ -92,8 +125,8 @@ done
 # that brings a link out of the pack (notes/tips.md -> ../../.env): the
 # secret-read guard runs concurrently with this hook and judges the state
 # before the update. The commit is judged before the working tree changes, by
-# the one owner of the rules (pack-subscribe/check-pack-symlinks.sh --rev).
-SUBSCRIPTIONS_FILE="$IWE_ROOT/extensions/protocol-open.after.pack-subscriptions.md"
+# the one owner of the rules (pack-subscribe/check-pack-symlinks.sh --rev). The session-start
+# auto-update (pack-subscribe/update-pack.sh) runs the same order without the 30 s limit below.
 PACK_CHECK_TIMEOUT=""
 command -v timeout >/dev/null 2>&1 && PACK_CHECK_TIMEOUT="timeout 30"
 
@@ -137,7 +170,7 @@ pack_update_refusal() {
     local repo="$1" dir="$2" target="$3" script out rc shown
     # After the fetch the remote-tracking branch already points to the refused
     # commit and `git status` suggests pulling it; say plainly not to.
-    local no_pull="Не обновлять этот пак вручную (не выполнять git pull в его папке, даже если git status это предлагает), пока автор пака его не исправит."
+    local no_pull="Не обновлять этот пак вручную (не выполнять git pull в его папке, даже если git status это предлагает; обновлять подписанный пак только через .claude/skills/pack-subscribe/update-pack.sh), пока автор пака его не исправит."
     if ! script=$(pack_check_script); then
         printf '%s' "${repo}: обновление подписанного пака пропущено — не найдена проверка ссылок пака (check-pack-symlinks.sh), без неё не обновляю; копия осталась на прежнем коммите, данные potentially stale. ${no_pull}"
         return 1
@@ -159,7 +192,7 @@ pack_update_refusal() {
 # character (controls, bidi and other format marks, invalid bytes) shown as
 # "?", wrapped in «» and joined by "; ". The text comes from the pack's author.
 pack_names_as_data() {
-    python3 -c '
+    python3 -I -c '
 import sys
 LIMIT, SHOW = 120, 5
 lines = [l for l in sys.stdin.buffer.read().decode("utf-8", "replace").split("\n") if l.strip()]
@@ -249,12 +282,9 @@ while IFS= read -r repo; do
 done <<< "$REPOS"
 
 # Tell the agent only if there is something to say (fresh data or a stale note).
-msg=""
-[ -n "$pulled" ] && msg="🔄 Подтянул свежее: ${pulled}"
+msg="$MIGRATE_NOTE"
+[ -n "$pulled" ] && msg="${msg}🔄 Подтянул свежее: ${pulled}"
 [ -n "$warns" ] && msg="${msg}⚠️ ${warns}"
-
-if [ -n "$msg" ]; then
-    printf '%s' "$msg" | python3 -c 'import sys,json; print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "additionalContext": sys.stdin.read()}}))'
-fi
+emit_note "$msg"
 
 exit 0
