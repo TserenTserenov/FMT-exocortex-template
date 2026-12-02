@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# routing: helper  called-by=day-close  deterministic=true
+# routing: helper  called-by=manual  deterministic=true
+# (no template protocol calls it: Close moves inbox/WP-N with a plain git mv, guarded by
+# the governance repo hooks; this script is run by hand or by an agent)
 # see DP.SC.159, DP.ROLE.059
 # archive-done-wp.sh — atomic archiving of a completed WP
 # see DP.M.010, DP.SC.033 (WP-297)
@@ -164,7 +166,10 @@ if [[ "$MODE" == "folder" && -f "$INBOX_BOX" ]]; then
     echo "❌ WP-${WP_NUM}: у РП есть ящик входящих, но рядом нет wp-inbox.sh ($INBOX_TOOL) — проверить ящик нельзя, не архивирую" >&2
     exit 1
   fi
-  bash "$INBOX_TOOL" check-text --wp "$WP_NUM" < "$INBOX_BOX" >&2
+  # --wp gets the found folder's own spelling (WP-007 from create-wp.sh, or a legacy WP-7):
+  # wp-inbox.sh builds inbox/WP-<n> from it as given, so the `mark --wp` command in the
+  # refusal text must name the folder that exists, not the normalized number.
+  bash "$INBOX_TOOL" check-text --wp "$FOLDER_NAME" < "$INBOX_BOX" >&2
   INBOX_RC=$?
   if [[ "$INBOX_RC" -ne 0 ]]; then
     exit 1

@@ -117,6 +117,10 @@ check_text() {
   who="${who:-РП}"
   local text bad entries fresh
   text=$(cat) || die "не удалось прочитать текст ящика из stdin" 2
+  # CRLF line ends (a checkout with core.autocrlf=true): drop the CR before each line end,
+  # so a processed mailbox is not taken for a hand-edited one. Only a CR right before the
+  # line end goes; a «новое» header stays «новое». Byte mode, as in filter_status.
+  text=$(printf '%s\n' "$text" | LC_ALL=C sed $'s/\r$//') || die "не удалось разобрать концы строк ящика" 2
   bad=$(printf '%s\n' "$text" | LC_ALL=C grep -E '^## И-' | LC_ALL=C grep -vE '^## И-[0-9]+ · [0-9]{4}-[0-9]{2}-[0-9]{2} · .* · (новое|учтено)$' || true)
   if [[ -n "$bad" ]]; then
     printf 'wp-inbox: %s нельзя переносить в архив: в ящике заголовок записи без статуса «новое» или «учтено»:\n%s\n' "$who" "$bad" >&2
