@@ -481,7 +481,7 @@
     },
     {
       "path": ".claude/scripts/codex-hooks-merge.py",
-      "sha256": "104a77e9c259cf5b81c7e4c3f5bce71de22e51a65b5aef631b8239f21fb0f52d"
+      "sha256": "d05dc729e526f74069ce3b50361ff32dcd554dd7eddaab786c2bf9a4cdc1dec5"
     },
     {
       "path": ".claude/scripts/generate-rules-registry.py",
@@ -1045,7 +1045,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "aba8876bcbf0028cd7073145dea2026b514ca0e5fab8f8de44c2fbfeee35e9e2"
+      "sha256": "88270767a22bb3d6d977d77747a32ee379140e839a190cac731c85327d5a514e"
     },
     {
       "path": ".gitignore",
@@ -1073,7 +1073,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "153fb0c00941182e1d6f93bb321b196bdf1656f994319d0fb21c1557d7f86d71"
+      "sha256": "aab21874f5a1c40807d6bba4046d237f718c15d81dcd6a4c73563f5448e7f551"
     },
     {
       "path": "CLAUDE.md",
@@ -2704,6 +2704,10 @@
       "sha256": "636717e794cfddd9cec369263e64967a2d7b72ae2c305bd9fc2484548d186b5d"
     },
     {
+      "path": "scripts/governance-hooks-history.sha256",
+      "sha256": "c50f61f5fb2f43b92954d9f4649951620d3dfebe4d544cb4456c6fc7f5374a38"
+    },
+    {
       "path": "scripts/governance-repo-contract.json",
       "sha256": "c41ac16e71abeab7575f7c75dbb8fff87e8662abb062ca3561a8420835873f26"
     },
@@ -2737,7 +2741,7 @@
     },
     {
       "path": "scripts/install-hooks.sh",
-      "sha256": "20a27a9c8b893b0c602f3f04b66597a115d2a240097f6bd9eca5e3deb8198ee2"
+      "sha256": "e6ce599779f4be99359bc3299b26da781a6e16340458e622329f0a443d2455ba"
     },
     {
       "path": "scripts/isolate-push.sh",
@@ -3209,7 +3213,7 @@
     },
     {
       "path": "scripts/tests/fixtures/python-resolver-baseline.txt",
-      "sha256": "29128aa9d23bedb5da4c22b6f10c9b11c0a7a5c121ccecfe4dc86033e2d6f957"
+      "sha256": "7e9edab403352f698df2cc58051898e16a63cb37fc3c492aa9fe22480ddae463"
     },
     {
       "path": "scripts/tests/lib/capture_fixture.sh",
@@ -3305,7 +3309,7 @@
     },
     {
       "path": "scripts/tests/test_install_hooks.py",
-      "sha256": "a224524bc7a0973d0e0d1c37e787ae06b468a46df162c00c081989a952c90b18"
+      "sha256": "19e27941aaeb72732c45da51fd54b2934ae2d8673fb5f1d3fc035bbb6b053707"
     },
     {
       "path": "scripts/tests/test_issue_1032_strategy_session_offline.sh",
@@ -3597,7 +3601,7 @@
     },
     {
       "path": "seed/strategy/scripts/install-hooks.sh",
-      "sha256": "20a27a9c8b893b0c602f3f04b66597a115d2a240097f6bd9eca5e3deb8198ee2"
+      "sha256": "e6ce599779f4be99359bc3299b26da781a6e16340458e622329f0a443d2455ba"
     },
     {
       "path": "seed/strategy/scripts/isolate-push.sh",
@@ -3697,7 +3701,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "836ca0f7bbb81956ec1f71d2ba1da9e110ff6b7b3394c6f53766eb1bd0daaf3b"
+      "sha256": "e30c6236129097e6af5ccc283747e898c75420e31a290d372b83af32ce13cf1d"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3741,7 +3745,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "215a44506b61bbfd98e47cf7d20c2c63707cb532eca0e148331280348ade9894"
+      "sha256": "68cc2cf4008dcbbd90f44885ca869bf008d228acfd800d2825c05eebbc398231"
     }
   ],
   "excluded_paths": [
@@ -3819,6 +3823,8 @@
     "scripts/tests/test-setup-git-identity-precheck.sh",
     "scripts/tests/test-update-extractor-feeders.sh",
     "scripts/tests/test-update-fpf-refresh.sh",
+    "scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh",
+    "scripts/tests/test-wp529-043-setup-rerun-keeps-own-files.sh",
     "scripts/tests/test-wp529-f261-changelog-append-fields.sh",
     "scripts/tests/test-wp529-f261-release-branch-base.sh",
     "scripts/tests/test-wp529-f261-rollback-by-installed-version.sh",

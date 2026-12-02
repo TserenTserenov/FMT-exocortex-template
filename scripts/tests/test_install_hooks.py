@@ -13,6 +13,7 @@ seed/strategy/.githooks/ и падает с ⚠️/exit 1, если источн
 Тест гоняет РЕАЛЬНЫЙ install-hooks.sh end-to-end на временном git-репо.
 """
 
+import hashlib
 import shlex
 import subprocess
 import sys
@@ -712,4 +713,139 @@ def test_update_backfill_keeps_quiet_when_the_secret_scan_is_called(tmp_path):
 
     assert result.returncode == 0, result.stdout + result.stderr
     assert SECRET_SCAN_WARNING not in result.stdout
+    assert "НЕ проверяются на секреты" not in result.stdout
+
+
+# WP-529, 0.43 early checks (01.12): a governance hook the user never touched, but of an earlier
+# template version, was kept as "differs from the canonical one" -- the installation never got the
+# newer hook and every update reported "НЕ проверяются на секреты". A hook equal to a version listed
+# in scripts/governance-hooks-history.sha256 is now brought to the current one; any other stays.
+HOOKS_HISTORY = ROOT / "scripts" / "governance-hooks-history.sha256"
+SEED_HOOKS = SEED_STRATEGY / ".githooks"
+
+
+def _history_lines() -> set:
+    return {
+        line for line in HOOKS_HISTORY.read_text(encoding="utf-8").splitlines()
+        if line and not line.startswith("#")
+    }
+
+
+def _sha256(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def test_governance_hooks_history_lists_the_current_hooks():
+    """A change of a seed hook must add its line: the next release then knows it as an earlier version."""
+    lines = _history_lines()
+    for hook in ("pre-commit", "pre-push"):
+        assert f"{_sha256((SEED_HOOKS / hook).read_bytes())}  {hook}" in lines, hook
+
+
+def _shipped_versions(hook: str):
+    """Every content of the seed hook in the history of HEAD and of the release tags; None without history."""
+    path = f"seed/strategy/.githooks/{hook}"
+    git = ["git", "-C", str(ROOT)]
+    shallow = subprocess.run(git + ["rev-parse", "--is-shallow-repository"], capture_output=True, text=True)
+    if shallow.returncode != 0 or shallow.stdout.strip() != "false":
+        return None
+    revs = subprocess.run(git + ["log", "--format=%H", "HEAD", "--", path], capture_output=True, text=True).stdout.split()
+    revs += subprocess.run(git + ["tag", "-l", "v*"], capture_output=True, text=True).stdout.split()
+    versions = set()
+    for rev in revs:
+        shown = subprocess.run(git + ["show", f"{rev}:{path}"], capture_output=True)
+        if shown.returncode == 0:
+            versions.add(shown.stdout)
+    return versions
+
+
+def test_governance_hooks_history_lists_every_shipped_version():
+    lines = _history_lines()
+    for hook in ("pre-commit", "pre-push"):
+        versions = _shipped_versions(hook)
+        if versions is None:
+            pytest.skip("no full git history here")
+        expected = {f"{_sha256(content)}  {hook}" for content in versions}
+        print("\n".join(sorted(expected)))
+        assert expected <= lines, sorted(expected - lines)
+
+
+def _fake_template(tmp_path: Path, history: str) -> Path:
+    template = tmp_path / "template"
+    (template / "seed" / "strategy" / ".githooks").mkdir(parents=True)
+    (template / "scripts").mkdir()
+    for hook in ("pre-commit", "pre-push"):
+        (template / "seed" / "strategy" / ".githooks" / hook).write_bytes((SEED_HOOKS / hook).read_bytes())
+    (template / "scripts" / "governance-hooks-history.sha256").write_text(history, encoding="utf-8")
+    return template
+
+
+OLD_TEMPLATE_PRE_COMMIT = b"#!/bin/bash\n# an earlier template version\nexit 0\n"
+
+
+def test_earlier_template_hook_is_updated_and_an_edited_one_stays(tmp_path):
+    edited_pre_push = b"#!/bin/bash\n# the user's own pre-push\nexit 0\n"
+    template = _fake_template(tmp_path, f"# history\n{_sha256(OLD_TEMPLATE_PRE_COMMIT)}  pre-commit\n")
+    repo = tmp_path / "repo"
+    _init_repo(repo)
+    hooks_dir = repo / ".githooks"
+    hooks_dir.mkdir()
+    (hooks_dir / "pre-commit").write_bytes(OLD_TEMPLATE_PRE_COMMIT)
+    (hooks_dir / "pre-push").write_bytes(edited_pre_push)
+
+    result = _run_install_hooks(repo, IWE_TEMPLATE=str(template))
+    output = result.stdout + result.stderr
+
+    assert result.returncode == 0, output
+    assert (hooks_dir / "pre-commit").read_bytes() == (SEED_HOOKS / "pre-commit").read_bytes()
+    assert (hooks_dir / "pre-commit").stat().st_mode & 0o111
+    assert "pre-commit: была прежняя версия шаблона без ваших правок — обновлён до текущей" in output
+    assert "pre-commit отличается от канонического" not in output
+    assert (hooks_dir / "pre-push").read_bytes() == edited_pre_push
+    assert "pre-push отличается от канонического шаблона — оставляю локальную версию" in output
+
+
+def test_a_hook_name_must_match_its_history_line(tmp_path):
+    """An earlier pre-commit written as pre-push is the user's choice, not a template file."""
+    template = _fake_template(tmp_path, f"{_sha256(OLD_TEMPLATE_PRE_COMMIT)}  pre-commit\n")
+    repo = tmp_path / "repo"
+    _init_repo(repo)
+    (repo / ".githooks").mkdir()
+    (repo / ".githooks" / "pre-push").write_bytes(OLD_TEMPLATE_PRE_COMMIT)
+
+    result = _run_install_hooks(repo, IWE_TEMPLATE=str(template))
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert (repo / ".githooks" / "pre-push").read_bytes() == OLD_TEMPLATE_PRE_COMMIT
+
+
+def test_update_backfill_brings_the_0_42_2_hooks_to_the_current_ones(tmp_path):
+    """The case of the 0.43 early checks: hooks of v0.42.2, untouched; no secret-scan gap afterwards."""
+    old = {}
+    for hook in ("pre-commit", "pre-push"):
+        shown = subprocess.run(
+            ["git", "-C", str(ROOT), "show", f"v0.42.2:seed/strategy/.githooks/{hook}"], capture_output=True
+        )
+        if shown.returncode != 0:
+            pytest.skip("tag v0.42.2 is not in this clone")
+        old[hook] = shown.stdout
+    workspace = tmp_path / "IWE-custom"
+    governance = workspace / "custom-governance"
+    _init_repo(governance)
+    (governance / ".githooks").mkdir()
+    for hook, content in old.items():
+        (governance / ".githooks" / hook).write_bytes(content)
+        (governance / ".githooks" / hook).chmod(0o755)
+
+    result = subprocess.run(
+        ["bash", "-c", _update_backfill_script(workspace)],
+        capture_output=True,
+        text=True,
+        env={"PATH": "/usr/bin:/bin:/usr/local/bin:/opt/homebrew/bin", "HOME": str(tmp_path)},
+    )
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    for hook in ("pre-commit", "pre-push"):
+        assert (governance / ".githooks" / hook).read_bytes() == (SEED_HOOKS / hook).read_bytes(), hook
+    assert "отличается от канонического" not in result.stdout
     assert "НЕ проверяются на секреты" not in result.stdout

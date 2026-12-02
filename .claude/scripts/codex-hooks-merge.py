@@ -7,6 +7,15 @@ WP-529, 0.43 early checks (finding A): update.sh used to replace the workspace
 
 Usage:
     codex-hooks-merge.py <template_hooks> <workspace_hooks> <out>
+    codex-hooks-merge.py --own-only <template_hooks> <workspace_hooks> <out>
+
+--own-only (WP-529, 0.43 early checks, finding B): the template stops shipping .codex/hooks.json
+(a confirmed rollback to a release without it). The platform adapter leaves with it, and a platform
+line whose adapter is missing denies every Codex action, so the out file keeps only the user's own
+handlers: every platform handler goes, and so does any handler whose text names the adapter file in
+any spelling (a relative path, a path through a variable: a guard of the user's own wired through it
+would deny every action too; it is reported "removed").
+Groups and events left without handlers are dropped.
 
 Which entries belong to the platform (the marker). A platform hook is a handler whose
 command runs the platform adapter `.codex/hooks/guard_adapter.py` with the name of a guard
@@ -19,8 +28,9 @@ nearest adapter), so old platform lines are recognised and replaced.
 
 Merge rules, per event (PreToolUse, PostToolUse, ...):
   - a group (matcher + hooks) that holds a platform hook is the platform group for its
-    matcher: it becomes the template's group with that matcher, and the user's own handlers
-    of that group follow the template's handlers in it;
+    matcher: it becomes the template's group with that matcher, and each of the user's own
+    handlers of that group keeps its place: it follows the template's twin of the platform
+    handler it followed (the group start when none did);
   - a group without platform hooks is the user's: kept as it is, in its place;
   - a template group the workspace does not have yet is inserted next to its template
     neighbours; a platform group whose matcher the template no longer has keeps only the
@@ -54,6 +64,8 @@ _spec.loader.exec_module(_settings_merge)
 canonical = _settings_merge.canonical
 matcher_identity = _settings_merge._matcher_identity
 
+# --own-only drops a handler that names this file anywhere: after the rollback it is gone.
+ADAPTER_FILE = "guard_adapter.py"
 ADAPTER_CALL = re.compile(r"/\.codex/hooks/guard_adapter\.py[\"']?\s+([A-Za-z0-9._-]+)")
 # Guards the template wired through the adapter and later stopped wiring: an update drops
 # them from the workspace. Add a guard's file name here when it leaves .codex/hooks.json.
@@ -97,6 +109,32 @@ class PlatformMarker:
         return canonical(handler) in self.handlers or bool(adapter_guards(handler) & self.guards)
 
 
+def handler_identity(handler):
+    """What makes two platform handlers the same check: their guard(s), else the whole handler."""
+    guards = adapter_guards(handler)
+    return tuple(sorted(guards)) if guards else canonical(handler)
+
+
+def place_own_handlers(template_handlers, user_handlers, is_platform):
+    """The template's handlers with the user's own ones at their places (0.43 early checks, row 2):
+    an own handler follows the template's twin of the platform handler it followed in the user's
+    group, or opens the group when no platform handler came before it. A platform handler the
+    template no longer has moves the anchor nowhere."""
+    out = list(template_handlers)
+    unused = list(template_handlers)
+    anchor = -1  # index in out after which the next own handler goes
+    for handler in user_handlers:
+        if is_platform(handler):
+            twin = next((t for t in unused if handler_identity(t) == handler_identity(handler)), None)
+            if twin is not None:
+                unused.remove(twin)
+                anchor = next(i for i, h in enumerate(out) if h is twin)
+            continue
+        anchor += 1
+        out.insert(anchor, handler)
+    return out
+
+
 def merge_event(user_groups, template_groups, is_platform):
     out, slot = [], {}  # slot: template group index -> its group object in out
     for group in user_groups:
@@ -110,7 +148,7 @@ def merge_event(user_groups, template_groups, is_platform):
         if free:
             merged = copy.deepcopy(template_groups[free[0]])
             merged.update({k: v for k, v in group.items() if k not in merged})
-            merged["hooks"] = merged["hooks"] + own
+            merged["hooks"] = place_own_handlers(merged["hooks"], group["hooks"], is_platform)
             slot[free[0]] = merged
             out.append(merged)
         elif same:  # a second platform group with this matcher: its own handlers join the first
@@ -162,6 +200,32 @@ def merge(template, workspace):
     return merged, kept, removed
 
 
+def own_only(template, workspace):
+    """The workspace file without the platform's handlers and without any adapter call (--own-only)."""
+    is_platform = PlatformMarker(template.get("hooks", {}))
+    kept_hooks, kept, removed = {}, [], []
+    for event, groups in workspace.get("hooks", {}).items():
+        kept_groups = []
+        for group in groups:
+            handlers = []
+            for handler in group["hooks"]:
+                name = f"{event} [{group.get('matcher') or '*'}]: {describe(handler)}"
+                if is_platform(handler):
+                    continue
+                if ADAPTER_FILE in canonical(handler):
+                    removed.append(name)
+                    continue
+                handlers.append(handler)
+                kept.append(name)
+            if handlers:
+                kept_groups.append(dict(group, hooks=handlers))
+        if kept_groups:
+            kept_hooks[event] = kept_groups
+    result = dict(workspace)
+    result["hooks"] = kept_hooks
+    return result, kept, removed
+
+
 def wiring_key(event, group, handler):
     """What a platform handler wires: its guard(s) under one event and matcher."""
     guards = adapter_guards(handler)
@@ -180,10 +244,14 @@ def describe(handler):
 
 
 def main(argv):
-    if len(argv) != 4:
-        print("usage: codex-hooks-merge.py <template_hooks> <workspace_hooks> <out>", file=sys.stderr)
+    args = argv[1:]
+    keep_own_only = bool(args) and args[0] == "--own-only"
+    if keep_own_only:
+        args = args[1:]
+    if len(args) != 3:
+        print("usage: codex-hooks-merge.py [--own-only] <template_hooks> <workspace_hooks> <out>", file=sys.stderr)
         return 1
-    template_path, workspace_path, out_path = argv[1:]
+    template_path, workspace_path, out_path = args
     try:
         template = load_hooks_file(template_path)
     except (OSError, ValueError, ShapeError) as exc:
@@ -194,7 +262,7 @@ def main(argv):
     except (OSError, ValueError, ShapeError) as exc:
         print(f"codex-hooks-merge: workspace {workspace_path}: {exc}", file=sys.stderr)
         return EXIT_BAD_WORKSPACE
-    merged, kept, removed = merge(template, workspace)
+    merged, kept, removed = (own_only if keep_own_only else merge)(template, workspace)
 
     # Atomic write, as in settings-merge-preview.py: a torn file must never exist.
     out_dir = os.path.dirname(os.path.abspath(out_path)) or "."

@@ -6874,6 +6874,72 @@ move_deprecated_to_backup() {
     echo "${indent}- $display (устарел, перенесён в резервную копию: $DEPRECATED_BACKUP_DIR)"
 }
 
+# retired_template_copy REL — the template's own copy of a retired file: still in the template
+# clone (a path its git keeps) or already moved into this run's backup.
+retired_template_copy() {
+    if [ -f "$SCRIPT_DIR/$1" ]; then
+        printf '%s\n' "$SCRIPT_DIR/$1"
+    else
+        printf '%s\n' "$DEPRECATED_BACKUP_DIR/template/$1"
+    fi
+}
+
+# prepare_retired_codex_hooks — WP-529, 0.43 early checks (finding B): a confirmed rollback to a
+# release without .codex/hooks.json moved the whole workspace file away, the user's own Codex hooks
+# with it. Keeping it whole is no answer: the platform adapter leaves too, and a platform line whose
+# adapter is missing denies every Codex action. Before anything moves (the merge script itself may be
+# retired in the same run), split off the user's own entries (codex-hooks-merge.py --own-only);
+# restore_own_codex_hooks writes them back after the whole file went to the backup.
+prepare_retired_codex_hooks() {
+    local f=.codex/hooks.json merger="$SCRIPT_DIR/.claude/scripts/codex-hooks-merge.py" queued=false q
+    CODEX_HOOKS_OWN_ONLY="" CODEX_HOOKS_OWN_REPORT=""
+    for q in ${DEPRECATED_FOUND[@]+"${DEPRECATED_FOUND[@]}"} ${DEPRECATED_TRACKED_KEPT[@]+"${DEPRECATED_TRACKED_KEPT[@]}"}; do
+        [ "$q" = "$f" ] && queued=true
+    done
+    $queued && [ -f "$WORKSPACE_DIR/$f" ] && [ ! -L "$WORKSPACE_DIR/$f" ] && [ -f "$SCRIPT_DIR/$f" ] || return 0
+    if ! py_available || [ ! -f "$merger" ]; then
+        echo "  ⚠ $f — ваши записи не отделить от записей платформы: нет python3 или $merger; файл целиком уйдёт в резервную копию."
+        return 0
+    fi
+    if CODEX_HOOKS_OWN_REPORT=$("$PY_BIN" "$merger" --own-only "$SCRIPT_DIR/$f" "$WORKSPACE_DIR/$f" \
+            "$TMPDIR_UPDATE/codex-hooks.own.json" 2>"$TMPDIR_UPDATE/codex-hooks-own.err"); then
+        CODEX_HOOKS_OWN_ONLY="$TMPDIR_UPDATE/codex-hooks.own.json"
+    else
+        echo "  ⚠ $f — ваши записи не отделить от записей платформы ($(head -1 "$TMPDIR_UPDATE/codex-hooks-own.err")); файл целиком уйдёт в резервную копию."
+    fi
+}
+
+# restore_own_codex_hooks — after the workspace .codex/hooks.json went to the backup, put back a file
+# of the user's own entries alone (prepared by prepare_retired_codex_hooks) and name what was dropped.
+restore_own_codex_hooks() {
+    local dst="$WORKSPACE_DIR/.codex/hooks.json" full="$DEPRECATED_BACKUP_DIR/workspace/.codex/hooks.json" kept removed
+    [ -n "${CODEX_HOOKS_OWN_ONLY:-}" ] || return 0
+    kept=$(codex_hooks_merge_entries kept "$CODEX_HOOKS_OWN_REPORT")
+    removed=$(codex_hooks_merge_entries removed "$CODEX_HOOKS_OWN_REPORT")
+    if [ -n "$kept" ]; then
+        # cp -p of the full copy first: the new file keeps the user's mode (the merge writes 0600).
+        if [ ! -e "$dst" ] && cp -p "$full" "$dst" && cat "$CODEX_HOOKS_OWN_ONLY" > "$dst"; then
+            echo "    ✓ $dst — оставлены только ваши записи ($kept); записи платформы ушли вместе с её переходником .codex/hooks/guard_adapter.py, полный прежний файл: $full"
+        else
+            echo "    ⚠ $dst — ваши записи не вернулись на место; они в полном прежнем файле: $full"
+        fi
+    fi
+    if [ -n "$removed" ]; then
+        echo "    ⚠ $dst — убраны ваши записи, которые вызывают переходник платформы: без него они запрещали бы каждое действие Codex ($removed); они в полном прежнем файле: $full"
+    fi
+}
+
+# keep_own_codex_config REL — true (and says so) when REL is .codex/config.toml that differs from the
+# template's own copy: the project config of Codex is the user's (model, MCP servers, sandbox), an
+# update never replaces it (copy_platform_file_preserving_user_space), and a retirement of the file in
+# the template (a confirmed rollback, 0.43 early checks, finding B) does not take it away either.
+keep_own_codex_config() {
+    local f="$1" dst="$WORKSPACE_DIR/$1"
+    [ "$f" = .codex/config.toml ] && [ -f "$dst" ] && [ ! -L "$dst" ] || return 1
+    cmp -s "$(retired_template_copy "$f")" "$dst" && return 1
+    echo "    ○ $dst — ваши настройки Codex оставлены на месте: файл отличается от версии шаблона."
+}
+
 # remove_propagated_copies REL — move away the copies of a deprecated template
 # file that update.sh propagated out of SCRIPT_DIR: workspace .claude/ (L1 files), .codex/
 # and the Claude memory dir (relative path from memory/, not basename,
@@ -6881,8 +6947,11 @@ move_deprecated_to_backup() {
 remove_propagated_copies() {
     local f="$1" mem_rel
     case "$f" in .claude/*|.codex/*)
-        if [ -f "$WORKSPACE_DIR/$f" ] || [ -L "$WORKSPACE_DIR/$f" ]; then
-            move_deprecated_to_backup "$WORKSPACE_DIR" "$f" workspace "$WORKSPACE_DIR/$f" || true
+        if { [ -f "$WORKSPACE_DIR/$f" ] || [ -L "$WORKSPACE_DIR/$f" ]; } && ! keep_own_codex_config "$f"; then
+            if move_deprecated_to_backup "$WORKSPACE_DIR" "$f" workspace "$WORKSPACE_DIR/$f" \
+                    && [ "$f" = .codex/hooks.json ]; then
+                restore_own_codex_hooks
+            fi
         fi
         ;;
     esac
@@ -6898,6 +6967,7 @@ remove_propagated_copies() {
 }
 
 # Move deprecated files into the run's backup directory
+prepare_retired_codex_hooks
 for i in "${!DEPRECATED_FOUND[@]}"; do
     f="${DEPRECATED_FOUND[$i]}"
     fpath="$SCRIPT_DIR/$f"

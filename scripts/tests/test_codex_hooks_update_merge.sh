@@ -21,7 +21,8 @@
 #   R  the user deleted a platform guard, wired a guard of their own through the adapter and a
 #      platform guard under a filter of their own: the deleted guard comes back, the own guard
 #      stays, the platform guard under the own filter is dropped and named in the output.
-#   U  the merge script alone: inputs and outputs (old template layouts, shapes it refuses).
+#   U  the merge script alone: inputs and outputs (old template layouts, shapes it refuses, the place
+#      of an own handler inside a platform group, the --own-only mode a rollback uses).
 #   F  update.sh's copy function when the merge cannot run (no python3, the script fails or is
 #      killed half way): a copy, the template's file as a whole, a warning, no torn file.
 # Red before the merge (A, S, R: the user's entries are gone), green after.
@@ -313,6 +314,65 @@ for name, raw in (("list", "[]"), ("null-hooks", '{"hooks": null}'), ("group-wit
                   ("empty", ""), ("not-json", "{ broken")):
     rc, body, _ = run(None, f"shape-{name}", raw=raw)
     check(f"shape {name}: exit 2, nothing written", rc == 2 and body is None)
+
+# 0.43 early checks 01.12, row 2: an own handler written inside a platform group kept its group but
+# moved to the end of it. It now keeps its place among the platform handlers.
+mine = {"type": "command", "command": "bash ~/own/second.sh"}
+for place in (0, 1, len(bash["hooks"])):
+    data = json.loads(template_bytes)
+    data["hooks"]["PreToolUse"][0]["hooks"].insert(place, mine)
+    rc, body, _ = run(data, f"place-{place}")
+    got = json.loads(body)["hooks"]["PreToolUse"][0]["hooks"] if rc == 0 else []
+    check(f"an own handler at place {place} of the platform Bash group stays at place {place}",
+          got == data["hooks"]["PreToolUse"][0]["hooks"])
+# Under an older launch line the platform handlers are rewritten, the own one still follows its twin.
+data = json.loads(template_bytes)
+group = data["hooks"]["PreToolUse"][0]["hooks"]
+for handler in group:
+    handler["command"] = handler["command"].replace("d=$(pwd -P)", "d=$(pwd)")
+group.insert(1, mine)
+rc, body, _ = run(data, "place-old-line")
+got = json.loads(body)["hooks"]["PreToolUse"][0]["hooks"] if rc == 0 else []
+check("older launch line: the own handler stays second, the platform lines become the template's",
+      got[1:2] == [mine] and [h for h in got if h != mine] == bash["hooks"])
+rc2, body2, _ = run(json.loads(body), "place-again")
+check("an own handler kept in place: a second merge gives the same bytes", rc2 == 0 and body2 == body)
+
+# 0.43 early checks 01.12, finding B: --own-only keeps the user's handlers alone, for a rollback to a
+# release without .codex/hooks.json (the adapter is gone with it).
+def run_own_only(data, name):
+    src = os.path.join(root, f"own-in-{name}.json")
+    out = os.path.join(root, f"own-out-{name}.json")
+    with open(src, "w", encoding="utf-8") as handle:
+        json.dump(data, handle, indent=2)
+    res = subprocess.run([sys.executable, merger, "--own-only", template_path, src, out],
+                         capture_output=True, text=True, check=False)
+    body = json.load(open(out, encoding="utf-8")) if os.path.exists(out) else None
+    return res.returncode, body, [line.split("\t", 1) for line in res.stdout.splitlines()]
+
+data = json.loads(template_bytes)
+data["hooks"]["PreToolUse"][0]["hooks"].insert(1, mine)
+data["hooks"]["PreToolUse"].append({"matcher": "Bash", "hooks": [own_guard]})
+# Other spellings of an adapter call (review F1): a relative path, a path through a variable.
+relative = {"type": "command", "command": "python3 .codex/hooks/guard_adapter.py rel-guard.sh"}
+through_var = {"type": "command", "command": 'A="$PWD/.codex/hooks"; python3 "$A/guard_adapter.py" var-guard.sh'}
+data["hooks"]["PreToolUse"].append({"matcher": "Read", "hooks": [relative, through_var]})
+data["hooks"]["Stop"] = [{"hooks": [{"type": "command", "command": "notify.sh"}]}]
+data["model_note"] = "kept"
+rc, body, lines = run_own_only(data, "mixed")
+check("--own-only: only the own handlers stay, each in its group",
+      rc == 0 and body["hooks"] == {"PreToolUse": [{"matcher": "Bash", "hooks": [mine]}],
+                                    "Stop": [{"hooks": [{"type": "command", "command": "notify.sh"}]}]})
+check("--own-only: other top-level keys stay", rc == 0 and body.get("model_note") == "kept")
+check("--own-only: the report names the kept handlers and every own adapter call as removed",
+      sorted(e for k, e in lines if k == "kept") == ["PreToolUse [Bash]: bash ~/own/second.sh", "Stop [*]: notify.sh"]
+      and [e for k, e in lines if k == "removed"] == [
+          "PreToolUse [Bash]: guard_adapter.py my-guard.sh",
+          "PreToolUse [Read]: " + relative["command"],
+          "PreToolUse [Read]: " + through_var["command"]])
+rc, body, lines = run_own_only(template, "platform-only")
+check("--own-only: a file of platform entries alone leaves no hooks and reports nothing",
+      rc == 0 and body["hooks"] == {} and not lines)
 PY
 report_lines "$TEST_ROOT/unit.log"
 grep -v '^ok \|^bad ' "$TEST_ROOT/unit.log" || true
