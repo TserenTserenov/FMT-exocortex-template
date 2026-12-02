@@ -26,6 +26,9 @@ PASSES=0
 ok()   { echo "  ok: $1"; PASSES=$((PASSES + 1)); }
 fail() { echo "  FAIL: $1"; FAILS=$((FAILS + 1)); }
 
+# python-resolver contract: resolve the interpreter like the delivered scripts do.
+PY=$("$ROOT/scripts/lib/find-python3.sh" --stdlib-only) || { echo "python3 not found (find-python3.sh)"; exit 1; }
+
 FUNCS="$TMP/funcs.sh"
 extract() {
   awk -v signature="$1() {" '$0 == signature { found=1 } found { print } found && /^}$/ { exit }' "$UPDATE_SH"
@@ -61,7 +64,7 @@ make_case() {
   esac
   case "$3" in
     own)
-      python3 - "$TEMPLATE_HOOKS" "$ws/.codex/hooks.json" <<'PY'
+      "$PY" - "$TEMPLATE_HOOKS" "$ws/.codex/hooks.json" <<'PY'
 import json, sys
 data = json.load(open(sys.argv[1], encoding="utf-8"))
 pre = data["hooks"]["PreToolUse"]
@@ -94,7 +97,7 @@ run_rollback() (
   SCRIPT_DIR="$TMP/$1/FMT-exocortex-template"
   DEPRECATED_BACKUP_DIR="$WORKSPACE_DIR/.backups/deprecated/run"
   TMPDIR_UPDATE="$TMP/$1.tmp"; mkdir -p "$TMPDIR_UPDATE"
-  PY_BIN=python3
+  PY_BIN="$PY"
   py_available() { return 0; }
   CLAUDE_MEMORY_DIR=""
   REMOVED=0
@@ -122,7 +125,7 @@ cmp -s "$TMP/own.config-before" "$ws/.codex/config.toml" && ok "own config.toml 
 grep -q 'ваши настройки Codex оставлены на месте' <<<"$out" && ok "kept config.toml is named" || fail "no line about config.toml: $out"
 cmp -s "$TMP/own.hooks-before" "$(backup_of own .codex/hooks.json)" && ok "the whole previous hooks.json is in the backup" \
   || fail "no full copy of hooks.json in the backup"
-if python3 - "$ws/.codex/hooks.json" <<'PY'
+if "$PY" - "$ws/.codex/hooks.json" <<'PY'
 import json, sys
 hooks = json.load(open(sys.argv[1], encoding="utf-8"))["hooks"]
 want = {"PreToolUse": [{"matcher": "Bash", "hooks": [{"type": "command", "command": "echo OWN-INSIDE"}]}],
@@ -139,11 +142,11 @@ grep -qF 'guard_adapter.py my-guard.sh' <<<"$dropped" && grep -qF 'python3 .code
   && ok "own adapter calls in every spelling (path, relative, through a variable) are named as dropped" \
   || fail "no line about the own adapter calls: $out"
 grep -q 'LOOP-DONE' <<<"$out" && ok "the move loop finishes under set -e" || fail "the move loop stopped under set -e: $out"
-[ "$(python3 -c 'import os, stat, sys; print(oct(stat.S_IMODE(os.stat(sys.argv[1]).st_mode)))' "$ws/.codex/hooks.json")" = 0o644 ] \
+[ "$("$PY" -c 'import os, stat, sys; print(oct(stat.S_IMODE(os.stat(sys.argv[1]).st_mode)))' "$ws/.codex/hooks.json")" = 0o644 ] \
   && ok "the kept hooks.json keeps the mode of the user's file (0644)" || fail "mode: $(ls -l "$ws/.codex/hooks.json")"
 # Round trip: an update back to the newer release merges the template into the kept file.
-if python3 "$ROOT/.claude/scripts/codex-hooks-merge.py" "$TEMPLATE_HOOKS" "$ws/.codex/hooks.json" "$TMP/own.reupdate" >/dev/null \
-   && python3 - "$TEMPLATE_HOOKS" "$TMP/own.reupdate" <<'PY'
+if "$PY" "$ROOT/.claude/scripts/codex-hooks-merge.py" "$TEMPLATE_HOOKS" "$ws/.codex/hooks.json" "$TMP/own.reupdate" >/dev/null \
+   && "$PY" - "$TEMPLATE_HOOKS" "$TMP/own.reupdate" <<'PY'
 import json, sys
 template, merged = (json.load(open(p, encoding="utf-8"))["hooks"] for p in sys.argv[1:])
 platform = lambda h: "guard_adapter.py" in h.get("command", "")
