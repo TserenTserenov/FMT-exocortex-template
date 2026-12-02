@@ -805,7 +805,7 @@
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
-      "sha256": "8ae8262415ef746b607afe1eeabc9a94b773ceadb5e4f52f3db17d4be83c635f"
+      "sha256": "7bdc3e5e066a9192187ccaf3b9bc24469748e85b854cd1e76486f69470a079e4"
     },
     {
       "path": ".claude/skills/peer-fanout/SKILL.md",
@@ -1077,7 +1077,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c6c3c36617c4bdbccbb9f1518b8f6645e4ee06ec85102cf6a261921bd5558341"
+      "sha256": "35725fdb940826315083219cb7da9342d54b42b554172120c5ddef8ba1beee52"
     },
     {
       "path": "CLAUDE.md",
