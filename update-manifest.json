@@ -597,7 +597,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "144fbb96268d6a76a1e7422ea70c9726f0f33ba53d6b2387d63be6a2a4615ac9"
+      "sha256": "b987a8bf02529387d0634869835ab254bdc9fd0bb32b6fc9667b011ce7137013"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -733,7 +733,7 @@
     },
     {
       "path": ".claude/skills/kimi-peer-writer/SKILL.md",
-      "sha256": "2edf0de1b201af8737ada9cf2b4c68430fa2137be36e4277eb6683f158a031d4"
+      "sha256": "b46134bcedf671863ab510a35f18b2257c66a11d9688671b1842d93962982599"
     },
     {
       "path": ".claude/skills/local-llm/SKILL.md",
@@ -805,7 +805,7 @@
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
-      "sha256": "7bdc3e5e066a9192187ccaf3b9bc24469748e85b854cd1e76486f69470a079e4"
+      "sha256": "9aa4716e8a619ba522bb43f33e16307ece733011c7b37e6638843ee51bc08ffc"
     },
     {
       "path": ".claude/skills/peer-fanout/SKILL.md",
@@ -1077,7 +1077,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "35725fdb940826315083219cb7da9342d54b42b554172120c5ddef8ba1beee52"
+      "sha256": "761701f83dcfc741dcfee9145e485ceeb65fd25ccc6e0cccae4d8ce7043fac5b"
     },
     {
       "path": "CLAUDE.md",
@@ -4089,7 +4089,6 @@
     "scripts/tests/test_validate_hypothesis_priority.sh",
     "scripts/tests/test_validate_skill_hook_claims_path.sh",
     "scripts/tests/test_week_pool.py",
-    "scripts/tests/test_wp529_i40_dayopen_7a3_guard.sh",
     "scripts/tests/test_wp568_strategist_auth_and_retry_message.sh",
     "scripts/tests/test_wp592_caller_identity.sh",
     "scripts/tests/test_wp_inbox_bundle_signal.sh",
