@@ -1,5 +1,297 @@
-files_translated: []
-last_run_utc: '2026-12-02T06:00:36Z'
-last_synced_sha: 6531c45c08629e6b576ff2e3e36e86b801ac7bab
+files_translated:
+- docs/AGENT-VENDOR-SETUP.md
+- docs/inter-agent-handoff.md
+last_run_utc: '2026-12-02T06:45:58Z'
+last_synced_sha: 3b79fee1dabe353408f1bfb463e7615cec570466
 schema_version: 1
-unapproved_terms: []
+unapproved_terms:
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Навык
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Constraint
+  term_ru: Ограничение
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Priority
+  term_ru: Приоритет
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: System
+  term_ru: Система
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: practitioner
+  term_ru: пилот
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: an agent is being added alongside an existing one
+  term_ru: агент добавляется рядом
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: lock gateway
+  term_ru: шлюз блокировок
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: daemon
+  term_ru: демон
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: peer session
+  term_ru: peer-сессия
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: adapter
+  term_ru: адаптер
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: child process
+  term_ru: дочерний процесс
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: fallback path
+  term_ru: запасной путь
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: any
+  term_ru: любого
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: the primary agent is being replaced
+  term_ru: основной агент меняется
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: the agent itself
+  term_ru: сам агент
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Step A. Choose a new agent.
+  term_ru: Шаг А. Выбрать нового агента.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Step B. Open the IWE folder in the new agent without making changes.
+  term_ru: Шаг Б. Открыть папку IWE новым агентом без правок.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Step C. Make it the primary agent.
+  term_ru: Шаг В. Сделать его основным.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: First day with the new agent.
+  term_ru: Первый день с новым агентом.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: 'Codex: enable protective checks first'
+  term_ru: 'Codex: сначала включите защитные проверки'
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Day Opening and Closing.
+  term_ru: Открытие и закрытие дня.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Where protective checks are absent (Kimi and other agents), monitor yourself.
+  term_ru: Где защитных проверок нет (Kimi и другие агенты), следите сами.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: If the agent skipped a step, add it to the agent's rules
+  term_ru: Если агент пропустил шаг, пишите это ему в правила
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Step D. For the first week, independently re-verify Day Opening and Closing.
+  term_ru: Шаг Г. Первую неделю перепроверять открытие и закрытие дня независимо.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: 'Verification:'
+  term_ru: 'Проверка:'
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: 'Important:'
+  term_ru: 'Важно:'
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: second and subsequent
+  term_ru: второго и последующих
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: 'General registration syntax (replace placeholders for the specific agent):'
+  term_ru: 'Общий синтаксис регистрации (замените плейсхолдеры под конкретный агент):'
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Three live-verified examples
+  term_ru: Три реально проверенных примера
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: does not support MCP as a client
+  term_ru: не поддерживает MCP как клиент
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Step 1. Open Terminal.
+  term_ru: Шаг 1. Откройте Терминал.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Step 2. Create the Skill symlinks.
+  term_ru: Шаг 2. Поставьте ссылки на навыки.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Step 3. Verify the symlinks are in place.
+  term_ru: Шаг 3. Проверьте, что ссылки стоят.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Step 4. Navigate to the IWE working folder and start Codex.
+  term_ru: Шаг 4. Перейдите в рабочую папку IWE и запустите Codex.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Step 5. Closing a Session without Claude.
+  term_ru: Шаг 5. Закрытие сессии без Claude.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Kimi Code in Terminal (optional).
+  term_ru: Kimi Code в терминале (по желанию).
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: 'What is not verified in Version 2:'
+  term_ru: 'Что не проверено в версии 2:'
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: default system browser
+  term_ru: браузер по умолчанию
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: Before connecting the agent — make sure you are already signed in to your
+    Aisystant account in the default browser.
+  term_ru: Прежде чем подключать агента — убедитесь, что в браузере по умолчанию вы
+    уже залогинены в свой аккаунт Aisystant.
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: 'This is an explicit security decision:'
+  term_ru: 'Решение по безопасности принимается явно:'
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: The agent sees AGENTS.md
+  term_ru: Агент видит AGENTS.md
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: If gateway coordination is configured
+  term_ru: Если координация через шлюз настроена
+- file: docs/AGENT-VENDOR-SETUP.md
+  source: model
+  term_en: A real file edit with a lock
+  term_ru: Реальная правка файла с блокировкой
+- file: docs/inter-agent-handoff.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/inter-agent-handoff.md
+  source: local-glossary
+  term_en: Iteration
+  term_ru: Итерация
+- file: docs/inter-agent-handoff.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Навык
+- file: docs/inter-agent-handoff.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/inter-agent-handoff.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/inter-agent-handoff.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/inter-agent-handoff.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/inter-agent-handoff.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/inter-agent-handoff.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: Work Product
+  term_ru: РП
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: day-open` and `day-close` Skills
+  term_ru: навыки `day-open` и `day-close
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: Strategy Repository
+  term_ru: Репозиторий стратегии
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: bridge file
+  term_ru: файл-мост
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: Protection at the receiving agent.
+  term_ru: Защита у принимающего агента.
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: Continuation source
+  term_ru: Источник продолжения
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: 'Phrase for the receiving agent:'
+  term_ru: 'Фраза принимающему агенту:'
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: Own Session.
+  term_ru: Своя сессия.
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: Do not remove the unavailable agent's entry.
+  term_ru: Отметку недоступного агента не снимай.
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: Day.
+  term_ru: День.

@@ -849,7 +849,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "b3d38e6ed52783753651f2c369fc3069dfbb7e547fa61597bb7ece41a044a925"
+      "sha256": "7e39553a90aecb13e3bc8b2ba03e7cbb700df16234b86240675bd52218a76627"
     },
     {
       "path": "docs/BRANCH-PROTECTION-EMERGENCY.md",
@@ -997,7 +997,7 @@
     },
     {
       "path": "docs/inter-agent-handoff.md",
-      "sha256": "fe19615c13fd5e61392f73afce9291d62704d64a72203a9b9498c2d0927d655c"
+      "sha256": "87c0178fb1030d0813e59fa8c8ba0da08e9d0f1c36114053dd4d28eb12e0415e"
     },
     {
       "path": "docs/maintaining-skills.md",
