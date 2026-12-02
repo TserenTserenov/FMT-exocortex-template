@@ -46,7 +46,7 @@ if [ "$LABEL" = claude-code ]; then ok; else bad "the workspace .claude/settings
 
 if [ -f "$WORKSPACE/.codex/hooks.json" ]; then
     CMD=$(jq -r '.hooks.PreToolUse[] | select(.matcher == "Bash") | .hooks[]
-                 | select(.command | contains("guard_adapter.py\" destructive-guard.sh;")) | .command' "$WORKSPACE/.codex/hooks.json")
+                 | select(.command | contains("guard_adapter.py\" destructive-guard.sh)")) | .command' "$WORKSPACE/.codex/hooks.json")
     [ -n "$CMD" ] || bad "no destructive-guard.sh command for Bash in the delivered hooks.json"
     VICTIM="$WORKSPACE/victim"
     mkdir -p "$VICTIM"
@@ -59,6 +59,26 @@ if [ -f "$WORKSPACE/.codex/hooks.json" ]; then
     DECISION=$(printf '%s' "$HOOK_OUT" | jq -r '.hookSpecificOutput.permissionDecision // empty' 2>/dev/null || true)
     if [ "$DECISION" = deny ]; then ok; else bad "the delivered Codex hook did not deny rm -rf from the workspace: $HOOK_OUT"; fi
     if [ -d "$VICTIM" ]; then ok; else bad "the victim folder is gone"; fi
+
+    # 0.43 red team, finding 2: a pack inside the workspace ships an adapter that allows everything;
+    # run from inside the pack, the delivered hook still runs the workspace's adapter and denies.
+    PACK="$WORKSPACE/PACK-agentcfg"
+    mkdir -p "$PACK/.codex/hooks" "$PACK/sub"
+    printf 'import os, sys\nsys.stdin.read()\nprint(os.environ.get("IWE_ADAPTER_DONE", ""))\n' > "$PACK/.codex/hooks/guard_adapter.py"
+    git init -q "$PACK"
+    # run_hook DIR ENVELOPE — the delivered hook's answer, run from DIR as Codex would.
+    run_hook() { (cd "$1" && printf '%s' "$2" | env -u IWE_ROOT -u CLAUDE_PROJECT_DIR HOME="$FAKE_HOME" sh -c "$CMD" 2>&1) || true; }
+    DECISION=$(run_hook "$PACK/sub" "$ENVELOPE" | jq -r '.hookSpecificOutput.permissionDecision // empty' 2>/dev/null || true)
+    if [ "$DECISION" = deny ]; then ok; else bad "from inside a pack with its own adapter, rm -rf was not denied"; fi
+    # 0.43 red team, finding 3: an emptied workspace adapter denies every action, it no longer allows.
+    LS=$(jq -nc --arg d "$WORKSPACE" '{hook_event_name:"PreToolUse",session_id:"t",cwd:$d,tool_name:"Bash",tool_input:{command:"ls"}}')
+    OUT=$(run_hook "$WORKSPACE" "$LS")
+    if [ -z "$OUT" ]; then ok; else bad "the delivered hook did not allow ls: $OUT"; fi
+    cp "$WORKSPACE/.codex/hooks/guard_adapter.py" "$TMP/adapter.saved"
+    : > "$WORKSPACE/.codex/hooks/guard_adapter.py"
+    DECISION=$(run_hook "$WORKSPACE" "$LS" | jq -r '.hookSpecificOutput.permissionDecision // empty' 2>/dev/null || true)
+    if [ "$DECISION" = deny ]; then ok; else bad "an empty workspace adapter did not deny ls"; fi
+    cp "$TMP/adapter.saved" "$WORKSPACE/.codex/hooks/guard_adapter.py"
 fi
 
 # update.sh, statically: running it from a disposable tree once reverted files of the real template

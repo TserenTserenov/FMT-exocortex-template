@@ -186,7 +186,7 @@ secret_path_bypass_check() {
     SECRET_BYPASS_REASON="canonical path validator unavailable"
     return 2
   }
-  if ! "$SECRET_BYPASS_PYTHON" -c '
+  if ! "$SECRET_BYPASS_PYTHON" -I -c '
 import os
 import stat
 import sys
@@ -260,7 +260,7 @@ secret_bypass_audit_append() {
   # redirecting the audit between shell-level checks and the write.
   local log_file="$1" record="$2"
   [ -x "$SECRET_BYPASS_PYTHON" ] || return 1
-  if ! printf '%s' "$record" | "$SECRET_BYPASS_PYTHON" -c '
+  if ! printf '%s' "$record" | "$SECRET_BYPASS_PYTHON" -I -c '
 import fcntl
 import json
 import os
@@ -396,7 +396,7 @@ secret_bypass_emit_alert() {
   # shellcheck disable=SC2016
   if ! alert_json=$("$SECRET_BYPASS_JQ" -n --arg message "$notice" '{systemMessage:$message}') \
     || [ -z "$alert_json" ] \
-    || ! printf '%s' "$alert_json" | "$SECRET_BYPASS_PYTHON" -c '
+    || ! printf '%s' "$alert_json" | "$SECRET_BYPASS_PYTHON" -I -c '
 import json
 import sys
 

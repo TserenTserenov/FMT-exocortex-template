@@ -1,10 +1,28 @@
 #!/usr/bin/env python3
 """Codex adapter for the template's Claude Code guards (WP-592 F6).
 
-Usage, from .codex/hooks.json (the folder is the nearest one at or above the hook's working
-directory that holds this adapter; a workspace is not a git repository and may sit inside an
-unrelated one; with no adapter above, the hook command answers a deny itself):
-    python3 "<folder>/.codex/hooks/guard_adapter.py" <guard> [--agent codex] [--matcher REGEX]
+Usage, from .codex/hooks.json (through a small supervisor, see below):
+    IWE_ADAPTER_DONE=<token> python3 -I "<folder>/.codex/hooks/guard_adapter.py" <guard> [--agent codex] [--matcher REGEX]
+
+Which adapter runs (0.43 red team, finding 2). The hook command walks up from the hook's working
+directory and takes the TOPMOST folder that holds .codex/hooks/guard_adapter.py. A workspace is not a
+git repository, may sit inside an unrelated one, and holds repositories of its own: a subscribed pack
+or any clone under the workspace can ship its own .codex/hooks/guard_adapter.py, and the nearest match
+ran that file instead of the workspace's. A clone writes nothing above the workspace, so the topmost
+match is the workspace; a patch onto an ancestor's .codex/hooks is refused (Own files, below). An
+adapter in the Codex home folder (~/.codex, $CODEX_HOME) is never taken and also drops every match
+found below it, so CODEX_HOME pointing at the workspace cannot hand the walk to a pack's adapter: the
+answer is then a deny. With no adapter found, the hook command answers a deny itself.
+
+Completion signal (0.43 red team, finding 3). Codex reads exit 0 with no output as an allow, so an
+empty, truncated or broken adapter opened every guard. The hook command passes a per-call token in
+IWE_ADAPTER_DONE; the adapter prints it as its last stdout line once it has reached a verdict, after
+the deny JSON or alone for an allow. The hook command strips the token and passes the rest to Codex
+only when the token is there, the adapter exited 0 and the rest is empty or starts with "{"; anything
+else (no token, a crash, a kill, a syntax error, other text) is the hook command's own deny. Run by
+hand without IWE_ADAPTER_DONE, the adapter prints no token. The hook command runs the adapter under a
+python supervisor that kills its whole process group after 55 s, so an adapter that hangs gives the
+hook command's deny before Codex's 60 s limit instead of a silent timeout.
 
 <guard> is a file name in .claude/hooks (for example extensions-gate.sh); REGEX is the guard's matcher
 in .claude/settings.json, so the guard sees exactly the Claude tools it sees under Claude Code.
@@ -31,11 +49,25 @@ answer is a deny: an error never becomes an allow (Codex itself treats a failed 
 
 The guards find the workspace through CLAUDE_PROJECT_DIR and IWE_ROOT; both are set to the folder
 that holds this .codex/, so a guard never reads another workspace's state.
+
+Own files (0.43 red team, finding 3). A patch that writes, moves or deletes the files that decide
+which guards run - .codex/hooks.json and .codex/hooks/** of this workspace OR of any folder above it
+(the topmost adapter wins, so one planted above would replace every guard; ~/.codex/hooks.json is
+Codex's own user-level hooks file), and .claude/hooks/** of this workspace - is a deny whatever the
+guard. The paths are compared as written, after ".." and links are resolved, and without regard to
+letter case, BEFORE any file is read. The same paths in a nested clone (the template clone's .codex/,
+a pack) are below the workspace and stay editable. Shell redirections to them are
+destructive-guard.sh's job; an arbitrary program can still write them.
+
+Reading files (0.43 red team, second pass, F2). A file the patch touches is read only when it is a
+regular file of at most MAX_FILE_BYTES: it is opened without blocking and checked with fstat, so a
+FIFO or a device (/dev/zero) is a deny, not a hang past Codex's timeout.
 """
 import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -48,8 +80,23 @@ LENIENT = re.compile(r"(?s)\A\s*<<\s*(['\"]?)(\w+)\1[ \t]*\n(.*)\n\2\s*\Z")
 PATCH_WORD = re.compile(r"\bapply_?patch\b")
 
 
+DONE_TOKEN = "IWE_ADAPTER_DONE"
+MAX_FILE_BYTES = 32 * 1024 * 1024  # a patched file larger than this is not read: a deny
+
+
 class AdapterError(Exception):
     """The adapter cannot evaluate the call: the answer is a deny."""
+
+
+def finish(text=None):
+    """Print the answer (none for an allow), then the completion token the hook command asked for."""
+    if text is not None:
+        print(text)
+    token = os.environ.get(DONE_TOKEN)
+    if token:
+        print(token)
+    sys.stdout.flush()
+    sys.exit(0)
 
 
 def answer(event, reason):
@@ -60,8 +107,7 @@ def answer(event, reason):
         out = {"hookSpecificOutput": {"hookEventName": "PreToolUse",
                                       "permissionDecision": "deny",
                                       "permissionDecisionReason": reason}}
-    print(json.dumps(out, ensure_ascii=False))
-    sys.exit(0)
+    finish(json.dumps(out, ensure_ascii=False))
 
 
 # --- the patch, read the way Codex 0.169 reads it (codex-rs/apply-patch) --------------------------
@@ -254,13 +300,42 @@ def apply_chunks(text, chunks, path, deadline):
 
 
 def read_current(path):
-    """Current text of a file with its line endings, or None when it does not exist."""
+    """Current text of a file with its line endings, or None when it does not exist.
+
+    Only a regular file of at most MAX_FILE_BYTES is read. It is checked before it is opened and again
+    on the open descriptor (opened without blocking), so a FIFO, a device such as /dev/zero or a file
+    swapped for one in between is a deny instead of a read that never returns.
+    """
     try:
-        return path.read_bytes().decode("utf-8")
+        info = os.stat(path)
     except FileNotFoundError:
         return None
+    except OSError as exc:
+        raise AdapterError(f"файл {path} не прочитать: {exc}")
+    regular_file_or_deny(path, info)
+    try:
+        fd = os.open(path, os.O_RDONLY | os.O_NONBLOCK | getattr(os, "O_NOCTTY", 0))
+    except OSError as exc:
+        raise AdapterError(f"файл {path} не открыть: {exc}")
+    try:
+        regular_file_or_deny(path, os.fstat(fd))
+        with os.fdopen(fd, "rb", closefd=False) as handle:
+            data = handle.read(MAX_FILE_BYTES + 1)
+    finally:
+        os.close(fd)
+    if len(data) > MAX_FILE_BYTES:
+        raise AdapterError(f"файл {path} больше {MAX_FILE_BYTES} байт — не проверяется")
+    try:
+        return data.decode("utf-8")
     except UnicodeDecodeError:
         raise AdapterError(f"файл {path} не текст в UTF-8")
+
+
+def regular_file_or_deny(path, info):
+    if not stat.S_ISREG(info.st_mode):
+        raise AdapterError(f"{path} не обычный файл (канал, устройство или папка) — заплатку к нему не проверить")
+    if info.st_size > MAX_FILE_BYTES:
+        raise AdapterError(f"файл {path} больше {MAX_FILE_BYTES} байт — не проверяется")
 
 
 def file_call(path, before, after):
@@ -274,6 +349,11 @@ def patch_calls(patch, cwd, event, deadline):
     """(tool_name, tool_input) per file the patch touches, with the file before and after all sections."""
     resolve = lambda p: Path(os.path.normpath(cwd / p))  # "../" is resolved by text, as Codex does
     sections = parse_patch(patch)
+    if event == "PreToolUse":  # before any file is read: a read can be slow, a guard file must not wait
+        for s in sections:
+            for name in (s["path"], s["move"]):
+                if name is not None:
+                    refuse_guard_file(resolve(name))
     if event == "PostToolUse":  # already applied: the files on disk are the result; deleted ones are gone
         written = {resolve(s["move"] or s["path"]) for s in sections if s["op"] != "delete"}
         return [("Write", {"file_path": str(p), "content": read_current(p) or ""}) for p in sorted(written)]
@@ -329,6 +409,44 @@ def claude_calls(envelope, event, deadline):
                   for patch in patches for name, ti in patch_calls(patch, cwd, event, deadline)]
 
 
+class GuardFileDenied(AdapterError):
+    """The patch writes a file that decides which guards run: the answer is a deny with this reason."""
+
+
+def is_guard_file(key):
+    """True when a casefolded absolute path names a file that decides which guards of this workspace run.
+
+    .claude/hooks/** of this workspace; .codex/hooks.json and .codex/hooks/** of this workspace or of
+    any folder above it (the topmost adapter wins); not those of a folder below it (a nested clone).
+    """
+    root = str(ROOT).casefold()
+    if key == f"{root}/.claude/hooks" or key.startswith(f"{root}/.claude/hooks/"):
+        return True
+    parts = key.split("/")
+    for i, part in enumerate(parts[:-1]):
+        tail = parts[i + 1]
+        if part != ".codex" or not (tail == "hooks" or (tail == "hooks.json" and i + 2 == len(parts))):
+            continue
+        holder = "/".join(parts[:i]) or "/"
+        if holder == "/" or root == holder or root.startswith(holder + "/"):
+            return True
+    return False
+
+
+def refuse_guard_file(path):
+    """Raise GuardFileDenied when path, as written or as it resolves on disk, is a guard file.
+
+    The path is compared after ".." (normpath) and links (realpath) are resolved and with case
+    ignored, as on the default macOS file system.
+    """
+    for spelling in {os.path.normpath(str(path)), os.path.realpath(str(path))}:
+        if is_guard_file(spelling.casefold()):
+            raise GuardFileDenied(
+                f"правка {spelling} запрещена: это файл, через который работают защитные проверки "
+                "(.codex/hooks.json и .codex/hooks/ рабочей папки и папок выше неё, .claude/hooks/ рабочей "
+                "папки). Его меняет обновление платформы или человек сам, не агент.")
+
+
 # --- the guard and its answer ---------------------------------------------------------------------
 
 def guard_verdict(guard, call, agent, deadline):
@@ -336,7 +454,7 @@ def guard_verdict(guard, call, agent, deadline):
     left = deadline - time.monotonic()
     if left <= 1:
         raise AdapterError(f"проверки не уложились в {DEADLINE} с на всё действие")
-    env = dict(os.environ)
+    env = {k: v for k, v in os.environ.items() if k != DONE_TOKEN}
     # Always this workspace, even when the caller's shell exports another IWE_ROOT: a guard reading
     # another workspace's open sessions let a commit through in the live probe of 27.11.
     env["CLAUDE_PROJECT_DIR"] = str(ROOT)
@@ -423,9 +541,11 @@ def main(argv):
             reason = guard_verdict(guard, call, agent, deadline)
             if reason:
                 answer(event, reason)
+    except GuardFileDenied as exc:
+        answer(event, str(exc))
     except Exception as exc:  # any failure is a deny; Codex would read a traceback as an allow
         answer(event, f"проверка не может оценить действие ({type(exc).__name__}: {exc}) — действие не пропущено")
-    sys.exit(0)
+    finish()
 
 
 if __name__ == "__main__":

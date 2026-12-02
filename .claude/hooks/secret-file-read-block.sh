@@ -58,7 +58,7 @@ log_decision() {
 
 make_payload() {
   # make_payload <tool_name> <field> <value-or-empty> <has_value> <value_type:str|num>
-  python3 - "$1" "$2" "${3-}" "$4" "${5:-str}" <<'PYEOF'
+  python3 -I - "$1" "$2" "${3-}" "$4" "${5:-str}" <<'PYEOF'
 import json
 import sys
 
@@ -281,7 +281,7 @@ match_secret_path() {
   template_hit=0
   target_original_n=$(printf '%s' "$path_value" | tr '[:upper:]' '[:lower:]') || security_failure
   target_written_n=$(printf '%s' "$path_value" | tr '\\' '/' | tr '[:upper:]' '[:lower:]') || security_failure
-  target_n=$("$SECRET_BYPASS_PYTHON" - "$path_value" <<'PY_PATH'
+  target_n=$("$SECRET_BYPASS_PYTHON" -I - "$path_value" <<'PY_PATH'
 import posixpath
 import re
 import sys
@@ -394,7 +394,7 @@ if [ -z "$matched" ]; then
     esac
   # stderr is dropped: an early break closes the pipe under the helper, and a failed
   # helper is caught below by the missing end:ok record.
-  done < <("$SECRET_BYPASS_PYTHON" - "$target" "$SECRET_LINK_HOP_LIMIT" "$request_cwd" 2>/dev/null <<'PY_LINKS'
+  done < <("$SECRET_BYPASS_PYTHON" -I - "$target" "$SECRET_LINK_HOP_LIMIT" "$request_cwd" 2>/dev/null <<'PY_LINKS'
 import os
 import stat
 import sys

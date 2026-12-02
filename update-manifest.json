@@ -81,7 +81,7 @@
     },
     {
       "path": ".claude/hooks/destructive-guard.sh",
-      "sha256": "82a63c47da1b3bea2c5a004eb0dcb145d58263c0d92e6cf294598bd43b443e00"
+      "sha256": "cb50d21b8b60b966986f595cb15c29d12b81776032f5d83ff10f2fab91e9c46b"
     },
     {
       "path": ".claude/hooks/destructive-mcp-guard.sh",
@@ -97,7 +97,7 @@
     },
     {
       "path": ".claude/hooks/extensions-gate.sh",
-      "sha256": "7909572db14fa07132c0a5a432eb5cbcbda6f1b60c9fa9940a6c9694d0037655"
+      "sha256": "5922e3593024073a6d61643cc6e1b7a92c4155f1fc9d94a57109d3ff418aec45"
     },
     {
       "path": ".claude/hooks/inject-code-style.sh",
@@ -157,7 +157,7 @@
     },
     {
       "path": ".claude/hooks/pull-on-touch.sh",
-      "sha256": "d429e190da2b3a9a426e563b531eea0b0b912e261840e25c497ea9560658a7ec"
+      "sha256": "aab51f4d2be11b761f5ae192d0b53c27212f21db4fbc952560b6e1434e6f769c"
     },
     {
       "path": ".claude/hooks/residency-gate-init.sh",
@@ -185,11 +185,11 @@
     },
     {
       "path": ".claude/hooks/secret-bypass-lib.sh",
-      "sha256": "639a1276e45d2defb495633882438d042e4e6d03e55a53a4fe7cd1f0b05f66a6"
+      "sha256": "aae65610a9fd9c6194a73d9b0ee0d8783eac93502afa1d9a428f08f4669e9dfa"
     },
     {
       "path": ".claude/hooks/secret-file-read-block.sh",
-      "sha256": "cdd30eeda4c3c4a0c3a759764ed89d03db495b021a44937584602ac9211c23db"
+      "sha256": "346d0448254e49336ba6d938dd9e9c56765a397b00d87c29c04488d4bf757f2e"
     },
     {
       "path": ".claude/hooks/secret-leak-block.sh",
@@ -197,7 +197,7 @@
     },
     {
       "path": ".claude/hooks/secret-mcp-dump-guard.sh",
-      "sha256": "730fae15e05a71f88653619735adbd3cd4a273c386dfa402adf6f24e89d26864"
+      "sha256": "c3633842d6533c290bb2cd9407468c1c94eee535d12a04fb412861b63f537ca0"
     },
     {
       "path": ".claude/hooks/session-end-status.sh",
@@ -213,7 +213,7 @@
     },
     {
       "path": ".claude/hooks/sql-pii-guard.sh",
-      "sha256": "1849dfb49390af06bab96a801d3b1c283db226f87b3d99bb883e934b66389ec0"
+      "sha256": "07ea5f124bb5ec76fd1060c39ad0b37d06a94569a5d0a8c3668a3e6d702227f3"
     },
     {
       "path": ".claude/hooks/style-check-text.sh",
@@ -237,7 +237,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-codex-guard-adapter.py",
-      "sha256": "8cc8780b1c6a03a367fa2f06b5a635f03b6e6b049d8357db894ed8b0683de997"
+      "sha256": "843dcd718090a2e323e2d8da01519776341de3bb5a50d93599d1beea8ae815ca"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-executed-command-scope.sh",
@@ -281,7 +281,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-path-spellings.sh",
-      "sha256": "709b793eff9c2a21e620bbccbe912d2c2fd496b4f6e79f1f8a10117792009eff"
+      "sha256": "3c4c636481cb97ee30ade948584dcc424c6bc87b4922a2deacb62d810251d5fd"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-reader-overwrite.sh",
@@ -773,7 +773,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/SKILL.md",
-      "sha256": "f865b8ff4f7edde9c56eff5930d7b065d602279c64a49820c331837d43a1210c"
+      "sha256": "a34272d990ffe91d0b3746be43884c1633f18c1f11d412b3df04f9c848390bcc"
     },
     {
       "path": ".claude/skills/pack-subscribe/catalog.py",
@@ -789,11 +789,15 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriber-memo.md",
-      "sha256": "d415e60f25e95957e07bd090def2dd83433b89e0059a4d39515ce91ff38ffd60"
+      "sha256": "630530abe0ab56d31b9fb108cc5ff8c6d2351c4b66eea111a90edc0a70526e63"
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriptions-extension.md",
-      "sha256": "984332b605533190caafe688e0c85c1eccb3c398e250698fb74df640bc6c6315"
+      "sha256": "6703577fe550b08a5450560c61ff857061bfd25817e6791553ecbab9e2fb103e"
+    },
+    {
+      "path": ".claude/skills/pack-subscribe/update-pack.sh",
+      "sha256": "d42c533af05f617ad824d3c25ced62b8293f129610f32d52a7847345554a2bba"
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
@@ -1005,11 +1009,11 @@
     },
     {
       "path": ".codex/hooks.json",
-      "sha256": "2bcdcfb54771cf00fae398f38b0b82fd181248a312102e4c9aac3dfa56cd92ef"
+      "sha256": "5597c6c79106deda12d29ace2cf48c66149a0fcb1a36d8c6190f1aeab0377882"
     },
     {
       "path": ".codex/hooks/guard_adapter.py",
-      "sha256": "46c0a3f1bc6ff5350c153bb707350d77cff5d1d298c0eb3462420ebb21fedaf3"
+      "sha256": "48615fc6d14d830b1e720d6aab62bcb6fa6e55e2b70cd92196cfa6753963a375"
     },
     {
       "path": ".githooks/commit-msg",
@@ -1041,7 +1045,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "97f9744c27224110c7cddc871490452e3a8fa86b38df463b720da9abce6aefcd"
+      "sha256": "aba8876bcbf0028cd7073145dea2026b514ca0e5fab8f8de44c2fbfeee35e9e2"
     },
     {
       "path": ".gitignore",
@@ -1069,7 +1073,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "90ab314a5afa368e31af64f3afb27aa697d5b08249ef608befbeb2a87c32de7c"
+      "sha256": "e3605c9eeaa29cafd467232c6500c3b703e7dc1f9ddef539d485f7a71028c0c1"
     },
     {
       "path": "CLAUDE.md",
@@ -4044,6 +4048,7 @@
     "scripts/tests/test_notify_optional_gate.sh",
     "scripts/tests/test_pack_subscribe_catalog.py",
     "scripts/tests/test_pack_subscribe_symlinks.sh",
+    "scripts/tests/test_pack_update_script.sh",
     "scripts/tests/test_pending_lock.py",
     "scripts/tests/test_pending_phases_sweep.sh",
     "scripts/tests/test_pull_on_touch_pack_symlinks.sh",
