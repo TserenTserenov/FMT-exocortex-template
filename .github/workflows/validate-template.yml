@@ -870,6 +870,11 @@ jobs:
           bash scripts/tests/test_pull_on_touch_pack_symlinks.sh
           bash scripts/tests/test_pack_update_script.sh
 
+      # WP-503 F110 (0.43): a WP with «новое» entries in inbox/WP-N/INBOX.md is not
+      # archived by archive-done-wp.sh; the mailbox tool itself is checked too.
+      - name: Run WP inbox mailbox and archive gate test
+        run: bash scripts/test-wp-inbox.sh
+
       # WP-529, 0.43 early checks (01.12): a repeated setup.sh keeps the user's Codex config, merges
       # .codex/hooks.json and keeps a copy of every hook it replaces; the merge keeps an own handler
       # at its place inside a platform group.

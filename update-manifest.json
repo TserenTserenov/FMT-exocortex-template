@@ -1045,7 +1045,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "88270767a22bb3d6d977d77747a32ee379140e839a190cac731c85327d5a514e"
+      "sha256": "149adcb3827d7b2f4341da2fdd475373c0bb66f32e95b9f4cfa7713ed0da2f16"
     },
     {
       "path": ".gitignore",
@@ -1073,7 +1073,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "aab21874f5a1c40807d6bba4046d237f718c15d81dcd6a4c73563f5448e7f551"
+      "sha256": "1d59de36268d8bc1b5a71839d019d1e78c3b122c93b9eb4da1e3ff17ff268cac"
     },
     {
       "path": "CLAUDE.md",
@@ -2381,7 +2381,7 @@
     },
     {
       "path": "scripts/archive-done-wp.sh",
-      "sha256": "eda94a4e875089d4dfaff221a1dc4152e7df60aa1925bca63bffc9b1853ddec2"
+      "sha256": "c1a0e3a67fe7fd403f50b0eb48873a77616c56efd0fb9a1eef23103c29fbfb39"
     },
     {
       "path": "scripts/artifactor.py",
@@ -3193,7 +3193,7 @@
     },
     {
       "path": "scripts/test-wp-inbox.sh",
-      "sha256": "b9ad01c48a14d910ad4c40ae298b35b60c7b827b6baeca75d38ad716939d058d"
+      "sha256": "82a5c13ddeda4d8bae9e25f5adc3d030027a2797fb9714098ce43238be3aa603"
     },
     {
       "path": "scripts/test_archive_cadence_sweep.py",
@@ -3501,7 +3501,7 @@
     },
     {
       "path": "scripts/wp-inbox.sh",
-      "sha256": "43e9eefd89f0cf9f874de66914fd0b8e635e40a38f18a9cfe2071ec537aba2b9"
+      "sha256": "751e55563a654fda9c08518af8746ae16b17d9da68a6c5a5b2d33632b18a188f"
     },
     {
       "path": "scripts/wp-list.py",

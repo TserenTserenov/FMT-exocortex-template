@@ -93,27 +93,107 @@ printf '## И-1 · 2026-11-03 · из РП-5 · учтено\nВыжимка: \x
 check "list --all: битый байт не обрывает список (UTF-8 локаль)" "2" \
   "$(LC_ALL=en_US.UTF-8 inbox list --wp 6 --all | grep -c -E '^## И-')"
 rm -rf "$REPO/inbox/WP-6"
+check "check-text: CRLF, всё учтено → код 0 (не «правили руками»)" "0" \
+  "$(printf '## И-1 · 2026-11-03 · из РП-5 · учтено\r\nУчтено: x\r\n' | ct)"
+check "check-text: CRLF, есть «новое» → код 1" "1" \
+  "$(printf '## И-1 · 2026-11-03 · из РП-5 · учтено\r\n## И-2 · 2026-11-04 · из РП-6 · новое\r\n' | ct)"
+check "check-text: CRLF, заголовок поправлен руками → код 2" "2" \
+  "$(printf '## И-1 · 2026-11-03 · из РП-5 · разобрано 13.11\r\n' | ct)"
+check "check-text: CR только перед концом строки — CR внутри статуса остаётся → код 2" "2" \
+  "$(printf '## И-1 · 2026-11-03 · из РП-5 · уч\rтено\r\n' | ct)"
+check "check-text: снимается один CR, не все — «учтено\\r\\r» → код 2" "2" \
+  "$(printf '## И-1 · 2026-11-03 · из РП-5 · учтено\r\r\n' | ct)"
+check "check-text: GREP_OPTIONS=-v не прячет «новое» (ящик из одних заголовков)" "1" \
+  "$(rc=0; printf '## И-1 · 2026-11-03 · из РП-5 · новое\n## И-2 · 2026-11-04 · из РП-6 · новое\n' | GREP_OPTIONS=-v bash "$SCRIPT" check-text >/dev/null 2>&1 || rc=$?; echo "$rc")"
 check "check-text --wp: текст отказа называет РП и два исхода" "2" \
   "$(bash "$SCRIPT" check-text --wp WP-7 < "$REPO/inbox/WP-7/INBOX.md" 2>&1 >/dev/null | grep -cE 'РП-7 нельзя переносить в архив|согласие пилота на «учтено»')"
 
 # 10. archive-done-wp.sh refuses a WP with «новое» entries before touching anything,
 # even with IWE_ARCHIVE_ALLOW_PENDING=1, and archives it once every entry is processed.
-# A private copy of both scripts: no session-guard.sh next to them, no host state touched.
+# A private copy of both scripts plus lib/wp-num.sh (found next to the copy, so neither
+# IWE_TEMPLATE nor a host template clone is consulted): no session-guard.sh next to them,
+# no host state touched. IWE_ROOT points at an empty directory, so only
+# IWE_GOVERNANCE_REPO_PATH can lead the script to the repository.
 TOOLS=$(mktemp -d "${TMPDIR:-/tmp}/wp-inbox-tools.XXXXXX")
 trap 'rm -rf "$REPO" "$TOOLS"' EXIT
+mkdir -p "$TOOLS/lib" "$TOOLS/no-root"
 cp "$SCRIPT" "$(dirname "$SCRIPT")/archive-done-wp.sh" "$TOOLS/"
+# The template's archive-done-wp.sh needs lib/wp-num.sh (exit 4 without it); a copy of the
+# script that does not use the library runs this section without it.
+if [[ -f "$(dirname "$SCRIPT")/lib/wp-num.sh" ]]; then
+  cp "$(dirname "$SCRIPT")/lib/wp-num.sh" "$TOOLS/lib/"
+fi
+ARCH_OUT="$TOOLS/archive.out"
 printf -- '---\nwp: 7\nstatus: in_progress\n---\n' > "$REPO/inbox/WP-7/WP-7.md"
 mkdir -p "$REPO/archive/wp-contexts"
 git -C "$REPO" -c user.email=t@example.invalid -c user.name=t add -A
 git -C "$REPO" -c user.email=t@example.invalid -c user.name=t commit -qm wp7
-archive() { local rc=0; IWE_GOVERNANCE_REPO_PATH="$REPO" "$@" bash "$TOOLS/archive-done-wp.sh" 7 "$REPO" >/dev/null 2>&1 || rc=$?; echo "$rc"; }
-check "архивация при «новое»: код 1" "1" "$(archive env)"
+archive() {  # archive <WP argument> <env command with assignments...>
+  local wp="$1" rc=0
+  shift
+  IWE_GOVERNANCE_REPO_PATH="$REPO" "$@" \
+    bash "$TOOLS/archive-done-wp.sh" "$wp" "$TOOLS/no-root" >"$ARCH_OUT" 2>&1 || rc=$?
+  echo "$rc"
+}
+said() { grep -qF -- "$1" "$ARCH_OUT" && echo yes || echo no; }
+check "архивация при «новое»: код 1" "1" "$(archive 7 env)"
+check "архивация при «новое»: отказ называет ящик и РП" "yes" "$(said 'РП-7 нельзя переносить в архив: в ящике входящих 1 записей «новое»')"
+check "архивация при «новое»: отказ называет оба выхода" "yes" "$(grep -c -e 'перенести выжимку и указатель записи в «Осталось»' -e 'получить согласие пилота на «учтено»' "$ARCH_OUT" | grep -qx 2 && echo yes || echo no)"
+check "архивация при «новое»: до переноса дело не дошло" "no" "$(said 'Архивирую WP-7')"
 check "архивация при «новое»: папка осталась в inbox" "yes" "$([[ -d "$REPO/inbox/WP-7" ]] && echo yes || echo no)"
 check "архивация при «новое»: карточка не тронута" "status: in_progress" "$(grep '^status:' "$REPO/inbox/WP-7/WP-7.md")"
-check "IWE_ARCHIVE_ALLOW_PENDING=1 не обходит ящик: код 1" "1" "$(archive env IWE_ARCHIVE_ALLOW_PENDING=1)"
+check "IWE_ARCHIVE_ALLOW_PENDING=1 не обходит ящик: код 1" "1" "$(archive 7 env IWE_ARCHIVE_ALLOW_PENDING=1)"
+check "IWE_ARCHIVE_ALLOW_PENDING=1: отказ по ящику" "yes" "$(said 'РП-7 нельзя переносить в архив: в ящике входящих')"
+cp "$REPO/inbox/WP-7/INBOX.md" "$TOOLS/INBOX.keep"
+printf '## И-5 · 2026-11-03 · из РП-5 · разобрано 13.11\n' >> "$REPO/inbox/WP-7/INBOX.md"
+check "заголовок поправлен руками: код 1" "1" "$(archive 7 env)"
+check "заголовок поправлен руками: отказ называет статус" "yes" "$(said 'заголовок записи без статуса «новое» или «учтено»')"
+cp "$TOOLS/INBOX.keep" "$REPO/inbox/WP-7/INBOX.md"
+mv "$TOOLS/wp-inbox.sh" "$TOOLS/wp-inbox.sh.off"
+check "ящик есть, wp-inbox.sh рядом нет: код 1" "1" "$(archive 7 env)"
+check "ящик есть, wp-inbox.sh рядом нет: отказ это говорит" "yes" "$(said 'проверить ящик нельзя, не архивирую')"
+mv "$TOOLS/wp-inbox.sh.off" "$TOOLS/wp-inbox.sh"
 inbox mark --wp 7 --id 4 --by "перенесено в «Осталось» (тест)" >/dev/null
-check "после разбора: архивация прошла" "0" "$(archive env)"
+check "после разбора: архивация прошла" "0" "$(archive 7 env)"
 check "после разбора: папка в архиве" "yes" "$([[ -f "$REPO/archive/wp-contexts/WP-7/INBOX.md" ]] && echo yes || echo no)"
+check "после разбора: карточка помечена done" "status: done" "$(grep '^status:' "$REPO/archive/wp-contexts/WP-7/WP-7.md" 2>/dev/null)"
+
+# 10b. A folder spelled the way create-wp.sh makes it (inbox/WP-012/): the refusal names a
+# `mark --wp` that works on that folder, and archiving succeeds once it is run; a processed
+# mailbox with CRLF line ends does not block archiving.
+mkdir -p "$REPO/inbox/WP-012"
+printf -- '---\nwp: 12\nstatus: in_progress\n---\n' > "$REPO/inbox/WP-012/WP-012.md"
+inbox add --to WP-012 --from "РП-4000" --pointer "p" --summary "для папки с нулями" >/dev/null
+git -C "$REPO" -c user.email=t@example.invalid -c user.name=t add -A
+git -C "$REPO" -c user.email=t@example.invalid -c user.name=t commit -qm wp012
+printed_wp() { sed -n 's/.*Затем: wp-inbox\.sh mark --wp \([^ ]*\) --id K .*/\1/p' "$ARCH_OUT"; }
+# The bare number is the common spelling, but only a script that looks the card up through
+# lib/wp-num.sh (the template's) maps it to a zero-padded folder; a script without that
+# lookup (the author's) is checked with the WP-012 spelling below only.
+if grep -q 'wp_num_card_path' "$TOOLS/archive-done-wp.sh"; then
+  check "папка WP-012, аргумент 12: код 1" "1" "$(archive 12 env)"
+  check "папка WP-012, аргумент 12: отказ называет mark --wp 012" "012" "$(printed_wp)"
+fi
+check "папка WP-012: код 1" "1" "$(archive WP-012 env)"
+check "папка WP-012: отказ называет РП-012" "yes" "$(said 'РП-012 нельзя переносить в архив: в ящике входящих 1 записей «новое»')"
+check "папка WP-012: отказ называет mark --wp 012" "012" "$(printed_wp)"
+wp_from_refusal=$(printed_wp)
+rc=0; inbox mark --wp "$wp_from_refusal" --id 1 --by "перенесено в «Осталось» (тест)" >/dev/null 2>&1 || rc=$?
+check "папка WP-012: команда из отказа сработала" "0" "$rc"
+check "папка WP-012: после mark новых 0" "0" "$(inbox count --wp "$wp_from_refusal")"
+LC_ALL=C sed $'s/$/\r/' "$REPO/inbox/WP-012/INBOX.md" > "$TOOLS/INBOX.crlf"
+cp "$TOOLS/INBOX.crlf" "$REPO/inbox/WP-012/INBOX.md"
+check "папка WP-012: ящик действительно в CRLF" "yes" "$(LC_ALL=C grep -q $'\r$' "$REPO/inbox/WP-012/INBOX.md" && echo yes || echo no)"
+check "папка WP-012, ящик CRLF разобран: архивация прошла" "0" "$(archive WP-012 env)"
+check "папка WP-012: папка в архиве" "yes" "$([[ -f "$REPO/archive/wp-contexts/WP-012/INBOX.md" ]] && echo yes || echo no)"
+
+# 10c. GREP_OPTIONS=-v (honoured by BSD grep on macOS) must not invert archive-done-wp.sh's
+# own checks: a filled archive copy at the target is never taken for a pending stub and removed.
+mkdir -p "$REPO/inbox/WP-14" "$REPO/archive/wp-contexts/WP-14"
+printf -- '---\nwp: 14\nstatus: in_progress\n---\n' > "$REPO/inbox/WP-14/WP-14.md"
+printf -- '---\nwp: 14\nstatus: done\n---\n## Закрытие\nзаполнено\n' > "$REPO/archive/wp-contexts/WP-14/WP-14.md"
+check "GREP_OPTIONS=-v: заполненный архив не перезаписан, код 1" "1" "$(archive WP-14 env GREP_OPTIONS=-v)"
+check "GREP_OPTIONS=-v: архивная копия цела" "yes" "$(grep -q '^заполнено$' "$REPO/archive/wp-contexts/WP-14/WP-14.md" 2>/dev/null && echo yes || echo no)"
 
 # 11. Delivery id (WP-418 F10): the same id is written once; the entry carries it.
 mkdir -p "$REPO/inbox/WP-9"; printf -- '---\nwp: 9\n---\n' > "$REPO/inbox/WP-9/WP-9.md"
@@ -128,5 +208,38 @@ check "доставка: другой идентификатор — новая 
 rc=0; inbox add --to WP-9 --from "x" --pointer "p" --summary "s" --delivery-id 'bad id;rm' >/dev/null 2>&1 || rc=$?
 check "доставка: недопустимый идентификатор — код 2" "2" "$rc"
 check "доставка: ящик с идентификаторами проходит check-text" "1" "$(rc=0; bash "$SCRIPT" check-text < "$REPO/inbox/WP-9/INBOX.md" >/dev/null 2>&1 || rc=$?; echo $rc)"
+
+# 12. A CRLF mailbox (checkout with core.autocrlf=true): every command reads it like
+# check-text does, and mark really marks, keeping the file's CRLF line ends.
+mkdir -p "$REPO/inbox/WP-13"; printf -- '---\nwp: 13\n---\n' > "$REPO/inbox/WP-13/WP-13.md"
+inbox add --to WP-13 --from "РП-5000" --pointer "p" --summary "первая" >/dev/null
+inbox add --to WP-13 --from "РП-5001" --pointer "p" --summary "вторая" --delivery-id "d-crlf" >/dev/null
+BOX13="$REPO/inbox/WP-13/INBOX.md"
+LC_ALL=C sed $'s/$/\r/' "$BOX13" > "$REPO/crlf.tmp"; cp "$REPO/crlf.tmp" "$BOX13"; rm -f "$REPO/crlf.tmp"
+all_crlf() { [[ "$(LC_ALL=C grep -c $'\r$' "$BOX13")" == "$(LC_ALL=C grep -c '' "$BOX13")" ]] && echo yes || echo no; }
+check "CRLF: ящик в CRLF целиком" "yes" "$(all_crlf)"
+check "CRLF: count видит 2 «новое»" "2" "$(inbox count --wp 13)"
+check "CRLF: pending видит РП" "WP-13	2" "$(inbox pending | grep '^WP-13	' | cut -f1,2)"
+check "CRLF: list показывает обе записи" "2" "$(inbox list --wp 13 | grep -c -E '^## И-[0-9]+ · .* · новое$')"
+check "CRLF: повтор доставки узнан" "yes" "$([[ "$(inbox add --to WP-13 --from x --pointer p --summary s --delivery-id d-crlf)" == "И-2 уже записана (доставка d-crlf) в"* ]] && echo yes || echo no)"
+rc=0; inbox mark --wp 13 --id 1 --by "тест CRLF" >/dev/null 2>&1 || rc=$?
+check "CRLF: mark прошёл" "0" "$rc"
+check "CRLF: заголовок И-1 стал «учтено»" "1" "$(LC_ALL=C grep -c $'^## И-1 · .* · учтено\r$' "$BOX13")"
+check "CRLF: строка «Учтено:» записана с CR" "1" "$(LC_ALL=C grep -c $'^Учтено: тест CRLF\r$' "$BOX13")"
+check "CRLF: концы строк сохранены" "yes" "$(all_crlf)"
+check "CRLF: count после mark 1" "1" "$(inbox count --wp 13)"
+check "CRLF: повторный mark говорит «уже учтена»" "И-1 уже учтена" "$(inbox mark --wp 13 --id 1 --by "ещё раз")"
+check "CRLF: повторный mark не дописал строку" "1" "$(LC_ALL=C grep -c '^Учтено: ' "$BOX13")"
+check "CRLF: check-text согласен с count (1 «новое»)" "1" "$(ct < "$BOX13")"
+inbox mark --wp 13 --id 2 --by "тест CRLF" >/dev/null
+check "CRLF: всё учтено — count 0" "0" "$(inbox count --wp 13)"
+check "CRLF: всё учтено — check-text 0" "0" "$(ct < "$BOX13")"
+check "CRLF: всё учтено — pending без РП" "" "$(inbox pending | grep '^WP-13	' || true)"
+# mark never reports success on a header it cannot rewrite.
+printf '\n## И-3 · 2026-11-05 · из РП-5 · разобрано 13.11\n' >> "$BOX13"
+cp "$BOX13" "$REPO/box13.keep"
+rc=0; inbox mark --wp 13 --id 3 --by "x" >/dev/null 2>&1 || rc=$?
+check "mark заголовка, поправленного руками: код 1" "1" "$rc"
+check "mark заголовка, поправленного руками: ящик не тронут" "yes" "$(cmp -s "$REPO/box13.keep" "$BOX13" && echo yes || echo no)"
 
 exit "$fail"
