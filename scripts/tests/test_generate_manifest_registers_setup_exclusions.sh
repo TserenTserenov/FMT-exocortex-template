@@ -12,7 +12,7 @@
 #
 # This test runs the REAL generate-manifest.sh + check-manifest-coverage.py
 # against a scratch clone of this repo (same harness pattern as
-# setup/test-update-issue-226.sh) — generate-manifest.sh has no --output
+# scripts/tests/test-update-issue-226.sh) — generate-manifest.sh has no --output
 # flag, it always writes $SCRIPT_DIR/update-manifest.json, so the whole
 # repo is cloned rather than pointed at the live manifest.
 set -uo pipefail

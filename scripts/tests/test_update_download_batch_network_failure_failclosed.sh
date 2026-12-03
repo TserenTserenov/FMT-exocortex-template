@@ -14,7 +14,7 @@
 #
 # Extracts download_batch()/hash_file() out of the real update.sh via unique
 # line-content markers — a hand-retyped copy would silently diverge from the
-# real code (same rationale as T10 in setup/test-update-edge-cases.sh).
+# real code (same rationale as T10 in scripts/tests/test-update-edge-cases.sh).
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)

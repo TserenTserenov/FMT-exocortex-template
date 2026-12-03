@@ -265,7 +265,7 @@ fi
 PATH="$service_path" IWE_REDTEAM_FIXTURE_ROOT="$service_run" \
   bash "$GUARD" -- bash -c \
     'SMOKE_GUARD_PATH_PROBE=1 bash "$1"' \
-    _ "$repo_root/setup/smoke-test-fresh-install.sh" \
+    _ "$repo_root/scripts/tests/smoke-test-fresh-install.sh" \
   > "$service_run/smoke-path.out" 2> "$service_run/smoke-path.err"
 rc=$?
 smoke_path=$(sed -n 's/^SMOKE_GUARDED_PATH=//p' "$service_run/smoke-path.out")

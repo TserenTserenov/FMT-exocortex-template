@@ -6,7 +6,7 @@
 #  F11 setup.sh never asks "run validation now?" under SETUP_CI or without a terminal
 #  F14 GNU-first `stat -c %Y` (GNU `stat -f %m` succeeds with file-system lines)
 #  F16 validate-template.yml declares least-privilege token permissions
-# (F6 is covered by test_issue_1006_minor_findings.sh, F17 by setup/test-update-step0-staged-rename.sh.)
+# (F6 is covered by test_issue_1006_minor_findings.sh, F17 by scripts/tests/test-update-step0-staged-rename.sh.)
 set -uo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)

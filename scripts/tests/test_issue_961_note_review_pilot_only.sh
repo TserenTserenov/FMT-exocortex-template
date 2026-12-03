@@ -20,7 +20,7 @@
 #      to a pilot on a date;
 #   F. the canary function of strategist.sh on its own, H. one table of note titles on which the safety net,
 #      the canary and the Day Open scanner must give the same answer.
-# The canary of strategist.sh is covered end to end in setup/test-strategist-isolated-scenarios.sh (B10).
+# The canary of strategist.sh is covered end to end in scripts/tests/test-strategist-isolated-scenarios.sh (B10).
 
 # SC2016: the single-quoted strings are literal prompt fragments (with backticks) and stub-script bodies
 # that must stay unexpanded.
@@ -372,7 +372,7 @@ Plain note, the model dropped the bold ✅предложено
 
 ~~Struck note~~
 EOF
-# the function and the pattern it uses are cut out of the runner by name, as setup/test-strategist-isolated-scenarios.sh does
+# the function and the pattern it uses are cut out of the runner by name, as scripts/tests/test-strategist-isolated-scenarios.sh does
 CANARY_CODE="$(sed -n '/^PROPOSED_MARK_ERE=/p;/^count_new_bold_notes() {/,/^}/p' "$ROOT/roles/strategist/scripts/strategist.sh")"
 [ -n "$CANARY_CODE" ] || fail "count_new_bold_notes is missing in strategist.sh"
 canary_count() {  # <fleeting notes file>

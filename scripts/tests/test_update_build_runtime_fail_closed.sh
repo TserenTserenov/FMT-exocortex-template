@@ -12,7 +12,7 @@
 #
 # Runs the REAL update.sh against a sandboxed SCRIPT_DIR/WORKSPACE_DIR with a
 # curl shim serving fixture upstream content (same harness pattern as
-# setup/test-update-issue-226.sh).
+# scripts/tests/test-update-issue-226.sh).
 set -uo pipefail
 SELF_DIR="$(cd "$(dirname "$0")" && pwd)"
 ROOT="$(cd "$SELF_DIR/../.." && pwd)"

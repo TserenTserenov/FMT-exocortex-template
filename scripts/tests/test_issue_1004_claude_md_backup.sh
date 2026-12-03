@@ -4,7 +4,7 @@
 # version and kept only the block: pilot edits outside it vanished with no copy. Now the old file
 # is copied to .backups/claude-md-pre-update/ first and the output names the copy; when the copy
 # cannot be made the file stays untouched.
-# (Part 2 of #1004, the truncated self-update, is covered by setup/test-update-step0-staged-rename.sh.)
+# (Part 2 of #1004, the truncated self-update, is covered by scripts/tests/test-update-step0-staged-rename.sh.)
 set -uo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)

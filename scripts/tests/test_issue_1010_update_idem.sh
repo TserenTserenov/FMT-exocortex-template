@@ -3,7 +3,7 @@
 #
 # Runs the REAL update.sh against a sandboxed SCRIPT_DIR/WORKSPACE_DIR with a
 # curl shim serving fixture "upstream" files and a fixture manifest — same
-# harness approach as setup/test-update-issue-226.sh (copied, not sourced:
+# harness approach as scripts/tests/test-update-issue-226.sh (copied, not sourced:
 # that file runs its scenarios on load).
 #
 # F10: a .claude/skills/*/SKILL.md carrying a <!-- USER-SPACE --> block was

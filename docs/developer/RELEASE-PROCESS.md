@@ -262,7 +262,7 @@ fi
 Полный `git clone`/fork этого репозитория (а не установка через `setup.sh` +
 `update.sh`) получает `.github/workflows/*`, включая `validate-template.yml`,
 вместе со ВСЕМ содержимым репозитория на момент клонирования — в том числе
-файлы из `excluded_paths` (например `setup/smoke-test-fresh-install.sh`),
+файлы из `excluded_paths` (например `scripts/tests/smoke-test-fresh-install.sh`),
 которые задуманы как внутренние dev/CI-файлы канона, а не часть доставки.
 
 Если такое зеркало затем обновляется через `update.sh --yes` (а не через
