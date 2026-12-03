@@ -100,7 +100,6 @@
 | `style-promote.sh` | `scripts/style-promote.sh` | промоция файла-снимка стиля в платформенный шаблон IWE |
 | `sync-agent-instructions.sh` | `scripts/sync-agent-instructions.sh` | генерация AGENTS.md из единого ядра CLAUDE.md + agent-blocks |
 | `sync-version-badge.sh` | `scripts/sync-version-badge.sh` | синхронизация version badge в README.md с CHANGELOG.md |
-| `test-route-task.sh` | `scripts/test-route-task.sh` | 10 кейсов для route-task.sh (WP-350 Ф14) |
 | `validate-fmt-scripts.sh` | `scripts/validate-fmt-scripts.sh` | проверка FMT на личные хардкоды и нарушения конвенций |
 | `validate-skill.sh` | `scripts/validate-skill.sh` | валидация SKILL.md v2 (pre-promote checklist) |
 | `verify-context-budget.sh` | `scripts/verify-context-budget.sh` | M1 contract: hot-framework ≤55K tokens per session (WP-445 Ф6) |

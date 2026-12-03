@@ -108,7 +108,7 @@ resolve_default_branch() {
     # verified live with a shimmed sed that always exits 1 -- aborted the
     # WHOLE script at load time, long before isolated_begin() ever ran, not
     # just this one lookup (CI: "sed fails" scenario in
-    # setup/test-strategist-isolated-scenarios.sh, 1 regression caught
+    # scripts/tests/test-strategist-isolated-scenarios.sh, 1 regression caught
     # post-merge). The fallback two lines below already covers empty output;
     # this only stops that failure from propagating further.
     git -C "$WORKSPACE" symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's#^refs/remotes/origin/##' || true

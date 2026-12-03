@@ -168,7 +168,7 @@ jobs:
   # morning) — same coverage cadence, ~80% fewer macOS-minutes billed.
   integration-contract-ubuntu:
     # issue #1223: setup/integration-contract-validator.sh and
-    # setup/smoke-test-fresh-install.sh are in excluded_paths -- a fork's
+    # scripts/tests/smoke-test-fresh-install.sh are in excluded_paths -- a fork's
     # copy is permanently stale (frozen at whatever sync delivered it last)
     # and this check verifies an authored-only delivery contract, not fork
     # content.
@@ -190,33 +190,33 @@ jobs:
       - name: Run integration-contract-validator (8 detectors)
         run: bash setup/integration-contract-validator.sh
       - name: Run smoke-test-fresh-install (GOVERNANCE_REPO=${{ matrix.gov_repo }})
-        run: bash setup/smoke-test-fresh-install.sh
+        run: bash scripts/tests/smoke-test-fresh-install.sh
       - name: Run detector regression fixtures (regex gap guard)
-        run: bash setup/test-detectors.sh
+        run: bash scripts/tests/test-detectors.sh
       - name: Run DayPlan-validator hook regression (trigger gap guard)
-        run: bash setup/test-hook-dayplan-validator.sh
+        run: bash scripts/tests/test-hook-dayplan-validator.sh
       - name: Run WP-610 F9 language catalog tests
-        run: bash setup/test-i18n.sh
+        run: bash scripts/tests/test-i18n.sh
       - name: Run issue-1441 roles-on-Linux regression (setup step 5)
-        run: bash setup/test-issue-1441-roles-on-linux.sh
+        run: bash scripts/tests/test-issue-1441-roles-on-linux.sh
       - name: Ensure jsonschema available (attestation statement test contract)
         run: |
           python3 -c "import jsonschema" 2>/dev/null && exit 0
           python3 -m pip install --user jsonschema
       - name: Run WP-529 Ф21 attestation digest tests (cross-OS determinism)
-        run: bash setup/test-attestation-canonical-digest.sh
+        run: bash scripts/tests/test-attestation-canonical-digest.sh
       - name: Run WP-529 Ф21 attestation statement tests
-        run: bash setup/test-attestation-build-statement.sh
+        run: bash scripts/tests/test-attestation-build-statement.sh
       - name: Run WP-561 Ф25 week-review delivery postcondition tests
-        run: bash setup/test-week-review-delivery-postcondition.sh
+        run: bash scripts/tests/test-week-review-delivery-postcondition.sh
       - name: Run issue 1674 session-prep leftover changes tests
-        run: bash setup/test-session-prep-leftover-changes.sh
+        run: bash scripts/tests/test-session-prep-leftover-changes.sh
       - name: Run WP-530 Ф72 strategist isolated scenario tests
-        run: bash setup/test-strategist-isolated-scenarios.sh
+        run: bash scripts/tests/test-strategist-isolated-scenarios.sh
       - name: Run WP-529 changelog gate tests
-        run: bash setup/test-check-changelog-entry.sh
+        run: bash scripts/tests/test-check-changelog-entry.sh
       - name: Run WP-529 Ф276 build-runtime author-sourced files tests
-        run: bash setup/test-build-runtime-author-sourced.sh
+        run: bash scripts/tests/test-build-runtime-author-sourced.sh
       - name: Run 0.42 rc.9 Н4 delivered exec-bit consistency test
         run: bash scripts/tests/test-delivered-exec-bit-matches-update.sh
 
@@ -322,11 +322,11 @@ jobs:
       - name: Run integration-contract-validator (8 detectors)
         run: bash setup/integration-contract-validator.sh
       - name: Run smoke-test-fresh-install (GOVERNANCE_REPO=${{ matrix.gov_repo }})
-        run: bash setup/smoke-test-fresh-install.sh
+        run: bash scripts/tests/smoke-test-fresh-install.sh
       - name: Run detector regression fixtures (regex gap guard)
-        run: bash setup/test-detectors.sh
+        run: bash scripts/tests/test-detectors.sh
       - name: Run WP-610 F9 language catalog tests on system /bin/bash (3.2)
-        run: /bin/bash setup/test-i18n.sh
+        run: /bin/bash scripts/tests/test-i18n.sh
 
       # WP-529 Phase 9 (Evgenii 20.08): these two scripts used to hard-fail on
       # stock macOS /bin/bash (3.2, `declare -A`/`mapfile`) — the `validate`
@@ -374,9 +374,9 @@ jobs:
       # real system interpreter, not a newer Homebrew bash the runner's PATH
       # might expose ahead of it.
       - name: Run WP-529 Ф21 attestation digest tests (cross-OS determinism)
-        run: /bin/bash setup/test-attestation-canonical-digest.sh
+        run: /bin/bash scripts/tests/test-attestation-canonical-digest.sh
       - name: Run WP-529 Ф21 attestation statement tests
-        run: /bin/bash setup/test-attestation-build-statement.sh
+        run: /bin/bash scripts/tests/test-attestation-build-statement.sh
 
       # WP-7 (template cleanup, 2026-11-01): the update.sh step that removes the author's
       # ext-railway holds a heredoc inside $( ) and relies on BSD mktemp/cp -p/
@@ -417,7 +417,7 @@ jobs:
   # checkout previous version → setup → checkout HEAD → re-run validator.
   upgrade-test:
     runs-on: ubuntu-latest
-    # issue #1223: calls setup/smoke-test-fresh-install.sh, excluded from
+    # issue #1223: calls scripts/tests/smoke-test-fresh-install.sh, excluded from
     # delivery the same way as integration-contract-ubuntu above.
     if: github.repository == 'TserenTserenov/FMT-exocortex-template'
     steps:
@@ -462,7 +462,7 @@ jobs:
           CURRENT_REF=$(git symbolic-ref --quiet --short HEAD || true)
           # Шаг 1: build-runtime на предыдущей версии (имитация уже-установленного пилота).
           git checkout ${{ steps.prev.outputs.sha }}
-          bash setup/smoke-test-fresh-install.sh > /tmp/prev_smoke.log 2>&1 || {
+          bash scripts/tests/smoke-test-fresh-install.sh > /tmp/prev_smoke.log 2>&1 || {
             echo "WARN: previous version smoke-test FAILED (это OK — мы тестируем upgrade-flow)"
             tail -20 /tmp/prev_smoke.log
           }
@@ -479,7 +479,7 @@ jobs:
             git checkout "$CURRENT_SHA"
           fi
           bash setup/integration-contract-validator.sh
-          bash setup/smoke-test-fresh-install.sh
+          bash scripts/tests/smoke-test-fresh-install.sh
           echo "PASS: upgrade ${{ steps.prev.outputs.ver }} → HEAD не ломает контракт"
 
   # Vendored guide-kit copy: the tree under guide-kit/ is derived-only — a
@@ -599,8 +599,8 @@ jobs:
         run: bash scripts/check-platform-compat.sh
 
   validate:
-    # issue #850/#1223: this job runs dozens of scripts/tests/* and
-    # setup/test-*.sh helpers that are in excluded_paths -- a fork's copy is
+    # issue #850/#1223: this job runs dozens of scripts/tests/*
+    # helpers that are in excluded_paths -- a fork's copy is
     # permanently stale (frozen at whatever sync delivered it last) and this
     # check verifies an authored-only delivery contract, not fork content.
     # Same guard as windows-session-guard/integration-contract-*/upgrade-test
@@ -806,22 +806,22 @@ jobs:
       # issue #343/#347: 14 regression tests sat in the repo and ran nowhere --
       # none of them guarded any run. The full set takes ~2 minutes.
       - name: Run update.sh edge-case regression tests (T1-T26)
-        run: bash setup/test-update-edge-cases.sh
+        run: bash scripts/tests/test-update-edge-cases.sh
 
       # issue #1039: a Linux role update may refresh only the schedule owned by
       # this installation; disabled timers and foreign cron blocks stay intact.
       - name: Run Linux scheduler update ownership test
-        run: bash setup/test-update-linux-scheduler.sh
+        run: bash scripts/tests/test-update-linux-scheduler.sh
 
       - name: Run existing note-review launchd migration tests
-        run: python3 setup/test-strategist-notereview-migration.py
+        run: python3 scripts/tests/test-strategist-notereview-migration.py
 
       # issue #226: the test sat in the repo since 6 July, never wired into CI --
       # found 2026-08-10 during an audit of the delivery pipeline (WP-7 Phase 62). E2E smoke on
       # 3 fixes of a real incident (CLAUDE.md conflict on merge, repair-pass
       # at TOTAL_CHANGES=0) -- guards exactly the class of regression that has already occurred.
       - name: Run update.sh issue #226 regression test
-        run: bash setup/test-update-issue-226.sh
+        run: bash scripts/tests/test-update-issue-226.sh
 
       # issue #1143: a role with auto:false (synchronizer, extractor) was never
       # reinstalled, so an already-installed role's plist went stale forever —
@@ -830,14 +830,14 @@ jobs:
       # launchctl — guards both the reinstall-by-presence fix and the set -e/grep
       # regression a first code-review pass caught before merge.
       - name: Run update.sh issue #1143 regression test
-        run: bash setup/test-update-issue-1143.sh
+        run: bash scripts/tests/test-update-issue-1143.sh
 
       # WP-529 Phase 2 acceptance criterion: skipping a critical file and a wrong
       # route label must produce a deterministic failure with a clear
       # reason. Runs the real scripts/check-delivery-route-label.sh on a
       # throwaway git fixture -- does not rewrite its logic a second time.
       - name: Run delivery-route-label acceptance test
-        run: bash setup/test-delivery-route-label.sh
+        run: bash scripts/tests/test-delivery-route-label.sh
 
       # WP-529 F7 acceptance: every runtime dependency of the Day Open pipeline
       # must resolve inside the delivery root (scripts/ + seed mirror), with
@@ -845,7 +845,7 @@ jobs:
       # pipeline itself, no hand-kept list. Extension-graph dispatch is a strict
       # xfail until ArchGate Q1; an XPASS fails the run on purpose.
       - name: Run Day Open delivery-closure acceptance test
-        run: bash setup/test-day-open-delivery-closure.sh
+        run: bash scripts/tests/test-day-open-delivery-closure.sh
 
       - name: Run session guard and delivered ledger contract test
         run: bash scripts/tests/test_session_guard_hypothesis_gate.sh
@@ -924,57 +924,57 @@ jobs:
       # IWE_UPDATE_CHANNEL=main or as an announced fallback when no release
       # exists. Stubbed-curl cases over the real resolve_delivery_ref().
       - name: Run update.sh release-channel test
-        run: bash setup/test-update-release-channel.sh
+        run: bash scripts/tests/test-update-release-channel.sh
 
       # Issue #943: manifest download with retries and a diagnostic; stubbed curl.
       - name: Run update.sh manifest fetch test
-        run: bash setup/test-update-manifest-fetch.sh
+        run: bash scripts/tests/test-update-manifest-fetch.sh
 
       # WP-529 Phase 241: pins today's behaviour for a pilot-edited platform hook
       # (overwritten, no backup, no warning, second run is a no-op) on the real
       # update.sh in a sandbox with a curl shim and scheduler stubs.
       - name: Run update.sh modified-hook test
-        run: bash setup/test-update-modified-hook.sh
+        run: bash scripts/tests/test-update-modified-hook.sh
 
       # Issue #1689: a platform skill edited outside its USER-SPACE block is replaced by the
       # template version, and the previous copy is kept under .backups/skills-pre-update/.
       - name: Run update.sh modified-skill test
-        run: bash setup/test-update-modified-skill.sh
+        run: bash scripts/tests/test-update-modified-skill.sh
 
       # WP-568 F11: an author host whose workspace .claude/ dirs are a read-only
       # mirror must finish the update (new file skipped with a warning) instead of
       # aborting on `cp: Permission denied` and leaving .update-incomplete behind.
       - name: Run update.sh author read-only mirror test
-        run: bash setup/test-update-author-readonly-mirror.sh
+        run: bash scripts/tests/test-update-author-readonly-mirror.sh
 
       # WP-529 Phase 245: every write command in update.sh belongs to a block that
       # setup/update-write-sites.tsv classifies; the rollback plan is built from it.
       - name: Run update.sh write-sites registry test
-        run: bash setup/test-update-write-sites.sh
+        run: bash scripts/tests/test-update-write-sites.sh
 
       # WP-529 Phase 245 step 2: the frozen plan and the single executor of file
       # writes (setup/lib/apply-op.sh, not wired into update.sh yet), checked on
       # a synthetic install: every refusal leaves the tree unchanged.
       - name: Run apply-op executor test
-        run: bash setup/test-apply-op.sh
+        run: bash scripts/tests/test-apply-op.sh
 
       # WP-529 Phase 244: --check ends with one readiness verdict; refusals use the
       # same predicates as the real run and leave the install unchanged.
       - name: Run update.sh check verdict test
-        run: bash setup/test-update-check-verdict.sh
+        run: bash scripts/tests/test-update-check-verdict.sh
 
       # Issue #941: the strategist's commit publisher shipped in seed/ and delivered by update.sh.
       - name: Run ds-publish tests
         run: |
-          bash setup/test-ds-publish.sh
-          bash setup/test-update-ds-publish-delivery.sh
+          bash scripts/tests/test-ds-publish.sh
+          bash scripts/tests/test-update-ds-publish-delivery.sh
 
       # issue #505 (live user-blocking): update.sh is delivered ONLY by Step 0
       # self-update — Step 5 must skip it (generic cp clobbered the running
       # inode; the placeholder pass baked install paths into its sed
       # templates). Full-run E2E against a sandboxed fixture.
       - name: Run update.sh self-overwrite regression test
-        run: bash setup/test-update-self-overwrite.sh
+        run: bash scripts/tests/test-update-self-overwrite.sh
 
       # v0.38.7 matrix finding 6: a foreign exported IWE_RUNTIME redirected
       # setup's hot-files generation into another workspace. Invariant with a
@@ -988,13 +988,13 @@ jobs:
       # fetch: Step 0 must stage+rename it over the running script, re-exec,
       # and finish cleanly (#517: staged rename instead of cp).
       - name: Run update.sh Step 0 staged-rename test
-        run: bash setup/test-update-step0-staged-rename.sh
+        run: bash scripts/tests/test-update-step0-staged-rename.sh
 
       # WP-529 Ф270, 0.42 rc.9 row 3: an install made by setup.sh 0.36 keeps a substituted template
       # merge base; an unedited template CLAUDE.md must update without a conflict, and a retry over a
       # conflicted copy must stop instead of reporting "Всё актуально".
       - name: Run update.sh legacy template base test
-        run: bash setup/test-update-legacy-template-base.sh
+        run: bash scripts/tests/test-update-legacy-template-base.sh
 
       # PR #385: cloud install paths may occur legitimately in old tracked text;
       # only additions made by the current updater run are publication blockers.

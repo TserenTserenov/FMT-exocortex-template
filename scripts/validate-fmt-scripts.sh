@@ -122,7 +122,6 @@ if [[ "$MODE" != "settings-json" ]]; then
         skip_hardcode_check=0
         case "$f" in
             scripts/tests/*|*/scripts/tests/*) skip_hardcode_check=1 ;;  # issues #446/#450: фикстуры конвенции scripts/tests/ — не сканировать. Уже, чем */tests/* — другие tests/-каталоги репо (.claude/skills/*/tests/, guide-kit/tests/) продолжают проверяться как обычно.
-            setup/test-*|*/setup/test-*|setup/smoke-test-*|*/setup/smoke-test-*) skip_hardcode_check=1 ;;  # issue #499: setup/ test harnesses by naming convention — their fail messages and grep patterns CONTAIN the literal as the subject of their own check; a class-based path exception (not a per-line heuristic), the rest of setup/ is scanned as before.
             setup/validate-template.sh|*/setup/validate-template.sh) skip_hardcode_check=1 ;;  # WP-544 D28: same class as #499 — this file itself scans the repo for author-specific literals (check [1/5]) via a string array in a for loop; its own pattern list is the subject of the check, not a hardcode. Do not quote the literals verbatim in this comment — [1/5] in validate-fmt-scripts.sh itself would catch it.
             .claude/hooks/tests/*|*/.claude/hooks/tests/*) skip_hardcode_check=1 ;;  # issue #759: hook-test fixtures — same class as scripts/tests/.
         esac

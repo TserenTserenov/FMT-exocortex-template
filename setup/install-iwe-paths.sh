@@ -59,7 +59,7 @@ GOVERNANCE_REPO="${GOVERNANCE_REPO:-DS-strategy}"
 # there is no live checkout to defer to. Resolved here, once, at install
 # time (not as a runtime if/else in the generated file): .iwe-paths is a
 # flat list of literal export lines, same as every other IWE_* var in it,
-# and T25 (setup/test-update-edge-cases.sh) asserts exactly one
+# and T25 (scripts/tests/test-update-edge-cases.sh) asserts exactly one
 # `^export IWE_` line per variable.
 #
 # Issue #957: "a live checkout" is a REGULAR (non-symlink) session-guard.sh in

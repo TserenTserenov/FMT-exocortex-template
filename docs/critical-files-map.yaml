@@ -115,7 +115,7 @@ categories:
     derived_from_block: "(setup/* без явного include ниже)"
     channel: clone-once
     owner: DP.ROLE.078
-    proof_of_delivery: "ci:integration-contract-ubuntu (setup/smoke-test-fresh-install.sh)"
+    proof_of_delivery: "ci:integration-contract-ubuntu (scripts/tests/smoke-test-fresh-install.sh)"
     note: >
       Каталог setup/ доставляется целиком один раз через git clone при
       первой установке; update.sh молча пропускает всё, кроме явных
@@ -221,7 +221,7 @@ open_questions:
     берёт три обязанности, или явно принять формальность как временное состояние."
   - "setup-install-time-only проверяется только на fresh-install, не на upgrade —
     файл, сломанный после первой установки, не поймает ни один текущий гейт CI.
-    Job upgrade-test гоняет setup/smoke-test-fresh-install.sh дважды (до и после
+    Job upgrade-test гоняет scripts/tests/smoke-test-fresh-install.sh дважды (до и после
     checkout HEAD), но не сам update.sh — апгрейд через update.sh отдельно
     покрыт T1-T26/issue #226 в job validate. Ни один из этих путей не
     перезапускает setup/-скрипты НА УЖЕ УСТАНОВЛЕННОЙ копии. Кандидат для Ф2/Ф3."

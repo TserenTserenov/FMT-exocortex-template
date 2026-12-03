@@ -6,7 +6,7 @@
 # user's own Codex hooks were lost. Now update.sh merges it (.claude/scripts/codex-hooks-merge.py):
 # the platform entries become the template's, every other entry stays.
 #
-# Runs the REAL update.sh against a sandbox, as setup/test-update-modified-hook.sh does: its own
+# Runs the REAL update.sh against a sandbox, as scripts/tests/test-update-modified-hook.sh does: its own
 # SCRIPT_DIR/WORKSPACE_DIR under a temp dir, a curl shim serving a fixture "upstream", stubs for
 # launchctl/systemctl/crontab, and a clean environment with a fake HOME for the child only.
 #

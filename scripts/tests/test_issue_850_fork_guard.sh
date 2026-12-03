@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Regression coverage for issue #850: a full git-mirror with its own CI
 # enabled gets .github/workflows/validate-template.yml updated every release
-# via update.sh, but the setup/test-*.sh and scripts/tests/*.sh files that
+# via update.sh, but the scripts/tests/*.sh files that
 # workflow calls are in excluded_paths and never update after the initial
 # clone — so a mirror's CI eventually fails on a stale test checking fresh
 # code, not a real delivery regression (reported: #728 lines of canon test

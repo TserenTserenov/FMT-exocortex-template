@@ -35,8 +35,8 @@ CHECKS=(
   "scripts/check-setup-update-parity.sh"
   "scripts/check-component-parity.sh"
   "setup/integration-contract-validator.sh"
-  "setup/smoke-test-fresh-install.sh"
-  "setup/test-detectors.sh"
+  "scripts/tests/smoke-test-fresh-install.sh"
+  "scripts/tests/test-detectors.sh"
 )
 
 FAIL=0

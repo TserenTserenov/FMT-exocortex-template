@@ -12,7 +12,7 @@
 # about the marker itself rather than commands: the author-mode skill (it documents the
 # {{KEY}} syntax used when promoting files) and memory/navigation.md, which keeps an
 # explained {{GOVERNANCE_REPO}} marker on purpose (#1057, checked by
-# setup/smoke-test-fresh-install.sh "installed navigation keeps the explained marker").
+# scripts/tests/smoke-test-fresh-install.sh "installed navigation keeps the explained marker").
 set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
