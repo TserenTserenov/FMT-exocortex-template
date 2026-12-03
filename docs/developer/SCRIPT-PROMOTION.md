@@ -69,6 +69,7 @@ chmod +x FMT-exocortex-template/scripts/my-script.sh
 
 В `update-manifest.json` поднять `version` (semver: новый скрипт = minor bump).
 В `CHANGELOG.md` добавить запись с этой версией.
+Пересобрать каталог скриптов: `python3 scripts/generate-catalogs.py --only scripts`. Новый доставляемый скрипт попадает в группу по началу имени (`SCRIPT_GROUPS` в генераторе); CI проверяет полноту каталога (`generate-catalogs.py --check`).
 
 Pre-commit hook `.githooks/pre-commit` проверяет согласованность версий
 manifest ↔ CHANGELOG — без bump-а коммит будет заблокирован.
