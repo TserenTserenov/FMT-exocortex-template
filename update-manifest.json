@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "852934c980c1ab90316770b6e130b69a42b46c2a61304ac5e72ad90e0987b203"
+      "sha256": "98be5fe51a40d1f20e3c8577e8db8c6dce770c0d9a17df1b7be023915a6b816a"
     },
     {
       "path": "CLAUDE.md",
@@ -1109,7 +1109,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "797ded6f7200f8036b3ac38da23b6500dd22c42ed2cd1284c88910a2fb2ef788"
+      "sha256": "ad72b2ca25bdcdb0c384301dd3b2ccbad0337aedd325766bb6879cd8b4c8d7ad"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -3217,7 +3217,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "b11da23548e7b36d33b9fa3b20fc54cf7c6529cfc3317b3f38f03af7b12315dd"
+      "sha256": "1442b789024efd179034dadfd6dfa9ecbd13c60826c5a978a1f1e9ea129c1fd5"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3689,7 +3689,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "e30c6236129097e6af5ccc283747e898c75420e31a290d372b83af32ce13cf1d"
+      "sha256": "88884402546d11903afa17d04fc3e243bf384f263082f862daae4c54021a8267"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3822,6 +3822,7 @@
     "scripts/tests/test-setup-git-identity-precheck.sh",
     "scripts/tests/test-update-extractor-feeders.sh",
     "scripts/tests/test-update-fpf-refresh.sh",
+    "scripts/tests/test-wp262-setup-mcp-signin.sh",
     "scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh",
     "scripts/tests/test-wp529-043-setup-rerun-keeps-own-files.sh",
     "scripts/tests/test-wp529-f261-changelog-append-fields.sh",

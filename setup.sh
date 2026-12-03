@@ -858,8 +858,7 @@ else
         echo "  Знаниевые MCP-серверы подключаются через Gateway (автоматически):"
         echo ""
         echo "  .mcp.json содержит iwe-knowledge → https://mcp.aisystant.com/mcp"
-        echo "  T1-T2: при первом запуске откроется браузер (OAuth через Ory)."
-        echo "  T3-T4: CLI-режим (IWE_TIER=T3 в env или tier: T3 в ~/.iwe/config.yaml)."
+        echo "  При первом запуске откроется браузер (OAuth через Ory)."
         echo "  Необходима подписка «Инженерия интеллекта» (ранее «Бесконечное развитие»)."
         echo "  После входа: /mcp в Claude Code."
     fi
@@ -1043,7 +1042,7 @@ if $DRY_RUN; then
     _IWE_TIER=$(check_user_tier)
     echo "  [DRY RUN] Would generate $MCP_DEST (tier=$_IWE_TIER)"
     case "$_IWE_TIER" in
-        T3|T4) echo "    iwe-knowledge → https://mcp.aisystant.com/mcp (ict-token auth — требует IWE_ICT_TOKEN или ~/.iwe/config.yaml ict_token)" ;;
+        T3|T4) echo "    iwe-knowledge → https://mcp.aisystant.com/mcp (браузерный OAuth; ранее выданный ict_-пропуск, если задан, используется)" ;;
         *)     echo "    iwe-knowledge → https://mcp.aisystant.com/mcp (браузерный OAuth)" ;;
     esac
     if [ -f "$MCP_USER_EXT" ] && command -v jq >/dev/null 2>&1; then
@@ -1056,79 +1055,71 @@ else
     _MCP_LOG="$WORKSPACE_DIR/logs/mcp-auth.log"
     mkdir -p "$WORKSPACE_DIR/logs" && touch "$_MCP_LOG"
 
+    # New ict_ tokens are no longer issued (WP-262): everyone signs in through the browser.
+    # A token issued earlier keeps working, so T3/T4 still honour it when configured:
+    # IWE_ICT_TOKEN env (primary) → ~/.iwe/config.yaml (best-effort)
+    # config.yaml expected format: ict_token: "ict_VALUE"  (no inline comments, no spaces in value)
+    _ICT_TOKEN=""
     case "$_IWE_TIER" in
         T3|T4)
-            # Resolve ict_ token: IWE_ICT_TOKEN env (primary) → ~/.iwe/config.yaml (best-effort)
-            # config.yaml expected format: ict_token: "ict_VALUE"  (no inline comments, no spaces in value)
             _ICT_TOKEN="${IWE_ICT_TOKEN:-}"
             if [ -z "$_ICT_TOKEN" ]; then
                 _cfg="${IWE_CONFIG:-$HOME/.iwe/config.yaml}"
                 if [ -f "$_cfg" ]; then
                     _ICT_TOKEN=$(grep -E '^ict_token[[:space:]]*:' "$_cfg" 2>/dev/null | head -1 | \
                         sed 's/^[[:space:]]*ict_token[[:space:]]*:[[:space:]]*//' | \
-                        tr -d '"' | tr -d "'" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//')
+                        tr -d '"' | tr -d "'" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//') || _ICT_TOKEN=""
                 fi
-            fi
-
-            if [ -n "$_ICT_TOKEN" ]; then
-                # Found by review after #786/#811: the branch used to build .mcp.json
-                # from scratch via `jq -n '{"mcpServers":{"iwe-knowledge":...}}' >
-                # "$MCP_DEST"` — the unconditional overwrite erased ALL other
-                # template servers (ext-railway and any future ones), not just the
-                # placeholder. Now we first copy and substitute the placeholders
-                # by the same path as T1/T2 (install_workspace_instruction), then
-                # merge the authenticated iwe-knowledge over the rest.
-                _MCP_MERGE_OK=false
-                if install_workspace_instruction ".mcp.json"; then
-                    if jq --arg token "$_ICT_TOKEN" \
-                        '.mcpServers["iwe-knowledge"] = {"type":"http","url":"https://mcp.aisystant.com/mcp","headers":{"Authorization":("Bearer " + $token)}}' \
-                        "$MCP_DEST" > "$MCP_DEST.tmp" 2>/dev/null \
-                        && mv "$MCP_DEST.tmp" "$MCP_DEST"; then
-                        _MCP_MERGE_OK=true
-                    fi
-                    rm -f "$MCP_DEST.tmp"
-                fi
-                if $_MCP_MERGE_OK; then
-                    echo "  ✓ $MCP_DEST → iwe-knowledge (аутентифицирован, tier=$_IWE_TIER), остальные серверы шаблона сохранены"
-                    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=ict_token" >> "$_MCP_LOG"
-                else
-                    echo "  ✗ jq error generating .mcp.json (check jq is installed)"
-                    _MCP_AUTH_INCOMPLETE=true
-                    echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=jq_error" >> "$_MCP_LOG"
-                fi
-            else
-                echo ""
-                echo "  ✗ Tier=$_IWE_TIER — токен аутентификации не найден. .mcp.json не записан."
-                echo "  ─────────────────────────────────────────────────────────────"
-                echo "  Для активации T3-доступа к знаниям:"
-                echo "  1. Напишите боту @aisystant_bot команду: /connect_external"
-                echo "  2. Добавьте токен в ~/.iwe/config.yaml:"
-                echo "     ict_token: \"ict_ВАШТОКЕН\""
-                echo "     (или: export IWE_ICT_TOKEN=ict_ВАШТОКЕН && bash setup.sh)"
-                echo "  ─────────────────────────────────────────────────────────────"
-                _MCP_AUTH_INCOMPLETE=true
-                echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=missing_token" >> "$_MCP_LOG"
-            fi
-            ;;
-        *)
-            # issue #786: a bare cp copied .mcp.json bypassing the placeholder
-            # substitution procedure — {{HOME_DIR}} arrived literally, ext-railway could
-            # never start. install_workspace_instruction is the same atomic
-            # copy+sed+move that CLAUDE.md/AGENTS.md already use earlier in the file.
-            if install_workspace_instruction ".mcp.json"; then
-                echo "  ✓ $MCP_DEST → iwe-knowledge (браузерный OAuth, tier=$_IWE_TIER)"
-                echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=browser" >> "$_MCP_LOG"
-            else
-                # Codex review (2026-09-13): success lines used to be printed
-                # unconditionally even when the write failed — a false "success" after
-                # a real failure. A failure now goes to the same branch as the
-                # other MCP_AUTH_INCOMPLETE cases earlier in the file.
-                echo "  ✗ не удалось записать $MCP_DEST"
-                _MCP_AUTH_INCOMPLETE=true
-                echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=write_error" >> "$_MCP_LOG"
             fi
             ;;
     esac
+
+    if [ -n "$_ICT_TOKEN" ]; then
+        # Found by review after #786/#811: the branch used to build .mcp.json
+        # from scratch via `jq -n '{"mcpServers":{"iwe-knowledge":...}}' >
+        # "$MCP_DEST"` — the unconditional overwrite erased ALL other
+        # template servers (ext-railway and any future ones), not just the
+        # placeholder. Now we first copy and substitute the placeholders
+        # by the same path as the browser branch (install_workspace_instruction),
+        # then merge the authenticated iwe-knowledge over the rest.
+        _MCP_MERGE_OK=false
+        if install_workspace_instruction ".mcp.json"; then
+            if jq --arg token "$_ICT_TOKEN" \
+                '.mcpServers["iwe-knowledge"] = {"type":"http","url":"https://mcp.aisystant.com/mcp","headers":{"Authorization":("Bearer " + $token)}}' \
+                "$MCP_DEST" > "$MCP_DEST.tmp" 2>/dev/null \
+                && mv "$MCP_DEST.tmp" "$MCP_DEST"; then
+                _MCP_MERGE_OK=true
+            fi
+            rm -f "$MCP_DEST.tmp"
+        fi
+        if $_MCP_MERGE_OK; then
+            echo "  ✓ $MCP_DEST → iwe-knowledge (аутентифицирован, tier=$_IWE_TIER), остальные серверы шаблона сохранены"
+            echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=ict_token" >> "$_MCP_LOG"
+        else
+            echo "  ✗ jq error generating .mcp.json (check jq is installed)"
+            _MCP_AUTH_INCOMPLETE=true
+            echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=jq_error" >> "$_MCP_LOG"
+        fi
+    elif [ -f "$MCP_DEST" ] && { [ "$_IWE_TIER" = T3 ] || [ "$_IWE_TIER" = T4 ]; }; then
+        # An existing T3/T4 file may hold an earlier token that cannot be issued again.
+        echo "  ○ $MCP_DEST уже есть — оставлен без изменений (tier=$_IWE_TIER)"
+        echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=kept" >> "$_MCP_LOG"
+    # issue #786: a bare cp copied .mcp.json bypassing the placeholder
+    # substitution procedure — {{HOME_DIR}} arrived literally, ext-railway could
+    # never start. install_workspace_instruction is the same atomic
+    # copy+sed+move that CLAUDE.md/AGENTS.md already use earlier in the file.
+    elif install_workspace_instruction ".mcp.json"; then
+        echo "  ✓ $MCP_DEST → iwe-knowledge (браузерный OAuth, tier=$_IWE_TIER)"
+        echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=browser" >> "$_MCP_LOG"
+    else
+        # Codex review (2026-09-13): success lines used to be printed
+        # unconditionally even when the write failed — a false "success" after
+        # a real failure. A failure now goes to the same branch as the
+        # other MCP_AUTH_INCOMPLETE cases earlier in the file.
+        echo "  ✗ не удалось записать $MCP_DEST"
+        _MCP_AUTH_INCOMPLETE=true
+        echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=write_error" >> "$_MCP_LOG"
+    fi
 
     # Merge extensions/mcp-user.json if it exists and has content (skip if MCP_DEST was not written)
     if [ -f "$MCP_USER_EXT" ] && [ -f "$MCP_DEST" ]; then
@@ -1760,8 +1751,8 @@ else
     if [ "${_MCP_AUTH_INCOMPLETE:-false}" = "true" ]; then
         echo ""
         echo "════════════════════════════════════════════════════════════════"
-        echo "  ⚠ SETUP INCOMPLETE: T3/T4 MCP-аутентификация не настроена."
-        echo "  Выполните шаги в секции [4c] выше и повторите: bash setup.sh"
+        echo "  ⚠ SETUP INCOMPLETE: .mcp.json не записан (причина выше, в секции [4c])."
+        echo "  Исправьте причину и повторите: bash setup.sh"
         echo "════════════════════════════════════════════════════════════════"
         exit 1
     fi
