@@ -116,5 +116,5 @@ _HEAVY_HARD_TIMEOUT = 30.0  # abort + log error
 ## 8. Связанные документы
 
 - `memory/protocol-work.md` — общие правила работы агентов
-- `docs/SCRIPT-PROMOTION.md` — как скрипты попадают в репо
+- `docs/developer/SCRIPT-PROMOTION.md` — как скрипты попадают в репо
 - `docs/adr/` — архитектурные решения по координации

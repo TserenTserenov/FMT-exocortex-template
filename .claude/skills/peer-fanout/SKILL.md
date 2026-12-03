@@ -94,7 +94,7 @@ bash "$FANOUT" --tasks "$FANOUT_DIR/tasks.tsv" --out-dir "$FANOUT_DIR/out"
 
 ## Проверка перед выпуском
 
-Схема входит в выпуск только после живого прогона не автором шаблона на чистой установке. Пошаговая инструкция для проверяющего — `docs/PEER-FANOUT-LIVE-CHECK.md`.
+Схема входит в выпуск только после живого прогона не автором шаблона на чистой установке. Пошаговая инструкция для проверяющего — [docs/developer/PEER-FANOUT-LIVE-CHECK.md](https://github.com/TserenTserenov/FMT-exocortex-template/blob/main/docs/developer/PEER-FANOUT-LIVE-CHECK.md).
 
 <!-- USER-SPACE -->
 <!-- /USER-SPACE -->
