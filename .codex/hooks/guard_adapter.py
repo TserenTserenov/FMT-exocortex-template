@@ -497,10 +497,10 @@ def guard_verdict(guard, call, agent, deadline):
     runner = ["python3"] if guard.suffix == ".py" else ["bash"]
     # A session of its own, so the guard and everything it started form one process group to stop.
     process = subprocess.Popen(runner + [str(guard)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-                               stderr=subprocess.PIPE, text=True, env=env, cwd=call.get("cwd") or ROOT,
+                               stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", env=env, cwd=call.get("cwd") or ROOT,
                                start_new_session=True)
     try:
-        stdout, stderr = process.communicate(json.dumps(call), timeout=left)
+        stdout, stderr = process.communicate(json.dumps(call, ensure_ascii=False), timeout=left)
     except subprocess.TimeoutExpired:
         raise AdapterError(f"{guard.name} не уложился во время")
     finally:  # answered, timed out or interrupted: nothing the guard started outlives it
