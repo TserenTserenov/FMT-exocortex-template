@@ -34,6 +34,67 @@ GOV_REPO="${IWE_GOVERNANCE_REPO:-${IWE_GOVERNANCE_REPO:-DS-strategy}}"
 WORKSPACE="${IWE_WORKSPACE:-${IWE_ROOT:-$HOME/IWE}}"
 GOV_PATH="$WORKSPACE/$GOV_REPO"
 
+# Issue #1741: a session working in an isolated worktree of the governance repo
+# (session-guard.sh open --isolate) commits there, while the main checkout stays
+# frozen with older files. Validating $GOV_PATH then read the wrong DayPlan and
+# blocked a correct commit. We resolve the directory the command commits in
+# (the last `cd <dir>` before the commit, otherwise the hook's cwd) and switch
+# to that checkout when it is a worktree of the same repository. Commits in
+# unrelated repos keep the previous behaviour.
+HOOK_CWD=$(echo "$INPUT" | jq -r '.cwd // empty')
+[ -n "$HOOK_CWD" ] || HOOK_CWD="$PWD"
+
+# expand_dir <base> <path>: tilde expansion + relative-to-base resolution (no I/O).
+expand_dir() {
+  local base="$1" path="$2"
+  case "$path" in
+    \~) path="$HOME" ;;
+    \~/*) path="$HOME/${path#\~/}" ;;
+  esac
+  case "$path" in
+    /*) printf '%s' "$path" ;;
+    *) printf '%s/%s' "$base" "$path" ;;
+  esac
+}
+
+# resolve_commit_dir: directory in which the `git commit` of TOOL_INPUT runs.
+resolve_commit_dir() {
+  local dir="$HOOK_CWD" seg tok
+  while IFS= read -r seg; do
+    seg="${seg#"${seg%%[![:space:](]*}"}"
+    # Only the directory argument is tokenised: a commit message with an
+    # unbalanced quote must not hide it. `git -C <dir> commit` is not parsed:
+    # the trigger above does not fire on it at all.
+    tok=$(printf '%s\n' "$seg" | sed -nE \
+      's/^cd[[:space:]]+("[^"]*"|'"'"'[^'"'"']*'"'"'|[^[:space:]]+).*/\1/p' \
+      | xargs 2>/dev/null) || tok=""
+    tok="${tok%)}"
+    [ -n "$tok" ] && dir=$(expand_dir "$dir" "$tok")
+    if echo "$seg" | grep -qE '^git[[:space:]].*(^|[[:space:]])commit([[:space:]]|$)'; then
+      break
+    fi
+  done <<< "$(printf '%s\n' "$TOOL_INPUT" | awk '{gsub(/&&|\|\||;|\|/, "\n"); print}')"
+  printf '%s' "$dir"
+}
+
+# git_common_dir <dir>: physical path of the repository's shared .git directory.
+git_common_dir() {
+  local top common
+  top=$(git -C "$1" rev-parse --show-toplevel 2>/dev/null) || return 1
+  common=$(git -C "$top" rev-parse --git-common-dir 2>/dev/null) || return 1
+  case "$common" in /*) ;; *) common="$top/$common" ;; esac
+  (cd "$common" 2>/dev/null && pwd -P)
+}
+
+COMMIT_DIR=$(resolve_commit_dir)
+COMMIT_TOP=$(git -C "$COMMIT_DIR" rev-parse --show-toplevel 2>/dev/null || true)
+if [ -n "$COMMIT_TOP" ]; then
+  GOV_COMMON=$(git_common_dir "$GOV_PATH" || true)
+  if [ -n "$GOV_COMMON" ] && [ "$(git_common_dir "$COMMIT_TOP" || true)" = "$GOV_COMMON" ]; then
+    GOV_PATH="$COMMIT_TOP"
+  fi
+fi
+
 # find-python3.sh resolver (issue #764): $WORKSPACE/scripts/lib/find-python3.sh
 # never existed on any install. The manifest delivers find-python3.sh as this
 # hook's own sibling (.claude/lib/find-python3.sh), so resolve relative to

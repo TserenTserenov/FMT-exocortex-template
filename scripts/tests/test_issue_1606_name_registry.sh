@@ -193,6 +193,27 @@ run_create --artifactor-result "$(result_json "Библиотека методо
   --name-kind collection --name-kind-answer "a set of documents" --name-kind-pilot "collection, confirmed"
 expect_created "pilot decision" "pilot"
 
+echo "=== 2b. IWE_ROOT not exported (default \$HOME/IWE): the installed Pack is still found (#1752) ==="
+new_case with-pack
+rm -rf "$HOME/IWE"
+ln -s "$CASE_ROOT" "$HOME/IWE"
+unset IWE_ROOT
+run_create --artifactor-result "$(result_json "Сервер заказов" system)"
+expect_created "default root" "registry"
+rm -f "$HOME/IWE"
+
+echo "=== 2c. artifactor.py run from a template clone finds the Pack in the workspace root (#1752) ==="
+new_case with-pack
+mkdir -p "$CASE_ROOT/FMT-exocortex-template/scripts"
+cp "$TEMPLATE_ROOT/scripts/artifactor.py" "$TEMPLATE_ROOT/scripts/concept-kind.py" "$CASE_ROOT/FMT-exocortex-template/scripts/"
+REG_OUT=$(env -u IWE_ROOT -u IWE_WORKSPACE "$(bash "$TEMPLATE_ROOT/scripts/lib/find-python3.sh")" \
+  "$CASE_ROOT/FMT-exocortex-template/scripts/artifactor.py" \
+  --check-registry "$(result_json "Сервер заказов" system)" --title "Сервер заказов" 2>/dev/null)
+case "$REG_OUT" in
+  "REGISTRY_OK registry "*) pass "template clone layout: REGISTRY_OK registry" ;;
+  *) fail "template clone layout: expected 'REGISTRY_OK registry', got: $REG_OUT" ;;
+esac
+
 echo "=== 8. emergency bypass of the Artifactor leaves a mark in the card ==="
 new_case
 run_create --title "Аварийное имя" --no-artifactor-check

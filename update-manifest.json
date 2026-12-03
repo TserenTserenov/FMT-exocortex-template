@@ -145,7 +145,7 @@
     },
     {
       "path": ".claude/hooks/protocol-artifact-validate.sh",
-      "sha256": "0998d73519091a90e6b5a970fb81c0dd78eadfb126d5d295795066930142413d"
+      "sha256": "be37375e8fabde91b3c3c9a4f190894a4b8a1bc43ab4722535d49574bd888b9d"
     },
     {
       "path": ".claude/hooks/protocol-completion-reminder.sh",
@@ -2389,7 +2389,7 @@
     },
     {
       "path": "scripts/artifactor.py",
-      "sha256": "52bdd1fb1e6ecfb8c898a863a6b1357d313416053c80b7375edded2e9acd2aaa"
+      "sha256": "dd7ee6a267eb14cc1d530a41357d19ee85a381c1360f6d83a07f3bf2f2347adc"
     },
     {
       "path": "scripts/attestation-build-statement.sh",
@@ -2573,7 +2573,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "15dc257309a87a7a8465bdf8ff1bae1cea80c4293ac92886a2e871ecc41c08d1"
+      "sha256": "d203327b46c4e288b332e30ef797f9ba6fe9abb709afc17d58f876e3a112ae5c"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -3959,6 +3959,7 @@
     "scripts/tests/test_issue_1692_bug_report_commit.sh",
     "scripts/tests/test_issue_1706_sweep_path.sh",
     "scripts/tests/test_issue_1709_arch_refs.sh",
+    "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",
