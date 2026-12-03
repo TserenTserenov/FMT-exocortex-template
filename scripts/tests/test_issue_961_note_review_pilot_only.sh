@@ -418,7 +418,7 @@ echo "== G2b: every text that sends the user to a manual review names a route th
 absent_in_texts "no text points at a memory file that is not shipped" 'feedback_note_review_routing'
 absent_in_texts "no text says 'ask in a chat' without naming a route" 'когда вы просите об этом в чате'
 absent_in_texts "no text says 'ask the Strategist in a chat' without naming a route" 'попросите Стратега разобрать их в чате'
-for f in docs/SETUP-GUIDE.md docs/IWE-HELP.md docs/LEARNING-PATH.md; do
+for f in docs/SETUP-GUIDE.md docs/IWE-HELP.md docs/learning-path/11-quick-reference.md; do
     check_at_least "$f: the manual review names the terminal command" 1 "$(count_fixed 'strategist.sh note-review' "$ROOT/$f")"
 done
 check "SETUP-GUIDE: the chat route names the instruction file that is shipped" "1" "$(count_fixed 'по инструкции `roles/strategist/prompts/note-review.md`' "$ROOT/docs/SETUP-GUIDE.md")"

@@ -253,7 +253,8 @@ CHECK1_FAIL=0
 # caught only by the paired pattern "DS-my-strategy" on the same lines (2026-07-27).
 # One pipeline for every mode (issue #1457): docs/adr/ — historical ADR docs
 # describing the past authorial install (issue #308), same exemption class as
-# LEARNING-PATH.md/CHANGELOG.md. The exemption is by path: a plain
+# LEARNING-PATH.md/CHANGELOG.md; docs/learning-path/ holds the chapters of
+# LEARNING-PATH.md (WP-5 F81.4) and keeps the same exemption. The exemption is by path: a plain
 # `grep -v 'docs/adr/'` ran over "path:line:text" and also dropped any line in
 # any other file whose text merely mentioned docs/adr/ (WP-617 Ф4, 09.11).
 # Delivered files the extension filter below does not reach (issue #1569, F3 of the v0.42.0 red
@@ -276,7 +277,7 @@ author_global_hits() {
             grep -inIH "$1" -- "${AUTHOR_SCAN_EXTRA[@]}" 2>/dev/null
         fi
     } \
-        | drop_hits_in_paths "$SCAN_ROOT" '^docs/adr/' \
+        | drop_hits_in_paths "$SCAN_ROOT" '^docs/(adr|learning-path)/' \
         | grep -v 'github.com/' | grep -v 'githubusercontent\.com' \
         | grep -viE 'TserenTserenov/(FMT-exocortex-template|ZP|SPF)' \
         | filter_excluded_hits "$SCAN_ROOT" || true
