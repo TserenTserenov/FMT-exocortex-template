@@ -91,6 +91,7 @@ EXCLUDED_SCRIPTS=(
     "scripts/iwe-trace.py"                      # no references from delivered artifacts
     "scripts/session-dispatcher-tsekh.py"       # no references from delivered artifacts
     "scripts/iwe-catalog-list.py"               # referenced only by docs/developer/maintaining-skills.md (itself dev-only)
+    "scripts/copy-to-aisystant.py"              # CI-only: aisystant-sync.yml; its targets file lives in .github/ (WP-5 F81.6)
     "scripts/guide-kit-sync.sh"                 # author-only: brings the iwesys/guide-kit release into the template tree (WP-483 Phase 4)
 )
 
@@ -99,7 +100,8 @@ EXCLUDED_EXACT=(
     # Its sender fixtures depend on scripts/tests, which forks do not receive.
     ".githooks/urgent-action-check" # WP-625: author-only sender check
     ".githooks/test-urgent-action-check.py"
-    "promotion-status.yaml"
+    "translation-manifest.yaml"                 # CI-only: translation pipeline config; its readers (translate.py, glossary_*.py, delivery_checks.py) are not delivered (WP-5 F81.6)
+    ".gitleaks.toml"                            # CI-only: gitleaks config for nightly-template-audit.yml; stays in root, gitleaks finds it there (WP-5 F81.6)
     "translation/glossary-snapshot-allowlist.yaml"  # CI-only: terms snapshot allowlist (WP-5 Phase 67)
     "translation/glossary-snapshot.csv"         # CI-only: graph terms snapshot (WP-5 Phase 67)
     "translation/glossary-snapshot.meta.json"   # CI-only: terms snapshot passport (WP-5 Phase 67)
@@ -158,6 +160,8 @@ GITHUB_CI_ONLY_EXCLUDE=(
     ".github/scripts/author-source-gate.sh"
     ".github/scripts/test-author-source-gate.sh"
     ".github/author-sourced-paths.txt"
+    ".github/aisystant-sync-targets.yaml"       # CI-only: targets of aisystant-sync.yml (WP-5 F81.6, moved from the root)
+    ".github/promotion-status.yaml"             # author-only: promotion log written by scripts/promote-common.sh (WP-5 F81.6, moved from the root)
 )
 SETUP_EXPLICIT_INCLUDE=(
     "setup/build-runtime.sh"
