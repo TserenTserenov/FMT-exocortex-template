@@ -42,7 +42,7 @@ FMT-exocortex-template/
 │   └── *.md                         # PLATFORM: протоколы, SOTA, чеклисты
 │
 ├── docs/                            # Справочная документация
-│   └── LEARNING-PATH.md             # Этот файл
+│   └── LEARNING-PATH.md             # Путь изучения: оглавление, главы — в learning-path/
 │
 ├── roles/                          # Роли (точка расширения)
 │   └── strategist/                  # Стратег: промпты + скрипты + launchd

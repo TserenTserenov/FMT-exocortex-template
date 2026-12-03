@@ -1221,7 +1221,7 @@
     },
     {
       "path": "docs/learning-path/02-architecture.md",
-      "sha256": "9aa6c528cadeb3d6806e1fe9bd07add26405d90beca72715526cd748b74abd29"
+      "sha256": "74796d8888da68ca66fdb5db75c19f174519f97a07a0df41e84bc33c3f2cdbd8"
     },
     {
       "path": "docs/learning-path/03-thinking-foundation.md",
@@ -1285,7 +1285,7 @@
     },
     {
       "path": "docs/onboarding/onboarding-guide.md",
-      "sha256": "f6d63107ebdd8c9ba8ba9f5a29b71c566a1db689be4bcf64960d8acf5caa7e55"
+      "sha256": "43a1f97c38cecb8bcc01858dff0d0b3d7484de49f2897625f215a138adba6cd9"
     },
     {
       "path": "docs/onboarding/onboarding-slides.md",
