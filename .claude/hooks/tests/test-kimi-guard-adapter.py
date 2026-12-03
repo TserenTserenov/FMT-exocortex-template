@@ -64,10 +64,10 @@ def make_site(real_guards=False):
     return site
 
 
-def call(site, tool, tool_input, cwd=None, raw=None, extra_env=None, home=None):
+def call(site, tool, tool_input, cwd=None, raw=None, extra_env=None, home=None, session_id="k-1"):
     """(decision, reason) of the installed hook command, as Kimi reads it."""
     cwd = str(cwd or site)
-    envelope = {"hook_event_name": "PreToolUse", "session_id": "k-1", "cwd": cwd,
+    envelope = {"hook_event_name": "PreToolUse", "session_id": session_id, "cwd": cwd,
                 "tool_name": tool, "tool_input": tool_input, "tool_call_id": "t-1"}
     env = {"PATH": os.environ["PATH"], "HOME": str(home or site), **(extra_env or {})}
     try:
@@ -436,6 +436,19 @@ def test_kimi_day_marker():
             if not result.returncode and action == "open":
                 check("Kimi day marker carries the session from the hook",
                       "harness_session_id: k-1" in marker.read_text(), True)
+                check("Kimi can inspect an open day marker from Shell",
+                      call(site, "Shell", {"command": shlex.join(["cat", str(marker)])})[0], "allow")
+                receipts = site / ".iwe-runtime" / "kimi-housekeeping"
+                for folder, inspection in ((site, shlex.join(["ls", str(receipts)])),
+                                           (site, "cd .iwe-runtime && ls kimi-housekeeping"),
+                                           (receipts, "ls")):
+                    check(f"receipt directory protected from Shell: {inspection}",
+                          call(site, "Shell", {"command": inspection}, cwd=folder)[0], "deny")
+                commit = {"command": "git commit -m 'test day ownership'"}
+                check("Kimi day marker authorizes its owner in the installed hook",
+                      call(site, "Shell", commit)[0], "allow")
+                check("Kimi day marker refuses a different Kimi conversation in the installed hook",
+                      call(site, "Shell", commit, session_id="k-2")[0], "deny")
             check(f"Kimi day marker: {action} request used exactly once",
                   call(site, "Shell", {"command": command})[0], "deny")
         check("Kimi day marker no longer open", marker.exists(), False)
