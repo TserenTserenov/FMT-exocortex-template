@@ -1,14 +1,14 @@
 # Creating a Pack: From Zero to a Working Knowledge Base
 
-> A Pack is a Repository with formalized Domain knowledge.
-> It is the single source-of-truth for domain knowledge in IWE.
-> Process source-of-truth: [SPF](https://github.com/iwesys/IWE/tree/main/seed/SPF)
+> A Pack is a repository containing formalized knowledge for a domain.
+> It is the single source of truth for domain knowledge in IWE.
+> Source of truth for the creation process: [SPF](https://github.com/TserenTserenov/SPF)
 
 ---
 
 ## Why You Need a Pack
 
-Without a Pack, Claude has no knowledge of your Domain's specifics each time — terminology, Methods, failure modes. With a Pack, that Knowledge loads into context automatically.
+Without a Pack, Claude has no knowledge of your domain's specifics each time — terms, methods, failure modes. With a Pack, that knowledge loads into context automatically.
 
 The generative chain (details: [principles-vs-skills.md](principles-vs-skills.md)):
 
@@ -16,23 +16,23 @@ The generative chain (details: [principles-vs-skills.md](principles-vs-skills.md
 FPF (meta-ontology)  →  SPF (Pack framework)  →  Pack (domain)  →  DS (implementation)
 ```
 
-A Pack lives between SPF and DS: SPF defines the structure, the Pack fills it with domain Knowledge.
+A Pack lives between SPF and DS: SPF defines the structure; a Pack fills it with domain knowledge.
 
 ---
 
-## Step 0: Distinguish a Domain From a Topic
+## Step 0: Distinguish a Domain from a Topic
 
-A Pack is created for a **Domain**, not a topic.
+A Pack is created for a **domain**, not a topic.
 
 | Domain | Topic (not for a Pack) |
 |--------|------------------------|
 | ML systems development | Machine learning |
-| Systems analysis | Systems Thinking |
+| System analysis | Systems Thinking |
 | Product management | Product thinking |
 | Technical API design | REST API |
 
-**Test:** are there people who DO this professionally? What do they produce (Artifacts)?
-If yes — it is a Domain. If you just "find it interesting" — it is a topic.
+**Test:** are there people who DO this professionally? What do they produce (artifacts)?
+If yes — it is a domain. If "I find it interesting" — it is a topic.
 
 ---
 
@@ -46,17 +46,17 @@ Type in Claude Code:
 
 or simply: **"I want to create a pack"**, **"new pack on topic X"**, **"create a Pack for Y"**.
 
-The Skill will guide you through the steps:
+The Skill will walk you through the steps:
 
 | Step | What happens |
 |------|--------------|
-| 0 | Checks for FPF and SPF — clones them if needed |
-| 1 | 3 questions: who practices it? what do they produce? how do they make mistakes? |
-| 1.5 | One external Domain source (SoTA-Sheet-lite): a book/standard/school + 2-4 theses — BEFORE choosing a name, so the name and Domain stay grounded in real practice |
-| 2 | Proposes 2-3 name options + a short code → you choose; the name is provisional and is finalized after the first Distinctions |
-| 3 | Fills in the Bounded Context; terms go into `ontology.md`, the Kind decision (the entity type of the core concept) goes into `.pfad-decision.md` |
-| 4 | Creates the `PACK-{slug}/` structure with starter files (including the decision record and SoTA sheet) |
-| 5 | Shows the F1-F6 content Roadmap + recommends `/verify pack` (baseline Assessment across 11 adequacy dimensions) |
+| 0 | Checks for FPF and SPF — clones them if necessary |
+| 1 | 3 questions: who practices? what do they produce? how do they fail? |
+| 1.5 | One external domain source (SoTA-Sheet-lite): a book, standard, or school + 2–4 theses — BEFORE choosing a name, so the name and domain stay grounded in real practice |
+| 2 | Proposes 2–3 name options + a short code → you choose; the name is provisional and is finalized after the first distinctions |
+| 3 | Fills in the Bounded Context; terms go into `ontology.md`; the decision on Kind (entity kind of the main concept) goes into `.pfad-decision.md` |
+| 4 | Creates the `PACK-{slug}/` structure with starter files (including a decision record and SoTA sheet) |
+| 5 | Shows the Ph1–Ph6 content Roadmap + recommends `/verify pack` (baseline Assessment across 11 adequacy coordinates) |
 
 ---
 
@@ -64,24 +64,24 @@ The Skill will guide you through the steps:
 
 ```
 PACK-{slug}/
-├── README.md                      # Name + one-line Domain description
+├── README.md                      # Name + one line about the domain
 ├── REPO-TYPE.md                   # Type: Pack, upstream: FPF + SPF
 ├── CLAUDE.md                      # Agent instructions
-├── .pfad-decision.md              # Decision record: rejected Domain/name/boundary/Kind options
+├── .pfad-decision.md              # Decision record: rejected domain/name/boundary/Kind options
 ├── 00-pack-manifest.md            # Metadata + entity index
-├── ontology.md                    # Domain terms (Ubiquitous Language) — populated from Step 3
+├── ontology.md                    # Domain terms (Ubiquitous Language) — filled in from Step 3
 ├── 01-domain-contract/
 │   ├── 01A-bounded-context.md     # What is in scope / out of scope / terms
-│   └── 01B-distinctions.md        # Key Distinctions (A.7 FPF), maturity marker: seed/mature
-├── 02-domain-entities/            # Roles, Methods, WPs — listing only
-├── 03-methods/                    # Method Practice cards
+│   └── 01B-distinctions.md        # Key distinctions (FPF A.7), maturity marker seed/mature
+├── 02-domain-entities/            # Roles, methods, Work Products — list only
+├── 03-methods/                    # Method practice cards
 ├── 04-work-products/              # Work Product cards
 ├── 05-failure-modes/              # Typical errors and signals
 ├── 06-sota/                       # Domain sources (starter SoTA sheet — from Step 1.5)
-└── 07-map/                        # Map of relationships between entities
+└── 07-map/                        # Entity relationship map
 ```
 
-Template: [SPF/pack-template](https://github.com/iwesys/IWE/tree/main/seed/SPF/pack-template)
+Template: [SPF/pack-template](https://github.com/TserenTserenov/SPF/tree/main/pack-template)
 
 ---
 
@@ -90,9 +90,9 @@ Template: [SPF/pack-template](https://github.com/iwesys/IWE/tree/main/seed/SPF/p
 **Formula:** `PACK-{slug}` where slug is a domain noun in Latin characters, kebab-case.
 
 **Name criteria (all required):**
-1. Specific: excludes neighboring Domains (`product-management`, not `management`)
-2. Broad: covers the core Methods, not a single tool (not `jira`)
-3. Recognizable: a Practitioner immediately understands what it covers
+1. Specific: excludes neighboring domains (`product-management`, not `management`)
+2. Broad: covers the core methods, not a single tool (not `jira`)
+3. Recognizable: a practitioner immediately understands what it covers
 
 **Examples:** `PACK-product-management`, `PACK-system-analysis`, `PACK-technical-writing`
 
@@ -100,52 +100,52 @@ Template: [SPF/pack-template](https://github.com/iwesys/IWE/tree/main/seed/SPF/p
 
 ---
 
-## What to Do After Creation: the F1-F6 Roadmap
+## What to Do After Creating a Pack: the Ph1–Ph6 Roadmap
 
-A Pack is not filled in one sitting. Content grows iteratively.
+A Pack is not filled in one sitting. Content is added iteratively.
 
 **Phase order by value:**
 
 | Phase | File | Purpose | Time | Priority |
 |-------|------|---------|------|----------|
-| **F1. Distinctions** | `01B-distinctions.md` | 7-10 "X ≠ Y" pairs for the Domain (FPF A.7) | 1-2h | First — without it, everything else is unreliable |
-| **F2. Entities** | `02-domain-entities/` | Roles, WPs, Methods — listing only | 1-2h | Second — provides the map |
-| **F3. Methods** | `03-methods/` | Inputs, outputs, quality criteria | 2-4h | Third — the core of the Pack |
-| **F4. Work Products** | `04-work-products/` | Artifacts + Definition of Done | 1-2h | Fourth |
-| **F5. Failure modes** | `05-failure-modes/` | 5-10 FMs: cause + signal | 1h | High value, often skipped |
-| **F6. SoTA — expansion** | `06-sota/` | Deepen sources beyond the starter SoTA sheet (the first source is collected at Step 1.5 of pack-new) | 1-2h | Last; the starter source already exists |
+| **Ph1. Distinctions** | `01B-distinctions.md` | 7–10 "X ≠ Y" pairs for the domain (FPF A.7) | 1–2 h | First — everything else is unreliable without it |
+| **Ph2. Entities** | `02-domain-entities/` | Roles, Work Products, methods — list only | 1–2 h | Second — provides the map |
+| **Ph3. Methods** | `03-methods/` | Inputs, outputs, quality criteria | 2–4 h | Third — the core of the Pack |
+| **Ph4. Work Products** | `04-work-products/` | Artifacts + Definition of Done | 1–2 h | Fourth |
+| **Ph5. Failure modes** | `05-failure-modes/` | 5–10 FMs: cause + signal | 1 h | High value, often skipped |
+| **Ph6. SoTA — expansion** | `06-sota/` | Deepen sources beyond the starter SoTA sheet (the first source is collected at Step 1.5 of pack-new) | 1–2 h | Last; the starter source is already in place |
 
-**Principle:** start with F1 (Distinctions). Even the first 5 Distinctions add value — Claude stops confusing Domain terms.
+**Principle:** start with Ph1 (distinctions). The first 5 distinctions already provide value — Claude stops confusing domain terms.
 
 ---
 
-## How to Fill a Pack During Work
+## How to Add Content to a Pack During Work
 
-You do not need to fill a Pack from scratch in one session. The right approach is to capture Knowledge as you work:
+You do not need to fill a Pack "from scratch" in one session. The right approach is to capture knowledge as you work:
 
 ```
-Discover a pattern or Distinction → /ke → Capture: [what] → PACK-{slug}/01B-distinctions.md
+Found a pattern or distinction → /ke → Capture: [what] → PACK-{slug}/01B-distinctions.md
 ```
 
 **The `/ke` command (Knowledge Extraction):**
-- Call it at a Work milestone or when an important Distinction is found
+- Call it at a Work milestone or when you find an important distinction
 - Claude announces: "Capture: [what] → [where]"
 - When 5+ captures accumulate — run `/apply-captures`
 
 ---
 
-## Pack-to-DS Relationship
+## Pack and DS Relationship
 
-A Pack contains **"what this is"** (domain Knowledge).
+A Pack contains **"what this is"** (domain knowledge).
 A DS contains **"how we do it"** (implementations, code, plans).
 
 ```
-Pack-{slug}/03-methods/           ← the Method as such (domain)
-DS-{project}/docs/how-we-do-X.md ← how this Method is implemented for us
+Pack-{slug}/03-methods/           ← the method as such (domain)
+DS-{project}/docs/how-we-do-X.md ← how this method is implemented for us
 ```
 
-Do not store in a Pack: code, configs, plans, registries. Those go in the DS.
-Do not store in a DS: definitions, Distinctions, Methods, failure modes. Those go in the Pack.
+Do not store in a Pack: code, configs, plans, registries. These belong in DS.
+Do not store in DS: definitions, distinctions, methods, failure modes. These belong in a Pack.
 
 ---
 
@@ -153,8 +153,9 @@ Do not store in a DS: definitions, Distinctions, Methods, failure modes. Those g
 
 | Resource | What |
 |----------|------|
-| [SPF/process/](https://github.com/iwesys/IWE/tree/main/seed/SPF/process) | Detailed instructions for all 11 stages |
-| [SPF/pack-template/](https://github.com/iwesys/IWE/tree/main/seed/SPF/pack-template) | Templates for each Pack file |
-| [LEARNING-PATH.md §6](LEARNING-PATH.md) | Principles and frameworks: FPF, SPF, Pack |
-| [principles-vs-skills.md](principles-vs-skills.md) | Why a Pack matters more than Skills |
+| [SPF/process/](https://github.com/TserenTserenov/SPF/tree/main/process) | Detailed instructions for all 11 stages |
+| [SPF/pack-template/](https://github.com/TserenTserenov/SPF/tree/main/pack-template) | Templates for each Pack file |
+| [Learning path, chapter 6](learning-path/06-knowledge-pack.md) | Principles and frameworks: FPF, SPF, Pack |
+| [principles-vs-skills.md](principles-vs-skills.md) | Why a Pack matters more than skills |
 | `/fpf` in Claude Code | Verify entity correctness against FPF |
+

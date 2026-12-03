@@ -7,22 +7,22 @@ updated: 2026-06-17
 
 # Connecting Kimi to IWE
 
-> Audience: a pilot who has forked the `IWE` and wants to work with IWE through Kimi Code.
+> Who this is for: a pilot who has forked the `IWE` template and wants to work with IWE through Kimi Code.
 > Time: ~15 minutes.
 > Source-of-truth: `AGENTS.md`, `.claude/skills/kimi-peer-writer/SKILL.md`, `.claude/skills/peer-conversation/SKILL.md`.
 
-## What You Get
+## What you will get
 
-- Kimi Code reads `AGENTS.md` when the repository is opened and applies IWE rules.
-- Kimi sees the IWE skills (`/kimi-peer-writer`, `/peer-conversation`, and others).
-- You can run peer sessions where Kimi acts as writer or Peer partner.
+- When you open the repository, Kimi Code will read `AGENTS.md` and apply IWE rules.
+- Kimi will see IWE skills (`/kimi-peer-writer`, `/peer-conversation`, and others).
+- You will be able to run peer sessions where Kimi acts as writer or peer partner.
 
 ## Prerequisites
 
 - VS Code.
-- The **Kimi Code** extension installed (Moonshot AI).
-- The `IWE` forked and cloned.
-- The **Claude Code CLI** (`claude`) installed — required for peer sessions where Kimi calls Claude.
+- The **Kimi Code** extension (Moonshot AI) installed.
+- The `IWE` template forked and cloned.
+- **Claude Code CLI** (`claude`) installed — required for peer sessions where Kimi calls Claude.
 
 Verify that `claude` is available:
 
@@ -30,25 +30,25 @@ Verify that `claude` is available:
 which claude
 ```
 
-If the command returns nothing, install the Claude Code CLI before starting peer sessions.
+If the command returns nothing, install Claude Code CLI before starting peer sessions.
 
-## How Kimi Learns the IWE Rules
+## How Kimi learns IWE rules
 
-The file `AGENTS.md` in the repository root is read automatically by Kimi Code when the repository is opened in VS Code. It contains:
+The `AGENTS.md` file at the repository root is read by Kimi Code automatically when you open the repository in VS Code. It contains:
 
-- WP Gate — the opening ritual for each work item.
+- WP Gate — the opening ritual for every work item.
 - Git staging rules.
-- Response style for the pilot.
-- Commit rules when Kimi is involved.
+- Response style toward the pilot.
+- Commit rules involving Kimi.
 - Coordination through the MCP Gateway.
 
-Kimi-specific customizations go into `extensions/` or `AGENTS-agent-blocks.md`.
+Customizations specific to Kimi go into `extensions/` or `AGENTS-agent-blocks.md`.
 
-## Configuring IWE Skills
+## Setting up IWE skills
 
-By default, Kimi Code looks for skills in standard paths (`~/.kimi/skills/`, `<git-root>/.kimi/skills/`). IWE skills live in `.claude/skills/` inside your repository, so you need to register them manually.
+By default, Kimi Code looks for skills in standard paths (`~/.kimi/skills/`, `<git-root>/.kimi/skills/`). IWE skills live in `.claude/skills/` inside your repository, so you need to connect them manually.
 
-Open `~/.kimi/config.toml` and add the path to `.claude/skills` of your repository to the `extra_skill_dirs` array:
+Open `~/.kimi/config.toml` and add the path to `.claude/skills` in your repository to the `extra_skill_dirs` array:
 
 ```toml
 merge_all_available_skills = true
@@ -58,15 +58,15 @@ extra_skill_dirs = [
 ]
 ```
 
-Important notes:
+Important:
 
-- `~/.kimi/config.toml` is a personal file on your machine. **Do not commit it** to the repository.
-- If `extra_skill_dirs` already contains paths (for example, to `.kimi/skills` of your governance repository), **add** the new path to the array — do not replace existing entries.
-- The array must point to `.claude/skills` of **your repository**, not to `.kimi/skills`. These are different directories.
-- If the path contains spaces or special characters, wrap it in quotes.
+- `~/.kimi/config.toml` is a personal file on your machine — do **not commit** it to the repository.
+- If `extra_skill_dirs` already contains paths (for example, to `.kimi/skills` in your governance repository) — **add** the new path to the array; do not replace existing entries.
+- The array must point to `.claude/skills` in **your repository**, not to `.kimi/skills`. These are different directories.
+- If the path contains spaces or special characters, enclose it in quotes.
 - After saving, restart the Kimi Code window or refresh the skills list.
 
-## Verifying the Connection (Smoke Test)
+## Verifying the connection (smoke test)
 
 Run three checks:
 
@@ -76,7 +76,7 @@ Run three checks:
    which claude
    ```
 
-2. **IWE skill files are in place**:
+2. **IWE skill files are present**:
 
    ```bash
    ls /path/to/IWE/.claude/skills/kimi-peer-writer/SKILL.md
@@ -93,11 +93,11 @@ Run three checks:
 
    If the skill is connected, you will see the peer session log from `sessions/00-index.md`.
 
-If `/kimi-peer-writer --list` does not work, verify that `extra_skill_dirs` points to `.claude/skills` and that `merge_all_available_skills = true`.
+If `/kimi-peer-writer --list` did not work, verify that `extra_skill_dirs` points to `.claude/skills` and that `merge_all_available_skills = true`.
 
-## Operating Modes
+## Working modes
 
-### Kimi = Writer, Claude = Peer Partner
+### Kimi = writer, Claude = peer partner
 
 Skill: `/kimi-peer-writer` (`.claude/skills/kimi-peer-writer/SKILL.md`).
 
@@ -109,9 +109,9 @@ Triggers:
 - "bring in Claude"
 - slash `/peer-writer`
 
-Kimi initiates the Session, writes the opening position, calls Claude via `scripts/claude-peer-adapter.sh`, runs the turn-loop until consensus, and — on the pilot's decision — implements the result.
+Kimi initiates the session, writes the opening position, calls Claude through `scripts/claude-peer-adapter.sh`, runs the turn-loop until consensus, and — at the pilot's decision — implements the result.
 
-### Kimi = Peer Partner, Claude = Writer
+### Kimi = peer partner, Claude = writer
 
 Skill: `/peer-conversation` (`.claude/skills/peer-conversation/SKILL.md`).
 
@@ -121,20 +121,46 @@ Triggers:
 - "peer session"
 - slash `/peer-conversation`
 
-Claude initiates the Session and calls Kimi via `scripts/kimi-peer-adapter.sh`.
+Claude initiates the session and calls Kimi through `scripts/kimi-peer-adapter.sh`.
 
-### Kimi Standalone (Without Claude)
+### Kimi standalone (without Claude)
 
-Kimi works alone, without a Peer partner — for scheduled headless tasks (`kimi-wp-queue.sh`) or manual standalone sessions.
+Kimi works alone, without a peer partner — for headless scheduled tasks (`kimi-wp-queue.sh`) or manual standalone sessions.
 
-- `scripts/session-guard.sh open --wp WP-N --task "..." --agent kimi` — required Session opening before any edits.
-- `scripts/kimi-standalone-preflight.sh` — hard gate: checks that a Session is open and not stale (threshold `IWE_SESSION_STALE_THRESHOLD`, default 30 min), stops execution if not.
-- `scripts/kimi-auto-heartbeat.sh --interval 120` — background heartbeat immediately after opening a Session, so that `kimi-session-watchdog.sh` does not treat the Session as hung.
+- `scripts/session-guard.sh open --wp WP-N --task "..." --agent kimi` — required session open before any edits.
+- `scripts/kimi-standalone-preflight.sh` — hard gate: checks that the session is open and not stale (threshold `IWE_SESSION_STALE_THRESHOLD`, default 30 min); stops work if not.
+- `scripts/kimi-auto-heartbeat.sh --interval 120` — background heartbeat immediately after session open, so `kimi-session-watchdog.sh` does not treat the session as hung.
 - `scripts/kimi-whisper-safe.sh` — safe audio transcription wrapper (see `docs/PLATFORM-COMPAT.md`, optional dependencies `ffmpeg`/`openai-whisper`).
 
-## Handoff With Claude
+## Guard checks
 
-When a task is transferred between Kimi and Claude, use one of the mechanisms from `docs/inter-agent-handoff.md`:
+Kimi reads its guard checks only from your personal settings file, so IWE installation and updates do not connect them — you do that yourself with one command from the working directory (requires Python 3.11 or newer):
+
+```bash
+python3 IWE/setup/install-kimi-guards.py --workspace "$PWD" --dry-run
+```
+
+```bash
+python3 IWE/setup/install-kimi-guards.py --workspace "$PWD"
+```
+
+The command adds one block to `~/.kimi/config.toml` (Kimi in the terminal) and `~/.kimi-code/config.toml` (VS Code extension), whichever files exist; it saves a backup of the previous version alongside the original. `--check` shows whether the guards are connected; `--remove` removes the block. After that, restart Kimi (for the extension, reload the VS Code window) and ask it: "Run `bash .claude/scripts/guard-readiness.sh begin` and do what it prints." The expected result is `ready`.
+
+**What is checked** inside the working directory: irreversible commands, secrets output, reading files with secrets, editing platform files and the guard checks themselves, rehearsal mode, commit and push only with an open session.
+
+**What this protection does not do:**
+- Guard checks for MCP calls and SQL with personal data are not connected to Kimi.
+- A Kimi conversation started outside the working directory is not checked (except for commands and files where the working directory path is named explicitly).
+- Kimi blocks an action only on an explicit guard refusal. If Kimi did not run the check itself, or the check did not complete within its time limit, the action is allowed. This is not a security boundary.
+- Verify the VS Code extension's operation yourself using the readiness command: only Kimi in the terminal is covered by a live template check.
+- Guard checks are bound to the working directory path: if you rename or move the directory, Kimi will silently operate without guards — run the connection command again.
+- A new write tool that appears in Kimi will not be checked until the template recognizes it: after updating Kimi, run the readiness check again.
+- Where Claude Code would ask for confirmation (for example, `git log > file`), Kimi receives a refusal — run such commands yourself.
+- Does not connect on Windows.
+
+## Handoff with Claude
+
+When a task is handed off between Kimi and Claude, use one of the mechanisms from `docs/inter-agent-handoff.md`:
 
 - **Git commits + `Co-Authored-By`** — for tasks longer than 30 minutes:
 
@@ -144,21 +170,22 @@ When a task is transferred between Kimi and Claude, use one of the mechanisms fr
     --trailer "Co-Authored-By: Claude <noreply@anthropic.com>"
   ```
 
-- **`.handoff.md` bridge file** — for fast Iteration cycles of 5–15 minutes.
+- **`.handoff.md` bridge file** — for fast iterations of 5–15 minutes.
 - **Branch-based relay** — for complex tasks involving multiple agents.
 
 ## Troubleshooting
 
-1. Check the path in `extra_skill_dirs` — it must point to `.claude/skills` of your repository.
-2. Verify that `merge_all_available_skills = true`.
+1. Check the path in `extra_skill_dirs` — it must point to `.claude/skills` in your repository.
+2. Confirm that `merge_all_available_skills = true`.
 3. Restart the Kimi Code window.
-4. Confirm that the `claude` CLI is installed (`which claude`).
+4. Verify that the `claude` CLI is installed (`which claude`).
 5. Check the peer session log: `sessions/00-index.md`.
 
-## Related Documents
+## Related documents
 
 - `AGENTS.md` — rules for all agents.
-- `docs/inter-agent-handoff.md` — context transfer between agents.
+- `docs/inter-agent-handoff.md` — context handoff between agents.
 - `.claude/skills/kimi-peer-writer/SKILL.md` — Kimi as writer.
-- `.claude/skills/peer-conversation/SKILL.md` — Kimi as Peer partner.
-- `docs/skills-catalog.md` and `docs/scripts-catalog.md` — skill and Script catalogs.
+- `.claude/skills/peer-conversation/SKILL.md` — Kimi as peer partner.
+- `docs/skills-catalog.md` and `docs/scripts-catalog.md` — skill and script catalogs.
+

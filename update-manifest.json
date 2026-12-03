@@ -829,7 +829,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "74a1e184420766036aca3dddcc62918e2affd272293261559106e9a30158a355"
+      "sha256": "9c7102a825a6c2787ee38e42dbad809ed439f4af4abcd87ce94a0671180b566a"
     },
     {
       "path": "REPO-TYPE.md",
@@ -849,7 +849,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "366b9b1fd0f01dcc52824e696dff6f7389dff1ad95fe72341d571d00e6500f26"
+      "sha256": "12b03065900b1974f8b427f2607a66c178f1e83b3c61144025a92bf2146888b7"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -877,7 +877,7 @@
     },
     {
       "path": "docs/IWE-HELP.md",
-      "sha256": "7251faef2ba0ffa48df6668e21a741ba05b58b11eee650eecbcf2f26d59b6067"
+      "sha256": "9f6301d7f4d355945d24f17a7b725f38aa97d0ae57eb1acef21e7f6c2bb3af17"
     },
     {
       "path": "docs/KIMI-BROWSER-SETUP.md",
@@ -885,15 +885,15 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "d64c5f5fa27dd0f6bdab60345a444869b0a4d7f122ed0f6b6bc44b5f63b5561e"
+      "sha256": "2d8758ba945bc966afa0a9ca23d1e789a70b07bfc6b465b5fc13452798dfeaf4"
     },
     {
       "path": "docs/LEARNING-PATH.md",
-      "sha256": "11eb65b2f431dba6915378109ff39026e529aaba37a9f1e9b1dee7a8962ed56b"
+      "sha256": "697e0136cd98e82e88cc5ae471a28638e731f15133d653b6810aafef79edff42"
     },
     {
       "path": "docs/PACK-CREATION.md",
-      "sha256": "89808f942d1da81b7aeee04283d41578e906f70cadf410b12495515768eabe40"
+      "sha256": "78bfd1a0d7a53255114ead83d25085f4b41dc5a023f780f3ba3892fd6ca9879c"
     },
     {
       "path": "docs/PLATFORM-COMPAT.md",
@@ -961,11 +961,11 @@
     },
     {
       "path": "docs/developer/README.md",
-      "sha256": "4b03e9ccd5bcd9e764df79d8de5278a7fcc7874bbf0448d9dbf579b4bd903e9a"
+      "sha256": "7cdb2b614f9e75e75e76990497c46d66cabedf09791628bd8fbe1113c6c81a4c"
     },
     {
       "path": "docs/developer/RELEASE-PROCESS.md",
-      "sha256": "d6959b8ee98ee614053a4d0a48ea2c4b8d75a9eb19b13c96e419c3bf729d1f53"
+      "sha256": "0e016d9091808e3c79aa0ce255abb5c23061b0ddc5cd2d5f9f202d415ed686cd"
     },
     {
       "path": "docs/developer/SCRIPT-PROMOTION.md",
@@ -977,7 +977,7 @@
     },
     {
       "path": "docs/developer/developer-guide.md",
-      "sha256": "e782c365eaced108982c3e5766bc8809b4747aa3ec1951d30585405a4c17224f"
+      "sha256": "9ed908b53ae26339a91ef88301a7b06f0b2ad69d33b24d37c0b7748b5bdf25cb"
     },
     {
       "path": "docs/developer/external-developer-letter.md",
@@ -993,7 +993,7 @@
     },
     {
       "path": "docs/developer/release-audit-log.md",
-      "sha256": "5bc6dc615a9f8ce8e848b5974d295792c668e23bfec9f834f35a7d59c81995b3"
+      "sha256": "90fa385f91c899934b9492293a69568e43c66d85f159debe241e384ba98d7418"
     },
     {
       "path": "docs/developer/testing-as-spec.md",
@@ -1010,6 +1010,50 @@
     {
       "path": "docs/inter-agent-handoff.md",
       "sha256": "87c0178fb1030d0813e59fa8c8ba0da08e9d0f1c36114053dd4d28eb12e0415e"
+    },
+    {
+      "path": "docs/learning-path/01-what-is-iwe.md",
+      "sha256": "3da9bad09a402c6acf027fdb891d5c3cc805a23664522e80d894ea25a51e9b0d"
+    },
+    {
+      "path": "docs/learning-path/02-architecture.md",
+      "sha256": "05783ee5f73b9aed9c02765444e70fff70e59fcc9fc07351f8329cab3f8b1557"
+    },
+    {
+      "path": "docs/learning-path/03-thinking-foundation.md",
+      "sha256": "48ba31c5b48ea287dcefb7f8b2589700e1761516d50d5ecad0c85c9a89aabb92"
+    },
+    {
+      "path": "docs/learning-path/04-repositories.md",
+      "sha256": "21862623805bdf6207fee23a3c03b3dfc00f4c5c5212db8fe73a3bcca7bf1d5d"
+    },
+    {
+      "path": "docs/learning-path/05-daily-work.md",
+      "sha256": "d3c73d80eb7239080c678802f66b2ff392ca660747ff658c228a8d3af39f14f3"
+    },
+    {
+      "path": "docs/learning-path/06-knowledge-pack.md",
+      "sha256": "7a9389e23556c3cd2953d2d7a55e93f75cfe21ee8df21c622c5a22c1c80118f9"
+    },
+    {
+      "path": "docs/learning-path/07-roles-and-agents.md",
+      "sha256": "02de5b7ba68c7e9cad72a2cc8e059373f64ca1fa0db421057b8ef4a5a40a7005"
+    },
+    {
+      "path": "docs/learning-path/08-quality-and-architecture.md",
+      "sha256": "2ebb500f54feec36b0caf48477811ee46a159d34e8858cdde42d2f329ef63a4f"
+    },
+    {
+      "path": "docs/learning-path/09-platform.md",
+      "sha256": "cdfd4aabcfdba06b2956029d83ad5e25019e3ea70430b1cc0c4dc59986038ff7"
+    },
+    {
+      "path": "docs/learning-path/10-growth.md",
+      "sha256": "ff24fd0294489c0c743b63ed829dd7090f0dbdb653138a82e3d38a7c3c32b693"
+    },
+    {
+      "path": "docs/learning-path/11-quick-reference.md",
+      "sha256": "f13586a743cbd66478139fb61e2b0d06a4ec3c2ea1fd3a1eb2f46d3e1db86e01"
     },
     {
       "path": "docs/migrations/strategy-v0.27.0.md",
@@ -1037,7 +1081,7 @@
     },
     {
       "path": "docs/onboarding/onboarding-guide.md",
-      "sha256": "a0fe4979fc14580726f5c41dc47da1576c5d0a0afa11b1ba2767bc5e38c5076b"
+      "sha256": "aa0d71905240dd6ddd8b2cc0b098d1a461c0972620839a241b35374f04657a2a"
     },
     {
       "path": "docs/onboarding/onboarding-slides.md",
@@ -1069,7 +1113,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "3e6555f4bbb99db7fa097f44a0b739773397447876c28f58a59492d2cace1d7e"
+      "sha256": "36928110e0b11e9094b5c5ba848387ed4fc7b13ba229e78e3531355608b288ff"
     },
     {
       "path": "docs/skills-catalog.md",
