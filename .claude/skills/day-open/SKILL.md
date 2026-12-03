@@ -41,6 +41,8 @@ Day Open = протокол. Блокирующее требование — н�
 <!-- Детали: day-open-details.md § Шаг 0 -->
 
 ### 0а. Session-guard: привязка к РП-1 (S-68 — каждый коммит обязан нести реальный РП)
+Для Кими используй процедуру «Служебная отметка в Кими» ниже. Следующий блок предназначен для других клиентов.
+
 Day Open сам по себе не рабочий продукт, но `session-open-gate.sh` (S-68) не делает для него исключения — коммит шага 7c без привязки к `--wp` будет отклонён. Если сессия уже привязана к другому РП, вторая привязка не нужна:
 ```bash
 HARNESS_ID=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" whoami --field harness 2>/dev/null) || HARNESS_ID="${CLAUDE_CODE_SESSION_ID:-}"
@@ -161,11 +163,19 @@ fi
 **7c.** `git commit` + `git push`.
 **7d.** Compact dashboard → вывести в VS Code по шаблону «Шаблон compact dashboard» из `templates.md`.
 **7e.** Снять служебную отметку шага 0а (issue #1506): без этого она остаётся в `.iwe-runtime/sessions/` до следующего дня, и каждое `session-guard.sh open` предупреждает о сессии без прав на коммит. Закрывается только отметка `day-open`, записанная этим же разговором (строка `harness_session_id` совпадает; `--only-own-harness` сверяет её внутри `session-guard.sh` под блокировкой, код 3 — отметка не наша): если шаг 0а не открыл свою отметку, потому что её уже держала параллельная сессия того же агента, чужая отметка не трогается. Нет отметки — команда ничего не делает; отметка чужая или нет номера разговора — `session-guard.sh` отказывает с кодом 3 и ничего не меняет:
+
+Кими снимает отметку по процедуре ниже. Следующий блок предназначен для других клиентов.
 ```bash
 AGENT=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" whoami --field agent 2>/dev/null) && [ -n "$AGENT" ] || AGENT="${IWE_AGENT:-claude-code}"
 HK_SEM="${IWE_ROOT:-$HOME/IWE}/.iwe-runtime/sessions/${AGENT}-housekeeping-day-open.open"
 [ ! -f "$HK_SEM" ] || bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" close --housekeeping day-open --agent "$AGENT" --only-own-harness
 ```
+
+### Служебная отметка в Кими
+
+В шаге 0а найди абсолютный путь к `session-guard.sh` в каталоге `IWE_SCRIPTS` и сгенерируй номер запроса (`python3 -c 'import uuid; print(uuid.uuid4().hex)'`). Следующим отдельным вызовом Shell отправь `bash <абсолютный путь к session-guard.sh> open --housekeeping day-open --agent kimi --kimi-call <номер запроса>`. Подставь путь и номер буквальными значениями. При отказе открытия остановись до записи дня.
+
+В шаге 7e, если в шаге 0а открылась отметка, сгенерируй новый номер и вызови `bash <абсолютный путь к session-guard.sh> close --housekeeping day-open --agent kimi --kimi-call <новый номер> --only-own-harness`. Защитная проверка связывает каждый запрос с номером разговора. При отказе сообщи, что отметка осталась.
 
 <!-- USER-SPACE -->
 <!-- /USER-SPACE -->

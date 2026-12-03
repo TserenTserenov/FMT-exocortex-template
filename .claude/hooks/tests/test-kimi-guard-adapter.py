@@ -10,12 +10,14 @@ Run: python3 .claude/hooks/tests/test-kimi-guard-adapter.py
 import importlib.util
 import json
 import os
+import shlex
 import shutil
 import stat
 import subprocess
 import sys
 import tempfile
 import time
+import uuid
 from pathlib import Path
 
 TEMPLATE = Path(__file__).resolve().parents[3]
@@ -411,6 +413,37 @@ def test_installer(site, elsewhere):
     check("refuses a folder without guards", (run_installer(empty, home)[0], config.read_text()), (1, own))
 
 
+def test_kimi_day_marker():
+    site = make_site(real_guards=True)
+    try:
+        scripts = site / "scripts"
+        scripts.mkdir()
+        guard = scripts / "session-guard.sh"
+        shutil.copy2(TEMPLATE / "scripts" / guard.name, guard)
+        (scripts / "lib").symlink_to(TEMPLATE / "scripts" / "lib", target_is_directory=True)
+        env = {"HOME": str(site), "IWE_ROOT": str(site), "PATH": os.environ["PATH"]}
+        marker = site / ".iwe-runtime" / "sessions" / "kimi-housekeeping-day-close.open"
+        for action in ("open", "close"):
+            args = ["bash", str(guard), action, "--housekeeping", "day-close",
+                    "--agent", "kimi", "--kimi-call", uuid.uuid4().hex]
+            if action == "close":
+                args.append("--only-own-harness")
+            command = shlex.join(args)
+            decision, reason = call(site, "Shell", {"command": command})
+            check(f"Kimi day marker: {action} approved by adapter", (decision, reason), ("allow", ""))
+            result = subprocess.run(args, cwd=site, env=env, capture_output=True, text=True)
+            check(f"Kimi day marker: {action} completed", (result.returncode, result.stderr), (0, ""))
+            if not result.returncode and action == "open":
+                check("Kimi day marker carries the session from the hook",
+                      "harness_session_id: k-1" in marker.read_text(), True)
+            check(f"Kimi day marker: {action} request used exactly once",
+                  call(site, "Shell", {"command": command})[0], "deny")
+        check("Kimi day marker no longer open", marker.exists(), False)
+        check("Kimi day marker written to closed receipt", marker.with_suffix(".open.closed").is_file(), True)
+    finally:
+        shutil.rmtree(site, ignore_errors=True)
+
+
 def main():
     site = make_site()
     elsewhere = Path(tempfile.mkdtemp()).resolve()
@@ -420,6 +453,7 @@ def main():
     test_review_findings(site, elsewhere)
     test_guards_read_non_ascii_paths()
     test_real_template_guards()
+    test_kimi_day_marker()
     test_installer(site, elsewhere)
     shutil.rmtree(site, ignore_errors=True)
     shutil.rmtree(elsewhere, ignore_errors=True)

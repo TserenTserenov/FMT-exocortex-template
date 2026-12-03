@@ -228,6 +228,9 @@ def evaluate(raw, root):
                or command_names_root(command, root))
     if not applies:
         return
+    receipts = root / ".iwe-runtime" / "kimi-housekeeping"
+    if "kimi-housekeeping" in command.casefold() or any(inside(path, receipts) for path in paths):
+        raise Deny("подтверждения отметок дня обрабатывает защитная проверка Кими")
     if claude_tool is None and not writes_unknown:
         return
 
@@ -260,6 +263,12 @@ def evaluate(raw, root):
             if "одтверд" in reason:  # an "ask" answer: Kimi has no way to give that confirmation
                 reason += " (В Kimi это подтверждение дать нельзя: выполните команду сами или без записи через «>».)"
             raise Deny(reason)
+
+    if claude_tool == "Bash" and ("--kimi-call" in command or
+                                  ("session-guard.sh" in command and "--housekeeping" in command)):
+        import kimi_housekeeping
+
+        kimi_housekeeping.reserve(root, fields["command"], run_in, data.get("session_id"))
 
 
 def worker():
