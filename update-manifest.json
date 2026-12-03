@@ -1081,7 +1081,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "b94176f735aeed9ec62b7f296397eb8bd85782849261560c78de45ef1a0a2795"
+      "sha256": "27e09414458a4b0ab96e85410ecebcd523a55f523a067365f66c392d2399e3b8"
     },
     {
       "path": "CLAUDE.md",
@@ -3089,7 +3089,7 @@
     },
     {
       "path": "scripts/promote-common.sh",
-      "sha256": "1d581557b0191abcceb94421ed56adfda03fd8dd13252d5f369a85b5761909e9"
+      "sha256": "f9f988c73feb7f60a6fe56d013e28e3990776e781ac0886bc2ec3e799fd221ca"
     },
     {
       "path": "scripts/release-receipt.sh",
