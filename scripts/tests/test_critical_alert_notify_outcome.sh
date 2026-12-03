@@ -12,6 +12,7 @@ SRC_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK=$(mktemp -d)
 # System tools for the clean env: /usr/bin:/bin, plus the directory of rm where
 # coreutils live elsewhere (NixOS keeps them in /run/current-system/sw/bin).
+# It may hold real gh/curl: keep SYS_PATH after $WORK/bin so the stubs win.
 SYS_PATH="/usr/bin:/bin"
 RM_DIR=$(dirname "$(command -v rm)")
 case ":$SYS_PATH:" in *":$RM_DIR:"*) ;; *) SYS_PATH="$SYS_PATH:$RM_DIR" ;; esac

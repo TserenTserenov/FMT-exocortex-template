@@ -280,7 +280,7 @@ fi
 # If staged changes are in integration-contract-validator.sh OR in detector-fixtures/
 # — run test-detectors.sh. Catches regex-gap regressions in the detectors themselves.
 STAGED_DETECTOR_SCOPE=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null \
-    | grep -E '^setup/(integration-contract-validator\.sh|detector-fixtures/|test-detectors\.sh)' || true)
+    | grep -E '^(setup/(integration-contract-validator\.sh|detector-fixtures/)|scripts/tests/test-detectors\.sh)' || true)
 if [ -n "$STAGED_DETECTOR_SCOPE" ] && [ -x "scripts/tests/test-detectors.sh" ]; then
     if ! bash scripts/tests/test-detectors.sh >/tmp/iwe-detector-tests.$$ 2>&1; then
         echo "DETECTOR-REGEX-TESTS: FAIL"

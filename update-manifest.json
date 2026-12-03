@@ -1029,7 +1029,7 @@
     },
     {
       "path": ".githooks/pre-commit",
-      "sha256": "317ef60575b0f0703ca9a672a1061700103b1ba182e68774a4a62ae4278a65f3"
+      "sha256": "80378b6d531384aed2aa63c643344582641dfcfc22be6750e209a0703aab2de9"
     },
     {
       "path": ".github/workflows/cloud-scheduler.yml",
@@ -1077,7 +1077,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "765071effe8a50811bcbbf958e4c36717e071ea5c2393787d1a2135b97c6dfb9"
+      "sha256": "e8f10e0b1173854583fd9ac84c45105c2106b4aa908138efaa2d5f17f5a1f222"
     },
     {
       "path": "CLAUDE.md",
@@ -1313,7 +1313,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "bae2d573fdb2124746accbf94128f3ff6813acab87223df7fdfcd2ad4f2b384b"
+      "sha256": "7f291bbd5cecc79a1731aee446b930bb24f8b983ab13c395d2d99d3598c2171d"
     },
     {
       "path": "docs/skills-catalog.md",
