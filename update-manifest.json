@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "be5996b3798e674b1db0e5b415f861fd6b4a653eed2632c0b33d584c0014ed7f"
+      "sha256": "a9643063cb8e0a9a70247f757d6770982fc1a8ed598e4802d9156a0c9c71cd39"
     },
     {
       "path": "CLAUDE.md",
@@ -3145,7 +3145,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "820f74ef47ef76547a6368de5ac90867cb2cb57189c8cfbf23a9eb393a0b9c6a"
+      "sha256": "210f225a1c3bf4db856011272e2d3c7829697398072d89fe0548791e8ea2c853"
     },
     {
       "path": "scripts/session-manifest-write.sh",

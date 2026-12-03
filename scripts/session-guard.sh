@@ -1776,7 +1776,9 @@ fi
 
 _consume_kimi_call() {
   [ -n "$KIMI_CALL" ] || return 0
-  KIMI_GUARD_SESSION_ID=$(python3 "$IWE_ROOT/.codex/hooks/kimi_housekeeping.py" "$IWE_ROOT" \
+  local kimi_python
+  kimi_python=$(bash "${SESSION_GUARD_SELF%/*}/lib/find-python3.sh" --stdlib-only) || fail "не найден Python для отметки Кими" 3
+  KIMI_GUARD_SESSION_ID=$("$kimi_python" "$IWE_ROOT/.codex/hooks/kimi_housekeeping.py" "$IWE_ROOT" \
     "$KIMI_CALL" "$CMD" "$HOUSEKEEPING") || fail "не подтверждён номер текущего разговора Кими" 3
 }
 
