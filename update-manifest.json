@@ -145,7 +145,7 @@
     },
     {
       "path": ".claude/hooks/protocol-artifact-validate.sh",
-      "sha256": "0998d73519091a90e6b5a970fb81c0dd78eadfb126d5d295795066930142413d"
+      "sha256": "16fa09cb3c9be748a0d53c94fd645c174121f749852063f849e1e5e23ecbc178"
     },
     {
       "path": ".claude/hooks/protocol-completion-reminder.sh",
@@ -1077,7 +1077,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7dbd19d461984cd3a736e105290ef6c0814c27c83b5f14440521ef27c2ac730c"
+      "sha256": "5c5a2884866dbb5f14b27eae10d3e14f2803044dfa6333b55d1c4b0293f1ccb4"
     },
     {
       "path": "CLAUDE.md",
@@ -2365,7 +2365,7 @@
     },
     {
       "path": "scripts/artifactor.py",
-      "sha256": "52bdd1fb1e6ecfb8c898a863a6b1357d313416053c80b7375edded2e9acd2aaa"
+      "sha256": "44814ecf9f360881e30cd53c61ab33f8fe7a4143b46206b1da36590a07ff3bd4"
     },
     {
       "path": "scripts/attestation-build-statement.sh",
@@ -2549,7 +2549,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "15dc257309a87a7a8465bdf8ff1bae1cea80c4293ac92886a2e871ecc41c08d1"
+      "sha256": "d203327b46c4e288b332e30ef797f9ba6fe9abb709afc17d58f876e3a112ae5c"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -3942,6 +3942,7 @@
     "scripts/tests/test_issue_1692_bug_report_commit.sh",
     "scripts/tests/test_issue_1706_sweep_path.sh",
     "scripts/tests/test_issue_1709_arch_refs.sh",
+    "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",

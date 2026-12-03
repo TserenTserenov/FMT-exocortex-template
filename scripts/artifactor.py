@@ -76,7 +76,24 @@ class RegistryPackMissing(Exception):
 
 
 def resolve_iwe_root():
-    return os.environ.get("IWE_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    """Workspace root that holds PACK-digital-platform.
+
+    IWE_ROOT / IWE_WORKSPACE win when set. Otherwise the file runs from one of
+    two layouts: the workspace mirror ({{WORKSPACE_DIR}}/scripts/artifactor.py,
+    root two levels up) or the template clone
+    ({{WORKSPACE_DIR}}/FMT-exocortex-template/scripts/artifactor.py, root three
+    levels up). Issue #1752: only the first layout was handled, so every
+    template install looked for the Pack inside the template clone and silently
+    skipped the name check. The template clone is recognised by its
+    update-manifest.json, which the workspace root never has.
+    """
+    explicit = os.environ.get("IWE_ROOT") or os.environ.get("IWE_WORKSPACE")
+    if explicit:
+        return explicit
+    scripts_parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if os.path.isfile(os.path.join(scripts_parent, "update-manifest.json")):
+        return os.path.dirname(scripts_parent)
+    return scripts_parent
 
 
 def resolve_registry_path():

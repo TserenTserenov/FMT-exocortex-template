@@ -375,7 +375,9 @@ if [[ -n "$ARTIFACTOR_RESULT_FILE" && "$REG_PACK_PRESENT" -eq 1 ]]; then
   if REG_PY=$(bash "$_scripts_dir/lib/find-python3.sh" 2>/dev/null); then
     # Только stdout: предупреждения утилиты поиска рода идут в stderr и не должны
     # попасть в карточку вместо источника проверки.
-    REG_OUT=$(PYTHONDONTWRITEBYTECODE=1 "$REG_PY" "$_scripts_dir/artifactor.py" "${_reg_args[@]}" 2>/dev/null)
+    # IWE_ROOT is passed explicitly: $IWE may come from the $HOME/IWE default, and
+    # without it artifactor.py looked for the Pack inside the template clone (issue #1752).
+    REG_OUT=$(IWE_ROOT="$IWE" PYTHONDONTWRITEBYTECODE=1 "$REG_PY" "$_scripts_dir/artifactor.py" "${_reg_args[@]}" 2>/dev/null)
     REG_RC=$?
     if [[ "$REG_OUT" != REGISTRY_* ]]; then
       REG_OUT="REGISTRY_BLOCK проверка реестра завершилась сбоем (код $REG_RC)"
