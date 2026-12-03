@@ -1,6 +1,6 @@
 <!-- AGENT-SPECIFIC-START -->
 <!--
-  Агент-специфичные блоки AGENTS.md (WP-394 Ф4.2).
+  Агент-специфичные блоки AGENTS.md.
   НЕ синхронизируется из CLAUDE.md — у каждого агента своё.
   Врезается скриптом scripts/sync-agent-instructions.sh после SYNC-CORE.
 -->
@@ -102,7 +102,7 @@ Before starting any edit task:
 
 ## Hermes Agent — координация
 
-Если в экосистеме присутствует Hermes Agent (оркестратор с персистентной памятью, РП-392):
+Если в экосистеме присутствует Hermes Agent (оркестратор с персистентной памятью):
 - Hermes НЕ заменяет Claude Code / Kimi Code в кодинге — координирует, запоминает, даёт мобильный доступ.
 - Hermes НЕ имеет MCP Gateway (`acquire_file_lock` / `release_file_lock`) — правит файлы через `terminal` + `patch`.
 - При правках критичных файлов: сначала `git pull`, проверить `git status`, потом править; конфликт на push — сообщить пилоту.
