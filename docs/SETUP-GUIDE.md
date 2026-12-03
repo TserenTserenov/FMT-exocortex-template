@@ -396,6 +396,12 @@ bash roles/synchronizer/install.sh
 
 ## Что-то не работает?
 
+**Агент периодически пишет `PreToolUse hook did not respond before its timeout`:**
+Это нехватка оперативной памяти у процесса агента, а не поломка хуков шаблона (issue [#461](https://github.com/TserenTserenov/FMT-exocortex-template/issues/461)). Нужно минимум 4 ГиБ свободной памяти на время работы Claude Code или другого агента поверх IWE; на общих серверах с несколькими пользователями её часто не хватает. Текущий уровень показывает раздел «Доступная память»:
+```bash
+bash scripts/iwe-audit.sh
+```
+
 **`CLAUDE.md` не найден:**
 ```bash
 cp ~/IWE/FMT-exocortex-template/CLAUDE.md ~/IWE/CLAUDE.md
