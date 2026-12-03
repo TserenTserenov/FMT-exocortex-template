@@ -93,7 +93,7 @@ build_agents() {
   cat <<'HEADER'
 # AGENTS.md
 
-> **Сгенерировано `scripts/sync-agent-instructions.sh` (WP-394 Ф4.2). НЕ РЕДАКТИРОВАТЬ ВРУЧНУЮ.**
+> **Сгенерировано `scripts/sync-agent-instructions.sh` из ядра `CLAUDE.md`. НЕ РЕДАКТИРОВАТЬ ВРУЧНУЮ.**
 > Общее ядро → блок `<!-- SYNC-CORE -->` в `CLAUDE.md`. Агент-специфика → `AGENTS-agent-blocks.md`.
 
 HEADER
