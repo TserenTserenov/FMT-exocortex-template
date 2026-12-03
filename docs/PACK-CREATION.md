@@ -155,6 +155,6 @@ DS-{проект}/docs/how-we-do-X.md  ← как этот метод реали
 |--------|-----|
 | [SPF/process/](https://github.com/TserenTserenov/SPF/tree/main/process) | Детальные инструкции по всем 11 стадиям |
 | [SPF/pack-template/](https://github.com/TserenTserenov/SPF/tree/main/pack-template) | Шаблоны для каждого файла Pack |
-| [LEARNING-PATH.md §6](LEARNING-PATH.md) | Принципы и фреймворки: FPF, SPF, Pack |
+| [Путь изучения, глава 6](learning-path/06-knowledge-pack.md) | Принципы и фреймворки: FPF, SPF, Pack |
 | [principles-vs-skills.md](principles-vs-skills.md) | Зачем Pack важнее навыков |
 | `/fpf` в Claude Code | Проверить корректность сущностей по FPF |
