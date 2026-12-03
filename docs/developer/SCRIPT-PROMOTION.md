@@ -145,7 +145,7 @@ env -i HOME="$HOME" PATH="$PATH" \
 
 ## Pair-on-Promote Convention (B12 prevention)
 
-> Source-of-truth: запись о промоции живёт **парой**: STAGING.md (decision) + `promotion-status.yaml` (execution).
+> Source-of-truth: запись о промоции живёт **парой**: STAGING.md (decision) + `.github/promotion-status.yaml` (execution).
 
 **При промоции скрипта/скилла/правила:**
 

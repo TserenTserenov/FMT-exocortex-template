@@ -172,7 +172,7 @@ def test_real_promote_is_idempotent_and_creates_backup(isolated_env):
     assert r2.returncode == 0, r2.stderr + r2.stdout
     assert "Резервная копия" in r2.stdout
 
-    status_file = tmp_fmt / "promotion-status.yaml"
+    status_file = tmp_fmt / ".github" / "promotion-status.yaml"
     status_text = status_file.read_text(encoding="utf-8")
     count = status_text.count("artifact_path: .claude/skills/test-skill")
     assert count == 1
