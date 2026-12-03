@@ -90,7 +90,7 @@ EXCLUDED_SCRIPTS=(
     "scripts/generate-helper-catalog.py"        # no references from delivered artifacts
     "scripts/iwe-trace.py"                      # no references from delivered artifacts
     "scripts/session-dispatcher-tsekh.py"       # no references from delivered artifacts
-    "scripts/iwe-catalog-list.py"               # referenced only by docs/maintaining-skills.md (itself dev-only)
+    "scripts/iwe-catalog-list.py"               # referenced only by docs/developer/maintaining-skills.md (itself dev-only)
     "scripts/guide-kit-sync.sh"                 # author-only: brings the iwesys/guide-kit release into the template tree (WP-483 Phase 4)
 )
 

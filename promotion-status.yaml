@@ -57,7 +57,7 @@ promotions:
     fmt_sha: "36285bc"
     promoted_at: 2026-05-29T16:22:00Z
     verified_in_clean_env: true
-  - artifact_path: docs/SCRIPT-PROMOTION.md
+  - artifact_path: docs/developer/SCRIPT-PROMOTION.md
     type: rule
     source_sha: ""
     fmt_sha: "33537d6"

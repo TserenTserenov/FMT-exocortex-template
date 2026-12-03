@@ -57,7 +57,7 @@
    Селивёрстова): проверяющий — не автор кода выпуска, вердикт навыка GO / CAUTION /
    BLOCKED (или `cannot_verify` — не пройдено) до слияния записывается **вне дерева ветки выпуска**: комментарием в PR
    и полем `red_team` файла отметок в папке `releases/<X>.N/<N>/tests/rc.<K>/` в DS-iwe-releases (с
-   меткой кандидата, к которому он относится). Запись в `docs/release-audit-log.md`
+   меткой кандидата, к которому он относится). Запись в `docs/developer/release-audit-log.md`
    меняет дерево ветки, а `release.yml` останавливает выпуск, если дерево разошлось с
    последним кандидатом, поэтому в журнал вердикт попадает отдельным PR **после**
    выхода. BLOCKED — не сливать; существенная находка закрывается исправлением на
@@ -270,4 +270,4 @@ fi
 | `scripts/check-manifest-coverage.py` | CI-проверка полноты манифеста (B2) |
 | `scripts/validate-fmt-scripts.sh` | Проверка хардкодов + set-e арифметики (B8) |
 | `setup/integration-contract-validator.sh` | Validator spec↔state (включая Detector 10) |
-| `docs/SCRIPT-PROMOTION.md` | Процесс промоции скрипта L3→L1 |
+| `docs/developer/SCRIPT-PROMOTION.md` | Процесс промоции скрипта L3→L1 |

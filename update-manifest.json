@@ -809,7 +809,7 @@
     },
     {
       "path": ".claude/skills/peer-fanout/SKILL.md",
-      "sha256": "e16d3409cb45354f97635f7d174fd89737d631fc1d4b308b320d51545c48814f"
+      "sha256": "b84a68e7f6d5c2a16497d8bc870621e272cc8025907f714e5d08f4a419b76b7d"
     },
     {
       "path": ".claude/skills/personal-guide-render/SKILL.md",
@@ -1045,7 +1045,7 @@
     },
     {
       "path": ".github/workflows/post-release-audit.yml",
-      "sha256": "292e625f1c79c9f0ba836bde66c9af8336573d1d5ebd541e1c6e8aa1a51c7829"
+      "sha256": "530a92265d7702e47eaa14237ebed65f30a401682a3fc13330c97597d694677c"
     },
     {
       "path": ".github/workflows/validate-template.yml",
@@ -1077,7 +1077,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "05b3e5c4ea4cb942af6fd450e251b5f1334142dec2d0ba0edfe6e99390256d65"
+      "sha256": "80242641e2ac025f219b093d7ba8cad4b76b7ce288725f4176abacacef2126fc"
     },
     {
       "path": "CLAUDE.md",
@@ -1102,10 +1102,6 @@
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
       "sha256": "ed06fe5bcceaf98dbcbfe63c7d1a4af624e88bd7417d6f0b919407a2cfe64758"
-    },
-    {
-      "path": "docs/BRANCH-PROTECTION-EMERGENCY.md",
-      "sha256": "6a2f74b5bd486879bde643a5ef24058c3d6f2af9f75fa44ede6c235da0cf7c86"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1156,14 +1152,6 @@
       "sha256": "63418eae5d6713abfe367d9ca4cf283852b66ce69baaa567c8898b0cebe0e440"
     },
     {
-      "path": "docs/PACK-SUBSCRIBE-LIVE-CHECK.md",
-      "sha256": "a39d612caa07bd89fd76a2f0baf2a70c65a1a3e9642fa97196cd2691ae3542ce"
-    },
-    {
-      "path": "docs/PEER-FANOUT-LIVE-CHECK.md",
-      "sha256": "646d0132177cd5934e4d88261bdc6c6559e440e9ce2799db179e891b8e9919ff"
-    },
-    {
       "path": "docs/PLATFORM-COMPAT.md",
       "sha256": "1abb679869c51c0a6afd42f7c1ea6b82e374f72bd767c26642617b047e7da80d"
     },
@@ -1176,16 +1164,12 @@
       "sha256": "817439a9e8a35f85d985671fbc0374960eb95759ea5bfa7f0298ab7b292010bb"
     },
     {
-      "path": "docs/RELEASE-PROCESS.md",
-      "sha256": "d40d54bdeffa0931263be28a1cf351959976d0a3f720b4d9bb19443046123419"
+      "path": "docs/README.md",
+      "sha256": "843a8251790a4a6b3ffedc4fc34c47a107ee4b9ebef5eb6406cce7311945d310"
     },
     {
       "path": "docs/RESIDENCY-GATE-USAGE.md",
       "sha256": "04c07f24983304e9e9003254682e8a429d5762db9cc6bf6da8b8780c48d2becc"
-    },
-    {
-      "path": "docs/SCRIPT-PROMOTION.md",
-      "sha256": "52f3056554fbaae92a7800817c681ac76083038b5b13971426468c5ce46e7922"
     },
     {
       "path": "docs/SETUP-GUIDE.md",
@@ -1213,7 +1197,7 @@
     },
     {
       "path": "docs/agent-coordination-manifest.md",
-      "sha256": "532c87fa48d758839890d5ccdfef9bfc959e18b95ad48ff633555ca4e10e7f33"
+      "sha256": "4c2f2eeaa221a0934f5c0fc03baab2a1efb7c2a44f882640a0c4322269f62638"
     },
     {
       "path": "docs/assets/orz-cycle.svg",
@@ -1230,10 +1214,6 @@
     {
       "path": "docs/inter-agent-handoff.md",
       "sha256": "a712d82b536e64abfdbff5af6c0cea26785c1ecca7e5a63bdda5f9e26c8e1f81"
-    },
-    {
-      "path": "docs/maintaining-skills.md",
-      "sha256": "60882af7bf5876e0e738bcda61045dc209e32efac00a59be96f6b5a677863d64"
     },
     {
       "path": "docs/migrations/strategy-v0.27.0.md",
@@ -1274,10 +1254,6 @@
     {
       "path": "docs/principles-vs-skills.md",
       "sha256": "099ad5c7e76e4ace427e78c72d54fb871e19f554019e2d4b8291585a0f3ba009"
-    },
-    {
-      "path": "docs/release-audit-log.md",
-      "sha256": "0e7ca5867a3c92f094095b8f87b9470201a46e71a89b417b478b1c49bb4219df"
     },
     {
       "path": "docs/releases/0.42/README.md",
@@ -1449,7 +1425,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "a8f3ea5c2a614cbda1eddf96a9595a846c6e2f3b681c8ddd4509b90d21da9847"
+      "sha256": "6b25ff4966461cd39a578afe7af5c541988957a7a110a5da820757b44a792956"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3761,12 +3737,19 @@
     ".github/workflows/author-source-gate.yml",
     ".github/workflows/nightly-template-audit.yml",
     ".github/workflows/urgent-sender-action.yml",
+    "docs/developer/BRANCH-PROTECTION-EMERGENCY.md",
+    "docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md",
+    "docs/developer/PEER-FANOUT-LIVE-CHECK.md",
     "docs/developer/README.md",
+    "docs/developer/RELEASE-PROCESS.md",
+    "docs/developer/SCRIPT-PROMOTION.md",
     "docs/developer/card-template.md",
     "docs/developer/code-style.md",
     "docs/developer/developer-guide.md",
     "docs/developer/external-developer-letter.md",
+    "docs/developer/maintaining-skills.md",
     "docs/developer/proposal-process.md",
+    "docs/developer/release-audit-log.md",
     "docs/developer/testing-as-spec.md",
     "docs/developer/working-with-claude.md",
     "promotion-status.yaml",
@@ -4353,6 +4336,34 @@
     {
       "path": "translation/glossary-v0.1.csv",
       "reason": "renamed to translation/glossary-local.csv and made CI-only (WP-617 Phase 3): the translation pipeline now reads the graph terms snapshot; the file was never used outside translate-sync"
+    },
+    {
+      "path": "docs/RELEASE-PROCESS.md",
+      "reason": "moved to docs/developer/RELEASE-PROCESS.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "docs/release-audit-log.md",
+      "reason": "moved to docs/developer/release-audit-log.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "docs/BRANCH-PROTECTION-EMERGENCY.md",
+      "reason": "moved to docs/developer/BRANCH-PROTECTION-EMERGENCY.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "docs/PACK-SUBSCRIBE-LIVE-CHECK.md",
+      "reason": "moved to docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "docs/PEER-FANOUT-LIVE-CHECK.md",
+      "reason": "moved to docs/developer/PEER-FANOUT-LIVE-CHECK.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "docs/SCRIPT-PROMOTION.md",
+      "reason": "moved to docs/developer/SCRIPT-PROMOTION.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "docs/maintaining-skills.md",
+      "reason": "moved to docs/developer/maintaining-skills.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
     }
   ]
 }

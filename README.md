@@ -188,6 +188,8 @@ multiplier_enabled: true    # Мультипликатор IWE
 | **[ONTOLOGY.md](ONTOLOGY.md)** | Все термины и сокращения IWE |
 | **[CHANGELOG.md](CHANGELOG.md)** | История изменений шаблона |
 
+Все документы по разделам: **[оглавление документации](docs/README.md)**.
+
 ---
 
 ## FAQ
