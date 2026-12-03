@@ -4337,31 +4337,31 @@
     },
     {
       "path": "docs/RELEASE-PROCESS.md",
-      "reason": "moved to docs/developer/RELEASE-PROCESS.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs"
+      "reason": "moved to docs/developer/RELEASE-PROCESS.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
     },
     {
       "path": "docs/release-audit-log.md",
-      "reason": "moved to docs/developer/release-audit-log.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs"
+      "reason": "moved to docs/developer/release-audit-log.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
     },
     {
       "path": "docs/BRANCH-PROTECTION-EMERGENCY.md",
-      "reason": "moved to docs/developer/BRANCH-PROTECTION-EMERGENCY.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs"
+      "reason": "moved to docs/developer/BRANCH-PROTECTION-EMERGENCY.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
     },
     {
       "path": "docs/PACK-SUBSCRIBE-LIVE-CHECK.md",
-      "reason": "moved to docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs"
+      "reason": "moved to docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
     },
     {
       "path": "docs/PEER-FANOUT-LIVE-CHECK.md",
-      "reason": "moved to docs/developer/PEER-FANOUT-LIVE-CHECK.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs"
+      "reason": "moved to docs/developer/PEER-FANOUT-LIVE-CHECK.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
     },
     {
       "path": "docs/SCRIPT-PROMOTION.md",
-      "reason": "moved to docs/developer/SCRIPT-PROMOTION.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs"
+      "reason": "moved to docs/developer/SCRIPT-PROMOTION.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
     },
     {
       "path": "docs/maintaining-skills.md",
-      "reason": "moved to docs/developer/maintaining-skills.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs"
+      "reason": "moved to docs/developer/maintaining-skills.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
     }
   ]
 }
