@@ -24,10 +24,11 @@ if grep -q 'Указатель на существующий файл не уд�
 else bad "no rule protecting pointers to existing files"; fi
 if grep -q 'verify-context-budget.sh' <<<"$step"; then ok "budget is checked by verify-context-budget.sh"
 else bad "budget check missing"; fi
-if grep -Eq 'MEMORY\.md[^|]*\|[^|]*\| *≤ *100' "$ROOT/docs/LEARNING-PATH.md"; then
-  bad "LEARNING-PATH.md still states MEMORY.md ≤100"
+# The learning path is an index plus chapters in docs/learning-path/ (WP-5 F81.4).
+if grep -Eq 'MEMORY\.md[^|]*\|[^|]*\| *≤ *100' "$ROOT/docs/LEARNING-PATH.md" "$ROOT"/docs/learning-path/*.md; then
+  bad "learning path still states MEMORY.md ≤100"
 else
-  ok "LEARNING-PATH.md has no MEMORY.md line limit"
+  ok "learning path has no MEMORY.md line limit"
 fi
 
 echo

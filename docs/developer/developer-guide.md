@@ -1,6 +1,6 @@
 # Гайд разработчика IWE
 
-> Для разработчиков T4+ (TD1). Если вы не знаете свой tier — сначала прочитайте [путь по тирам](../LEARNING-PATH.md).
+> Для разработчиков T4+ (TD1). Если вы не знаете свой tier — сначала прочитайте [путь по тирам](../learning-path/09-platform.md).
 
 ## Конвейер разработки — одной страницей
 
@@ -80,4 +80,4 @@ pip install -r requirements.txt
 
 ---
 
-*Версия: 2026-08-19. Связанные документы: [путь по тирам](../LEARNING-PATH.md) (T1–T4), [шаблон карточки](card-template.md), [CLAUDE.md](../../CLAUDE.md) (WP Gate), [тестирование как спецификация](testing-as-spec.md), [инженерный стиль кода](code-style.md), [работа с Claude в разработке](working-with-claude.md), [процесс предложений разработчика](proposal-process.md).*
+*Версия: 2026-08-19. Связанные документы: [путь по тирам](../learning-path/09-platform.md) (T1–T4), [шаблон карточки](card-template.md), [CLAUDE.md](../../CLAUDE.md) (WP Gate), [тестирование как спецификация](testing-as-spec.md), [инженерный стиль кода](code-style.md), [работа с Claude в разработке](working-with-claude.md), [процесс предложений разработчика](proposal-process.md).*

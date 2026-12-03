@@ -32,8 +32,8 @@ lacks .claude/skills/verify/SKILL.md 'DP.ARCH.001 §7'
 lacks .claude/skills/verify/SKILL.md '(21 принцип)'
 has   extensions/agent-inbox/SPEC.md 'DP.ARCH.001 §15 «Архитектурные принципы (2-й уровень)»'
 lacks extensions/agent-inbox/SPEC.md 'DP.ARCH.001 §7'
-has   docs/LEARNING-PATH.md 'DP.ARCH.001 § 12.7]'
-lacks docs/LEARNING-PATH.md 'DP.ARCH.001 § 4.7'
+has   docs/learning-path/08-quality-and-architecture.md 'DP.ARCH.001 § 12.7]'
+lacks docs/learning-path/08-quality-and-architecture.md 'DP.ARCH.001 § 4.7'
 
 echo "--- #1709 B: the numbers exist in DP.ARCH.001 under these titles ---"
 DOC="${DP_ARCH_001_FILE:-}"
