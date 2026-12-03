@@ -312,6 +312,10 @@
       "sha256": "67fb184f2f66d20b363519db644e600765321928f2ec84d6901a3a783bb4bf40"
     },
     {
+      "path": ".claude/hooks/tests/test-kimi-guard-adapter.py",
+      "sha256": "2e0f3ef43641ca0d25ea48346cc627c81d0cda066ef3c285d5be0aa13d4db983"
+    },
+    {
       "path": ".claude/hooks/tests/test-memory-write-permission.sh",
       "sha256": "f76fab176291ae644326244b122d70b06f0a79a8685b587fa654d8d72ff79fab"
     },
@@ -1017,7 +1021,11 @@
     },
     {
       "path": ".codex/hooks/guard_adapter.py",
-      "sha256": "6a8ce32ff9d60ba6f9bce4cde1c39b510e36d9ef75de527b7fafb8ac3e5cbac6"
+      "sha256": "3b202d2c5cb2e323b2fcb71e615b260ed24ce1ac409a8b0398b78a40fd3d290d"
+    },
+    {
+      "path": ".codex/hooks/kimi_guard_adapter.py",
+      "sha256": "976c7c7b1203bde6642d01e3c2fbf4874aff5543bf0bccd49f9be7abc02fc528"
     },
     {
       "path": ".githooks/commit-msg",
@@ -1049,7 +1057,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "149adcb3827d7b2f4341da2fdd475373c0bb66f32e95b9f4cfa7713ed0da2f16"
+      "sha256": "7edaf3e8561cf19d71f9da0ccaa20338d92a414e47e01e4db522a7228129b2a9"
     },
     {
       "path": ".gitignore",
@@ -1077,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "391fdd285cda47a3fa87b910d20daafdbb5132879c26c234f4e93e643974dda0"
+      "sha256": "5eb785ac6c28b7824ac26237296e8d1f59413b9c5eb528abe544265bf7ac4d8f"
     },
     {
       "path": "CLAUDE.md",
@@ -1101,7 +1109,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "5fd1e5519918792157023e4a9a8551c8abf3f672e617ce22cfcb90804b116e45"
+      "sha256": "797ded6f7200f8036b3ac38da23b6500dd22c42ed2cd1284c88910a2fb2ef788"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1141,7 +1149,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "ea1a75d391ec914719e78b8b555d541ed5ceb3ec0796584ce58d319c4e6f7fd6"
+      "sha256": "4d32b6317baaf4de4e9e4713a29db255cce092bf88dd90f1fad189754ba11e69"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -1425,7 +1433,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "6b25ff4966461cd39a578afe7af5c541988957a7a110a5da820757b44a792956"
+      "sha256": "ec57307f85140f8f6ac868b3339f966dcbc15c37d05d10217f399e6635401687"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3694,6 +3702,10 @@
     {
       "path": "setup/install-iwe-paths.sh",
       "sha256": "7f007da19e3388fd2e38d96108a273161b12726627a11637c5816734b8ba1346"
+    },
+    {
+      "path": "setup/install-kimi-guards.py",
+      "sha256": "a2481d32e78549b4c48e662ed0a0db8bcb726a07717f5bceff001293fb4f538f"
     },
     {
       "path": "setup/lib/apply-op.sh",
