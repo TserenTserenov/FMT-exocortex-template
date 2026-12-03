@@ -60,7 +60,7 @@ done
 # --- Guard: SYNC-CORE markers must be present (pre-migration done?) ---
 if ! grep -q '<!-- SYNC-CORE-START -->' "$CLAUDE_MD" || ! grep -q '<!-- SYNC-CORE-END -->' "$CLAUDE_MD"; then
   echo "[ABORT] В $CLAUDE_MD нет маркеров <!-- SYNC-CORE-START/END -->." >&2
-  echo "        Pre-миграция не завершена — разметь ядро ДО генерации (WP-394 Ф4.2)." >&2
+  echo "        Pre-миграция не завершена — разметь ядро ДО генерации." >&2
   exit 3
 fi
 

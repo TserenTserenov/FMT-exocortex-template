@@ -1,6 +1,6 @@
 <!-- AGENT-SPECIFIC-START -->
 <!--
-  Агент-специфичные блоки AGENTS.md (WP-394 Ф4.2).
+  Агент-специфичные блоки AGENTS.md.
   НЕ синхронизируется из CLAUDE.md — у каждого агента своё.
   Врезается скриптом scripts/sync-agent-instructions.sh после SYNC-CORE.
 -->

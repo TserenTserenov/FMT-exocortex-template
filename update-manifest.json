@@ -1069,11 +1069,11 @@
     },
     {
       "path": "AGENTS-agent-blocks.md",
-      "sha256": "d07f0ae934d457a6dfd5aaef67336548d9a866cc567d00d5fb7eaaf678ea697b"
+      "sha256": "6cfe9d8f2cd7154ac7c40a5e7da36cc82c55763444c209f32cbc5f4e7ee0c93c"
     },
     {
       "path": "AGENTS.md",
-      "sha256": "e3f23aab5853e39fe4393112a00301bb3f3738f0ce1a9492c6fed3c331b0dd6e"
+      "sha256": "c48c30f9999a697679748e4af64cbc44c789c5f4b49f1a66d1afffb73e2ea9e0"
     },
     {
       "path": "CHANGELOG.md",
@@ -1081,7 +1081,7 @@
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "fb1916a794eb353698a65069a7ea54a220e1346b5dcc90137772c42e48796f00"
+      "sha256": "1c30bfe6b0e7da6110d29574eec04134a11bc955079545f87e993e64c7f0f860"
     },
     {
       "path": "ONTOLOGY.md",
@@ -3141,7 +3141,7 @@
     },
     {
       "path": "scripts/sync-agent-instructions.sh",
-      "sha256": "198f1f1fef78cf9ab679da07eb765f8537d1ac1a201e4e8214a9e2d2f71c6486"
+      "sha256": "1e0c77b96bcf9e9366b7fd5a38e7e2e77d6c229c7be67aa54e8a70358db67d0e"
     },
     {
       "path": "scripts/sync-communication-style.py",
