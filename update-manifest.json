@@ -1057,7 +1057,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "3b58a5513511bb34aeee6836f1ef82300bc134fd7fb797f7c618717e658f4eda"
+      "sha256": "455cf9d65e9bc39b39f739026c651a2a43f7ff6370fe644d2854d7694ad1654f"
     },
     {
       "path": ".gitignore",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "b351de99d9c563573514e25e55abdd6b7ecc1935aa3df6b7de0c4a7de2dbf889"
+      "sha256": "ba65e3f882ba48760a8f680068eb381e4620dd4f6373d556f78041ad2d96c66e"
     },
     {
       "path": "CLAUDE.md",
@@ -1321,7 +1321,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "7f291bbd5cecc79a1731aee446b930bb24f8b983ab13c395d2d99d3598c2171d"
+      "sha256": "4290bb28d21ff1dcd4e02dc34464686ad3bd7cdc820687093ba06906e14424f4"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -2713,7 +2713,7 @@
     },
     {
       "path": "scripts/generate-catalogs.py",
-      "sha256": "7e94fe7f795e6fd1d29ce1c07dd7dd9f8c48bb30a821669c007611d7398c15c0"
+      "sha256": "9da5aa525c488def7827f701eeea731a1a8a413af74c2a5f47632857e5081a31"
     },
     {
       "path": "scripts/generate-diagnose-skill.py",
@@ -4141,6 +4141,7 @@
     "scripts/tests/test_release_notice_build.py",
     "scripts/tests/test_release_receipt.sh",
     "scripts/tests/test_residency_gate_skill_adapter.py",
+    "scripts/tests/test_scripts_catalog_check.sh",
     "scripts/tests/test_security_notice_build.py",
     "scripts/tests/test_session_guard_gitbash.sh",
     "scripts/tests/test_session_guard_open_log_path.sh",

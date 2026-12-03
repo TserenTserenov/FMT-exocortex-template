@@ -739,6 +739,13 @@ jobs:
       - name: Check critical-files-map consistency
         run: bash scripts/check-critical-files-map.sh
 
+      # WP-5 F81.6: docs/scripts-catalog.md lists every delivered script, grouped by
+      # purpose, and no row points at a script that is gone or undelivered.
+      - name: Check scripts catalog coverage
+        run: |
+          python3 scripts/generate-catalogs.py --check
+          bash scripts/tests/test_scripts_catalog_check.sh
+
       # WP-529 Phase 2: a change to the composition of a manually curated delivery category
       # (explicit-include/exclude lists, deprecated_files) must carry the
       # trailer Delivery-Route: <category-id> -- otherwise such a decision passes
