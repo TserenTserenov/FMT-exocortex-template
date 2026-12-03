@@ -829,7 +829,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "cb0ed796f5c963ad411074f3b3e5123ae972e8d2582517ef2bfb0569e3a2b8d2"
+      "sha256": "74a1e184420766036aca3dddcc62918e2affd272293261559106e9a30158a355"
     },
     {
       "path": "REPO-TYPE.md",
@@ -920,6 +920,10 @@
       "sha256": "3a32a4316fe3c76292cf823956288766b37d50f9b85f452516329e3676781a2b"
     },
     {
+      "path": "docs/README.md",
+      "sha256": "42e7e831496157e5c5943d648635cbb98bceeaaaaefcb7ce0b8ccf05856824ac"
+    },
+    {
       "path": "docs/RELEASE-PROCESS.md",
       "sha256": "d0163947e0b306637e425e71ff60baf67183f74c11def6ca970faa7289a155fb"
     },
@@ -957,15 +961,35 @@
     },
     {
       "path": "docs/agent-coordination-manifest.md",
-      "sha256": "77b82c257d4e9d10f03a84007dac0fc3fcdedafd5555df3620bb46a698aceb24"
+      "sha256": "a63ae91f323118fcb3cb159ce456876fd99d3c1a177dec83a02344ae95a42769"
     },
     {
       "path": "docs/assets/orz-cycle.svg",
       "sha256": "f12a5ba4cbacffa2d7aa5bfe7148c43273195e8276173de5007c0658efe01b1a"
     },
     {
+      "path": "docs/developer/BRANCH-PROTECTION-EMERGENCY.md",
+      "sha256": "1460702ebe4d5ef0f5135e354191e5e4d59136549f2d557a6dd61739bae4b2cd"
+    },
+    {
+      "path": "docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md",
+      "sha256": "ecd7f3cb4377d97e4644f31f3e8ceff5aedf8ce2d12dbf4e45537a177bd2a19b"
+    },
+    {
+      "path": "docs/developer/PEER-FANOUT-LIVE-CHECK.md",
+      "sha256": "c6a2b01e5ec870b3671681d026e7f6db6648e8213b9e49e3b8604122f334ef76"
+    },
+    {
       "path": "docs/developer/README.md",
-      "sha256": "30c2be9a5ecc91ec25ba67ab0e1fad191ec18db049f6196d0fdfeff9b3159600"
+      "sha256": "4b03e9ccd5bcd9e764df79d8de5278a7fcc7874bbf0448d9dbf579b4bd903e9a"
+    },
+    {
+      "path": "docs/developer/RELEASE-PROCESS.md",
+      "sha256": "d6959b8ee98ee614053a4d0a48ea2c4b8d75a9eb19b13c96e419c3bf729d1f53"
+    },
+    {
+      "path": "docs/developer/SCRIPT-PROMOTION.md",
+      "sha256": "ec29f607c6003937e6d477662da2bf1d290edb111d6460d0c75818aa8cfb5719"
     },
     {
       "path": "docs/developer/code-style.md",
@@ -980,8 +1004,16 @@
       "sha256": "8ec12fda62801dd5aa423d22195f89a62398872397207900453dbd91dcf204eb"
     },
     {
+      "path": "docs/developer/maintaining-skills.md",
+      "sha256": "9745fb73f50390099a19044033dcfe24c6802c0a57229dddb71632a274b44982"
+    },
+    {
       "path": "docs/developer/proposal-process.md",
       "sha256": "d7abb2916378af78f95b29f7f96f2c8a0452761757b1597a12456847f221cc39"
+    },
+    {
+      "path": "docs/developer/release-audit-log.md",
+      "sha256": "5bc6dc615a9f8ce8e848b5974d295792c668e23bfec9f834f35a7d59c81995b3"
     },
     {
       "path": "docs/developer/testing-as-spec.md",

@@ -1,5 +1,1002 @@
-files_translated: []
-last_run_utc: '2026-12-03T07:04:16Z'
-last_synced_sha: 65dedb5f9a14721a357b67b626b1d11b1f42cf0e
+files_translated:
+- README.md
+- docs/README.md
+- docs/agent-coordination-manifest.md
+- docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+- docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md
+- docs/developer/PEER-FANOUT-LIVE-CHECK.md
+- docs/developer/README.md
+- docs/developer/RELEASE-PROCESS.md
+- docs/developer/SCRIPT-PROMOTION.md
+- docs/developer/maintaining-skills.md
+- docs/developer/release-audit-log.md
+last_run_utc: '2026-12-03T09:12:20Z'
+last_synced_sha: e1837de5c3c5f9fc471ceacf7db14d7d9904fb8e
 schema_version: 1
-unapproved_terms: []
+unapproved_terms:
+- file: README.md
+  source: local-glossary
+  term_en: Architecture
+  term_ru: Архитектура
+- file: README.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: README.md
+  source: local-glossary
+  term_en: Knowledge
+  term_ru: Знание
+- file: README.md
+  source: local-glossary
+  term_en: pipeline
+  term_ru: Конвейер
+- file: README.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Навык
+- file: README.md
+  source: local-glossary
+  term_en: Experience
+  term_ru: Опыт
+- file: README.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: README.md
+  source: local-glossary
+  term_en: Assessment
+  term_ru: Оценка
+- file: README.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: README.md
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: README.md
+  source: local-glossary
+  term_en: Understanding
+  term_ru: Понимание
+- file: README.md
+  source: local-glossary
+  term_en: Progress
+  term_ru: Прогресс
+- file: README.md
+  source: local-glossary
+  term_en: Review
+  term_ru: Ревью
+- file: README.md
+  source: local-glossary
+  term_en: Registry
+  term_ru: Реестр
+- file: README.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: README.md
+  source: local-glossary
+  term_en: Refactoring
+  term_ru: Рефакторинг
+- file: README.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: README.md
+  source: local-glossary
+  term_en: Environment
+  term_ru: Среда
+- file: README.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: README.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: README.md
+  source: local-glossary
+  term_en: double output
+  term_ru: Двойной выход
+- file: README.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: README.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: README.md
+  source: model
+  term_en: Strategist
+  term_ru: Стратег
+- file: README.md
+  source: model
+  term_en: ArchGate
+  term_ru: АрхГейт
+- file: README.md
+  source: model
+  term_en: Extractor
+  term_ru: Экстрактор
+- file: README.md
+  source: model
+  term_en: Synchroniser
+  term_ru: Синхронизатор
+- file: README.md
+  source: model
+  term_en: Auditor
+  term_ru: Аудитор
+- file: README.md
+  source: model
+  term_en: Beginner's Guide
+  term_ru: Гайд для новичков
+- file: README.md
+  source: model
+  term_en: Quick Start
+  term_ru: Быстрый старт
+- file: README.md
+  source: model
+  term_en: Portability
+  term_ru: Переносимость
+- file: README.md
+  source: model
+  term_en: '"Let''s run our first strategic session"'
+  term_ru: «Проведём первую стратегическую сессию»
+- file: README.md
+  source: model
+  term_en: Context is scattered.
+  term_ru: Контекст разбросан.
+- file: README.md
+  source: model
+  term_en: Knowledge does not accumulate.
+  term_ru: Знания не копятся.
+- file: README.md
+  source: model
+  term_en: The AI thinks for you.
+  term_ru: ИИ думает вместо тебя.
+- file: README.md
+  source: model
+  term_en: No system.
+  term_ru: Нет системы.
+- file: README.md
+  source: model
+  term_en: 'Core principle: exoskeleton, not prosthetic.'
+  term_ru: 'Главный принцип: экзоскелет, а не протез.'
+- file: README.md
+  source: model
+  term_en: Exocortex
+  term_ru: Экзокортекс
+- file: README.md
+  source: model
+  term_en: ORZ
+  term_ru: ОРЗ
+- file: README.md
+  source: model
+  term_en: 'Entrepreneurs and executives:'
+  term_ru: 'Предприниматели и руководители:'
+- file: README.md
+  source: model
+  term_en: 'Engineers and developers:'
+  term_ru: 'Инженеры и разработчики:'
+- file: README.md
+  source: model
+  term_en: 'Researchers and analysts:'
+  term_ru: 'Исследователи и аналитики:'
+- file: README.md
+  source: model
+  term_en: Product development
+  term_ru: Разработка продукта
+- file: README.md
+  source: model
+  term_en: Documentation management
+  term_ru: Ведение документации
+- file: README.md
+  source: model
+  term_en: Project coordination
+  term_ru: Координация проектов
+- file: README.md
+  source: model
+  term_en: Review and refactoring
+  term_ru: Ревью и рефакторинг
+- file: README.md
+  source: model
+  term_en: Taking a course
+  term_ru: Прохождение курса
+- file: README.md
+  source: model
+  term_en: Writing articles
+  term_ru: Написание статей
+- file: README.md
+  source: model
+  term_en: Building a knowledge base
+  term_ru: Построение базы знаний
+- file: README.md
+  source: model
+  term_en: Extensions ()
+  term_ru: Расширения ()
+- file: README.md
+  source: model
+  term_en: Parameters ()
+  term_ru: Параметры ()
+- file: README.md
+  source: model
+  term_en: 'Updates:'
+  term_ru: 'Обновления:'
+- file: README.md
+  source: model
+  term_en: '[Beginner''s Guide](docs/onboarding/onboarding-guide.md)'
+  term_ru: '[Гайд для новичков](docs/onboarding/onboarding-guide.md)'
+- file: README.md
+  source: model
+  term_en: '[Quick Start](docs/QUICK-START.md)'
+  term_ru: '[Быстрый старт](docs/QUICK-START.md)'
+- file: README.md
+  source: model
+  term_en: '[documentation table of contents](docs/README.md)'
+  term_ru: '[оглавление документации](docs/README.md)'
+- file: README.md
+  source: model
+  term_en: 'Q: Do I need an Anthropic subscription?'
+  term_ru: 'Q: Нужна ли подписка Anthropic?'
+- file: README.md
+  source: model
+  term_en: 'Q: Does it work with AI agents other than Claude?'
+  term_ru: 'Q: Работает ли с другими ИИ (не Claude)?'
+- file: README.md
+  source: model
+  term_en: 'Q: Does it work on Linux and Windows?'
+  term_ru: 'Q: Работает ли на Linux и Windows?'
+- file: README.md
+  source: model
+  term_en: 'Q: The agent periodically writes . What is broken?'
+  term_ru: 'Q: Агент периодически пишет . Что сломалось?'
+- file: README.md
+  source: model
+  term_en: 'Q: What if the computer is off or sleeping?'
+  term_ru: 'Q: Что если компьютер выключен или спит?'
+- file: README.md
+  source: model
+  term_en: 'Q: Is my data safe?'
+  term_ru: 'Q: Безопасны ли мои данные?'
+- file: README.md
+  source: model
+  term_en: 'Q: How is IWE different from Obsidian, Notion, or Logseq?'
+  term_ru: 'Q: Чем IWE отличается от Obsidian, Notion или Logseq?'
+- file: README.md
+  source: model
+  term_en: working environment
+  term_ru: рабочую среду
+- file: README.md
+  source: model
+  term_en: 'Q: Do I need to know how to program?'
+  term_ru: 'Q: Нужно ли программировать?'
+- file: README.md
+  source: model
+  term_en: 'Q: How do I configure my Strategizing day?'
+  term_ru: 'Q: Как настроить день стратегирования?'
+- file: README.md
+  source: model
+  term_en: 'Q: The clone landed in  instead of ?'
+  term_ru: 'Q: Клонирование попало в  вместо ?'
+- file: README.md
+  source: model
+  term_en: 'Closed practitioners community on Telegram:'
+  term_ru: 'Закрытое сообщество практиков в Telegram:'
+- file: README.md
+  source: model
+  term_en: '"IWE for Practitioners"'
+  term_ru: «IWE для практиков»
+- file: README.md
+  source: model
+  term_en: 'IWE team developers (level T4+):'
+  term_ru: 'Разработчикам команды IWE (уровень T4+):'
+- file: docs/README.md
+  source: local-glossary
+  term_en: Architecture
+  term_ru: Архитектура
+- file: docs/README.md
+  source: local-glossary
+  term_en: pipeline
+  term_ru: Конвейер
+- file: docs/README.md
+  source: local-glossary
+  term_en: Migration
+  term_ru: Миграция
+- file: docs/README.md
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: docs/README.md
+  source: local-glossary
+  term_en: Registry
+  term_ru: Реестр
+- file: docs/README.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/README.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/README.md
+  source: model
+  term_en: Strategist
+  term_ru: Стратег
+- file: docs/README.md
+  source: model
+  term_en: Extractor
+  term_ru: Экстрактор
+- file: docs/README.md
+  source: model
+  term_en: MIM stand
+  term_ru: стенд МИМ
+- file: docs/agent-coordination-manifest.md
+  source: local-glossary
+  term_en: Audit
+  term_ru: Аудит
+- file: docs/agent-coordination-manifest.md
+  source: local-glossary
+  term_en: Operation
+  term_ru: Операция
+- file: docs/agent-coordination-manifest.md
+  source: local-glossary
+  term_en: Requirement
+  term_ru: Требование
+- file: docs/agent-coordination-manifest.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/agent-coordination-manifest.md
+  source: model
+  term_en: lock arbiter
+  term_ru: lock-арбитр
+- file: docs/agent-coordination-manifest.md
+  source: model
+  term_en: 'Requirement:'
+  term_ru: 'Требование:'
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: local-glossary
+  term_en: Profile
+  term_ru: Профиль
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: local-glossary
+  term_en: Review
+  term_ru: Ревью
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: model
+  term_en: peer sessions
+  term_ru: пир-сессии
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: model
+  term_en: This is the live current configuration, not a sample.
+  term_ru: Это живые текущие настройки, не образец.
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: model
+  term_en: '1. Remove protection:'
+  term_ru: '1. Снять защиту:'
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: model
+  term_en: 2. Perform the single action for which protection was removed.
+  term_ru: 2. Сделать то единственное действие, ради которого защита снималась.
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: model
+  term_en: 3. Restore protection
+  term_ru: 3. Восстановить защиту
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: model
+  term_en: '4. Verify that exactly this profile was restored:'
+  term_ru: '4. Проверить, что восстановилось именно это:'
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: model
+  term_en: Identity deadlock of parallel peer sessions (Ф21, open).
+  term_ru: Дедлок identity параллельных пир-сессий (Ф21, открыто).
+- file: docs/developer/BRANCH-PROTECTION-EMERGENCY.md
+  source: model
+  term_en: in the current profile.
+  term_ru: в текущем профиле.
+- file: docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Навык
+- file: docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md
+  source: local-glossary
+  term_en: Pack
+  term_ru: Пак
+- file: docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md
+  source: model
+  term_en: Pack of rhetorical techniques
+  term_ru: пак риторических приёмов
+- file: docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md
+  source: model
+  term_en: showcase
+  term_ru: витрина
+- file: docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md
+  source: model
+  term_en: /pack-subscribe` skill
+  term_ru: навык `/pack-subscribe
+- file: docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md
+  source: model
+  term_en: subscription
+  term_ru: подписка
+- file: docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md
+  source: model
+  term_en: not
+  term_ru: не
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Навык
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: model
+  term_en: merge request
+  term_ru: запрос на слияние
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: model
+  term_en: scheme
+  term_ru: схема
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: model
+  term_en: release candidate
+  term_ru: кандидат выпуска
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: model
+  term_en: fan-out script
+  term_ru: программа раздачи
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: model
+  term_en: summary line
+  term_ru: строка сводки
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: model
+  term_en: не названо
+  term_ru: не
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Knowledge
+  term_ru: Знание
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: pipeline
+  term_ru: Конвейер
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Method
+  term_ru: Метод
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Distinction
+  term_ru: Различение
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Service
+  term_ru: Сервис
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: double output
+  term_ru: Двойной выход
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Lead Developer
+  term_ru: Ведущий разработчик
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Design
+  term_ru: Проектирование
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/developer/README.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/developer/README.md
+  source: model
+  term_en: Task Formulator
+  term_ru: Постановщик
+- file: docs/developer/README.md
+  source: model
+  term_en: Architect
+  term_ru: Архитектор
+- file: docs/developer/README.md
+  source: model
+  term_en: Formulation
+  term_ru: Постановка
+- file: docs/developer/README.md
+  source: model
+  term_en: This is the only link a newcomer needs.
+  term_ru: Это единственная ссылка, которая нужна новичку.
+- file: docs/developer/README.md
+  source: model
+  term_en: pipeline of 6 stations
+  term_ru: конвейер из 6 станций
+- file: docs/developer/README.md
+  source: model
+  term_en: Leave a comment
+  term_ru: Просто оставить замечание
+- file: docs/developer/README.md
+  source: model
+  term_en: Do the work
+  term_ru: Сделать работу
+- file: docs/developer/README.md
+  source: model
+  term_en: say what to fix
+  term_ru: говорят, что починить
+- file: docs/developer/README.md
+  source: model
+  term_en: fix it
+  term_ru: чинишь
+- file: docs/developer/README.md
+  source: model
+  term_en: Understand the rules.
+  term_ru: Пойми правила игры.
+- file: docs/developer/README.md
+  source: model
+  term_en: Take the task template.
+  term_ru: Возьми шаблон задачи.
+- file: docs/developer/README.md
+  source: model
+  term_en: Go through all 6 stations and submit a Pull Request.
+  term_ru: Пройди 6 станций и отправь Pull Request.
+- file: docs/developer/README.md
+  source: model
+  term_en: inside your IWE
+  term_ru: внутри своего IWE
+- file: docs/developer/README.md
+  source: model
+  term_en: Set up your IWE.
+  term_ru: Поставь свой IWE.
+- file: docs/developer/README.md
+  source: model
+  term_en: Load the team's working repositories.
+  term_ru: Загрузи рабочие хранилища команды.
+- file: docs/developer/README.md
+  source: model
+  term_en: If you are improving the template itself
+  term_ru: Если ты улучшаешь сам шаблон
+- file: docs/developer/README.md
+  source: model
+  term_en: Open a task through the agent (WP Gate).
+  term_ru: Открывай задачу через агента (WP Gate).
+- file: docs/developer/README.md
+  source: model
+  term_en: The agent guides you through the stations.
+  term_ru: Агент ведёт по станциям.
+- file: docs/developer/README.md
+  source: model
+  term_en: Knowledge accumulates in your Memory.
+  term_ru: Знание копится в твоей памяти.
+- file: docs/developer/README.md
+  source: model
+  term_en: Before the Pull Request — the agent runs a check.
+  term_ru: Перед Pull Request - проверка руками агента.
+- file: docs/developer/README.md
+  source: model
+  term_en: 'The key point:'
+  term_ru: 'Главное:'
+- file: docs/developer/README.md
+  source: model
+  term_en: first
+  term_ru: первым
+- file: docs/developer/README.md
+  source: model
+  term_en: available to members only
+  term_ru: доступно только участникам
+- file: docs/developer/README.md
+  source: model
+  term_en: members only
+  term_ru: только участникам
+- file: docs/developer/README.md
+  source: model
+  term_en: Formulation → Opening → Design → Work → Verification → Closing.
+  term_ru: Постановка → Открытие → Проектирование → Работа → Проверка → Закрытие.
+- file: docs/developer/README.md
+  source: model
+  term_en: together with
+  term_ru: вместе
+- file: docs/developer/README.md
+  source: model
+  term_en: Double output is the rule.
+  term_ru: Двойной выход - это закон.
+- file: docs/developer/README.md
+  source: model
+  term_en: not closed
+  term_ru: незакрытой
+- file: docs/developer/README.md
+  source: model
+  term_en: Only
+  term_ru: Merge принимает только
+- file: docs/developer/RELEASE-PROCESS.md
+  source: local-glossary
+  term_en: Configuration
+  term_ru: Конфигурация
+- file: docs/developer/RELEASE-PROCESS.md
+  source: local-glossary
+  term_en: Manifest
+  term_ru: Манифест
+- file: docs/developer/RELEASE-PROCESS.md
+  source: local-glossary
+  term_en: Method
+  term_ru: Метод
+- file: docs/developer/RELEASE-PROCESS.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/developer/RELEASE-PROCESS.md
+  source: local-glossary
+  term_en: Hook
+  term_ru: Хук
+- file: docs/developer/RELEASE-PROCESS.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/developer/RELEASE-PROCESS.md
+  source: local-glossary
+  term_en: Fix
+  term_ru: Исправление
+- file: docs/developer/RELEASE-PROCESS.md
+  source: local-glossary
+  term_en: Release
+  term_ru: Релиз
+- file: docs/developer/RELEASE-PROCESS.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Developer
+  term_ru: Разработчик
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Tester
+  term_ru: Тестировщик
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: bump
+  term_ru: бамп / бампует
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: cut
+  term_ru: нарезка
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: candidate
+  term_ru: кандидат
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: cut (workflow step)
+  term_ru: режем
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: red team
+  term_ru: красная команда / red team
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Release by Release Owner decision
+  term_ru: Выпуск по решению Выпускающего
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Version
+  term_ru: Версия
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Cut.
+  term_ru: Режем.
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: the current tip of
+  term_ru: вершина  сейчас
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Fields and selection.
+  term_ru: Поля и отбор.
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Candidate.
+  term_ru: Кандидат.
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Verification.
+  term_ru: Проверка.
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: independent red-team attack
+  term_ru: "независимая атака\n   (red team)"
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: outside the release branch tree
+  term_ru: вне дерева ветки выпуска
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: after
+  term_ru: после
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Merge and release.
+  term_ru: Слияние и релиз.
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: for that commit
+  term_ru: для этого коммита
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: explicit
+  term_ru: явными
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: 'the file has ALREADY been deleted from the repo
+
+    or is no longer in use.'
+  term_ru: файл УЖЕ удалён из репо или уже не используется
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: 'Rule:'
+  term_ru: 'Правило:'
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: 'Why this matters:'
+  term_ru: 'Почему важно:'
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: This configuration is not supported.
+  term_ru: Эта конфигурация не поддерживается.
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: local-glossary
+  term_en: Artifact
+  term_ru: Артефакт
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Скилл
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: model
+  term_en: Script Promotion
+  term_ru: Промоция скрипта
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: model
+  term_en: Bug class
+  term_ru: Класс багов
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: model
+  term_en: 'no'
+  term_ru: не имеет
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: model
+  term_en: additional logic
+  term_ru: дополнительная логика
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: model
+  term_en: '"If you depend on a validator → test it against real data in  before committing."'
+  term_ru: «Зависишь от валидатора → проверь его на реальных данных в  перед коммитом»
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: model
+  term_en: pair
+  term_ru: парой
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: model
+  term_en: 'When promoting a script/skill/rule:'
+  term_ru: 'При промоции скрипта/скилла/правила:'
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: model
+  term_en: Smoke-check in a clean env is required
+  term_ru: Smoke-check в clean-env обязателен
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: model
+  term_en: 'Prohibited:'
+  term_ru: 'Запрещено:'
+- file: docs/developer/SCRIPT-PROMOTION.md
+  source: model
+  term_en: 'Related scripts:'
+  term_ru: 'Связанные скрипты:'
+- file: docs/developer/maintaining-skills.md
+  source: local-glossary
+  term_en: Change
+  term_ru: Изменение
+- file: docs/developer/maintaining-skills.md
+  source: model
+  term_en: drift detection
+  term_ru: дрифт-детекция
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Audit
+  term_ru: Аудит
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Backlog
+  term_ru: Бэклог
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Manifest
+  term_ru: Манифест
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Method
+  term_ru: Метод
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Migration
+  term_ru: Миграция
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Assessment
+  term_ru: Оценка
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Registry
+  term_ru: Реестр
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Hook
+  term_ru: Хук
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Change
+  term_ru: Изменение
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Fix
+  term_ru: Исправление
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Release
+  term_ru: Релиз
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: adversarial audit
+  term_ru: состязательный аудит
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: reminder issue
+  term_ru: issue-напоминание
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: post-release
+  term_ru: пострелизный
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: disposable installation
+  term_ru: одноразовая установка
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: Layer 5 / Layer 6
+  term_ru: слой 5 / слой 6
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: red/green control
+  term_ru: красный/зелёный контроль
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: end-to-end verification
+  term_ru: сквозная проверка
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: receipt
+  term_ru: квитанция
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: exception
+  term_ru: оговорка
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: smoldering class
+  term_ru: тлеющий класс
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: bypass
+  term_ru: обход
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: author constants
+  term_ru: авторские константы
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: release backlog
+  term_ru: бэклог выпусков
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: fixture
+  term_ru: фикстура
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: peer session
+  term_ru: пир-сессия
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: confirmed items
+  term_ru: подтверждённые пункты
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: migrated issues
+  term_ru: мигрированные issues
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: personal-guide delta
+  term_ru: дельта personal-guide
