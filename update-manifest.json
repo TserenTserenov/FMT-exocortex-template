@@ -1077,7 +1077,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "42ae64fd66e9052f415ad352be5698167141ecf64d0efd43493f8353c461bc4b"
+      "sha256": "e435bc48178e2e53b6d2a3a41213e54617be4ea5ae503a683c09a5d9bf0990ab"
     },
     {
       "path": "CLAUDE.md",
@@ -1189,7 +1189,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "04a2343fe62d2f355021cf2e8df8926a76613af2cb2ee95d5a6f344bd961f8f0"
+      "sha256": "0e250eac4c1c89d1409b59b98f5e2eb8115740ad2cb9f664a834bfcc230a4923"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
