@@ -34,6 +34,7 @@ checks after the write).
 """
 import json
 import os
+import shlex
 import signal
 import subprocess
 import sys
@@ -105,6 +106,37 @@ def command_names_root(command, root):
     if str(root).startswith(home + "/"):
         spellings |= {"~" + str(root)[len(home):], "$HOME" + str(root)[len(home):]}
     return any(spelled in command for spelled in spellings)
+
+
+def command_names_receipts(command, cwd, receipts):
+    """Check literal paths, including paths relative to a directory named by cd."""
+    if not command:
+        return False
+    if inside(cwd, receipts):
+        return True
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    try:
+        words = list(lexer)
+    except ValueError:
+        return receipts.name in command.casefold()
+
+    folders = {cwd}
+    previous = ""
+    for word in words:
+        _, _, option_value = word.partition("=")
+        for value in filter(None, (word, option_value)):
+            for home in ("$HOME/", "${HOME}/"):
+                if value.startswith(home):
+                    value = "~/" + value[len(home):]
+                    break
+            candidates = {absolute(value, folder) for folder in folders}
+            if any(inside(path, receipts) for path in candidates):
+                return True
+            if previous == "cd":
+                folders.update(path for path in candidates if os.path.isdir(path))
+        previous = word
+    return False
 
 
 def read_envelope(raw):
@@ -228,6 +260,9 @@ def evaluate(raw, root):
                or command_names_root(command, root))
     if not applies:
         return
+    receipts = root / ".iwe-runtime" / "kimi-housekeeping"
+    if command_names_receipts(command, run_in, receipts) or any(inside(path, receipts) for path in paths):
+        raise Deny("подтверждения отметок дня обрабатывает защитная проверка Кими")
     if claude_tool is None and not writes_unknown:
         return
 
@@ -260,6 +295,12 @@ def evaluate(raw, root):
             if "одтверд" in reason:  # an "ask" answer: Kimi has no way to give that confirmation
                 reason += " (В Kimi это подтверждение дать нельзя: выполните команду сами или без записи через «>».)"
             raise Deny(reason)
+
+    if claude_tool == "Bash" and ("--kimi-call" in command or
+                                  ("session-guard.sh" in command and "--housekeeping" in command)):
+        import kimi_housekeeping
+
+        kimi_housekeeping.reserve(root, fields["command"], run_in, data.get("session_id"))
 
 
 def worker():

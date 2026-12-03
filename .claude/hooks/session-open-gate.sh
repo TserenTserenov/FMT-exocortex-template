@@ -79,6 +79,7 @@ AGENT="${IWE_AGENT:-claude-code}"
 # on open); normalized before the mode is chosen, so the alias is not agent-keyed.
 [ "$AGENT" = claude ] && AGENT=claude-code
 SESSION_ID=$(printf '%s' "$INPUT" | jq -r '.session_id // empty' 2>/dev/null)
+NATIVE_SESSION_ID="$SESSION_ID"
 # Same fallback as close-runner-gate.sh (bug-2026-08-31): payload .session_id
 # has come back empty while CLAUDE_CODE_SESSION_ID was present and correct.
 # Claude only: a Kimi process started from a Claude shell inherits the variable,
@@ -169,11 +170,23 @@ sem_housekeeping_reason() { # $1 = semaphore file -> first housekeeping reason, 
   grep -E '^housekeeping: ' "$1" 2>/dev/null | head -1 | cut -d' ' -f2-
 }
 
+sem_housekeeping_authorizes() { # $1 = semaphore file, $2 = allowed reason
+  if [ "$AGENT" = kimi ] && { [ "$2" = day-open ] || [ "$2" = day-close ]; }; then
+    case "$NATIVE_SESSION_ID" in ''|*[!A-Za-z0-9._-]*) return 1 ;; esac
+    [ "$(grep -c '^harness_session_id: ' "$1" 2>/dev/null)" = 1 ] &&
+      grep -qxF "harness_session_id: $NATIVE_SESSION_ID" "$1"
+  else
+    return 0
+  fi
+}
+
 # ${arr[@]+...}: an empty array under `set -u` is an error in bash 3.2 (macOS /bin/bash).
 for sem_file in ${OWN_SEMS[@]+"${OWN_SEMS[@]}"}; do
   grep -qE '^wp: *[^[:space:]]' "$sem_file" 2>/dev/null && exit 0
   HK_REASON=$(sem_housekeeping_reason "$sem_file")
-  [ -n "$HK_REASON" ] && printf '%s' "$HK_REASON" | grep -qE "$ALLOWED_HOUSEKEEPING_REASONS" && exit 0
+  if [ -n "$HK_REASON" ] && printf '%s' "$HK_REASON" | grep -qE "$ALLOWED_HOUSEKEEPING_REASONS"; then
+    sem_housekeeping_authorizes "$sem_file" "$HK_REASON" && exit 0
+  fi
 done
 
 # Scheduled runs without a WP (`--housekeeping sched-<id>`, Kimi queue runner)

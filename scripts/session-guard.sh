@@ -101,6 +101,10 @@ _agent_family_of() {  # <agent> -> claude | codex | other
 # (Kimi, Hermes, Grok), or IWE_AGENT naming another family than <agent>.
 _caller_harness_id() {  # <agent>
   local family native=""
+  if [ "$1" = kimi ]; then
+    printf '%s' "${KIMI_GUARD_SESSION_ID:-}"
+    return 0
+  fi
   [ "$(_caller_resolution)" != ambiguous ] || return 0
   family=$(_agent_family_of "$1")
   if [ -n "${IWE_AGENT:-}" ] && [ "$(_agent_family_of "$IWE_AGENT")" != "$family" ]; then
@@ -1727,6 +1731,8 @@ FORCE_FLAG=0
 UNFREEZE_REASON=""
 CANONICAL_OWNER=""
 ONLY_OWN_HARNESS=0
+KIMI_CALL=""
+KIMI_GUARD_SESSION_ID=""
 POSITIONAL=()
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -1742,6 +1748,7 @@ while [[ $# -gt 0 ]]; do
     --canonical-owner) CANONICAL_OWNER="$2"; shift 2 ;;
     --housekeeping) HOUSEKEEPING="$2"; shift 2 ;;
     --only-own-harness) ONLY_OWN_HARNESS=1; shift ;;
+    --kimi-call) KIMI_CALL="${2:?--kimi-call требует номер запроса}"; shift 2 ;;
     --personality) PERSONALITY="$2"; shift 2 ;;
     --session-id) SESSION_ID_ARG="$2"; shift 2 ;;
     --owner-pid) OWNER_PID="$2"; shift 2 ;;
@@ -1759,6 +1766,21 @@ done
 if [ -z "$AGENT" ] && { [ "$CMD" = "open" ] || [ "$CMD" = "close" ]; }; then
   fail "--agent обязателен для open/close (или переменная IWE_AGENT)" 1
 fi
+
+if [ -n "$KIMI_CALL" ]; then
+  case "$AGENT:$CMD:$HOUSEKEEPING:$ONLY_OWN_HARNESS" in
+    kimi:open:day-open:0|kimi:open:day-close:0|kimi:close:day-open:1|kimi:close:day-close:1) ;;
+    *) fail "--kimi-call применяется к открытию и снятию своей отметки дня в Кими" 1 ;;
+  esac
+fi
+
+_consume_kimi_call() {
+  [ -n "$KIMI_CALL" ] || return 0
+  local kimi_python
+  kimi_python=$(bash "${SESSION_GUARD_SELF%/*}/lib/find-python3.sh" --stdlib-only) || fail "не найден Python для отметки Кими" 3
+  KIMI_GUARD_SESSION_ID=$("$kimi_python" "$IWE_ROOT/.codex/hooks/kimi_housekeeping.py" "$IWE_ROOT" \
+    "$KIMI_CALL" "$CMD" "$HOUSEKEEPING") || fail "не подтверждён номер текущего разговора Кими" 3
+}
 
 # Internal one-semaphore sweep worker.  Running it as a child lets every
 # candidate use the same exec-held per-session lock without nesting locks for
@@ -1941,6 +1963,10 @@ if [ "$CMD" = "open" ]; then
       fail "open --housekeeping ${HOUSEKEEPING} --isolate: отдельная копия без РП есть только у сессии стратегирования (strategy-session); остальным служебным сессиям она не нужна" 1
     fi
     _ensure_session_transition_lock "$HK_FILE" "$HK_SESSION_ID"
+    _consume_kimi_call
+    if [ -n "$KIMI_GUARD_SESSION_ID" ] && [ -e "$HK_FILE" ]; then
+      fail "отметка Кими уже открыта; возраст не подтверждает право снять её" 3
+    fi
     HK_MAX_AGE=1800  # 30 minutes default TTL for housekeeping semaphores
     NOW_EPOCH=$(date +%s)
     # issue #1659: a housekeeping session with an isolated copy may hold unpublished
@@ -2708,6 +2734,7 @@ if [ "$CMD" = "close" ]; then
       fail "close --housekeeping: нет активной housekeeping-сессии '${HOUSEKEEPING}' для $AGENT" 3
     fi
     _ensure_session_transition_lock "$HK_FILE" "$HK_SESSION_ID"
+    _consume_kimi_call
     # Installations opened before the #1419 fix still hold an earlier run's
     # .closed next to today's open; the helper keeps this run's own staged one.
     # Identity first, so a foreign .open changes nothing.

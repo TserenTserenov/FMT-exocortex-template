@@ -205,7 +205,7 @@
     },
     {
       "path": ".claude/hooks/session-open-gate.sh",
-      "sha256": "ffd72a39c8f3974d53bf7529fc56e636263916b4c95ba34ec94a04d1ccba334a"
+      "sha256": "e3782ccc4d305e69f2d94843a4db73802565836d2e8d9464a470ee7a3e5d38b9"
     },
     {
       "path": ".claude/hooks/session-start-hooks-bootstrap.sh",
@@ -313,7 +313,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-kimi-guard-adapter.py",
-      "sha256": "2e0f3ef43641ca0d25ea48346cc627c81d0cda066ef3c285d5be0aa13d4db983"
+      "sha256": "2ad04a78d41a41663144b7b6d6610835a8da470bfbac553eab5fd2cfcfa736dd"
     },
     {
       "path": ".claude/hooks/tests/test-memory-write-permission.sh",
@@ -345,7 +345,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-session-open-gate.sh",
-      "sha256": "d4cd342dafe034e3ec6a8378c49469765dcc73cf55a771199a113f358cb90bc1"
+      "sha256": "e5e53314f58a245b4501a6fa0a9698d1e2b3389cddb338f26a8a78b54cb994c0"
     },
     {
       "path": ".claude/hooks/tests/test_issue_1184_stop_gate_block_once.sh",
@@ -589,7 +589,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "263f7500d385a035e12c2e191dc7f6e0913dfee52cbf45afcec05ac9222f369e"
+      "sha256": "df65e504d010f4dd5edf1eaadd524ac573882e27240990b356d91f11e751c93d"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -601,7 +601,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "144fbb96268d6a76a1e7422ea70c9726f0f33ba53d6b2387d63be6a2a4615ac9"
+      "sha256": "f2cbf8dfe367f92679247cc63c68f57828ed336b97a702fc141a05c0345e5278"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -1025,7 +1025,11 @@
     },
     {
       "path": ".codex/hooks/kimi_guard_adapter.py",
-      "sha256": "976c7c7b1203bde6642d01e3c2fbf4874aff5543bf0bccd49f9be7abc02fc528"
+      "sha256": "09fdc1f46eb06740a51c6657c179955fd7419d2222171a0d39fb05ab6e5f2223"
+    },
+    {
+      "path": ".codex/hooks/kimi_housekeeping.py",
+      "sha256": "1f8934147fd0cb5bf1653d563e7fcf9156c8a8c704d9e2a9c48dc7785a4baf01"
     },
     {
       "path": ".githooks/commit-msg",
@@ -1085,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "be5996b3798e674b1db0e5b415f861fd6b4a653eed2632c0b33d584c0014ed7f"
+      "sha256": "aeca8ad4e78aecd4519c2ae2d36d0751722e90ef861a181cc4cc89ddc1fd7325"
     },
     {
       "path": "CLAUDE.md",
@@ -3141,7 +3145,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "c7d3351da1b4cfe5fa09ec84caaa36a7a64e898a40e87ddd00ccc263c1592d2d"
+      "sha256": "210f225a1c3bf4db856011272e2d3c7829697398072d89fe0548791e8ea2c853"
     },
     {
       "path": "scripts/session-manifest-write.sh",
