@@ -1077,7 +1077,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e015b0bbe349c1c71e7470b620dcadd190a6aec076d00a982c017bc2106cc47c"
+      "sha256": "7dbd19d461984cd3a736e105290ef6c0814c27c83b5f14440521ef27c2ac730c"
     },
     {
       "path": "CLAUDE.md",
@@ -1165,7 +1165,7 @@
     },
     {
       "path": "docs/README.md",
-      "sha256": "42d15ce37182d08b536d4aba56b0c9692e4a2692945a3928b8c1e82f57afc2c3"
+      "sha256": "843a8251790a4a6b3ffedc4fc34c47a107ee4b9ebef5eb6406cce7311945d310"
     },
     {
       "path": "docs/RESIDENCY-GATE-USAGE.md",
