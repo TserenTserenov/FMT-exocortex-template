@@ -121,6 +121,15 @@ else
     bad "unrelated repo was treated as a governance worktree"
 fi
 
+# --- 7. `cd a || cd b`: the directory is unknown, the main checkout is validated ---
+WS=$(make_case alternative "$BAD" "$GOOD")
+OUT=$(run_hook "$WS" "cd \"$WS/DS-strategy\" || cd \"$WS/$WT_REL\"; git add -- \"$PLAN\" && git commit -m x")
+if grep -q "$MULT_ERR" <<<"$OUT"; then
+    ok "'cd a || cd b' does not switch to the second directory"
+else
+    bad "'cd a || cd b' let the main checkout's bad plan through"
+fi
+
 if [ "$fail" -eq 0 ]; then
     echo "test_issue_1741: ALL PASS"
 else

@@ -206,6 +206,7 @@ echo "=== 2c. artifactor.py run from a template clone finds the Pack in the work
 new_case with-pack
 mkdir -p "$CASE_ROOT/FMT-exocortex-template/scripts"
 cp "$TEMPLATE_ROOT/scripts/artifactor.py" "$TEMPLATE_ROOT/scripts/concept-kind.py" "$CASE_ROOT/FMT-exocortex-template/scripts/"
+cp "$TEMPLATE_ROOT/update-manifest.json" "$CASE_ROOT/FMT-exocortex-template/"
 REG_OUT=$(env -u IWE_ROOT -u IWE_WORKSPACE "$(bash "$TEMPLATE_ROOT/scripts/lib/find-python3.sh")" \
   "$CASE_ROOT/FMT-exocortex-template/scripts/artifactor.py" \
   --check-registry "$(result_json "Сервер заказов" system)" --title "Сервер заказов" 2>/dev/null)

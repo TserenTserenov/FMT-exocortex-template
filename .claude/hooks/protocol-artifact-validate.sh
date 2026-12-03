@@ -86,8 +86,12 @@ git_common_dir() {
   (cd "$common" 2>/dev/null && pwd -P)
 }
 
-COMMIT_DIR=$(resolve_commit_dir)
-COMMIT_TOP=$(git -C "$COMMIT_DIR" rev-parse --show-toplevel 2>/dev/null || true)
+COMMIT_TOP=""
+# With `||` the directory depends on which branch ran (`cd a || cd b`); the
+# text cannot tell, so such commands keep validating the main checkout.
+if ! printf '%s' "$TOOL_INPUT" | grep -q '||'; then
+  COMMIT_TOP=$(git -C "$(resolve_commit_dir)" rev-parse --show-toplevel 2>/dev/null || true)
+fi
 if [ -n "$COMMIT_TOP" ]; then
   GOV_COMMON=$(git_common_dir "$GOV_PATH" || true)
   if [ -n "$GOV_COMMON" ] && [ "$(git_common_dir "$COMMIT_TOP" || true)" = "$GOV_COMMON" ]; then
