@@ -473,7 +473,7 @@
     },
     {
       "path": ".claude/scripts/check-index-health.py",
-      "sha256": "bcb85472613bcccd6c28806d40c7e0ce45ab8b69f4673c6640a91c42d4a52ea8"
+      "sha256": "0596b02a6bee20bf193c9bf54858fc6084265e9f5bd6498691771b9b657ffc89"
     },
     {
       "path": ".claude/scripts/classify-workspace-copy.sh",
@@ -713,7 +713,7 @@
     },
     {
       "path": ".claude/skills/iwe-platform-redteam/tests/run-calibration.sh",
-      "sha256": "06ad9760e13b21e431a360e7a47d36615a9df9db3c34cbd4943777c261c651a3"
+      "sha256": "57f86495604a7e9804f3b4d53a46c36fb4a3e2b5cd254bd1acd4fa7b9030ea07"
     },
     {
       "path": ".claude/skills/iwe-restore/SKILL.md",
@@ -1029,7 +1029,7 @@
     },
     {
       "path": ".githooks/pre-commit",
-      "sha256": "f33253b8685d2d796f88a6673d15e4ccc54400a9a5375ae87d9b1bc46df5a394"
+      "sha256": "317ef60575b0f0703ca9a672a1061700103b1ba182e68774a4a62ae4278a65f3"
     },
     {
       "path": ".github/workflows/cloud-scheduler.yml",
@@ -1049,7 +1049,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "149adcb3827d7b2f4341da2fdd475373c0bb66f32e95b9f4cfa7713ed0da2f16"
+      "sha256": "e440939c6680a29c556cbc52d578cad3b3690ce88101a88cc18d70c6e20073e8"
     },
     {
       "path": ".gitignore",
@@ -1057,7 +1057,7 @@
     },
     {
       "path": ".gitleaks.toml",
-      "sha256": "35e27ca3c58db2cc791c077d3e8bc5df9edd750d34a55bd4cb5999ee83c66376"
+      "sha256": "8f8e45c4f9588936f348726a26a72828d579323506d70711693f5e18db398117"
     },
     {
       "path": ".mcp.json",
@@ -1077,7 +1077,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "60c601a770a5426a2c4f646e24639e2f16e26090360c66748f60009483bf0bee"
+      "sha256": "765071effe8a50811bcbbf958e4c36717e071ea5c2393787d1a2135b97c6dfb9"
     },
     {
       "path": "CLAUDE.md",
@@ -1205,7 +1205,7 @@
     },
     {
       "path": "docs/critical-files-map.yaml",
-      "sha256": "e726c233d816af5787bdc1e8740162b9eef571ab7f6d6692ced0a008274c5f3c"
+      "sha256": "70728619f2e4ebe6d02110b5f91cafe574815fb118eedf997c5c352e56056d2c"
     },
     {
       "path": "docs/hindsight-setup.md",
@@ -1313,7 +1313,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "7a90476694f2c4ca5eda4d332a13a677d59f11640df676ee040f514ef03ab41f"
+      "sha256": "bae2d573fdb2124746accbf94128f3ff6813acab87223df7fdfcd2ad4f2b384b"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -1469,7 +1469,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "6b25ff4966461cd39a578afe7af5c541988957a7a110a5da820757b44a792956"
+      "sha256": "14c50692e1f04bd750c60e9f3d7b73e2bc3f9ec3bccc8cb9517cd703e4084ac8"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -2241,7 +2241,7 @@
     },
     {
       "path": "roles/strategist/scripts/strategist.sh",
-      "sha256": "6e2c17fe2f46e4d8f1cde8caa5eadb22d8762c6a39668649be9cc80f1226d63d"
+      "sha256": "ec7e2d34f27b3aa14eec0bdf2074593a005cd5796b09f91899a6f035cf3810b9"
     },
     {
       "path": "roles/strategist/scripts/systemd/iwe-strategist-morning.service",
@@ -2489,7 +2489,7 @@
     },
     {
       "path": "scripts/check-manifest-coverage.py",
-      "sha256": "a31bd788c34859738d0a788f39656475cb347c8adb94e615ade189a7cbf2148d"
+      "sha256": "8e07ab769bc9bc634a364a915a6f485e0988f30a3fe9e33d8898259ca9b805c0"
     },
     {
       "path": "scripts/check-open-sessions.sh",
@@ -3208,24 +3208,8 @@
       "sha256": "7e2d840eb4b39932d84be6888792400d6315442644633a2d31c78d628d7cc89b"
     },
     {
-      "path": "scripts/test-route-task.sh",
-      "sha256": "54a49e58e9405fb5a0127fbb454a6d8ac9612108aa558bc1747d20a7131cc5ea"
-    },
-    {
-      "path": "scripts/test-session-guard-yaml-task-escaping.sh",
-      "sha256": "36706ca648d1782376db6923c1a37cc74fab2d103089255875bb67c560c0008a"
-    },
-    {
       "path": "scripts/test-wp-inbox.sh",
       "sha256": "82a5c13ddeda4d8bae9e25f5adc3d030027a2797fb9714098ce43238be3aa603"
-    },
-    {
-      "path": "scripts/test_archive_cadence_sweep.py",
-      "sha256": "a2a648d4243c69a92b2f6cf4ba1ecb4697c585e3c028d682b353b1b0dbd660d0"
-    },
-    {
-      "path": "scripts/test_external_tracker.py",
-      "sha256": "f2ae015d394a447778e1ed75ecfa16d80fe98e1164655b3431940c7e783d206c"
     },
     {
       "path": "scripts/tests/check-wp-registered-smoke.sh",
@@ -3237,7 +3221,7 @@
     },
     {
       "path": "scripts/tests/fixtures/python-resolver-baseline.txt",
-      "sha256": "7e9edab403352f698df2cc58051898e16a63cb37fc3c492aa9fe22480ddae463"
+      "sha256": "ec6e97d4161e36e1152fd3cc0bbd6c32163ae400aac8a670df44871454662423"
     },
     {
       "path": "scripts/tests/lib/capture_fixture.sh",
@@ -3253,7 +3237,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "1442b789024efd179034dadfd6dfa9ecbd13c60826c5a978a1f1e9ea129c1fd5"
+      "sha256": "90799ac58eca69f10c324ceb39ce1edfa9d46566df924c013f4deb606cf3e2ea"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3321,7 +3305,7 @@
     },
     {
       "path": "scripts/tests/test_generate_manifest_registers_setup_exclusions.sh",
-      "sha256": "f2bbbbc6a4a74a1ddcee6b29723a31422d7093e8f8c9923132f6ba108dafa34f"
+      "sha256": "23cef2d043819338ac4866bf095f1acb66fd9e55f420b272916a054b55eb2d82"
     },
     {
       "path": "scripts/tests/test_hindsight_docs_contract.sh",
@@ -3441,7 +3425,7 @@
     },
     {
       "path": "scripts/tests/test_update_build_runtime_fail_closed.sh",
-      "sha256": "eaaa90cfe94c260949fbb359b831cc8acb423c950aa36f58f5c6f5fa4654cef3"
+      "sha256": "d1179337756e0866c417dce843a5d63219048d538bc80303dc2c2e956fd4c72d"
     },
     {
       "path": "scripts/tests/test_update_delivers_python_resolver_before_roles.sh",
@@ -3481,7 +3465,7 @@
     },
     {
       "path": "scripts/validate-fmt-scripts.sh",
-      "sha256": "9a05ac841aa61ffe6d80a8f8ab7be832917a73b1deccc1c9d62afe54fba4626f"
+      "sha256": "762a624987d83a768ef96741c3796cb8d52c7e6c7b6ba5f04b67fdab489494a7"
     },
     {
       "path": "scripts/validate-hypothesis-priority.sh",
@@ -3725,7 +3709,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "88884402546d11903afa17d04fc3e243bf384f263082f862daae4c54021a8267"
+      "sha256": "63ff0a3f5ae06bdaa6decc9ec4d1b18ce850ecdb464c65a3d1e39f7ea727a05d"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3737,7 +3721,7 @@
     },
     {
       "path": "setup/install-iwe-paths.sh",
-      "sha256": "7f007da19e3388fd2e38d96108a273161b12726627a11637c5816734b8ba1346"
+      "sha256": "66fa5ed36a78015768b3711982e1e6c8c0e6ec9a21d705c22ce8cc19b7f53caf"
     },
     {
       "path": "setup/lib/apply-op.sh",
@@ -3769,7 +3753,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "68cc2cf4008dcbbd90f44885ca869bf008d228acfd800d2825c05eebbc398231"
+      "sha256": "119e5379c050ed06eddcd3580fc81da5d72a557e9f9cf85fa62e4351a6d645b4"
     }
   ],
   "excluded_paths": [
@@ -3836,24 +3820,73 @@
     "scripts/tests/session-guard-isolate-minimal-smoke.sh",
     "scripts/tests/session-guard-isolate-t1-t20-smoke.sh",
     "scripts/tests/session-guard-second-open-warning-smoke.sh",
+    "scripts/tests/smoke-test-fresh-install.sh",
+    "scripts/tests/test-apply-op.sh",
+    "scripts/tests/test-attestation-build-statement.sh",
+    "scripts/tests/test-attestation-canonical-digest.sh",
+    "scripts/tests/test-build-runtime-author-sourced.sh",
+    "scripts/tests/test-build-runtime-preserves-live-state.sh",
     "scripts/tests/test-captures-write-lock-840.sh",
+    "scripts/tests/test-check-changelog-entry.sh",
     "scripts/tests/test-check-repo-residue.sh",
+    "scripts/tests/test-day-open-delivery-closure.sh",
     "scripts/tests/test-delivered-exec-bit-matches-update.sh",
+    "scripts/tests/test-delivery-route-label.sh",
+    "scripts/tests/test-detectors.sh",
+    "scripts/tests/test-ds-publish.sh",
+    "scripts/tests/test-extractor-subscription-env.sh",
+    "scripts/tests/test-hook-dayplan-validator.sh",
+    "scripts/tests/test-i18n.sh",
+    "scripts/tests/test-issue-1216-env-merge-and-seed.sh",
+    "scripts/tests/test-issue-1217-download-batch-curl-k-path.sh",
     "scripts/tests/test-issue-1411-secret-scan-fp.sh",
     "scripts/tests/test-issue-1411-update-rollback-unrelated-history.sh",
+    "scripts/tests/test-issue-1441-roles-on-linux.sh",
     "scripts/tests/test-issue-1569-extensionless-author-scan.sh",
     "scripts/tests/test-issue-1572-isolate-root-records.sh",
     "scripts/tests/test-issue-1575-update-row-c-locale.sh",
     "scripts/tests/test-issue-1581-close-note-commit.sh",
     "scripts/tests/test-iwe-audit-fpf-copy.sh",
+    "scripts/tests/test-next-rc-tag.sh",
     "scripts/tests/test-peer-session-finalize-index-lock.sh",
     "scripts/tests/test-postman-address-book.py",
     "scripts/tests/test-postman.py",
+    "scripts/tests/test-rc-upgrade-from-release.sh",
+    "scripts/tests/test-route-task.sh",
     "scripts/tests/test-rt4-copied-files-no-install-placeholders.sh",
+    "scripts/tests/test-scheduler-interval-slack.sh",
+    "scripts/tests/test-session-guard-yaml-task-escaping.sh",
+    "scripts/tests/test-session-prep-leftover-changes.sh",
     "scripts/tests/test-setup-extractor-feeders-linux-env.sh",
     "scripts/tests/test-setup-git-identity-precheck.sh",
+    "scripts/tests/test-strategist-isolated-scenarios.sh",
+    "scripts/tests/test-strategist-mark-done.sh",
+    "scripts/tests/test-strategist-notereview-migration.py",
+    "scripts/tests/test-update-author-readonly-mirror.sh",
+    "scripts/tests/test-update-channel-enum.sh",
+    "scripts/tests/test-update-check-verdict.sh",
+    "scripts/tests/test-update-ds-publish-delivery.sh",
+    "scripts/tests/test-update-edge-cases.sh",
     "scripts/tests/test-update-extractor-feeders.sh",
+    "scripts/tests/test-update-f220-changelog-dry-run-strict.sh",
     "scripts/tests/test-update-fpf-refresh.sh",
+    "scripts/tests/test-update-install-path-provenance.sh",
+    "scripts/tests/test-update-issue-1143.sh",
+    "scripts/tests/test-update-issue-226.sh",
+    "scripts/tests/test-update-legacy-template-base.sh",
+    "scripts/tests/test-update-linux-scheduler.sh",
+    "scripts/tests/test-update-manifest-fetch.sh",
+    "scripts/tests/test-update-modified-hook.sh",
+    "scripts/tests/test-update-modified-skill.sh",
+    "scripts/tests/test-update-plan-executor.sh",
+    "scripts/tests/test-update-publish-gate-delivery.sh",
+    "scripts/tests/test-update-rate-limit-hint.sh",
+    "scripts/tests/test-update-rc-channel.sh",
+    "scripts/tests/test-update-release-channel.sh",
+    "scripts/tests/test-update-self-overwrite.sh",
+    "scripts/tests/test-update-step0-staged-rename.sh",
+    "scripts/tests/test-update-write-sites.sh",
+    "scripts/tests/test-week-review-delivery-postcondition.sh",
     "scripts/tests/test-wp262-setup-mcp-signin.sh",
     "scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh",
     "scripts/tests/test-wp529-043-setup-rerun-keeps-own-files.sh",
@@ -3875,6 +3908,7 @@
     "scripts/tests/test_adopt_governance.sh",
     "scripts/tests/test_agent_dashboard.py",
     "scripts/tests/test_ar293_ai_cli_override.sh",
+    "scripts/tests/test_archive_cadence_sweep.py",
     "scripts/tests/test_assemble_distribution.py",
     "scripts/tests/test_changelog_append_blank_lines.sh",
     "scripts/tests/test_check_card_terms.py",
@@ -3894,6 +3928,7 @@
     "scripts/tests/test_dry_run_gate.py",
     "scripts/tests/test_dsh_skills_install.sh",
     "scripts/tests/test_export_glossary_snapshot.py",
+    "scripts/tests/test_external_tracker.py",
     "scripts/tests/test_extractor_branch_cleanup.sh",
     "scripts/tests/test_extractor_feed_quiet_on_empty.sh",
     "scripts/tests/test_extractor_notify_repeat.sh",
@@ -4192,53 +4227,6 @@
     "setup/promote-fixtures/sample-skill/SKILL.md",
     "setup/promote-fixtures/sample-skill/scripts/sample-tool.sh",
     "setup/release-audit-prompt.md",
-    "setup/smoke-test-fresh-install.sh",
-    "setup/test-apply-op.sh",
-    "setup/test-attestation-build-statement.sh",
-    "setup/test-attestation-canonical-digest.sh",
-    "setup/test-build-runtime-author-sourced.sh",
-    "setup/test-build-runtime-preserves-live-state.sh",
-    "setup/test-check-changelog-entry.sh",
-    "setup/test-day-open-delivery-closure.sh",
-    "setup/test-delivery-route-label.sh",
-    "setup/test-detectors.sh",
-    "setup/test-ds-publish.sh",
-    "setup/test-extractor-subscription-env.sh",
-    "setup/test-hook-dayplan-validator.sh",
-    "setup/test-i18n.sh",
-    "setup/test-issue-1216-env-merge-and-seed.sh",
-    "setup/test-issue-1217-download-batch-curl-k-path.sh",
-    "setup/test-issue-1441-roles-on-linux.sh",
-    "setup/test-next-rc-tag.sh",
-    "setup/test-rc-upgrade-from-release.sh",
-    "setup/test-scheduler-interval-slack.sh",
-    "setup/test-session-prep-leftover-changes.sh",
-    "setup/test-strategist-isolated-scenarios.sh",
-    "setup/test-strategist-mark-done.sh",
-    "setup/test-strategist-notereview-migration.py",
-    "setup/test-update-author-readonly-mirror.sh",
-    "setup/test-update-channel-enum.sh",
-    "setup/test-update-check-verdict.sh",
-    "setup/test-update-ds-publish-delivery.sh",
-    "setup/test-update-edge-cases.sh",
-    "setup/test-update-f220-changelog-dry-run-strict.sh",
-    "setup/test-update-install-path-provenance.sh",
-    "setup/test-update-issue-1143.sh",
-    "setup/test-update-issue-226.sh",
-    "setup/test-update-legacy-template-base.sh",
-    "setup/test-update-linux-scheduler.sh",
-    "setup/test-update-manifest-fetch.sh",
-    "setup/test-update-modified-hook.sh",
-    "setup/test-update-modified-skill.sh",
-    "setup/test-update-plan-executor.sh",
-    "setup/test-update-publish-gate-delivery.sh",
-    "setup/test-update-rate-limit-hint.sh",
-    "setup/test-update-rc-channel.sh",
-    "setup/test-update-release-channel.sh",
-    "setup/test-update-self-overwrite.sh",
-    "setup/test-update-step0-staged-rename.sh",
-    "setup/test-update-write-sites.sh",
-    "setup/test-week-review-delivery-postcondition.sh",
     "setup/update-write-sites.tsv",
     "setup/ux-walkthrough-prompt.md",
     "setup/wp529-f21-toggle-required-review.sh",
@@ -4408,6 +4396,22 @@
     {
       "path": "docs/maintaining-skills.md",
       "reason": "moved to docs/developer/maintaining-skills.md (WP-5 F81.2): maintainer-only document, docs/developer/ is not delivered to installs; git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "scripts/test-session-guard-yaml-task-escaping.sh",
+      "reason": "moved to scripts/tests/test-session-guard-yaml-task-escaping.sh (WP-5 F81.5): tests live in scripts/tests/, which is not delivered to installs; users never run it. git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "scripts/test-route-task.sh",
+      "reason": "moved to scripts/tests/test-route-task.sh (WP-5 F81.5): tests live in scripts/tests/, which is not delivered to installs; users never run it. git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "scripts/test_external_tracker.py",
+      "reason": "moved to scripts/tests/test_external_tracker.py (WP-5 F81.5): tests live in scripts/tests/, which is not delivered to installs; users never run it. git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "scripts/test_archive_cadence_sweep.py",
+      "reason": "moved to scripts/tests/test_archive_cadence_sweep.py (WP-5 F81.5): tests live in scripts/tests/, which is not delivered to installs; users never run it. git-clone installs keep the tracked old copy (update.sh skips it)"
     }
   ]
 }

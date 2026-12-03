@@ -66,11 +66,11 @@ else
 fi
 
 ordinary=$(new_fixture ordinary-script)
-printf '\n%s /tmp >/dev/null\n' "$READLINK_F" >> "$ordinary/scripts/test-route-task.sh"
-git -C "$ordinary" add -- scripts/test-route-task.sh
+printf '\n%s /tmp >/dev/null\n' "$READLINK_F" >> "$ordinary/scripts/tests/test-route-task.sh"
+git -C "$ordinary" add -- scripts/tests/test-route-task.sh
 if ordinary_output=$(cd "$ordinary" && bash .githooks/pre-commit 2>&1); then
     fail "ordinary shell file bypassed the $READLINK_F guard"
-elif printf '%s' "$ordinary_output" | grep -q 'File: scripts/test-route-task.sh'; then
+elif printf '%s' "$ordinary_output" | grep -q 'File: scripts/tests/test-route-task.sh'; then
     pass "ordinary shell file remains blocked by exact-path guard"
 else
     echo "$ordinary_output" >&2

@@ -5,7 +5,7 @@ name: Changelog Gate
 # накопилось 28 коммитов при одной записи, а 20.09 релиз молча пропустился.
 # Этот workflow требует, чтобы PR в main добавлял в [Unreleased] пункт со
 # ссылкой на номер PR (логика и сценарии - scripts/check-changelog-entry.sh
-# и setup/test-check-changelog-entry.sh).
+# и scripts/tests/test-check-changelog-entry.sh).
 #
 # Исключения:
 #   - PR из веток release/* (ветка выпуска переносит записи из

@@ -13,7 +13,7 @@
 # directory exists, and an EMPTY value otherwise (the resolver's condition is
 # `[ -n "${IWE_SESSIONS_ROOT:-}" ]`, so empty equals unset, and the file keeps
 # exactly eight `export IWE_` lines -- asserted by T25 in
-# setup/test-update-edge-cases.sh). The resolver stays strict (ADR-004): an
+# scripts/tests/test-update-edge-cases.sh). The resolver stays strict (ADR-004): an
 # existing MC-sessions that is not a git repository is still refused loudly --
 # a broken migration must not be hidden by the empty value.
 #

@@ -74,7 +74,7 @@ grep -q '_iwe_common="${IWE_WORKSPACE:-$HOME/IWE}/scripts/lib/common.sh"' "$ROOT
   && fail "strategist.sh still looks only in the workspace" || pass "no workspace-only lookup left"
 
 echo "== 5 SETUP_CI keeps the scheduler untouched"
-grep -q 'SETUP_CI=1' "$ROOT/setup/smoke-test-fresh-install.sh" && pass "smoke test passes SETUP_CI=1" || fail "smoke test never sets SETUP_CI"
+grep -q 'SETUP_CI=1' "$ROOT/scripts/tests/smoke-test-fresh-install.sh" && pass "smoke test passes SETUP_CI=1" || fail "smoke test never sets SETUP_CI"
 if [ "$(uname -s)" = Linux ]; then
   GOV=gov-repo; H="$TMP/home"; W="$TMP/work"; B="$TMP/bin"
   mkdir -p "$H" "$W/.iwe-runtime/roles/extractor/scripts" "$W/$GOV/inbox" "$B"

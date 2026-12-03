@@ -279,7 +279,7 @@ fi
 
 # === Cross-platform hash ===
 # KEEP IN SYNC with setup.sh — the same function body (setup.sh writes the first record of installed
-# memory versions with it); setup/test-update-edge-cases.sh (T47) fails when the copies diverge.
+# memory versions with it); scripts/tests/test-update-edge-cases.sh (T47) fails when the copies diverge.
 hash_file() {
     if command -v shasum >/dev/null 2>&1; then
         shasum -a 256 "$1" | cut -d' ' -f1
@@ -537,7 +537,7 @@ memory_record_size_ok() {
 # regular file or cannot be read is left as it is: rewriting it would drop every other file's line
 # or replace the link. Returns non-zero, without a word, when HASH is not a sha256 or FILE is not
 # written: the caller decides how to say so.
-# KEEP IN SYNC with setup.sh — the same function body; setup/test-update-edge-cases.sh (T47) fails
+# KEEP IN SYNC with setup.sh — the same function body; scripts/tests/test-update-edge-cases.sh (T47) fails
 # when the copies diverge.
 memory_record_put() {
     local file="$1" key="$2" hash="$3" tmp line value tab
@@ -5718,7 +5718,7 @@ verify_batch_integrity() {
             # its final fate — but the specific reason (integrity, not a
             # network failure) matters for diagnosis and was silently lost
             # when this check moved out of the old per-file loop, which did
-            # print it (setup/test-update-issue-226.sh Scenario C caught the
+            # print it (scripts/tests/test-update-issue-226.sh Scenario C caught the
             # regression).
             echo "  ⚠ $fpath: sha256 не совпадает с манифестом" >&2
             rm -f "$remote_file"
@@ -7842,7 +7842,7 @@ if $ROLES_CHANGED && [ "$(uname -s)" != Linux ] && command -v launchctl >/dev/nu
     # their environment. update.sh already knows all of these; pass them
     # explicitly instead of relying on a file that may not exist.
     ROLE_REINSTALL_GOV="${EFFECTIVE_GOVERNANCE_REPO:-$(effective_governance_repo)}"
-    # BEGIN-TESTABLE: role-reinstall-loop (setup/test-update-issue-1143.sh
+    # BEGIN-TESTABLE: role-reinstall-loop (scripts/tests/test-update-issue-1143.sh
     # extracts exactly this block by these two sentinel comments and evals
     # it in a sandbox — keep the sentinels on their own line, verbatim, if
     # this block moves or is edited).

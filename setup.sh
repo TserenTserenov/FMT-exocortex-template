@@ -355,7 +355,7 @@ iwe_claude_project_slug() {
 }
 
 # hash_file FILE — the file's sha256, as update.sh computes it.
-# KEEP IN SYNC with update.sh — the same function body; setup/test-update-edge-cases.sh (T47) fails
+# KEEP IN SYNC with update.sh — the same function body; scripts/tests/test-update-edge-cases.sh (T47) fails
 # when the copies diverge.
 hash_file() {
     if command -v shasum >/dev/null 2>&1; then
@@ -380,7 +380,7 @@ memory_record_size_ok() {
 # KEY says HASH. update.sh reads it to tell a memory copy nobody changed from an edited one (issues
 # #965/#967). Written through a temporary file and mv; a record that is a link, no regular file or
 # unreadable is left as it is; returns non-zero, without a word, when it does not write.
-# KEEP IN SYNC with update.sh — the same function body; setup/test-update-edge-cases.sh (T47) fails
+# KEEP IN SYNC with update.sh — the same function body; scripts/tests/test-update-edge-cases.sh (T47) fails
 # when the copies diverge.
 memory_record_put() {
     local file="$1" key="$2" hash="$3" tmp line value tab
