@@ -829,7 +829,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "be40cbd5cbfea1118b1e6493ad702b432ea0873eb07c42506b8c8d7e1d5321f5"
+      "sha256": "cb0ed796f5c963ad411074f3b3e5123ae972e8d2582517ef2bfb0569e3a2b8d2"
     },
     {
       "path": "REPO-TYPE.md",
@@ -933,7 +933,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "aa5b44a43d316616fd6a44ecdf8ca12c04d010e672b06fdc3bece5fc3c2ed838"
+      "sha256": "ee088134478facbd219ba7e4586f5079eba1c26e98c595cfbfcfc9d590314f2b"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
