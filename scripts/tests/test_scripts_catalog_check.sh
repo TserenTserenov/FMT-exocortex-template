@@ -5,6 +5,8 @@ set -euo pipefail
 
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 GEN="$ROOT/scripts/generate-catalogs.py"
+# python-resolver contract: no bare python3 — resolve via find-python3.sh
+PYTHON3=$("$ROOT/scripts/lib/find-python3.sh" --stdlib-only) || { echo "FAIL: python3 not found (find-python3.sh)" >&2; exit 1; }
 WORK=$(mktemp -d)
 trap 'rm -rf "$WORK"' EXIT
 fails=0
@@ -25,7 +27,7 @@ cat > "$WORK/docs/scripts-catalog.md" <<'EOF'
 |--------|------|------------|
 | `day-close.sh` | `scripts/day-close.sh` | closes the day |
 EOF
-if out=$(python3 "$GEN" --root "$WORK" --check 2>&1); then
+if out=$("$PYTHON3" "$GEN" --root "$WORK" --check 2>&1); then
     bad "missing script: --check passed"
 elif grep -q "нет в каталоге: scripts/check-thing.sh" <<<"$out"; then
     ok "missing script: --check fails and names scripts/check-thing.sh"
@@ -34,8 +36,8 @@ else
 fi
 
 # 2. Regenerating fixes it; the undelivered script stays out; groups are headings.
-python3 "$GEN" --root "$WORK" --only scripts >/dev/null
-if python3 "$GEN" --root "$WORK" --check >/dev/null 2>&1; then
+"$PYTHON3" "$GEN" --root "$WORK" --only scripts >/dev/null
+if "$PYTHON3" "$GEN" --root "$WORK" --check >/dev/null 2>&1; then
     ok "after --only scripts: --check passes"
 else
     bad "after --only scripts: --check still fails"
@@ -53,7 +55,7 @@ grep -q '^## Ритм работы: день, неделя, сессия$' "$WOR
 
 # 3. A listed script that is no longer delivered fails the check.
 printf '| `gone.sh` | `scripts/gone.sh` | removed |\n' >> "$WORK/docs/scripts-catalog.md"
-if out=$(python3 "$GEN" --root "$WORK" --check 2>&1); then
+if out=$("$PYTHON3" "$GEN" --root "$WORK" --check 2>&1); then
     bad "dead row: --check passed"
 elif grep -q "не доставляется или не существует: scripts/gone.sh" <<<"$out"; then
     ok "dead row: --check fails and names scripts/gone.sh"
