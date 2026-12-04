@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "39d5a75e384e3c5312420f5f18f879f9693bcdda17837ac1ed4e10073aeeeb28"
+      "sha256": "bbcecfcb4f938b17d56318eec319e1e0bde6f02b88f528c3dc984ca52565624a"
     },
     {
       "path": "CLAUDE.md",
@@ -1149,7 +1149,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "c2ef1886d3da51caca8afa437797436eac242aabb475652aeb73a6fdfc1bd2c8"
+      "sha256": "146f8dd4dc0b7fcba65368122c995d9aad0e601ba379502483fdc920237d7e98"
     },
     {
       "path": "docs/LEARNING-PATH.md",
