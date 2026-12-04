@@ -421,7 +421,7 @@
     },
     {
       "path": ".claude/rules-lazy/blocking-rules-full.md",
-      "sha256": "1d05cb7d6c09b0126956fea4c25b34f46754906d16f669071e4f713b47fa32ae"
+      "sha256": "f83f046fe13a031d0571aca1ceaaee7854e4074891796ba2cb46e194cfc638fe"
     },
     {
       "path": ".claude/rules-lazy/drift-guard.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "be5996b3798e674b1db0e5b415f861fd6b4a653eed2632c0b33d584c0014ed7f"
+      "sha256": "32091b0bfb543afd0eceb315d15b00bfa25460a3a75a06f8a9d04f2ea9e16d87"
     },
     {
       "path": "CLAUDE.md",
@@ -1885,7 +1885,7 @@
     },
     {
       "path": "memory/protocol-open.md",
-      "sha256": "6b29d90cd33927459c88843140957a18b6342c010fdd60373054505f42159890"
+      "sha256": "da6832c8873a21721365d507a1b0700ee61715eedfad060607c10dd312fff8aa"
     },
     {
       "path": "memory/protocol-work.md",
