@@ -417,11 +417,11 @@
     },
     {
       "path": ".claude/process-pattern-catalog.yaml",
-      "sha256": "a0d194a5e76a0c598cce1917168fb266ca39c8fe5530b3de09a72a387aec7588"
+      "sha256": "3e47be95739b6f3abd610b0cbcd763d718712cf4f2ac2b0495b10713b4a04e70"
     },
     {
       "path": ".claude/rules-lazy/blocking-rules-full.md",
-      "sha256": "1d05cb7d6c09b0126956fea4c25b34f46754906d16f669071e4f713b47fa32ae"
+      "sha256": "f83f046fe13a031d0571aca1ceaaee7854e4074891796ba2cb46e194cfc638fe"
     },
     {
       "path": ".claude/rules-lazy/drift-guard.md",
@@ -841,7 +841,7 @@
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/CLAUDE.md",
-      "sha256": "fecf3935e64f884fddd64e4581a65f82c1acc6b03a3e8486578987aa4d1e197a"
+      "sha256": "6704439a284756980c15d1a54c90d36cf26dc13f73efa9fd04e2d8afb113fb60"
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/README.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c10ac3556073a738a0eb7acd8e5b8b5ff937911a2c4fe065bef748e38f2ea2bc"
+      "sha256": "5e49d7c6043ce96eb2514480efe0cd7aca66260fce7c697f13ebc509a944e67f"
     },
     {
       "path": "CLAUDE.md",
@@ -1109,7 +1109,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "ad72b2ca25bdcdb0c384301dd3b2ccbad0337aedd325766bb6879cd8b4c8d7ad"
+      "sha256": "dc01c571a6dbca66794c614d10a82c1ff362c1a5de0c0137ba0e2cae0f710df7"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1149,7 +1149,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "146f8dd4dc0b7fcba65368122c995d9aad0e601ba379502483fdc920237d7e98"
+      "sha256": "9fa6b20e4128cf25fa1565b22033ad587acc18c903ab76103c22d7715f38d989"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -1241,7 +1241,7 @@
     },
     {
       "path": "docs/learning-path/05-daily-work.md",
-      "sha256": "084d9e85917290df80956b85990a18336a0ce584bc966d63c57c8854d9c72f83"
+      "sha256": "7efe6266bbdeaa1697c8573c25a2864c8c1e9fe658deb9faf6f8f4476f67a343"
     },
     {
       "path": "docs/learning-path/06-knowledge-pack.md",
@@ -1265,7 +1265,7 @@
     },
     {
       "path": "docs/learning-path/11-quick-reference.md",
-      "sha256": "44c97b3a61f353481c5b1fb4c31814d34b264c01f6a8dc3953611a41a5c7b5bf"
+      "sha256": "ab204ed4b73ba0d8e946acc59d28d3f8d9b97e2e0d82ad2dd2641c530b1ce56b"
     },
     {
       "path": "docs/migrations/strategy-v0.27.0.md",
@@ -1885,7 +1885,7 @@
     },
     {
       "path": "memory/protocol-open.md",
-      "sha256": "6b29d90cd33927459c88843140957a18b6342c010fdd60373054505f42159890"
+      "sha256": "da6832c8873a21721365d507a1b0700ee61715eedfad060607c10dd312fff8aa"
     },
     {
       "path": "memory/protocol-work.md",
