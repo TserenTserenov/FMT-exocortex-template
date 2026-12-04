@@ -38,6 +38,11 @@ Versioning: [Semantic Versioning](https://semver.org/).
   - Как проверить: `bash update.sh` на установке без git — четыре пути (`aisystant-sync-targets.yaml`, `translation-manifest.yaml`, `scripts/copy-to-aisystant.py`, `.gitleaks.toml`) перенесены в `.backups/deprecated/` (журнал продвижения и раньше не доставлялся); `python3 scripts/check-manifest-rename-coverage.py <манифест прошлой версии> update-manifest.json` — «OK»; в репозитории шаблона `python3 scripts/copy-to-aisystant.py` находит цели в `.github/`
   - Как откатить: git revert слияния этого запроса — файлы возвращаются в корень и в рассылку, записи об удалении снимаются
 
+- [optional] (#1771) Перевод шаблона на английский по умолчанию идёт через `openai/gpt-6.2-sol` вместо `anthropic/claude-sonnet-4.6` (WP-620). Так дешевле: вызовы моделей OpenAI оплачиваются ключом OpenAI, подключённым к учётной записи OpenRouter. На шести пробных файлах структура сохранена, слепая проверка предпочла новый перевод.
+  - Цель: 3 · Результат: служебное — английская версия шаблона собирается дешевле при не худшем качестве
+  - Как проверить: после слияния прогон «Translate Sync (RU → EN)» проходит, а расход в кабинете OpenRouter помечен как оплаченный ключом провайдера
+  - Как откатить: git revert слияния этого запроса
+
 ## [0.43.1] — 2026-12-06
 
 ### Added
