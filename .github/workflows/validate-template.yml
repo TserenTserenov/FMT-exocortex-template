@@ -401,6 +401,7 @@ jobs:
           /bin/bash scripts/tests/test-wp529-f270-exec-bit.sh
           /bin/bash scripts/tests/test-wp529-f270-rollback-cleanup.sh
           /bin/bash scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh
+          /bin/bash scripts/tests/test-wp529-043-rollback-restores-governance-hooks.sh
           /bin/bash scripts/tests/test-wp529-f270-settings-merge-report.sh
           /bin/bash scripts/tests/test-wp529-f270-core-mode-feeders.sh
           /bin/bash scripts/tests/test-wp529-f270-clone-memory-backup.sh
