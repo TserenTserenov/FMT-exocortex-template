@@ -1481,7 +1481,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "a88ca85c96eff5647ef4198ff76666dea41215b39cb7ca4f225a83269ca4055b"
+      "sha256": "1f3508e9985d165428e7b863a1ab0d4401094d0f8599930a807eb8bb93ec3c2e"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3777,7 +3777,9 @@
     ".githooks/urgent-action-check",
     ".github/author-sourced-paths.txt",
     ".github/scripts/author-source-gate.sh",
+    ".github/scripts/release-body.sh",
     ".github/scripts/test-author-source-gate.sh",
+    ".github/scripts/test-release-body.sh",
     ".github/workflows/author-source-gate.yml",
     ".github/workflows/nightly-template-audit.yml",
     ".github/workflows/urgent-sender-action.yml",
