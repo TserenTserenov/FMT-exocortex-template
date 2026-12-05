@@ -1,10 +1,10 @@
 # 5. Daily Work
 
-> The IWE learning path, chapter 5 of 11. [Table of Contents](../LEARNING-PATH.md)
+> IWE Learning Path, chapter 5 of 11. [Table of Contents](../LEARNING-PATH.md)
 
-## 5.1. The ORZ Fractal: Day and Session (two of four scales)
+## 5.1. ORZ Fractal: Day and Session (two scales of four)
 
-Work Rhythm (ORZ) (Opening → Work → Closing) is a **fractal pattern** that operates at four scales: session, day, week, and month. A day consists of sessions; each session is a complete ORZ cycle inside the daily cycle. Weeks and months are closed with the Week Close and Month Close protocols.
+ORZ (Opening → Work → Closing) is a **fractal pattern** that operates at four scales: session, day, week, and month. A day consists of sessions; each session is a complete ORZ cycle inside the daily cycle. Weeks and months are closed with the Week Close and Month Close protocols.
 
 ```
 Day
@@ -38,13 +38,13 @@ Session
 The Strategist (R1) performs 7 steps:
 
 1. **Yesterday** — commits from yesterday across all repos → 1–3 key results
-2. **Plan for today** — full carry-over from Day Close + 2–4 focus Work Products from WeekPlan (≥1h each). **Slot 1 = development** (required)
+2. **Today's plan** — full carry-over from Day Close + 2–4 focus Work Products from WeekPlan (≥1 h). **Slot 1 = development** (required)
 3. **Development** — current guide, where you stopped, active drafts
-4. **Strategizing** — if today is `strategy_day` (from `day-rhythm-config.yaml`) → **do not create DayPlan** (the day's plan is already in WeekPlan → section "Plan for Monday"). Show WeekPlan, skip step 7
-4b. **Pomodoros** — show current settings (work/break/long break), offer to adjust
+4. **Strategizing** — if today is `strategy_day` (from `day-rhythm-config.yaml`) → **do not create DayPlan** (the day plan is already in WeekPlan → "Plan for Monday" section). Show WeekPlan, skip step 7
+4b. **Pomodoros** — show current settings (work / break / long break), offer to adjust
 5. **IWE overnight** — automation logs (sync-agent, reindex) — did they complete?
 6. **World** — digest on configured topics (RSS / WebSearch)
-7. **Record** — create or update `DayPlan YYYY-MM-DD.md` in DS-strategy/current/. **Skipped on strategy_day** (step 4)
+7. **Record** — create or update `DayPlan YYYY-MM-DD.md` in `DS-strategy/current/`. **Skipped on strategy_day** (step 4)
 
 **Output:** DayPlan (on regular days) or WeekPlan (on strategy_day) — a handoff artifact from the Strategist to the person.
 
@@ -52,10 +52,10 @@ The Strategist (R1) performs 7 steps:
 
 The Strategist (R1) assembles the day's results:
 
-1. **Review** — table "Work Product × status" (done / partial / not started)
+1. **Overview** — table "Work Product × status" (done / partial / not started)
 2. **What I learned** — captures in Pack, distinctions, insights, guide
 3. **Praise** — what went well, what was difficult
-4. **Nothing forgotten?** — uncommitted changes, branch sync, promises
+4. **Nothing missed?** — uncommitted changes, branch sync, promises
 5. **Setup for tomorrow** — where to start, what context to prepare (Agent→Agent handoff)
 6. **Record** — append "Day Results" to DayPlan, update statuses in WeekPlan + MEMORY.md
 
@@ -63,7 +63,7 @@ The Strategist (R1) assembles the day's results:
 
 | # | Rule | Meaning |
 |---|------|---------|
-| 1 | Slot 1 = development | Do not move to routine tasks until the slot is complete |
+| 1 | Slot 1 = development | Do not move to routine work until this slot is complete |
 | 2 | Sessions = ORZ | Every session is a full Open → Work → Close cycle |
 | 3 | Pomodoros | 25/5, long break after 4 cycles |
 | 4 | Reminder | Session > 50 min without a break → reminder |
@@ -75,15 +75,15 @@ The Strategist (R1) assembles the day's results:
 
 **First action for ANY assignment:** check whether the task is in the plan.
 
-1. Read MEMORY.md → section "Work Products of the current week"
-2. Match found → proceed + **DayPlan Gate:** if the Work Product is not in today's DayPlan → add a row
+1. Read MEMORY.md → "Current Week Work Products" section
+2. Match found → proceed + **DayPlan Gate:** if the Work Product is not in today's DayPlan → add a line
 3. No match → STOP → record the Work Product in 4 places (MEMORY.md, WP-REGISTRY, WeekPlan, WP context file) → only then begin
 
-**Exceptions:** tasks ≤15 min, questions with no changes, emergency bug fixes. But if an exception grows into real work → *"This is becoming a Work Product. Record it?"*
+**No changes — no Ritual:** questions, research, and checks proceed without a Ritual or entry mark regardless of duration. Before the first change to a Work Product the procedure above applies, including minor edits. In an emergency, open the entry mark before the fix and run the Ritual after the work.
 
 ### Alignment Ritual
 
-Before starting work, Claude announces:
+Before work, Claude announces:
 
 > **User role:** [one of 4 roles]
 > **Claude role:** [from catalog]
@@ -91,14 +91,14 @@ Before starting work, Claude announces:
 > **Work Product:** [artifact]
 > **Verification class:** [trivial / closed-loop / open-loop / problem-framing]
 > **Method:** [how]
-> **Estimate:** ~Xh
+> **Estimate:** ~X h
 > **Model:** [current] — recommend [model] ([reason])
 
-**4 user roles** (TserenTserenov in their own IWE):
+**4 user roles** (Tseren in his own IWE):
 1. Platform developer → Pack, DS-ecosystem, FMT
 2. Platform user → bot, LMS, courses
-3. Own IWE developer → exocortex, CLAUDE.md, protocols (ABOVE the system)
-4. Own IWE user → plans, reviews, posts, captures (INSIDE the system)
+3. Own-IWE developer → exocortex, CLAUDE.md, protocols (ABOVE the system)
+4. Own-IWE user → plans, reviews, posts, captures (INSIDE the system)
 
 **Verification class** (determines the working mode):
 
@@ -107,15 +107,15 @@ Before starting work, Claude announces:
 | **trivial** | Not needed (result is obvious) | Agent operates autonomously, no captures | Haiku |
 | **closed-loop** | Cheap, automated (tests) | Agent operates autonomously | Sonnet |
 | **open-loop** | Expensive, deferred | Collaborative, captures required | Opus |
-| **problem-framing** | Unknown | Exoskeleton mode: questions over answers | Opus |
+| **problem-framing** | Unknown | Exoskeleton mode: questions > answers | Opus |
 
 > **Model switching — two scenarios:**
-> - **Entire session on a different model:** If at opening Claude determines the task is trivial/closed-loop and the current model is excessive, it will say: *"This task is trivial; I recommend switching to Haiku via `/model`. I cannot switch automatically."* The user switches manually → the entire session runs on the cheaper model.
-> - **A single task inside a session:** A trivial task appears mid-session → Claude delegates to a sub-agent on a cheaper model. The session is not interrupted. Delegation is downward only: Opus→Sonnet/Haiku, Sonnet→Haiku. Switching upward requires `/model`.
+> - **Entire session on a different model:** If at opening Claude determines that the task is trivial/closed-loop and the current model is excessive, it will say: *"This task is trivial; I recommend switching to Haiku via `/model`. I cannot switch automatically."* The user switches manually → the entire session runs on the cheaper model.
+> - **A single task inside a session:** A trivial task appears mid-session → Claude delegates to a sub-agent on the cheaper model. The session is not interrupted. Delegation is downward only: Opus→Sonnet/Haiku, Sonnet→Haiku. Switching upward requires `/model`.
 
-**Exoskeleton mode** (problem-framing only): Claude does NOT propose a solution immediately. First, 3 clarifying questions (What? Why? Constraints?) → answers → 2–3 approach options with trade-offs → user chooses → work begins.
+**Exoskeleton mode** (problem-framing only): Claude does NOT propose a solution immediately. First it asks 3 clarifying questions (What? Why? Constraints?) → receives answers → offers 2–3 approach options with trade-offs → user chooses → work begins.
 
-**Session registration:** after the ritual → a row in `<governance-repo>/inbox/open-sessions.log`.
+**Session registration:** after the ritual → add a line to `<governance-repo>/inbox/open-sessions.log`.
 
 ## 5.1c. Session Close: full checklist
 
@@ -125,14 +125,14 @@ Before starting work, Claude announces:
 - [ ] Update WP-REGISTRY.md (statuses + new Work Products)
 - [ ] Git commit + push
 - [ ] Update WeekPlan (Work Product statuses)
-- [ ] Update DayPlan (statuses of ALL rows: Work Products + ad-hoc)
+- [ ] Update DayPlan (statuses of ALL lines: Work Products + ad-hoc)
 - [ ] Backup: memory/ + CLAUDE.md → DS-strategy/exocortex/
 - [ ] WP Context File: update (in_progress) or archive (done → archive/wp-contexts/)
 - [ ] Selective Reindex: Pack changed? → `selective-reindex.sh`
 - [ ] Repo CLAUDE.md: feat commits → new rules?
-- [ ] Draft list: Pack enriched → propose a draft?
+- [ ] Draft-list: Pack enriched → suggest a draft?
 - [ ] Template CHANGELOG: commits to IWE? → update
-- [ ] Session log: remove the row from open-sessions.log
+- [ ] Session log: remove line from open-sessions.log
 - [ ] Close report: what was done, what remains
 
 ### Exit Protocol (for all roles)
@@ -154,7 +154,7 @@ Before starting work, Claude announces:
 
 | Layer | File | Contents | Limit | When read |
 |-------|------|----------|-------|-----------|
-| 1 | `MEMORY.md` | Weekly tasks, lessons, navigation | within token budget; pointers to existing files are not removed (issue #1555) | Every session (auto) |
+| 1 | `MEMORY.md` | Week tasks, lessons, navigation | within token budget; pointers to existing files are never removed (issue #1555) | Every session (auto) |
 | 2 | `CLAUDE.md` | Slim core: blocking rules + navigation | ~90 lines | At startup (auto) |
 | 3 | `memory/*.md` | Protocols, distinctions, SOTA, roles, checklists | within token budget (HOT/WARM/COLD) | On triggers from CLAUDE.md |
 | 4 | `.claude/skills/` | Templates, rituals (lazy loading) | On demand | Only on `/skill` command |
@@ -165,59 +165,59 @@ Before starting work, Claude announces:
 |------|-------|-------------|
 | `protocol-open.md` | Opening protocol | Every session (auto) |
 | `protocol-work.md` | Work protocol | After opening |
-| `protocol-close.md` | Closing protocol | On completion |
+| `protocol-close.md` | Closing protocol | At close |
 | `navigation.md` | Repo navigation | Finding files |
 | `hard-distinctions.md` | 30+ distinctions | When terminology is unclear |
 | `fpf-reference.md` | FPF navigation | When creating or reviewing a Pack |
 | `sota-reference.md` | SOTA practices | For architectural decisions |
 | `checklists.md` | Quality checklists | Before responding or modifying |
 | `repo-type-rules.md` | Rules by repo type | When working with a specific type |
-| `roles.md` | Role catalog (AI + human) | During the session opening ritual |
+| `roles.md` | Role catalog (AI + human) | During the session-opening ritual |
 
-> **`roles.md` is a living file.** The template ships platform roles (R1–R21). Add your own roles in the "User roles" section (R100+). This helps Claude select the right behavior for each task — not by guessing, but by consulting the table.
+> **`roles.md` is a living file.** The template ships with platform roles (R1–R21). Add your own roles in the "User Roles" section (R100+). This lets Claude select the correct behavior for each task — looking it up in a table rather than guessing.
 
-**Policy:** Reference files ≤100 lines, protocols ≤150, registries ≤200 + cleanup on Close; total budget is in tokens (HOT/WARM/COLD, `memory/memory-lifecycle-spec.md`), not in number of files. Cross-system content → memory/. System-specific content → `<repo>/CLAUDE.md`.
+**Policy:** Reference files ≤ 100 lines, protocols ≤ 150, registries ≤ 200 + cleanup at Close. The overall budget is measured in tokens (HOT/WARM/COLD, `memory/memory-lifecycle-spec.md`), not in number of files. Cross-system content → memory/. System-specific content → `<repo>/CLAUDE.md`.
 
 ## 5.3. Capture-to-Pack: Knowledge Capture
 
-At every milestone (subtask completed, pattern found, decision made), ask: **is there knowledge worth recording? Is there a Seed for a post?**
+At every milestone (subtask complete, pattern found, decision made) ask: **is there knowledge worth recording? Is there a seed for a post?**
 
 | Knowledge type | Where | When | Who writes |
 |----------------|-------|------|-----------|
 | Rule for all repos (1–3 lines) | `~/IWE/CLAUDE.md` | Immediately | Claude |
 | Rule for one repo | `<repo>/CLAUDE.md` | Immediately | Claude |
-| Domain knowledge (architecture, patterns) | Corresponding Pack | On Close | R2 Extractor → Pack |
-| Distinction, method, FM, WP | Corresponding Pack | On Close | R2 Extractor → Pack |
-| Implementation knowledge (protocols, processes, configs) | DS docs/, PROCESSES.md, protocol-*.md | Immediately / on Close | Claude / R2 |
-| Seed for a post | `DS-strategy/drafts/draft-list.md` + `drafts/` | On Close | Claude |
+| Domain (architecture, patterns) | Corresponding Pack | At Close | R2 Extractor → Pack |
+| Distinction, method, FM, WP | Corresponding Pack | At Close | R2 Extractor → Pack |
+| Implementation (protocols, processes, configs) | DS docs/, PROCESSES.md, protocol-*.md | Immediately / Close | Claude / R2 |
+| Post seed | `DS-strategy/drafts/draft-list.md` + `drafts/` | At Close | Claude |
 | Major lesson | `memory/<topic>.md` | Immediately | Claude |
 
-> **Double KE routing (HD #29):** Pack knowledge ≠ Implementation decision. The Extractor (R2) at Close proposes recording knowledge in two places: domain knowledge → Pack, implementation knowledge → DS docs/. One pipeline, two outputs.
+> **Dual KE routing (HD #29):** Pack knowledge ≠ implementation decision. The Extractor (R2) at Close proposes recording knowledge in two places: domain → Pack, implementation → DS docs/. One pipeline, two outputs.
 
 **Announcement format:** *"Capture: [what] → [where]"*
 
-## 5.4. CLAUDE.md: Structure and Configuration
+## 5.4. CLAUDE.md: structure and configuration
 
 The system uses two levels of CLAUDE.md:
 
 | Level | File | Scope | Who updates |
-|-------|------|-------|-------------|
+|-------|------|-------|------------|
 | **Root** | `~/IWE/CLAUDE.md` | All repos in the workspace | Platform (update.sh) + you (lessons) |
-| **Repository** | `<repo>/CLAUDE.md` | This repo only | You (repo-specific rules) |
+| **Repo** | `<repo>/CLAUDE.md` | This repo only | You (repo-specific rules) |
 
 **When to use which:**
 - Rule applies to all projects → root CLAUDE.md
 - Rule is specific to one repo → `<repo>/CLAUDE.md`
-- Example: "Always pull before commit in DS-strategy" → root. "Commit format in DS-aist-bot: feat/fix/chore" → repository.
+- Example: "Always pull before commit in DS-strategy" → root. "Commit format in DS-aist-bot: feat/fix/chore" → repo-level.
 
-**When you create a new DS-* repo**, add a CLAUDE.md to it with:
+**When you create a new DS-* repo**, add a CLAUDE.md to it containing:
 - Repo type (downstream/instrument)
 - Related Packs (source of knowledge)
 - Specific rules (commit format, tests, deploy)
 
-## 5.5. Strategist: Automated Planning
+## 5.5. Strategist: automated planning
 
-The Strategist is role R1, executed by Claude Code on a schedule (launchd on macOS, cron on Linux) or by trigger:
+The Strategist is role R1, executed by Claude Code on a schedule (launchd on macOS, cron on Linux) or on a trigger:
 
 | Scenario | When | What it does | Output |
 |----------|------|-------------|--------|
@@ -225,27 +225,27 @@ The Strategist is role R1, executed by Claude Code on a schedule (launchd on mac
 | **Day Close** | Evening (trigger "close the day") | Results → what I learned → praise → setup for tomorrow | Updated DayPlan |
 | **Session-Prep** | Monday morning (auto) | Analysis of last week + MAPSTRATEGIC | Draft WeekPlan |
 | **Strategy-Session** | After session-prep | Interactive plan discussion | Approved WeekPlan |
-| **Week-Review** | Sunday evening (auto) | WakaTime metrics, achievements, lessons | Section "Results W{N}" in WeekPlan |
+| **Week-Review** | Sunday evening (auto) | WakaTime metrics, achievements, lessons | "Results W{N}" section in WeekPlan |
 | **Note-Review** | As needed | Processing fleeting notes and captures | Routing to Pack/inbox |
-| **Add-WP** | When a new task appears | Adding a Work Product to the plan (4 places) | Updated WeekPlan + WP file |
+| **Add-WP** | On new task | Adding Work Product to plan (4 places) | Updated WeekPlan + WP file |
 
 **DS-strategy — the strategic hub:**
 
 | Folder | Contents |
 |--------|----------|
 | `current/` | Current WeekPlan, DayPlan |
-| `inbox/WP-*.md` | Work Product contexts (live work history) |
+| `inbox/WP-*.md` | Task contexts (live work history) |
 | `docs/Strategy.md` | Your overall strategy |
 | `docs/Dissatisfactions.md` | Dissatisfactions (change triggers) |
-| `drafts/` | Personal drafts + draft-list.md (index, ≤7-day TTL) |
+| `drafts/` | Personal drafts + draft-list.md (index, ≤7 days TTL) |
 | `archive/` | Completed plans |
 | `exocortex/` | Backup memory/ + CLAUDE.md |
 
-**Single-source pattern:** DS-strategy (hub) is the sole registry (`WP-REGISTRY.md` + `inbox/WP-*.md`), aggregated via `scripts/active-wp-sweep.sh`. The hub-and-spoke pattern with WORKPLAN.md was retired by WP-283 F-H (May 2026).
+**Single-source pattern:** DS-strategy (hub) is the sole registry (`WP-REGISTRY.md` + `inbox/WP-*.md`), aggregated via `scripts/active-wp-sweep.sh`. The Hub-and-spoke pattern with WORKPLAN.md was retired by WP-283 F-H (May 2026).
 
-### Configuring the Strategizing Day
+### Configuring the strategizing day
 
-By default the Strategizing Session runs on **Sunday** (`strategy_day: sunday` in `memory/day-rhythm-config.yaml`). You can choose any day of the week:
+By default, the strategizing session runs on **Sunday** (`strategy_day: sunday` in `memory/day-rhythm-config.yaml`). You can choose any day of the week:
 
 ```yaml
 # memory/day-rhythm-config.yaml
@@ -255,26 +255,26 @@ day_open:
 
 On that day:
 - `strategist.sh` runs `session-prep` instead of `day-plan`
-- `scheduler.sh` runs `week-review` (week review)
-- **Day Open does not create a DayPlan** — the day's plan is already embedded in WeekPlan (section "Plan for [day]")
+- `scheduler.sh` runs `week-review`
+- **Day Open does not create a DayPlan** — the day plan is already embedded in WeekPlan ("Plan for [day]" section)
 - All three components read `strategy_day` from the config — no hardcoding
 
 ### Activation Gate: how pending Work Products enter the plan
 
-Every Work Product in ⏳ pending status has an **activation condition** — the answer to "under what condition does this Work Product enter WeekPlan?"
+Every Work Product in ⏳ pending status has an **activation condition** — the answer to "under what condition does this Work Product enter the WeekPlan?"
 
 | Condition type | Example | How it is checked |
 |----------------|---------|------------------|
 | **date** | `W15`, `after Apr 1` | Strategist at Session-Prep: `date ≤ current week?` |
-| **dep** | `dep: WP-73` | On dependency Close: `WP-73 = done → alert` |
-| **on-demand** | `when budget is available` | Manual only, during Strategizing |
+| **dep** | `dep: WP-73` | At dependency Close: `WP-73 = done → alert` |
+| **on-demand** | `when budget is available` | Manually during strategizing only |
 
-**Dormant Review:** `on-demand` Work Products older than 3 weeks → automatically added to the Strategizing agenda. Question: "Archive (📦) or assign a concrete condition?" This prevents accumulation of "dead" Work Products.
+**Dormant Review:** `on-demand` Work Products older than 3 weeks → automatically placed on the strategizing agenda. Question: "Archive (📦) or assign a concrete condition?" This prevents accumulation of "dead" Work Products.
 
-Conditions are stored in the Work Product context file (`inbox/WP-NNN/WP-NNN.md`, the `activation:` field in frontmatter — for example `activation: on-demand` or `activation: dep:WP-73`). WP-REGISTRY is an index only (number/priority/name/status/repo/budget); details of a specific Work Product, including the activation condition, live in its context file (issue #263).
+Conditions are stored in the Work Product context file (`inbox/WP-NNN/WP-NNN.md`, `activation:` field in frontmatter — e.g., `activation: on-demand` or `activation: dep:WP-73`). WP-REGISTRY is an index only (number / priority / name / status / repo / budget); details of a specific Work Product, including its activation condition, live in its context file (issue #263).
 
 **Where to study:**
-- [roles/strategist/prompts/](../../roles/strategist/prompts/) — 9 prompts for each scenario
+- [roles/strategist/prompts/](../../roles/strategist/prompts/) — 9 prompts, one for each scenario
 
 ## 5.6. Creative Pipeline: from note to post
 
@@ -299,21 +299,21 @@ inbox/           drafts/            status: draft         status: published
 
 ### 7 note directions
 
-Note-Review classifies each note into one direction. A Draft is a recommendation only; creation happens after agreement.
+Note-Review classifies each note into one direction. A draft is only a recommendation; it is created after agreement.
 
 | # | Category | Criterion | Where |
-|---|----------|-----------|-------|
-| 1 | **DEP (Dissatisfaction–Emotion–Problem)** | Dissatisfaction, discomfort, "I want to change this" | `Dissatisfactions.md` |
+|---|----------|----------|-------|
+| 1 | **DEP** | Dissatisfaction, discomfort, "I want to change" | `Dissatisfactions.md` |
 | 2 | **Task** | Concrete action, "do tomorrow" | WeekPlan / DayPlan |
 | 3 | **Knowledge** | Pattern, distinction, method, rule, insight | `captures.md` → Pack |
-| 4 | **Draft** | Seed for a post, reflection with concepts | Recommendation → `drafts/` (after agreement) |
-| 5 | **Idea** 🔄 | Thought with no concrete action | Stays in notes (revisit during Strategizing) |
+| 4 | **Draft** | Post seed, reflection with concepts | Recommendation → `drafts/` (after agreement) |
+| 5 | **Idea** 🔄 | Reflection, no concrete action | Stays in notes (revisit during strategizing) |
 | 6 | **Personal data** | Contact, account, token, credentials | `personal/*.md` |
 | 7 | **Noise** | Test, duplicate, already done, link without context | Marked `✅suggested (noise)`; you strike through → then archive |
 
 ### Two key distinctions
 
-1. **Draft ≠ Seed.** A Draft is a private text (`DS-strategy/drafts/`); it may be rough. A Seed is a public text (`DS-Knowledge-Index/`, status: draft); it must be coherent. *Test:* can you show it to someone else? No → Draft.
+1. **Draft ≠ Seed.** A Draft is personal text (`DS-strategy/drafts/`); it may be raw. A Seed is public text (`DS-Knowledge-Index/`, status: draft) and must be coherent. *Test:* can you show it to someone else? No → Draft.
 
 2. **Seed ≠ Post.** A Seed is published but not promoted. A Post is actively promoted. *Test:* ready to attract attention? No → Seed.
 
@@ -325,7 +325,7 @@ Every artifact MUST move to one of the directions within its TTL. When drafts ac
 |-----------|---------|--------|
 | ≤5 drafts | Normal | Work by priority |
 | 6–10 drafts | **Warning** | Prioritize or close extras down to ≤5 |
-| >10 drafts | **Blocked** | Cannot add new drafts. First advance or close down to ≤5 |
+| >10 drafts | **Blocked** | Cannot add new ones. First advance or close down to ≤5 |
 
 Guards are checked at every Note-Review and when creating a new draft.
 
@@ -333,17 +333,17 @@ Guards are checked at every Note-Review and when creating a new draft.
 
 The pipeline does not run linearly — it operates as a **closed loop**:
 
-1. **Feedback from posts** — reader reactions → new notes → new cycle.
-2. **Pack → Content** — when the Extractor adds ≥3 entities on one topic to a Pack → a draft post is automatically proposed (popularizing formalized knowledge).
+1. **Post feedback** — reader reactions → new notes → new cycle.
+2. **Pack → Content** — when the Extractor adds ≥3 entities on one topic to a Pack → a draft post is automatically suggested (popularizing formalized knowledge).
 
-### Pipeline health check (at every Strategizing session)
+### Pipeline health check (at every strategizing session)
 
-1. Inputs ≈ outputs? (N notes created → ~N sorted)
-2. No TTL violations? (notes >7d? drafts >7d? Seeds >14d?)
+1. Inflow ≈ outflow? (N notes created → ~N sorted)
+2. No TTL violations? (notes >7 d? drafts >7 d? seeds >14 d?)
 3. Guard not violated? (drafts ≤5?)
-4. Pack → post? (were there captures → was a draft proposed?)
+4. Pack → post? (were there captures → was a draft suggested?)
 
-If ≥2 answers are "no" → the pipeline has stalled → raise the question at the Strategizing session.
+If ≥2 answers are "no" → pipeline is stalled → raise as a question during strategizing.
 
 ### IWE materialization
 

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "version": "0.42.2",
+  "version": "0.43.0",
   "description": "Manifest of files in the standalone English IWE distribution. Used by update.sh.",
   "files": [
     {
@@ -797,7 +797,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "4583b7d22edb2021cc5a0fa26ccff153e715c3239de750676b1fafc14b6032f0"
+      "sha256": "2ddecea1c4b66037658b5c242657c90eb9ad2272498c595dafb607e4ed6809f9"
     },
     {
       "path": "CITATION.cff",
@@ -829,7 +829,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "9c7102a825a6c2787ee38e42dbad809ed439f4af4abcd87ce94a0671180b566a"
+      "sha256": "be3c6212daded15f2e1c121366c04793dc8532644cad084a7a8f76c97b3e2765"
     },
     {
       "path": "REPO-TYPE.md",
@@ -849,7 +849,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "12b03065900b1974f8b427f2607a66c178f1e83b3c61144025a92bf2146888b7"
+      "sha256": "b76952db1aa69a50a12d4dad709a90ff1abe171a7829f2171832b7ea4f7346e0"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -885,7 +885,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "2d8758ba945bc966afa0a9ca23d1e789a70b07bfc6b465b5fc13452798dfeaf4"
+      "sha256": "56b50641226eff92f989ed048562538c7ca1dd2c67d051d080432a20df8eec7c"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -1029,7 +1029,7 @@
     },
     {
       "path": "docs/learning-path/05-daily-work.md",
-      "sha256": "d3c73d80eb7239080c678802f66b2ff392ca660747ff658c228a8d3af39f14f3"
+      "sha256": "f4b3438c790c2b3ac3794c75cb8df48b68b48f2cb59423982c3de68ff6e0161b"
     },
     {
       "path": "docs/learning-path/06-knowledge-pack.md",
@@ -1053,7 +1053,7 @@
     },
     {
       "path": "docs/learning-path/11-quick-reference.md",
-      "sha256": "f13586a743cbd66478139fb61e2b0d06a4ec3c2ea1fd3a1eb2f46d3e1db86e01"
+      "sha256": "b2b5265bbfb6aa86dd9b7fa5242bc19c7ab2960f78d40480a8d71912b1a968c5"
     },
     {
       "path": "docs/migrations/strategy-v0.27.0.md",
