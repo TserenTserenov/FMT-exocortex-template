@@ -165,7 +165,7 @@ jobs:
           CHANGED_FILES=$(git log --since="24 hours ago" --name-only --pretty=format: | sort -u | grep -v '^$')
 
           # Паттерны значимых изменений (в changelog-тексте)
-          SIGNIFICANT_PATTERNS="skill|роль|протокол|Added|Добавлено|install|update\.sh|setup|SETUP-GUIDE|LEARNING-PATH|скилл|новый|new"
+          SIGNIFICANT_PATTERNS="\[security\]|skill|роль|протокол|Added|Добавлено|install|update\.sh|setup|SETUP-GUIDE|LEARNING-PATH|скилл|новый|new"
 
           # Паттерны значимых файлов
           SIGNIFICANT_FILES="\.sh$|skills/|roles/|docs/|install|setup|synchronizer/"
