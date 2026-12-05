@@ -943,6 +943,11 @@ jobs:
       - name: Run update.sh modified-skill test
         run: bash scripts/tests/test-update-modified-skill.sh
 
+      # 0.43.1: the release page text is built before the tag and cut to GitHub's limit
+      # (0.43.0: 145717 characters, the page failed after the tag was pushed).
+      - name: Run release page text test
+        run: bash .github/scripts/test-release-body.sh
+
       # WP-568 F11: an author host whose workspace .claude/ dirs are a read-only
       # mirror must finish the update (new file skipped with a warning) instead of
       # aborting on `cp: Permission denied` and leaving .update-incomplete behind.

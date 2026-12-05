@@ -1061,7 +1061,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "f55ea50e937619074c90ab43c70e5440e503e943027558427f35b6757a7ef328"
+      "sha256": "904337b7bd963370dce32bc6aaafca8464e367cf658c4c35fb923c70a57c5ce5"
     },
     {
       "path": ".gitignore",
