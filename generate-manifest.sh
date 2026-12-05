@@ -158,6 +158,10 @@ GITHUB_CI_ONLY_EXCLUDE=(
     ".github/scripts/author-source-gate.sh"
     ".github/scripts/test-author-source-gate.sh"
     ".github/author-sourced-paths.txt"
+    # 0.43.1: the release page text builder and its test serve .github/workflows/release.yml,
+    # which installs never run (not delivered).
+    ".github/scripts/release-body.sh"
+    ".github/scripts/test-release-body.sh"
 )
 SETUP_EXPLICIT_INCLUDE=(
     "setup/build-runtime.sh"
