@@ -15,6 +15,7 @@ set -uo pipefail
 HOOK="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)/destructive-guard.sh"
 WORKSPACE_ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../../.." && pwd)"
 KIMI_ADAPTER="$WORKSPACE_ROOT/.codex/hooks/kimi_guard_adapter.py"
+PYTHON=$("$WORKSPACE_ROOT/.claude/lib/find-python3.sh") || { echo "нет python3 для теста"; exit 1; }
 TMP_DIR=$(mktemp -d)
 PASS=0
 FAIL=0
@@ -34,7 +35,7 @@ record() {
 # expect $1=desc $2=want(block|pass) $3=command_text — the guard itself, as Claude Code calls it.
 expect() {
   local desc="$1" want="$2" cmd="$3" input got_exit got err_file="$TMP_DIR/err"
-  input=$(python3 -c 'import json,sys; print(json.dumps({"tool_input":{"command":sys.argv[1]},"cwd":sys.argv[2]}))' \
+  input=$("$PYTHON" -c 'import json,sys; print(json.dumps({"tool_input":{"command":sys.argv[1]},"cwd":sys.argv[2]}))' \
     "$cmd" "$WORKSPACE_ROOT")
   printf '%s' "$input" | bash "$HOOK" >/dev/null 2>"$err_file"
   got_exit=$?
@@ -45,9 +46,9 @@ expect() {
 # expect_kimi $1=desc $2=want(block|pass) $3=command_text — a Kimi Shell call through the adapter.
 expect_kimi() {
   local desc="$1" want="$2" cmd="$3" input got_exit got err_file="$TMP_DIR/err"
-  input=$(python3 -c 'import json,sys; print(json.dumps({"hook_event_name":"PreToolUse","session_id":"f350-test","cwd":sys.argv[2],"tool_name":"Shell","tool_input":{"command":sys.argv[1]}}))' \
+  input=$("$PYTHON" -c 'import json,sys; print(json.dumps({"hook_event_name":"PreToolUse","session_id":"f350-test","cwd":sys.argv[2],"tool_name":"Shell","tool_input":{"command":sys.argv[1]}}))' \
     "$cmd" "$WORKSPACE_ROOT")
-  printf '%s' "$input" | python3 "$KIMI_ADAPTER" >/dev/null 2>"$err_file"
+  printf '%s' "$input" | "$PYTHON" "$KIMI_ADAPTER" >/dev/null 2>"$err_file"
   got_exit=$?
   if [ "$got_exit" -eq 2 ]; then got="block"; else got="pass"; fi
   record "kimi: $desc" "$want" "$got" "exit=$got_exit stderr: $(cat "$err_file")"

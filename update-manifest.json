@@ -261,7 +261,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-guard-file-writes.sh",
-      "sha256": "1fc21947c42f39ee84d07a66a2b76a533c83c437d5fe6a5a7c2abec5efc0f277"
+      "sha256": "69dd478c836ed1933ad1129f6704918b6546f8e5c2ae3924c393999bc63754db"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-indirect-input.sh",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "b035d5f2696f7985765da9edabc879d0c2c7da0710592a84a83f952f0dd41a6b"
+      "sha256": "f4d22487dc82ab03bbf0d338d3a9516fafcafd87b0471cd061015ffb91c88599"
     },
     {
       "path": "CLAUDE.md",
