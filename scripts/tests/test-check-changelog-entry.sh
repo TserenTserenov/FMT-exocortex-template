@@ -119,6 +119,42 @@ run_case "entry outside any subsection" 1 "вне подраздела" '# Chang
 - old entry (#1)
 '
 
+run_case "urgent entry with the number after the markers" 0 "PASS" '# Changelog
+
+## [Unreleased]
+
+### Fixed
+
+- [security] [act-now] (#42) rotate the key
+
+## [1.0.0] - 2026-01-01
+'
+
+run_case "urgent entry with the number elsewhere is refused" 1 "срочная запись должна начинаться" '# Changelog
+
+## [Unreleased]
+
+### Fixed
+
+- [security] [act-now] rotate the key (#42)
+
+## [1.0.0] - 2026-01-01
+'
+
+LONG_TAIL="$(printf 'x%.0s' {1..600})"
+MANY_ENTRIES="$(for n in {1..60}; do printf -- '- [behavior] entry %s %s (#42)\n' "$n" "$LONG_TAIL"; done)"
+run_case "malformed urgent entry is refused in a large change" 1 "срочная запись должна начинаться" "# Changelog
+
+## [Unreleased]
+
+### Fixed
+
+- [security] [act-now] rotate the key (#42)
+$MANY_ENTRIES
+
+## [1.0.0] - 2026-01-01
+"
+
 # Usage error: non-numeric PR number must exit 2.
 out="$(cd "$TMP" && bash "$CHECK" "$BASE" HEAD abc 2>&1)"; rc=$?
 if [[ "$rc" -eq 2 ]]; then echo "ok   [usage error exits 2]"; else echo "FAIL [usage error]: rc=$rc out=$out"; fail=1; fi
@@ -129,7 +165,7 @@ if [[ "$rc" -eq 2 ]]; then echo "ok   [usage error exits 2]"; else echo "FAIL [u
 check_extractor() {
     local name="$1" want_rc="$2" want_out="$3" want_err="$4" base="$5"
     local fixture_path="${6:-$PATH}" out err rc err_matches=1
-    PATH="$fixture_path" IWE_TEMPLATE="$TMP" bash "$DIFF_CHECK" "$base" --security-only \
+    PATH="$fixture_path" IWE_TEMPLATE="$TMP" bash "$DIFF_CHECK" "$base" --act-now-only \
         > "$TMP/.extract-out" 2> "$TMP/.extract-err"
     rc=$?
     out="$(cat "$TMP/.extract-out")"
@@ -167,13 +203,37 @@ git -C "$TMP" commit -q -am ordinary
 ORDINARY="$(git -C "$TMP" rev-parse HEAD)"
 check_extractor "healthy non-security diff stays empty" 0 "" "" "$BASE"
 
-sed -i.bak '/- \[behavior\] ordinary change (#42)/a\
-- [security] security change (#42)
-' "$TMP/CHANGELOG.md"
+# add_entry <line> <message>: append one CHANGELOG entry above the released section and commit it.
+add_entry() {
+    awk -v entry="$1" '/^## \[1\.0\.0\]/ { print entry; print "" } { print }' "$TMP/CHANGELOG.md" > "$TMP/.changelog-new"
+    mv "$TMP/.changelog-new" "$TMP/CHANGELOG.md"
+    git -C "$TMP" commit -q -am "$2"
+}
+
+add_entry "- [security] ordinary fix (#43)" security
+check_extractor "ordinary security entry is not urgent" 0 "" "" "$ORDINARY"
+
+PLAIN="$(git -C "$TMP" rev-parse HEAD)"
+add_entry "- [security] [act-now] (#44) rotate the key" urgent
+check_extractor "act-now entry is returned" 0 "- [security] [act-now] (#44) rotate the key" "" "$PLAIN"
+check_extractor "initial-push zero base returns act-now entry" 0 "- [security] [act-now] (#44) rotate the key" "" \
+    "0000000000000000000000000000000000000000"
+
+URGENT="$(git -C "$TMP" rev-parse HEAD)"
+sed -i.bak 's/rotate the key/rotate the key today/' "$TMP/CHANGELOG.md"
 rm "$TMP/CHANGELOG.md.bak"
-git -C "$TMP" commit -q -am security
-check_extractor "security diff returns tagged line" 0 "- [security] security change (#42)" "" "$ORDINARY"
-check_extractor "initial-push zero base returns tagged line" 0 "- [security] security change (#42)" "" "0000000000000000000000000000000000000000"
+git -C "$TMP" commit -q -am reword
+check_extractor "edited act-now entry is not sent again" 0 "" "" "$URGENT"
+
+REWORDED="$(git -C "$TMP" rev-parse HEAD)"
+add_entry "- [security] [act-now] rotate the other key (#45)" misplaced
+check_extractor "act-now entry without leading number fails closed" 1 "" "ERROR: act-now entry must start with" "$REWORDED"
+git -C "$TMP" reset -q --hard "$REWORDED"
+
+unknown_rc=0
+IWE_TEMPLATE="$TMP" bash "$DIFF_CHECK" "$REWORDED" --security-only > /dev/null 2>&1 || unknown_rc=$?
+if [[ "$unknown_rc" -eq 2 ]]; then echo "ok   [unknown filter argument exits 2]"; else echo "FAIL [unknown filter argument]: rc=$unknown_rc"; fail=1; fi
+
 check_extractor "bad base fails closed" 1 "" "ERROR: git diff failed" deadbeef
 
 rm "$TMP/CHANGELOG.md"
@@ -232,7 +292,7 @@ check_extractor "diff parsing failure fails closed" 1 "" "ERROR: CHANGELOG diff 
 # The advisory workflow must distinguish grep's ordinary no-match (1) from
 # a tool failure (>1) in both keyword and prefix checks.
 CVE_BASE="$(git -C "$TMP" rev-parse HEAD)"
-sed -i.bak '/- \[security\] security change (#42)/a\
+sed -i.bak '/- \[security\] ordinary fix (#43)/a\
 - [behavior] CVE-2026-9999 is fixed (#42)
 ' "$TMP/CHANGELOG.md"
 rm "$TMP/CHANGELOG.md.bak"
