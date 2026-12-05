@@ -81,7 +81,7 @@
     },
     {
       "path": ".claude/hooks/destructive-guard.sh",
-      "sha256": "cb50d21b8b60b966986f595cb15c29d12b81776032f5d83ff10f2fab91e9c46b"
+      "sha256": "99c5a8b158ecebaa91c273579782daec7730732a8197b76ec5c476dee9bdc6ba"
     },
     {
       "path": ".claude/hooks/destructive-mcp-guard.sh",
@@ -258,6 +258,10 @@
     {
       "path": ".claude/hooks/tests/test-destructive-guard-git-branch-remote.sh",
       "sha256": "e9d4d63fcae18c2884b77d5f7c6a6cbc228042cc603da673636a3edcc6f074a4"
+    },
+    {
+      "path": ".claude/hooks/tests/test-destructive-guard-guard-file-writes.sh",
+      "sha256": "69dd478c836ed1933ad1129f6704918b6546f8e5c2ae3924c393999bc63754db"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-indirect-input.sh",
@@ -1057,7 +1061,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "d9ddca1fd739b190b10ca069c6d7a18c421ce9b1974b8e7e7515bc6fc0883ce8"
+      "sha256": "f55ea50e937619074c90ab43c70e5440e503e943027558427f35b6757a7ef328"
     },
     {
       "path": ".gitignore",
@@ -1085,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "6a85377f018b0ddc133d54acd4691d8a367122cc422d48b6fdb13a39c5d63975"
+      "sha256": "b155c3fa34a34c03a670861c932a6f7aaf471eeecdfc92c6edf45fcd248b192c"
     },
     {
       "path": "CLAUDE.md",
@@ -1137,7 +1141,7 @@
     },
     {
       "path": "docs/DESTRUCTIVE-GUARD.md",
-      "sha256": "231f3ba99e74361c91d28f6d956ef085b25ec84a163709d92a0d7f0d4da59234"
+      "sha256": "7f348289074c9aa22e7b7c62c8475563c26d0dea57f5df8282933f35deac8b1f"
     },
     {
       "path": "docs/IWE-HELP.md",
