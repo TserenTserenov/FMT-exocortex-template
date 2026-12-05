@@ -1,22 +1,114 @@
 files_translated:
-- docs/DESTRUCTIVE-GUARD.md
-last_run_utc: '2026-12-05T16:50:59Z'
-last_synced_sha: 558f7407fb43ad23dc223cbd78aa2cfc5412142f
+- docs/developer/release-audit-log.md
+last_run_utc: '2026-12-05T17:37:54Z'
+last_synced_sha: 2b387942cf2326c2e9cfb2fda429e41ce87aba6c
 schema_version: 1
 unapproved_terms:
-- file: docs/DESTRUCTIVE-GUARD.md
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Audit
+  term_ru: Аудит
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Backlog
+  term_ru: Бэклог
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Manifest
+  term_ru: Манифест
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Method
+  term_ru: Метод
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Migration
+  term_ru: Миграция
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Assessment
+  term_ru: Оценка
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: docs/developer/release-audit-log.md
   source: local-glossary
   term_en: Registry
   term_ru: Реестр
-- file: docs/DESTRUCTIVE-GUARD.md
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/developer/release-audit-log.md
   source: local-glossary
   term_en: Hook
   term_ru: Хук
-- file: docs/DESTRUCTIVE-GUARD.md
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Change
+  term_ru: Изменение
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Fix
+  term_ru: Исправление
+- file: docs/developer/release-audit-log.md
+  source: local-glossary
+  term_en: Release
+  term_ru: Релиз
+- file: docs/developer/release-audit-log.md
   source: local-glossary
   term_en: Verification
   term_ru: Проверка
-- file: docs/DESTRUCTIVE-GUARD.md
+- file: docs/developer/release-audit-log.md
   source: model
-  term_en: Kimi (product/tool name used in context of check files)
-  term_ru: Кими
+  term_en: post-release adversarial audit
+  term_ru: пострелизный состязательный аудит
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: layer 5 / layer 6
+  term_ru: слой 5 / слой 6
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: red/green control
+  term_ru: красный/зелёный контроль
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: disposable install
+  term_ru: одноразовая установка
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: accepted exception
+  term_ru: принятая оговорка
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: release backlog
+  term_ru: бэклог выпусков
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: receipt
+  term_ru: квитанция
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: gate
+  term_ru: гейт
+- file: docs/developer/release-audit-log.md
+  source: model
+  term_en: smoldering finding class
+  term_ru: горящий класс находок

@@ -993,7 +993,7 @@
     },
     {
       "path": "docs/developer/release-audit-log.md",
-      "sha256": "90fa385f91c899934b9492293a69568e43c66d85f159debe241e384ba98d7418"
+      "sha256": "c5129e253294d1a013a2e56e50eaefeafdc9ac014bf3e5927ba94334f0059b87"
     },
     {
       "path": "docs/developer/testing-as-spec.md",
