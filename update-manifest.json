@@ -1061,7 +1061,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "f55ea50e937619074c90ab43c70e5440e503e943027558427f35b6757a7ef328"
+      "sha256": "458a466b0377cc5576444c4f2a6018872361965490837ca4799c5577b9646649"
     },
     {
       "path": ".gitignore",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "885a271f9e2de33e65f39eb9435db5eedc016900d7d3050214efeb4688c40afd"
+      "sha256": "0967d1daa7a6b0db05c8e7589316d8c005cd45f86dd8d24d7a3f5892345e4a75"
     },
     {
       "path": "CLAUDE.md",
@@ -3769,7 +3769,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "570e6aaebbbbe3b7c6fce8e9ab6add574a778e241e76b50d906d70e8503caaf8"
+      "sha256": "bd7689e6cf5d4ed3dbf689c1afd2c0fd50124c6618286420c2326b55cd42c5a6"
     }
   ],
   "excluded_paths": [
@@ -3893,6 +3893,7 @@
     "scripts/tests/test-update-linux-scheduler.sh",
     "scripts/tests/test-update-manifest-fetch.sh",
     "scripts/tests/test-update-modified-hook.sh",
+    "scripts/tests/test-update-modified-skill-file.sh",
     "scripts/tests/test-update-modified-skill.sh",
     "scripts/tests/test-update-plan-executor.sh",
     "scripts/tests/test-update-publish-gate-delivery.sh",

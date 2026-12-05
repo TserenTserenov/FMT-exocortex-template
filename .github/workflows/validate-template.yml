@@ -943,6 +943,11 @@ jobs:
       - name: Run update.sh modified-skill test
         run: bash scripts/tests/test-update-modified-skill.sh
 
+      # Issue #1776: an edited file of a skill other than SKILL.md is replaced by the template
+      # version too, and the previous copy is kept under .backups/skills-pre-update/.
+      - name: Run update.sh modified-skill-file test
+        run: bash scripts/tests/test-update-modified-skill-file.sh
+
       # WP-568 F11: an author host whose workspace .claude/ dirs are a read-only
       # mirror must finish the update (new file skipped with a warning) instead of
       # aborting on `cp: Permission denied` and leaving .update-incomplete behind.
