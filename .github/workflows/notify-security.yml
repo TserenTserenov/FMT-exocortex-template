@@ -1,6 +1,9 @@
 name: Notify Security Changelog
 
-# WP-7 Phase 62 item 4: urgent delivery of new [security] lines of CHANGELOG.
+# WP-7 Phase 62 item 4: urgent delivery of new CHANGELOG entries marked
+# "[security] [act-now]" — fixes the reader has to act on before the next release.
+# Ordinary [security] entries are not sent from here: the release announcement
+# counts them (WP-529: a message per merge only told the reader to wait).
 # A separate workflow does not mix the push route with the daily digest.
 
 on:
@@ -18,21 +21,21 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Extract newly added security lines
+      - name: Extract newly added urgent security entries
         id: extract
         run: |
-          if ! NEW_LINES=$(bash scripts/changelog-diff-lines.sh "${{ github.event.before }}" --security-only); then
-            echo "::error file=CHANGELOG.md::Не удалось извлечь security-строки; срочное уведомление не отправлено."
+          if ! NEW_LINES=$(bash scripts/changelog-diff-lines.sh "${{ github.event.before }}" --act-now-only); then
+            echo "::error file=CHANGELOG.md::Не удалось извлечь срочные security-строки; срочное уведомление не отправлено."
             exit 1
           fi
 
           if [ -z "$NEW_LINES" ]; then
-            echo "has_security=false" >> "$GITHUB_OUTPUT"
-            echo "No new security-tagged CHANGELOG lines in this push"
+            echo "has_urgent=false" >> "$GITHUB_OUTPUT"
+            echo "No new act-now security entries in this push"
             exit 0
           fi
 
-          echo "has_security=true" >> "$GITHUB_OUTPUT"
+          echo "has_urgent=true" >> "$GITHUB_OUTPUT"
           DELIM="SECURITY_EOF_$(date +%s%N | sha256sum | cut -c1-16)"
           {
             echo "lines<<$DELIM"
@@ -41,7 +44,7 @@ jobs:
           } >> "$GITHUB_OUTPUT"
 
       - name: Send urgent security notification
-        if: steps.extract.outputs.has_security == 'true'
+        if: steps.extract.outputs.has_urgent == 'true'
         env:
           BOT_WEBHOOK_URL: ${{ secrets.BOT_WEBHOOK_URL }}
           TEMPLATE_WEBHOOK_SECRET: ${{ secrets.TEMPLATE_WEBHOOK_SECRET }}
