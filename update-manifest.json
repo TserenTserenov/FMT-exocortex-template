@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "885a271f9e2de33e65f39eb9435db5eedc016900d7d3050214efeb4688c40afd"
+      "sha256": "ab9b9dde3ec74c7ed00629b5f3f4d346c1c8d4149896af7811f8e3611dc504b9"
     },
     {
       "path": "CLAUDE.md",
@@ -4126,6 +4126,7 @@
     "scripts/tests/test_issue_f267_stage2.sh",
     "scripts/tests/test_issue_python_resolver_contract.sh",
     "scripts/tests/test_issue_rc14_merge.py",
+    "scripts/tests/test_issue_watchdog_repo.sh",
     "scripts/tests/test_issue_wp516_verify_skill.py",
     "scripts/tests/test_issues_919_920_929_day_open.sh",
     "scripts/tests/test_issues_942_944_day_open.sh",
