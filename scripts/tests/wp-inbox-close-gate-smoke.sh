@@ -84,7 +84,7 @@ check "pre-push: закрытие РП с «новое» → отказ" "1" "$(
 check "pre-push: две ссылки, одна с «новое» → отказ" "1" \
   "$(push_rc "refs/heads/clean $CLEAN refs/heads/main $BASE" "refs/heads/dirty $DIRTY refs/heads/x $BASE")"
 check "pre-push: удаление ссылки пропускается" "0" "$(push_rc "(delete) $ZERO refs/heads/old $BASE")"
-check "pre-push: новая ветка без origin/main → отказ (нет базы)" "1" "$(push_rc "refs/heads/clean $CLEAN refs/heads/new $ZERO")"
+check "pre-push: первая отправка без базы → проходит" "0" "$(push_rc "refs/heads/clean $CLEAN refs/heads/new $ZERO")"
 g update-ref refs/remotes/origin/main "$BASE"
 check "pre-push: новая ветка, база через origin/main → проходит" "0" "$(push_rc "refs/heads/clean $CLEAN refs/heads/new $ZERO")"
 check "pre-push: новая ветка с закрытием РП с «новое» → отказ" "1" "$(push_rc "refs/heads/dirty $DIRTY refs/heads/new $ZERO")"
@@ -205,5 +205,68 @@ check "pre-commit: запись «новое» дописана в архивн�
 g reset -q --hard
 check "pre-push: закрытый в базе РП без новых записей → проходит" "0" \
   "$(push_rc "refs/heads/closed9 $CLOSED9 refs/heads/main $BASE")"
+
+check "pre-push: коммит сервера неизвестен локально → отказ" "1" \
+  "$(push_rc "refs/heads/closed9 $CLOSED9 refs/heads/main 1111111111111111111111111111111111111111")"
+
+# --- a push with no base (the first push of a repository): warn, never refuse ---
+REPO="$WORK/fresh"
+mkdir -p "$REPO"
+g init -q -b main
+new_wp 3 "новое"
+g add -A && g commit -qm base
+ROOT_SHA=$(g rev-parse HEAD)
+first_rc() { push_rc "refs/heads/x $(g rev-parse HEAD) refs/heads/main $ZERO"; }
+first_text() {  # what the gate says about a first push of HEAD
+  printf 'refs/heads/x %s refs/heads/main %s\n' "$(g rev-parse HEAD)" "$ZERO" \
+    | (cd "$REPO" && IWE_SCRIPTS="$TOOLS" IWE_ROOT="$WORK" bash "$GATE" pre-push 2>&1)
+}
+says() { first_text | grep -c -- "$1"; }
+
+check "первая отправка: только открытый ящик → проходит" "0" "$(first_rc)"
+check "первая отправка: только открытый ящик → без предупреждений" "" "$(first_text)"
+mkdir -p "$REPO/archive/wp-contexts"
+g mv inbox/WP-3 archive/wp-contexts/WP-3 && g commit -qm "close 3"
+DIRTY3=$(g rev-parse HEAD)
+check "первая отправка с «новое» в архиве → проходит" "0" "$(first_rc)"
+check "первая отправка с «новое» в архиве → назван РП" "1" "$(says 'РП-3: в архиве неразобранные входящие')"
+check "первая отправка с «новое» в архиве → назван заголовок" "1" "$(says 'И-1 · 2026-11-10 · из РП-1 · новое')"
+printf '## И-1 · 2026-11-10 · из РП-1 · разобрано\n' > "$REPO/archive/wp-contexts/WP-3/INBOX.md"
+g commit -qam "hand edit"
+check "первая отправка: заголовок правлен руками → проходит" "0" "$(first_rc)"
+check "первая отправка: заголовок правлен руками → сказано" "1" "$(says 'РП-3: ящик в архиве не разобрать')"
+check "первая отправка: заголовок правлен руками → без текста отказа" "0" "$(says 'нельзя переносить в архив')"
+for extra in inbox/notes archive/wp-contexts/WP-1-old; do
+  mkdir -p "$REPO/$extra" && printf 'x\n' > "$REPO/$extra/INBOX.md"
+done
+printf '# Входящие РП-3\n' > "$REPO/archive/wp-contexts/WP-3/INBOX.md"
+g add -A && g commit -qm "other folders"
+check "первая отправка: посторонние папки с INBOX.md → проходит" "0" "$(first_rc)"
+check "первая отправка: посторонние папки → без предупреждений" "" "$(first_text)"
+
+# With a base the check is as strict as before.
+g checkout -q -f "$ROOT_SHA"
+g update-ref refs/remotes/origin/master "$ROOT_SHA"
+g checkout -qb based
+mkdir -p "$REPO/archive/wp-contexts"
+g mv inbox/WP-3 archive/wp-contexts/WP-3 && g commit -qm "close 3 again"
+check "новая ветка, база через origin/master, закрытие с «новое» → отказ" "1" "$(first_rc)"
+g symbolic-ref refs/remotes/origin/HEAD refs/remotes/origin/master
+check "новая ветка, база через origin/HEAD, закрытие с «новое» → отказ" "1" "$(first_rc)"
+g symbolic-ref -d refs/remotes/origin/HEAD
+check "вторая отправка с плохим закрытием → отказ" "1" \
+  "$(push_rc "refs/heads/based $(g rev-parse HEAD) refs/heads/main $ROOT_SHA")"
+g update-ref -d refs/remotes/origin/master
+
+# The seed hook without the gate program (after a rollback).
+SEED_HOOK="$TOOLS/../seed/strategy/.githooks/pre-push"
+seed_rc() {  # seed_rc <tip> <remote sha>
+  local rc=0
+  printf 'refs/heads/main %s refs/heads/main %s\n' "$1" "$2" \
+    | (cd "$REPO" && IWE_SCRIPTS="$NO_TOOLS" bash "$SEED_HOOK" >/dev/null 2>&1) || rc=$?
+  echo "$rc"
+}
+check "хук без программы проверки: первая отправка → проходит" "0" "$(seed_rc "$DIRTY3" "$ZERO")"
+check "хук без программы проверки: с базой и закрытием ящика → отказ" "1" "$(seed_rc "$DIRTY3" "$ROOT_SHA")"
 
 exit "$fail"

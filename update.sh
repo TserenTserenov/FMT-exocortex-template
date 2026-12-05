@@ -2768,6 +2768,53 @@ backfill_legacy_agent_fault_shims() {
     apply_legacy_agent_fault_shims "$governance_dir"
 }
 
+# WP-529 (0.43 rc.2, rollback row): after a ROLLBACK the governance hooks of the
+# newer release still call programs the older one does not deliver, and the older
+# installer keeps any hook that differs from its own copy. Which hooks the user
+# never edited is only knowable before apply, while the newer seed and history
+# list are on disk.
+ROLLBACK_UNTOUCHED_HOOKS=""
+
+remember_untouched_governance_hooks() {
+    local governance_repo history hook target
+    governance_repo=$(effective_governance_repo) || return 0
+    history="$SCRIPT_DIR/scripts/governance-hooks-history.sha256"
+    for hook in pre-commit pre-push; do
+        target="$WORKSPACE_DIR/$governance_repo/.githooks/$hook"
+        [ -f "$target" ] && [ ! -L "$target" ] || continue
+        if cmp -s "$SCRIPT_DIR/seed/strategy/.githooks/$hook" "$target" \
+            || { [ -f "$history" ] && grep -qxF "$(hash_file "$target")  $hook" "$history"; }; then
+            ROLLBACK_UNTOUCHED_HOOKS="$ROLLBACK_UNTOUCHED_HOOKS $hook"
+        fi
+    done
+}
+
+# restore_rolled_back_governance_hooks GOVERNANCE_DIR — put the target release's
+# copy over every hook remembered as untouched. An edited hook stays; if it calls
+# the inbox gate, which the target release does not deliver, say how to replace it.
+restore_rolled_back_governance_hooks() {
+    local governance_dir="$1" hook source_hook target
+    for hook in pre-commit pre-push; do
+        source_hook="$SCRIPT_DIR/seed/strategy/.githooks/$hook"
+        target="$governance_dir/.githooks/$hook"
+        [ -f "$target" ] && [ ! -L "$target" ] && [ -d "$governance_dir/.githooks" ] || continue
+        cmp -s "$source_hook" "$target" && continue
+        case " $ROLLBACK_UNTOUCHED_HOOKS " in
+            *" $hook "*)
+                atomic_copy_executable "$source_hook" "$target" || return 1
+                echo "  ✓ $hook репозитория управления возвращён к версии этого релиза."
+                ;;
+            *)
+                if grep -q 'wp-inbox-close-gate' "$target" && [ ! -f "$SCRIPT_DIR/scripts/wp-inbox-close-gate.sh" ]; then
+                    echo "  ⚠ $hook репозитория управления изменён вами и вызывает программу, которой в этом релизе нет:"
+                    echo "    закрытие рабочего продукта будет отклоняться. Заменить копией релиза (ваши правки пропадут):"
+                    echo "    cp \"$source_hook\" \"$target\""
+                fi
+                ;;
+        esac
+    done
+}
+
 backfill_platform_hooks() {
     local governance_repo="${EFFECTIVE_GOVERNANCE_REPO:-$(effective_governance_repo)}"
     local governance_dir="$WORKSPACE_DIR/$governance_repo"
@@ -2832,15 +2879,21 @@ backfill_platform_hooks() {
         return 1
     fi
 
+    if [ "${ROLLBACK_DETECTED:-false}" = true ]; then
+        restore_rolled_back_governance_hooks "$governance_dir" || return 1
+    fi
     if ! IWE_TEMPLATE="$SCRIPT_DIR" IWE_ROOT="$WORKSPACE_DIR" \
         bash "$target_installer" "$governance_dir"; then
         return 1
     fi
     # issue #1670, point 4: the installer keeps a pre-commit of the user's own; when it never calls
     # the secret scan, the final summary says so (the installer already printed the line to add).
+    # An installer of an older release (after a ROLLBACK) reads the flag as a repository path.
     local secret_scan_rc=0
-    IWE_TEMPLATE="$SCRIPT_DIR" IWE_ROOT="$WORKSPACE_DIR" \
-        bash "$target_installer" --check-secret-scan "$governance_dir" || secret_scan_rc=$?
+    if grep -q -- '--check-secret-scan' "$target_installer"; then
+        IWE_TEMPLATE="$SCRIPT_DIR" IWE_ROOT="$WORKSPACE_DIR" \
+            bash "$target_installer" --check-secret-scan "$governance_dir" || secret_scan_rc=$?
+    fi
     if [ "$secret_scan_rc" -eq 3 ]; then
         SECRET_SCAN_GAPS+=("$governance_repo")
     fi
@@ -6317,6 +6370,7 @@ if [ "$ROLLBACK_DETECTED" = true ]; then
         echo "Отменено."
         exit 0
     fi
+    remember_untouched_governance_hooks
     queue_rollback_leftovers
 elif [ "$ROLLBACK_UNCERTAIN" = true ]; then
     # issue #863: history could not be verified; require explicit manual approval.
