@@ -347,3 +347,17 @@ def test_message_stays_short_for_five_items():
     items = [dict(it, source_index=n) for n, it in enumerate(items, 1)]
     message = rnb.render("0.42.2", items, SUMMARY)
     assert len(message) < rnb.MAX_MESSAGE_CHARS
+
+
+def test_security_fixes_are_counted_even_when_the_model_skips_them():
+    entries = ENTRIES + ["[security] (#1) Ключи в журнале скрываются.", "[security] (#2) Проверка команд строже."]
+
+    record = rnb.build("0.44.0", entries, None)
+
+    assert "🔒 Исправлений защиты в этом обновлении: 2.\n\n<b>Как обновить:</b>" in record["message_html"]
+
+
+def test_release_without_security_fixes_has_no_security_line():
+    record = rnb.build("0.44.0", ENTRIES, None)
+
+    assert "Исправлений защиты" not in record["message_html"]

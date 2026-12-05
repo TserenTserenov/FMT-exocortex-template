@@ -339,8 +339,23 @@ def review(client, items: list[dict], entries: list[str], summary: str = "") -> 
     return ask_json(client, EDITOR_MODEL, EDITOR_PROMPT, "\n\n".join(blocks), EDITOR_SCHEMA)
 
 
+def add_security_line(message: str, entries: list[str]) -> str:
+    """Count the release's security fixes in code: the model may leave them out (WP-529)."""
+    count = sum(entry.startswith("[security]") for entry in entries)
+    if not count:
+        return message
+    return message.replace(HOW_TO_UPDATE, f"🔒 Исправлений защиты в этом обновлении: {count}.\n\n{HOW_TO_UPDATE}")
+
+
 def build(version: str, entries: list[str], client) -> dict:
     """Return the notice record: message_html, kind (built|short) and the check trail."""
+    record = compose(version, entries, client)
+    record["message_html"] = add_security_line(record["message_html"], entries)
+    return record
+
+
+def compose(version: str, entries: list[str], client) -> dict:
+    """The generated or short announcement, before the code-counted lines."""
     attempts: list[dict] = []
     remarks: list[str] = []
     if client is None:
