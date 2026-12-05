@@ -1049,11 +1049,11 @@
     },
     {
       "path": ".github/workflows/notify-security.yml",
-      "sha256": "b195e6a69b005acd307c23096b664f91d3f1bbaf9ec78d31f3dd395eec24e4bd"
+      "sha256": "3b134b261b41972227929a4e63392864002224ddc4f8efb25193932de2e327da"
     },
     {
       "path": ".github/workflows/notify-update.yml",
-      "sha256": "fce71ac341f2d93a9011553745da09a56e1fe2ad5e2dce2e91773793f53d889a"
+      "sha256": "4e461d92c940bb43746f61244983174108d260e5ad2317eb1e5fd6d03df7a72b"
     },
     {
       "path": ".github/workflows/post-release-audit.yml",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f4d22487dc82ab03bbf0d338d3a9516fafcafd87b0471cd061015ffb91c88599"
+      "sha256": "92915f77ae16fdcae2dff2215746221500dc0209a5028e665c08156ed43e29e4"
     },
     {
       "path": "CLAUDE.md",
@@ -2461,7 +2461,7 @@
     },
     {
       "path": "scripts/changelog-diff-lines.sh",
-      "sha256": "7e9309a875b3fad9af4475592a568426221f9d703117c0cdea4c9e1e10198dfe"
+      "sha256": "e904aa3ce5647cffe44cd3bf6ccfb215f2dd1e6407a77d7c74562179dd016881"
     },
     {
       "path": "scripts/changelog-flush.sh",
@@ -2469,7 +2469,7 @@
     },
     {
       "path": "scripts/check-changelog-entry.sh",
-      "sha256": "fa367b8bb3137c87ababa117debca231d90c874c26237f3585e2cc0bf36b5b57"
+      "sha256": "d8b29ec1cfc906b4aa10ab9695b60158946a2b785581202f2a1063ce8f83124f"
     },
     {
       "path": "scripts/check-changelog-fields.py",
@@ -3129,7 +3129,7 @@
     },
     {
       "path": "scripts/security-notice-build.py",
-      "sha256": "cc127ab08893468afbdb2822ac937f498cdf8814a7908d962bd450080dc52c36"
+      "sha256": "33e0cade65516fb1363c618335114611ab591166afb91450f1e6bf76e8664b55"
     },
     {
       "path": "scripts/server-calendar.sh",
