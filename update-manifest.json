@@ -1053,7 +1053,7 @@
     },
     {
       "path": ".github/workflows/notify-update.yml",
-      "sha256": "4e461d92c940bb43746f61244983174108d260e5ad2317eb1e5fd6d03df7a72b"
+      "sha256": "14a1cff50abb672dffad3ea7901c4664c3068b0c0aef86345d0146cacf2ff809"
     },
     {
       "path": ".github/workflows/post-release-audit.yml",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "885a271f9e2de33e65f39eb9435db5eedc016900d7d3050214efeb4688c40afd"
+      "sha256": "31140d8662f4b5153e93e1a460afd0c819cb0f27d894268964ce77c1fb2278a2"
     },
     {
       "path": "CLAUDE.md",
