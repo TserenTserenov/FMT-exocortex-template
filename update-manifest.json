@@ -1481,7 +1481,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "1f3508e9985d165428e7b863a1ab0d4401094d0f8599930a807eb8bb93ec3c2e"
+      "sha256": "9c13913dc9414e4ae0744b81aec2d26d9d119fd8ecb8009d0163d95f1276d485"
     },
     {
       "path": "guide-kit/.gitignore",
