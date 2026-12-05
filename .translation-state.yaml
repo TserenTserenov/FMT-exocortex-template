@@ -1,114 +1,140 @@
 files_translated:
-- docs/developer/release-audit-log.md
-last_run_utc: '2026-12-05T17:37:54Z'
-last_synced_sha: 2b387942cf2326c2e9cfb2fda429e41ce87aba6c
+- docs/developer/RELEASE-PROCESS.md
+last_run_utc: '2026-12-05T18:27:10Z'
+last_synced_sha: 6a1ffa40fe0ba364b22ca7123a1eecd11b7dbb97
 schema_version: 1
 unapproved_terms:
-- file: docs/developer/release-audit-log.md
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
-  term_en: Audit
-  term_ru: Аудит
-- file: docs/developer/release-audit-log.md
-  source: local-glossary
-  term_en: Backlog
-  term_ru: Бэклог
-- file: docs/developer/release-audit-log.md
-  source: local-glossary
-  term_en: Closing
-  term_ru: Закрытие
-- file: docs/developer/release-audit-log.md
+  term_en: Configuration
+  term_ru: Конфигурация
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
   term_en: Manifest
   term_ru: Манифест
-- file: docs/developer/release-audit-log.md
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
   term_en: Method
   term_ru: Метод
-- file: docs/developer/release-audit-log.md
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
-  term_en: Migration
-  term_ru: Миграция
-- file: docs/developer/release-audit-log.md
-  source: local-glossary
-  term_en: Opening
-  term_ru: Открытие
-- file: docs/developer/release-audit-log.md
-  source: local-glossary
-  term_en: Assessment
-  term_ru: Оценка
-- file: docs/developer/release-audit-log.md
-  source: local-glossary
-  term_en: Memory
-  term_ru: Память
-- file: docs/developer/release-audit-log.md
-  source: local-glossary
-  term_en: Protocol
-  term_ru: Протокол
-- file: docs/developer/release-audit-log.md
-  source: local-glossary
-  term_en: Registry
-  term_ru: Реестр
-- file: docs/developer/release-audit-log.md
-  source: local-glossary
-  term_en: Session
-  term_ru: Сессия
-- file: docs/developer/release-audit-log.md
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
   term_en: Hook
   term_ru: Хук
-- file: docs/developer/release-audit-log.md
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
   term_en: Step
   term_ru: Шаг
-- file: docs/developer/release-audit-log.md
-  source: local-glossary
-  term_en: Change
-  term_ru: Изменение
-- file: docs/developer/release-audit-log.md
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
   term_en: Fix
   term_ru: Исправление
-- file: docs/developer/release-audit-log.md
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
   term_en: Release
   term_ru: Релиз
-- file: docs/developer/release-audit-log.md
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
   term_en: Verification
   term_ru: Проверка
-- file: docs/developer/release-audit-log.md
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: post-release adversarial audit
-  term_ru: пострелизный состязательный аудит
-- file: docs/developer/release-audit-log.md
+  term_en: bump (version)
+  term_ru: бамп (версии)
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: layer 5 / layer 6
-  term_ru: слой 5 / слой 6
-- file: docs/developer/release-audit-log.md
+  term_en: cut (candidate)
+  term_ru: нарезка (кандидата)
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: red/green control
-  term_ru: красный/зелёный контроль
-- file: docs/developer/release-audit-log.md
+  term_en: Tester
+  term_ru: Тестировщик
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: disposable install
-  term_ru: одноразовая установка
-- file: docs/developer/release-audit-log.md
+  term_en: badge (version)
+  term_ru: значок (версии)
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: accepted exception
-  term_ru: принятая оговорка
-- file: docs/developer/release-audit-log.md
+  term_en: Developer
+  term_ru: Разработчик
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: release backlog
-  term_ru: бэклог выпусков
-- file: docs/developer/release-audit-log.md
+  term_en: Release by Release Owner decision
+  term_ru: Выпуск по решению Выпускающего
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: receipt
-  term_ru: квитанция
-- file: docs/developer/release-audit-log.md
+  term_en: Version
+  term_ru: Версия
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: gate
-  term_ru: гейт
-- file: docs/developer/release-audit-log.md
+  term_en: Cut.
+  term_ru: Режем.
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: smoldering finding class
-  term_ru: горящий класс находок
+  term_en: the current tip of
+  term_ru: вершина  сейчас
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Fields and selection.
+  term_ru: Поля и отбор.
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Candidate.
+  term_ru: Кандидат.
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Verification.
+  term_ru: Проверка.
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: independent red-team attack
+  term_ru: "независимая атака\n   (red team)"
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: outside the release branch tree
+  term_ru: вне дерева ветки выпуска
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: after
+  term_ru: после
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: Merge and release.
+  term_ru: Слияние и релиз.
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: 'The trailer must be in the last continuous
+
+    block of  lines at the very end of the message'
+  term_ru: 'Trailer обязан быть в последнем непрерывном
+
+    блоке строк вида  в самом конце сообщения'
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: for that commit
+  term_ru: для этого коммита
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: explicit
+  term_ru: явными
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: 'the file has ALREADY been deleted from the repo
+
+    or is no longer used.'
+  term_ru: файл УЖЕ удалён из репо или уже не используется
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: 'Rule:'
+  term_ru: 'Правило:'
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: 'Why this matters:'
+  term_ru: 'Почему важно:'
+- file: docs/developer/RELEASE-PROCESS.md
+  source: model
+  term_en: This configuration is not supported.
+  term_ru: Эта конфигурация не поддерживается.
