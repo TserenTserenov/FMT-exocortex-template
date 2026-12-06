@@ -1061,7 +1061,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "458a466b0377cc5576444c4f2a6018872361965490837ca4799c5577b9646649"
+      "sha256": "aebc387aecb9f5fb147a0ce04560f9d3494f092210ccdc6e2736b11525579ce9"
     },
     {
       "path": ".gitignore",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "061e6eceabc617e537825dfa8febe5c6ba8a1f10a91b4d2bd513b421f60c3776"
+      "sha256": "d156890e853cff674cc6f1332987693734e62c62e17768f71abedcf4c297806e"
     },
     {
       "path": "CLAUDE.md",
@@ -1481,7 +1481,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "a88ca85c96eff5647ef4198ff76666dea41215b39cb7ca4f225a83269ca4055b"
+      "sha256": "9c13913dc9414e4ae0744b81aec2d26d9d119fd8ecb8009d0163d95f1276d485"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3777,7 +3777,9 @@
     ".githooks/urgent-action-check",
     ".github/author-sourced-paths.txt",
     ".github/scripts/author-source-gate.sh",
+    ".github/scripts/release-body.sh",
     ".github/scripts/test-author-source-gate.sh",
+    ".github/scripts/test-release-body.sh",
     ".github/workflows/author-source-gate.yml",
     ".github/workflows/nightly-template-audit.yml",
     ".github/workflows/urgent-sender-action.yml",
