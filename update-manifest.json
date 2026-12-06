@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "aba374e772afa66ef28cd8243c0257592e05cd75dc90f1a1bfe02f260aac2407"
+      "sha256": "15d8129e7eb605831805171f4ad496749b2068e88d14e658038c4a8930a93cc5"
     },
     {
       "path": "CLAUDE.md",
@@ -3753,7 +3753,7 @@
     },
     {
       "path": "setup/validate-template.sh",
-      "sha256": "ef0a6c9ec22fe55500361b6bbdb959230bfe3ae951b42b0568cbe4bc054ad6ee"
+      "sha256": "b99609ac1d9a274ac77a3f4a81650595d9531b62c05034bc4da93eda8822ba79"
     },
     {
       "path": "shared/rubrics/form-089.yaml",
@@ -3769,7 +3769,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "bd7689e6cf5d4ed3dbf689c1afd2c0fd50124c6618286420c2326b55cd42c5a6"
+      "sha256": "7fe81d2080f3257e38b4c458f8cccd29e8493f2f91f2c5fd602f82ce57422ad2"
     }
   ],
   "excluded_paths": [
@@ -4129,6 +4129,7 @@
     "scripts/tests/test_issue_f267_capabilities.sh",
     "scripts/tests/test_issue_f267_capability_guard.sh",
     "scripts/tests/test_issue_f267_stage2.sh",
+    "scripts/tests/test_issue_leftover_scan.sh",
     "scripts/tests/test_issue_python_resolver_contract.sh",
     "scripts/tests/test_issue_rc14_merge.py",
     "scripts/tests/test_issue_wp516_verify_skill.py",
@@ -4434,6 +4435,18 @@
     {
       "path": "scripts/test_archive_cadence_sweep.py",
       "reason": "moved to scripts/tests/test_archive_cadence_sweep.py (WP-5 F81.5): tests live in scripts/tests/, which is not delivered to installs; users never run it. git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "setup/test-strategist-notereview-migration.py",
+      "reason": "moved to scripts/tests/test-strategist-notereview-migration.py in 0.43 (030edc7a, WP-5 F81.5); a 0.42.2 git-clone install keeps the old copy and setup.sh --validate failed on it (WP-529, 0.43.1)"
+    },
+    {
+      "path": "setup/test-scheduler-interval-slack.sh",
+      "reason": "moved to scripts/tests/test-scheduler-interval-slack.sh in 0.43 (030edc7a, WP-5 F81.5); a 0.42.2 git-clone install keeps the old copy and setup.sh --validate failed on it (WP-529, 0.43.1)"
+    },
+    {
+      "path": "setup/test-extractor-subscription-env.sh",
+      "reason": "moved to scripts/tests/test-extractor-subscription-env.sh in 0.43 (030edc7a, WP-5 F81.5); a 0.42.2 git-clone install keeps the old copy and setup.sh --validate failed on it (WP-529, 0.43.1)"
     }
   ]
 }
