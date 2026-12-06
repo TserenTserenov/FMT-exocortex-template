@@ -50,6 +50,7 @@ fn:workspace_copy_matches	T	none	renders the skill into a temp file to compare w
 fn:backup_memory_file_before_overwrite	A	plan	copy of a memory file into .backups before overwrite
 fn:backup_hook_before_overwrite	A	plan	copy of a hook into .backups before overwrite
 fn:copy_platform_file_preserving_user_space	A	plan	copies a platform file and re-appends the user block
+fn:replace_protective_link	H	caller	replaces a protective file that is a symbolic link by a regular file through a sibling temp file; the linked file is not written (caller: copy_platform_file_preserving_user_space)
 fn:run_sync_canary	R	none	runs the sync bundle self-test, reads only
 fn:cleanup_update	T	none	removes the temp directory on exit
 top:Step 0	A	plan	self-update: staged copy, chmod, rename over update.sh, then exec; the plan holds update.sh as a sibling rename only, and the lock is taken before this step
