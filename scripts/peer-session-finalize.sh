@@ -16,7 +16,10 @@ IWE_DIR="${IWE_DIR:-$HOME/IWE}"
 # Governance repo name from the environment: a hard-coded one breaks the file for a template
 # user with a different repository name (the FMT validator caught it on delivery 03.08).
 REPO_DIR="${IWE_DIR}/${IWE_GOVERNANCE_REPO:-DS-strategy}"
-SESSIONS_DIR="${REPO_DIR}/sessions"
+# #1773: MC-sessions when present (iwe_sessions_dir), otherwise the governance repo's sessions/.
+# shellcheck source=lib/common.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
+SESSIONS_DIR="$(IWE_ROOT="$IWE_DIR" iwe_sessions_dir "$REPO_DIR" 2>/dev/null || printf '%s' "${REPO_DIR}/sessions")"
 INDEX_FILE="${SESSIONS_DIR}/00-index.md"
 INDEX_LOCK_DIR="${INDEX_FILE}.lock"
 INDEX_LOCK_TIMEOUT="${IWE_INDEX_LOCK_TIMEOUT:-10}"
