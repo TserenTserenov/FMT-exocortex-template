@@ -3740,8 +3740,35 @@ copy_platform_file_preserving_user_space() {
         esac
         case "$fpath" in .claude/rules/*) backup_platform_file_before_overwrite "$fpath" "$dst" ;; esac
     fi
+    case "$fpath" in
+        .claude/hooks/*|.codex/*)
+            if [ -L "$dst" ]; then
+                replace_protective_link "$src" "$dst" "$fpath"
+                return
+            fi
+            ;;
+    esac
     cp "$src" "$dst"
     [ -z "$user_section" ] || reinject_user_section "$dst" "$user_section"
+}
+
+# replace_protective_link SRC DST FPATH — 0.43 code audit, finding install-4: a protective file of the
+# workspace (a hook, the Codex wiring) that is a symbolic link was written through it, so the platform
+# guards landed in the file the link pointed to (a personal one, outside the workspace). The link itself
+# is replaced by a regular file with SRC's content; the file it pointed to stays as it was. The new
+# file is written next to DST first (with SRC's mode: mktemp makes 0600), so a failed copy leaves the
+# link in place.
+replace_protective_link() {
+    local src="$1" dst="$2" fpath="$3" target tmp
+    target=$(readlink "$dst")
+    tmp=$(mktemp "$dst.update-XXXXXX") || return 1
+    if cp -p "$src" "$tmp" && rm -f "$dst" && mv -f "$tmp" "$dst"; then
+        echo "  ⚠ $fpath был ссылкой на $target: на месте ссылки теперь обычный файл шаблона, файл по ссылке не изменён."
+        return 0
+    fi
+    rm -f "$tmp"
+    echo "  ⚠ $fpath — ссылка на $target не заменена файлом шаблона; уберите ссылку и повторите обновление."
+    return 1
 }
 
 # iwe_claude_project_slug PATH — the directory name Claude Code uses under
