@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "62045ca1a266b3f1bd73199a75446b8a4c47fca0853f56970c7bfcc9a589a0ac"
+      "sha256": "7aedd60895fd73d1ef47b45bf63f6759ca90959d997899e86c9f279ef56e804c"
     },
     {
       "path": "CLAUDE.md",
@@ -1153,7 +1153,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "9fa6b20e4128cf25fa1565b22033ad587acc18c903ab76103c22d7715f38d989"
+      "sha256": "476db140f117608aafbaa7a794cbb3d3f3d3d0841fe5ecb8cf3c325b05115e5a"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -3737,7 +3737,7 @@
     },
     {
       "path": "setup/install-kimi-guards.py",
-      "sha256": "a2481d32e78549b4c48e662ed0a0db8bcb726a07717f5bceff001293fb4f538f"
+      "sha256": "d1fd766d59d653a41144b558444fa92c104f8c8ad0b25ea0a0f4c4fe0a7713cf"
     },
     {
       "path": "setup/lib/apply-op.sh",
@@ -3769,7 +3769,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "6db8b8c36e68a325e60eea1bf0816b1a5063df876d4fd2c3598d761bf7aad216"
+      "sha256": "a901819f2972f7846bbdcc45687ffb8742f33d7b7744f1bf4dced954bc82f4bd"
     }
   ],
   "excluded_paths": [
@@ -4132,6 +4132,7 @@
     "scripts/tests/test_issue_leftover_scan.sh",
     "scripts/tests/test_issue_python_resolver_contract.sh",
     "scripts/tests/test_issue_rc14_merge.py",
+    "scripts/tests/test_issue_rollback_kimi.sh",
     "scripts/tests/test_issue_watchdog_repo.sh",
     "scripts/tests/test_issue_wp516_verify_skill.py",
     "scripts/tests/test_issues_919_920_929_day_open.sh",

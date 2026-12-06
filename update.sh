@@ -2789,6 +2789,35 @@ remember_untouched_governance_hooks() {
     done
 }
 
+# refuse_rollback_with_kimi_guards — 0.43 code audit, finding install-1: the Kimi guards live in the
+# user's own Kimi config (setup/install-kimi-guards.py adds a block that runs this workspace's
+# .codex/hooks/kimi_guard_adapter.py). A rollback to a release without the adapter moves it away, the
+# block stays (an update never edits that config), and the block then denies every Kimi action in the
+# workspace; the installer that removes it is gone too. So a rollback to a release whose manifest
+# (MANIFEST) has no adapter stops before any change while a block of this workspace is in a Kimi config,
+# and names the command to remove it first. Returns 0 when the rollback may go on; exits otherwise.
+refuse_rollback_with_kimi_guards() {
+    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py" found rc=0
+    [ -f "$installer" ] && py_available || return 0
+    manifest_sha256_of "$MANIFEST" .codex/hooks/kimi_guard_adapter.py >/dev/null && return 0
+    found=$("$PY_BIN" "$installer" --workspace "$WORKSPACE_DIR" --check-any 2>/dev/null) || rc=$?
+    case "$rc" in
+        0)
+            echo "🔴 Остановлено: к этой папке подключены защитные проверки Kimi, а в выпуске v$UPSTREAM_VERSION их нет." >&2
+            echo "   После возврата Kimi отказывал бы в любом действии в папке IWE. Файлы настроек Kimi с проверками:" >&2
+            printf '     %s\n' "$found" >&2
+            echo "   Сначала отключите проверки (ваши настройки Kimi обновление не меняет), затем повторите возврат:" >&2
+            echo "     \"$PY_BIN\" \"$installer\" --workspace \"$WORKSPACE_DIR\" --remove" >&2
+            exit "$EXIT_USAGE"
+            ;;
+        1) return 0 ;;
+        *)
+            echo "⚠ Не удалось проверить, подключены ли защитные проверки Kimi к этой папке. Если подключали, до возврата отключите их:"
+            echo "    \"$PY_BIN\" \"$installer\" --workspace \"$WORKSPACE_DIR\" --remove"
+            ;;
+    esac
+}
+
 # restore_rolled_back_governance_hooks GOVERNANCE_DIR — put the target release's
 # copy over every hook remembered as untouched. An edited hook stays; if it calls
 # the inbox gate, which the target release does not deliver, say how to replace it.
@@ -6421,6 +6450,7 @@ if [ "$ROLLBACK_DETECTED" = true ]; then
         rollback_channel_hint >&2
         exit "$EXIT_USAGE"
     fi
+    refuse_rollback_with_kimi_guards
     echo "🔴 Это ОТКАТ на более старый релиз. Чтобы продолжить, введите ROLLBACK явно."
     read -p "Применить ОТКАТ? (введите ROLLBACK для подтверждения / anything else для отмены) " -r
     echo ""
