@@ -5906,7 +5906,7 @@ DEPRECATED_TRACKED_KEPT=()
 # queue_deprecated PATH REASON — queue a template file for the move to the run's backup, under
 # the guards every removal shares; also used for the files a confirmed rollback leaves behind.
 queue_deprecated() {
-    local fpath="$1" freason="$2"
+    local fpath="$1" freason="$2" fscope="${3:-}"
     [ -z "$fpath" ] && return 0
     # Same guard as the download loop above: a protected user file must never be
     # deleted either, even if a future manifest lists it as deprecated by mistake
@@ -5922,6 +5922,9 @@ queue_deprecated() {
     # part of that checkout; deleting it leaves the clone with a tracked
     # deletion after a clean update. Keep it and say so once.
     if [ -f "$SCRIPT_DIR/$fpath" ] && git -C "$SCRIPT_DIR" ls-files --error-unmatch -- "$fpath" >/dev/null 2>&1; then
+        # 0.43.1: the template repository still carries a repo-only (excluded) file; a clone
+        # keeps it like the canon does, so there is nothing to remove and no command to print.
+        [ "$fscope" = repo-only ] && return 0
         DEPRECATED_TRACKED_KEPT+=("$fpath")
         return 0
     fi
@@ -5934,8 +5937,8 @@ queue_deprecated() {
 if is_upstream_git_mirror; then
     echo "  ⚠ Каталог шаблона — git-зеркало с remote upstream: удаление устаревших файлов пропущено. Их должен удалить сам канон."
 else
-while IFS='|' read -r fpath freason; do
-    queue_deprecated "$fpath" "$freason"
+while IFS='|' read -r fpath freason fscope; do
+    queue_deprecated "$fpath" "$freason" "$fscope"
 done < <(
     if py_available; then
         $PY_BIN -c "
@@ -5948,12 +5951,15 @@ with open(sys.argv[1], encoding='utf-8') as f:
 # the conflict is reported, never acted on. generate-manifest.sh now filters
 # this at the source; this guard protects against a bad published manifest.
 delivered = {e.get('path') for e in data.get('files', [])}
+excluded = {e if isinstance(e, str) else e.get('path') for e in data.get('excluded_paths', [])}
 for entry in data.get('deprecated_files', []):
     path = entry.get('path','')
     if path in delivered:
         print('  ⚠ %s: и в поставке, и в deprecated_files — удаление пропущено (несогласованный манифест)' % path, file=sys.stderr)
         continue
-    print(path + '|' + entry.get('reason',''))
+    # A reason carries no '|' (generate-manifest writes them); the third field marks a file the
+    # template repository still holds as repo-only.
+    print(path + '|' + entry.get('reason','').replace('|', '/') + '|' + ('repo-only' if path in excluded else ''))
 " "$MANIFEST" || true
     fi)
 fi
