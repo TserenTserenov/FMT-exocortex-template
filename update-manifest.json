@@ -589,7 +589,7 @@
     },
     {
       "path": ".claude/skills/consent/SKILL.md",
-      "sha256": "fea318ed0cd2e6895b202afd9ba8e7003c5fe039106bbdd1634fda164710fbd6"
+      "sha256": "c6a5a05a3200f111659e60ae5f8071536942571ea63682cac9468a5e49ac2bef"
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "072e7e4e474ef5572977b1a62079f78a52d3b7999e241b855e3d21574cc0e7ed"
+      "sha256": "2244a6b53c38672a1b134d224d634d8e5abab28a266a5ed0d26ae55e3d21b54a"
     },
     {
       "path": "CLAUDE.md",
@@ -2821,7 +2821,7 @@
     },
     {
       "path": "scripts/iwe-consent.sh",
-      "sha256": "a2d88b47eccb2d2e22a4329d0daae223a9b5d15d3fac765df0b60f3ff493ea4d"
+      "sha256": "dbdb9e6f379a1104b9659400824be9cdb94cd9c11469e7997a7707935e9169a3"
     },
     {
       "path": "scripts/iwe-drift-helpers/check-arch-version.sh",
@@ -3828,6 +3828,7 @@
     "scripts/tests/fixtures/ds-publish-637a526.sh",
     "scripts/tests/fixtures/ledger-event-diff-5b7307ed78.py",
     "scripts/tests/git-sync-status-smoke.sh",
+    "scripts/tests/iwe-consent-smoke.sh",
     "scripts/tests/iwe-paths-scripts-resolution-smoke.sh",
     "scripts/tests/lib/extract-update-download-batch.sh",
     "scripts/tests/peer-fanout-smoke.sh",
