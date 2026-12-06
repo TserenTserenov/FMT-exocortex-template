@@ -46,6 +46,11 @@
 
 set -uo pipefail
 
+# Issue #1787: on a Windows console (cp1251) the inline Python steps died printing "✅" with
+# UnicodeEncodeError, and the rollback that followed burnt the reserved WP number. Every Python
+# this script starts writes UTF-8 to stdout and stderr, whatever the console or the caller set.
+export PYTHONIOENCODING=utf-8
+
 IWE="${IWE_ROOT:-$HOME/IWE}"
 
 # --- Determine the governance repo ---

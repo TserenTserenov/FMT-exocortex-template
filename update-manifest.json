@@ -2605,7 +2605,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "d203327b46c4e288b332e30ef797f9ba6fe9abb709afc17d58f876e3a112ae5c"
+      "sha256": "3e9c9d8c81bc3c2ce64096d260f8acd1a51e16a1efd509dbb053af853e17a4df"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -4045,6 +4045,7 @@
     "scripts/tests/test_issue_1709_arch_refs.sh",
     "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_1773_sessions_root.sh",
+    "scripts/tests/test_issue_1787_cp1251.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",
