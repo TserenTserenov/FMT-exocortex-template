@@ -2821,7 +2821,7 @@
     },
     {
       "path": "scripts/iwe-consent.sh",
-      "sha256": "a2d88b47eccb2d2e22a4329d0daae223a9b5d15d3fac765df0b60f3ff493ea4d"
+      "sha256": "5726d14c270a5c2a272a661fb1d9f48bbe39dfe2650053e60ff5daba4de0c4c9"
     },
     {
       "path": "scripts/iwe-drift-helpers/check-arch-version.sh",
@@ -3828,6 +3828,7 @@
     "scripts/tests/fixtures/ds-publish-637a526.sh",
     "scripts/tests/fixtures/ledger-event-diff-5b7307ed78.py",
     "scripts/tests/git-sync-status-smoke.sh",
+    "scripts/tests/iwe-consent-smoke.sh",
     "scripts/tests/iwe-paths-scripts-resolution-smoke.sh",
     "scripts/tests/lib/extract-update-download-batch.sh",
     "scripts/tests/peer-fanout-smoke.sh",
