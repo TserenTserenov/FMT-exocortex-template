@@ -28,6 +28,11 @@ Versioning: [Semantic Versioning](https://semver.org/).
   - Как проверить: `bash scripts/tests/test_codex_hooks_update_merge.sh` — «85 passed, 0 failed»; `bash scripts/tests/test-wp529-043-setup-rerun-keeps-own-files.sh` — «25 passed, 0 failed»
   - Как откатить: git revert слияния этого запроса; ссылки снова будут перезаписываться насквозь
 
+- [behavior] (#1788) Номер рабочего продукта с нулями и без нулей — один и тот же РП: Почтальон доставляет «WP-7» в папку «WP-007» (и наоборот), а не отвечает «адресат закрыт»; часы плана дня считаются и при «WP-044» в приоритетах и «44» в таблице плана. Находка аудита кода 0.43.0, оговорка 7 описания выпуска (WP-529).
+  - Цель: 84 · Результат: служебное — номер РП пишется как удобно
+  - Как проверить: `python3 scripts/tests/test-postman.py`; `python3 -m pytest -q scripts/tests/test_day_open_week_sync_patch.py -k zero_padded`
+  - Как откатить: git revert слияния этого запроса
+
 - (#1783) Сторож выпуска (`.github/workflows/release-watchdog.yml`) видит хранилище и сообщает о сбое: раньше без копии хранилища каждая его команда падала с «not a git repository», а задание всё равно было зелёным и ни разу не смотрело на зависшие запросы выпуска (WP-529).
   - Цель: 84 · Результат: служебное — зависший запрос выпуска снова находится, сбой сторожа виден
   - Как проверить: `bash scripts/tests/test_issue_watchdog_repo.sh` — «ALL PASS»

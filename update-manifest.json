@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "28bb062912a11571b0aadaf0d24b5f998632faf6cfb9390e34e392d572716dda"
+      "sha256": "8c92e22a4a807b9b11b5da38d5529a8bc44698cf6fdef337ed712e6c584e3469"
     },
     {
       "path": "CLAUDE.md",
@@ -2625,7 +2625,7 @@
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "d36f1d049dc1bfebede5f929778e5087add23f538d32adca69f9818494fc5e9b"
+      "sha256": "b3c058a3666bd378993bcd448e5ef7187b2e7f997b1e06898fd103e5d4256071"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
@@ -3089,7 +3089,7 @@
     },
     {
       "path": "scripts/postman-address-book.py",
-      "sha256": "ed0b61cc866d4097c7a7ddfabfe23469a6345f3111513ed76ddb45198269803d"
+      "sha256": "b413aac52458bdf31a87a20fb6c7dee3fb54d78beff2fc5efc71fa4d8e087269"
     },
     {
       "path": "scripts/postman-address-book.yaml",
@@ -3561,7 +3561,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "49ed4bfb19076910196fbde92308a42af6427abeeed9c8c0e5a63ef4332436e1"
+      "sha256": "6392a3b684cde260ef23ffa39401f7d1dc4016c084e2c55bf7e2ce1492137d3a"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
