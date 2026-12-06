@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# SNAPSHOT — synced manually via script-promote.sh from FMT-exocortex-template/scripts/. Do not edit here directly.
 """Patch DayPlan budget line with deterministic sum from plan table.
 
 Replaces whatever the LLM wrote with the actual sum of the h column.
