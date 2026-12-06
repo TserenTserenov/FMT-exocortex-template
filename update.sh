@@ -2815,6 +2815,23 @@ restore_rolled_back_governance_hooks() {
     done
 }
 
+# restore_rollback_hooks_before_manifest — 0.43 code audit, finding install-2: the hooks were
+# returned to the target release in the post-apply backfill, after Step 6e had written the target
+# manifest. A run interrupted in between left the newer hooks behind, and the rerun saw no rollback
+# (the manifest already named the older release) and ran the older updater and installer, which keep a
+# hook that differs from their own copy: every commit archiving an inbox was refused for want of
+# wp-inbox-close-gate.sh. Called before Step 6e: an interruption before the manifest is written makes
+# the rerun a rollback again. Non-zero when a hook could not be written; the caller stops the run.
+restore_rollback_hooks_before_manifest() {
+    local governance_repo governance_dir
+    [ "${ROLLBACK_DETECTED:-false}" = true ] || return 0
+    governance_repo=$(effective_governance_repo) || return 0
+    governance_dir="$WORKSPACE_DIR/$governance_repo"
+    [ -d "$governance_dir/.githooks" ] && [ ! -L "$governance_dir" ] && [ ! -L "$governance_dir/.githooks" ] \
+        || return 0
+    restore_rolled_back_governance_hooks "$governance_dir"
+}
+
 backfill_platform_hooks() {
     local governance_repo="${EFFECTIVE_GOVERNANCE_REPO:-$(effective_governance_repo)}"
     local governance_dir="$WORKSPACE_DIR/$governance_repo"
@@ -2879,9 +2896,6 @@ backfill_platform_hooks() {
         return 1
     fi
 
-    if [ "${ROLLBACK_DETECTED:-false}" = true ]; then
-        restore_rolled_back_governance_hooks "$governance_dir" || return 1
-    fi
     if ! IWE_TEMPLATE="$SCRIPT_DIR" IWE_ROOT="$WORKSPACE_DIR" \
         bash "$target_installer" "$governance_dir"; then
         return 1
@@ -8056,6 +8070,10 @@ fi
 # This ensures validators (D1/D9/D10) and future updates see the correct file list.
 # Fork-local exclusions live in update-manifest.local.json (issue #247) —
 # never written by this script, merged by check-manifest-coverage.py and 6f below.
+if ! restore_rollback_hooks_before_manifest; then
+    echo "ОШИБКА: проверки git репозитория управления не возвращены к версии v$UPSTREAM_VERSION; список версии не заменён, маркер .update-incomplete сохранён. Повторите обновление." >&2
+    exit "$EXIT_RUNTIME"
+fi
 if [ -f "$MANIFEST" ]; then
     cp "$MANIFEST" "$SCRIPT_DIR/update-manifest.json" \
         && echo "  • update-manifest.json: заменён remote manifest (v$UPSTREAM_VERSION)"
