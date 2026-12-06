@@ -3561,7 +3561,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "49ed4bfb19076910196fbde92308a42af6427abeeed9c8c0e5a63ef4332436e1"
+      "sha256": "b3c058a3666bd378993bcd448e5ef7187b2e7f997b1e06898fd103e5d4256071"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
