@@ -202,7 +202,7 @@ done
 
 ## Шаг 7a2: Шаблон Session Log
 
-Записать журнал сессии: `<governance-repo>/sessions/YYYY-MM-DD.md`:
+Записать журнал сессии: `<корень записей сессий>/YYYY-MM-DD.md`; корень записей сессий: `MC-sessions` в папке IWE, если он есть, иначе `<governance-repo>/sessions/` (то же правило, что у `iwe_sessions_dir` в `scripts/lib/common.sh`):
 
 ```markdown
 ---

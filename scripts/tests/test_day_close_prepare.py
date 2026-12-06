@@ -263,3 +263,36 @@ def test_for_date_is_an_alias_of_date(tmp_path):
     result = _run_live_path(ws, tmp_path, "--for-date", CLOSED)
     assert result.returncode == 0, result.stderr
     assert f"DAY CLOSE DIGEST {CLOSED} " in result.stdout
+
+
+def _section_8(stdout: str) -> str:
+    start = stdout.index("--- 8. PEER SESSIONS TODAY ---")
+    return stdout[start:stdout.index("--- 9.", start)]
+
+
+def test_peer_sessions_read_from_mc_sessions_when_present(tmp_path):
+    # issue #1773: after the move to MC-sessions the index lives there; section 8 read
+    # only <governance-repo>/sessions/00-index.md and showed nothing.
+    ws = _make_workspace(tmp_path)
+    today = datetime.date.today().isoformat()
+    (ws / "DS-strategy" / "sessions" / "00-index.md").write_text(
+        f"| {today} | old-root-session | x |\n", encoding="utf-8")
+    (ws / "MC-sessions").mkdir()
+    (ws / "MC-sessions" / "00-index.md").write_text(
+        f"| {today} | mc-session-row | x |\n", encoding="utf-8")
+    result = _run(ws, tmp_path, "--date", today)
+    assert result.returncode == 0, result.stderr
+    section = _section_8(result.stdout)
+    assert "mc-session-row" in section
+    assert "old-root-session" not in section
+
+
+def test_peer_sessions_fall_back_to_governance_sessions(tmp_path):
+    # Without MC-sessions the governance repo's sessions/ index is still read.
+    ws = _make_workspace(tmp_path)
+    today = datetime.date.today().isoformat()
+    (ws / "DS-strategy" / "sessions" / "00-index.md").write_text(
+        f"| {today} | old-root-session | x |\n", encoding="utf-8")
+    result = _run(ws, tmp_path, "--date", today)
+    assert result.returncode == 0, result.stderr
+    assert "old-root-session" in _section_8(result.stdout)
