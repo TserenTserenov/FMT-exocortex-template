@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "88a2cc085131fc71fc73235e80e948c483d50bf6ebc5b7b0ed524354009f13f9"
+      "sha256": "c1fcd44fe898405b0999000bb5de432c71389b1fcaf3e88fa0f268ed8fa29c38"
     },
     {
       "path": "CLAUDE.md",
@@ -3721,7 +3721,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "63ff0a3f5ae06bdaa6decc9ec4d1b18ce850ecdb464c65a3d1e39f7ea727a05d"
+      "sha256": "9b703bc0bdb07f0c0b1d46f2e4116f861c0f0089ee945c5e8b251e3b46392d2c"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3769,7 +3769,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "3a70e9eea65486120126178cde9520e142cd6a4465544ebc57220faff5f64ecf"
+      "sha256": "41139da27c31d17ebd689fe44ffeaceb6e70fc12d9b26b7f4fea261785269af3"
     }
   ],
   "excluded_paths": [
