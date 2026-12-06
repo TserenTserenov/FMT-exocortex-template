@@ -915,9 +915,31 @@ install_platform_tree() {
                 ;;
         esac
         backup_before_setup_overwrite "$rel" || continue
-        cp "$src" "$dst"
+        put_platform_file "$src" "$rel" || continue
         echo "  ⚠ $rel — ваша версия отличалась от шаблона и заменена; копия: $SETUP_BACKUP_FILE"
     done < <(find "$src_dir" -type f | LC_ALL=C sort)
+}
+
+# put_platform_file SRC REL — write SRC to $WORKSPACE_DIR/REL. 0.43 code audit, finding install-4: a
+# hook or the Codex wiring that is a symbolic link was written through it, so the platform guards landed
+# in the file the link pointed to (a personal one, outside the workspace). A link is replaced by a regular
+# file with SRC's content, written next to it first (so a failed copy leaves the link in place); the file
+# it pointed to stays as it was. Non-zero when nothing was written.
+put_platform_file() {
+    local src="$1" rel="$2" dst="$WORKSPACE_DIR/$2" target tmp
+    if [ ! -L "$dst" ]; then
+        cp "$src" "$dst"
+        return
+    fi
+    target=$(readlink "$dst")
+    tmp=$(mktemp "$dst.setup-XXXXXX") || return 1
+    if cp -p "$src" "$tmp" && rm -f "$dst" && mv -f "$tmp" "$dst"; then
+        echo "  ⚠ $rel был ссылкой на $target: на месте ссылки теперь обычный файл шаблона, файл по ссылке не изменён."
+        return 0
+    fi
+    rm -f "$tmp"
+    echo "  ⚠ $rel — ссылка на $target не заменена файлом шаблона; уберите ссылку и повторите установку."
+    return 1
 }
 
 # install_codex_hooks SRC REL — merge the template's .codex/hooks.json into the user's one with the
@@ -943,7 +965,10 @@ install_codex_hooks() {
         rm -f "$merged"
         return 0
     fi
-    cp "$merged" "$dst"
+    if ! put_platform_file "$merged" "$rel"; then
+        rm -f "$merged"
+        return 0
+    fi
     rm -f "$merged"
     kept=$(printf '%s\n' "$report" | awk -F '\t' '$1 == "kept" { list = list (n++ ? "; " : "") $2 } END { if (n) printf "%d: %s", n, list }')
     echo "  ✓ $rel — записи платформы обновлены, ваши записи сохранены (${kept:-своих записей нет}); прежняя версия: $SETUP_BACKUP_FILE"
