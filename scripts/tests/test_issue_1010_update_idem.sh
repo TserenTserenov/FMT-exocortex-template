@@ -58,6 +58,8 @@ DEP_TRACKED="scripts/tests/old_test.sh"
 DEP_UNTRACKED="scripts/tests/old_untracked.sh"
 DEP_SKILL=".claude/skills/oldskill/SKILL.md"
 DEP_MEM="memory/old-note.md"
+# 0.43.1: deprecated once delivered, now a repo-only test the template still tracks (excluded_paths).
+DEP_REPO_ONLY="scripts/tests/repo_only_test.sh"
 mkdir -p "$FAKE_HOME" "$UPSTREAM/.claude/skills/demo" "$SHIM_DIR"
 
 # ------------------------------------------------------------------
@@ -86,10 +88,10 @@ write_manifest() {
     mkdir -p "$UPSTREAM/setup/lib"
     cp "$REPO_ROOT/setup/lib/apply-op.sh" "$UPSTREAM/setup/lib/apply-op.sh"
     # $1 = manifest version
-    python3 - "$UPSTREAM" "$1" "$SKILL" "$DEP_TRACKED" "$DEP_UNTRACKED" "$DEP_SKILL" "$DEP_MEM" <<'PY'
+    python3 - "$UPSTREAM" "$1" "$SKILL" "$DEP_TRACKED" "$DEP_UNTRACKED" "$DEP_SKILL" "$DEP_MEM" "$DEP_REPO_ONLY" <<'PY'
 import hashlib, json, sys
 from pathlib import Path
-root, version, skill, dep_tracked, dep_untracked, dep_skill, dep_mem = sys.argv[1:8]
+root, version, skill, dep_tracked, dep_untracked, dep_skill, dep_mem, dep_repo_only = sys.argv[1:9]
 root = Path(root)
 entry = lambda p: {"path": p, "sha256": hashlib.sha256((root / p).read_bytes()).hexdigest()}
 manifest = {
@@ -101,7 +103,9 @@ manifest = {
         {"path": dep_untracked, "reason": "test: replaced"},
         {"path": dep_skill, "reason": "test: replaced"},
         {"path": dep_mem, "reason": "test: replaced"},
+        {"path": dep_repo_only, "reason": "test: no longer delivered", "excluded_confirmed": True},
     ],
+    "excluded_paths": [dep_repo_only],
 }
 (root / "update-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 PY
@@ -147,6 +151,7 @@ PY
 cp "$SCRIPT_DIR/$SKILL" "$TEST_ROOT/skill.initial"
 
 printf '#!/usr/bin/env bash\necho old tracked test\n' > "$SCRIPT_DIR/$DEP_TRACKED"
+printf '#!/usr/bin/env bash\necho repo-only test\n' > "$SCRIPT_DIR/$DEP_REPO_ONLY"
 mkdir -p "$SCRIPT_DIR/$(dirname "$DEP_SKILL")" "$WORKSPACE_DIR/$(dirname "$DEP_SKILL")"
 printf -- '---\nname: oldskill\n---\nold\n' > "$SCRIPT_DIR/$DEP_SKILL"
 # The workspace copy carries a local edit: the backup must keep THESE bytes.
@@ -263,6 +268,13 @@ if grep -F "отслеживаются git" "$TEST_ROOT/run1.log" | grep -Fq "$D
     fail "F9 control: untracked file wrongly reported as git-tracked"
 else
     pass "F9 control: untracked file not reported as git-tracked"
+fi
+# 0.43.1: a deprecated path the template still carries as repo-only (excluded_paths) is part of
+# the clone, like in the canon; the update neither removes it nor tells the user to `git rm` it.
+if [ -f "$SCRIPT_DIR/$DEP_REPO_ONLY" ] && ! grep -Fq "$DEP_REPO_ONLY" "$TEST_ROOT/run1.log"; then
+    pass "repo-only deprecated file kept in the clone and not named in the output"
+else
+    fail "repo-only deprecated file: present=$([ -f "$SCRIPT_DIR/$DEP_REPO_ONLY" ] && echo y || echo n), lines: $(grep -F "$DEP_REPO_ONLY" "$TEST_ROOT/run1.log" | head -2 | tr '\n' '|')"
 fi
 
 # F9 follow-up: removal = move into one per-run backup directory.
