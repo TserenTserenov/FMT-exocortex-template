@@ -1153,7 +1153,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "9fa6b20e4128cf25fa1565b22033ad587acc18c903ab76103c22d7715f38d989"
+      "sha256": "476db140f117608aafbaa7a794cbb3d3f3d3d0841fe5ecb8cf3c325b05115e5a"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -3737,7 +3737,7 @@
     },
     {
       "path": "setup/install-kimi-guards.py",
-      "sha256": "a2481d32e78549b4c48e662ed0a0db8bcb726a07717f5bceff001293fb4f538f"
+      "sha256": "d1fd766d59d653a41144b558444fa92c104f8c8ad0b25ea0a0f4c4fe0a7713cf"
     },
     {
       "path": "setup/lib/apply-op.sh",
@@ -3769,7 +3769,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "bd7689e6cf5d4ed3dbf689c1afd2c0fd50124c6618286420c2326b55cd42c5a6"
+      "sha256": "4175fa6cc6f7410da62822ce7abe7914d662e34efce720035bd06d52c0ae2ff0"
     }
   ],
   "excluded_paths": [
@@ -4127,6 +4127,7 @@
     "scripts/tests/test_issue_f267_stage2.sh",
     "scripts/tests/test_issue_python_resolver_contract.sh",
     "scripts/tests/test_issue_rc14_merge.py",
+    "scripts/tests/test_issue_rollback_kimi.sh",
     "scripts/tests/test_issue_wp516_verify_skill.py",
     "scripts/tests/test_issues_919_920_929_day_open.sh",
     "scripts/tests/test_issues_942_944_day_open.sh",
