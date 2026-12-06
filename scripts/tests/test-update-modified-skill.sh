@@ -240,7 +240,7 @@ check_backup() {
     else
         fail "$s: no warning naming the copy; skill lines: $(skill_line "$log")"
     fi
-    if grep -q 'Скиллы, отличавшиеся от шаблона не только блоком USER-SPACE, заменены версией шаблона (1)' "$log"; then
+    if grep -q 'Файлы скиллов с вашими правками заменены версией шаблона (1)' "$log"; then
         pass "$s: final summary reports the replaced skill"
     else
         fail "$s: final summary does not report the replaced skill"
@@ -318,7 +318,7 @@ if [ -z "$(backup_copies)" ]; then
 else
     fail "C: a copy was kept: $(backup_copies | head -3)"
 fi
-if skill_line "$TEST_ROOT/out-C-1.log" | grep -q '⚠' || grep -q 'Скиллы, отличавшиеся' "$TEST_ROOT/out-C-1.log"; then
+if skill_line "$TEST_ROOT/out-C-1.log" | grep -q '⚠' || grep -q 'Файлы скиллов с вашими правками' "$TEST_ROOT/out-C-1.log"; then
     fail "C: warning printed for an untouched skill: $(skill_line "$TEST_ROOT/out-C-1.log")"
 else
     pass "C: no warning for an untouched skill"
