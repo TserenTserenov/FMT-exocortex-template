@@ -20,7 +20,7 @@
 | 5 index health | шаг 4в — запуск `check-index-health.py` |
 | 6 lesson/memory stats | шаг 4 — скан |
 | 7 WakaTime | шаг 6 |
-| 8 peer sessions today | шаг 6 prerequisite (`sessions/00-index.md`) |
+| 8 peer sessions today | шаг 6 prerequisite (`00-index.md` в корне записей сессий) |
 | 9 DayPlans в current/ | шаг 3 — lookup |
 | 10 done WP contexts в inbox/ | шаг 3 — lookup |
 | 11 WeekReport presence | шаг 2f — precondition |
@@ -151,7 +151,7 @@ PY3="$(bash "$T/.claude/lib/find-python3.sh")" && "$PY3" "$T/.claude/scripts/che
    - Если Neon тоже пуст → пометить «pending Neon», пересчитать при следующей сессии
 
 2. **Бюджет закрыт — считать ПО ФАКТУ (БЛОКИРУЮЩЕЕ):**
-   - **Шаг 2.0 (prerequisite):** открыть `<governance-repo>/sessions/00-index.md`, отфильтровать строки за сегодня (`grep "$(date +%Y-%m-%d)"`), составить полный список peer-сессий с числом ходов. Без этого расчёт занижен ×2.
+   - **Шаг 2.0 (prerequisite):** открыть `00-index.md` в корне записей сессий (корень записей сессий: `MC-sessions` в папке IWE, если он есть, иначе `<governance-repo>/sessions/` (то же правило, что у `iwe_sessions_dir` в `scripts/lib/common.sh`)), отфильтровать строки за сегодня (`grep "$(date +%Y-%m-%d)"`), составить полный список peer-сессий с числом ходов. Без этого расчёт занижен ×2.
    - done → полный бюджет (или пропорционально фазам для зонтичных)
    - partial → % выполнения × бюджет; если сверхплановая работа в плановом РП — засчитывать ФАКТ
    - not started → 0h
