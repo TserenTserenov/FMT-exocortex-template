@@ -65,9 +65,32 @@ run "$D" revoke
 [ "$(q "SELECT opt_in FROM learning.tracking_consent WHERE account_id = '$D'")" = "f" ] \
   || fail "revoke without a prior row left no refusal"
 
-# 5. A malformed account id is rejected before any SQL.
-if run "not-a-uuid' OR true --" opt-out 2>/dev/null; then
+# 5. A malformed account id is rejected before any SQL, with its own message.
+if out=$(env -u DATABASE_URL_CONSENT_WRITER DATABASE_URL_LEARNING_DIRECT="$URL" \
+    IWE_OWNER_ORY_UUID="not-a-uuid' OR true --" bash "$SCRIPT" opt-out 2>&1); then
   fail "a malformed account id was accepted"
 fi
+case "$out" in *"not a UUID"*) ;; *) fail "malformed id rejected for another reason: $out" ;; esac
 
-echo "OK: iwe-consent smoke (5 cases)"
+# 6. A malformed opt-in scope is rejected before any SQL.
+if out=$(env -u DATABASE_URL_CONSENT_WRITER DATABASE_URL_LEARNING_DIRECT="$URL" \
+    IWE_OWNER_ORY_UUID="$(uuid 6)" bash "$SCRIPT" opt-in "x'], ARRAY['y" 2>&1); then
+  fail "a malformed scope was accepted"
+fi
+case "$out" in *"scope must be"*) ;; *) fail "malformed scope rejected for another reason: $out" ;; esac
+
+# 7. opt-out then opt-in restores the person's data_analysis grant (the stage evaluator
+#    reads it), and opt-out keeps the first consent date.
+E=$(uuid 7)
+q "INSERT INTO learning.tracking_consent VALUES ('$E', true, '{stage_evaluation}', '2026-01-01');
+   INSERT INTO learning.consent_grant (account_id, scope, granted) VALUES ('$E', 'data_analysis', true);" >/dev/null
+run "$E" opt-out
+[ "$(q "SELECT opted_at::date FROM learning.tracking_consent WHERE account_id = '$E'")" = "2026-01-01" ] \
+  || fail "opt-out overwrote the first consent date"
+run "$E" opt-in
+[ "$(q "SELECT count(*) FROM learning.consent_grant WHERE account_id = '$E' AND scope = 'data_analysis' AND granted AND revoked_at IS NULL")" = "1" ] \
+  || fail "opt-in did not restore the data_analysis grant"
+[ "$(q "SELECT opt_in FROM learning.tracking_consent WHERE account_id = '$E'")" = "t" ] \
+  || fail "opt-in did not set opt_in=true"
+
+echo "OK: iwe-consent smoke (7 cases)"

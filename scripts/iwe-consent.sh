@@ -7,7 +7,7 @@
 #
 # Usage:
 #   iwe-consent.sh status                 # show the current consent
-#   iwe-consent.sh opt-in [scope1,scope2] # default: stage_evaluation
+#   iwe-consent.sh opt-in [scope1,scope2] # default: stage_evaluation; restores a revoked data_analysis grant
 #   iwe-consent.sh opt-out                # refusal: opt_in=FALSE, data_analysis grant revoked
 #   iwe-consent.sh revoke                 # revoke everything: opt_in=FALSE, empty scope, all grants revoked
 #
@@ -52,12 +52,23 @@ case "$ACTION" in
       exit 2
     fi
     SCOPE_ARR=$(echo "$SCOPE" | tr ',' '|' | awk -F'|' '{for(i=1;i<=NF;i++) printf "'\''%s'\''%s", $i, (i<NF?",":"")}')
-    psql "$URL" --quiet -v ON_ERROR_STOP=1 <<SQL
+    # Opting in again also restores the person's own data_analysis grant revoked by an
+    # earlier opt-out: the stage evaluator reads that grant (consent_writer may UPDATE it,
+    # migration 322, but not INSERT a new one).
+    psql "$URL" --quiet -v ON_ERROR_STOP=1 --single-transaction <<SQL
+UPDATE learning.consent_grant
+   SET granted = TRUE, revoked_at = NULL
+ WHERE account_id = '${IWE_OWNER_ORY_UUID}'::uuid AND scope = 'data_analysis'
+   AND (NOT granted OR revoked_at IS NOT NULL);
 INSERT INTO learning.tracking_consent (account_id, opt_in, scope)
 VALUES ('${IWE_OWNER_ORY_UUID}'::uuid, TRUE, ARRAY[${SCOPE_ARR}])
 ON CONFLICT (account_id) DO UPDATE
 SET opt_in = TRUE, scope = EXCLUDED.scope, opted_at = NOW();
 SQL
+    ACTIVE_GRANTS=$(psql "$URL" -X -A -t -v ON_ERROR_STOP=1 -c "SELECT count(*) FROM learning.consent_grant WHERE account_id = '${IWE_OWNER_ORY_UUID}'::uuid AND scope = 'data_analysis' AND granted AND revoked_at IS NULL;")
+    if [ "$ACTIVE_GRANTS" = "0" ]; then
+      echo "[consent] согласия на анализ данных нет — для расчёта ступени дайте его в боте (/consent) или через платформу"
+    fi
     echo "[consent] opt-in OK: scope=[${SCOPE}]"
     ;;
   opt-out)
@@ -70,7 +81,8 @@ UPDATE learning.consent_grant
 INSERT INTO learning.tracking_consent (account_id, opt_in, scope, opted_at)
 VALUES ('${IWE_OWNER_ORY_UUID}'::uuid, FALSE, '{}'::text[], NOW())
 ON CONFLICT (account_id) DO UPDATE
-SET opt_in = FALSE, opted_at = NOW();
+SET opt_in = FALSE,
+    opted_at = COALESCE(learning.tracking_consent.opted_at, EXCLUDED.opted_at);
 SQL
     echo "[consent] opt-out OK (отказ сохранён строкой; согласие на анализ данных снято)"
     ;;
@@ -83,7 +95,8 @@ UPDATE learning.consent_grant
 INSERT INTO learning.tracking_consent (account_id, opt_in, scope, opted_at)
 VALUES ('${IWE_OWNER_ORY_UUID}'::uuid, FALSE, '{}'::text[], NOW())
 ON CONFLICT (account_id) DO UPDATE
-SET opt_in = FALSE, scope = '{}'::text[], opted_at = NOW();
+SET opt_in = FALSE, scope = '{}'::text[],
+    opted_at = COALESCE(learning.tracking_consent.opted_at, EXCLUDED.opted_at);
 SQL
     echo "[consent] revoke OK (все согласия сняты; сохранена только отметка «нет» без данных)"
     ;;
