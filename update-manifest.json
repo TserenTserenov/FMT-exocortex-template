@@ -177,7 +177,7 @@
     },
     {
       "path": ".claude/hooks/rule-engine.sh",
-      "sha256": "b86045faac1b0dac432102e3271eb753ce03adaaf1fd143cd379531e952a44f8"
+      "sha256": "d5667ae5a4d1cf5fa32c9f2d444592cee7718ccb60d26fd8c0fbdd9905e6ffe5"
     },
     {
       "path": ".claude/hooks/secret-bypass-analyzer.py",
@@ -593,11 +593,11 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "263f7500d385a035e12c2e191dc7f6e0913dfee52cbf45afcec05ac9222f369e"
+      "sha256": "ba246524b15e6c06d64b6c4d5808bae3c33ddc7bb38865ee35f1c41d350a7812"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "2aae7c163de0451be1e0d10075b7bf945971c8153e1abdaa9ad1f41ed6d7ee43"
+      "sha256": "b9812e3886042099dae50e838b3665d27a18dd6fc6dc4f48d8ae4d7542f08018"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -605,11 +605,11 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "144fbb96268d6a76a1e7422ea70c9726f0f33ba53d6b2387d63be6a2a4615ac9"
+      "sha256": "3009845cb433bde24ceab101bed3772d360fa4821c451c40fdb4a5525c4eaf0c"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
-      "sha256": "f87a320f5f7bb2bcce47e404d6a4f162a390ce353d6d1f10b28bf2437791a984"
+      "sha256": "406d5992f5e8abebb26a0e86c346bf399c48a78483db784dd408c8ff72b92e7f"
     },
     {
       "path": ".claude/skills/day-open/templates.md",
@@ -985,7 +985,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "143bbc1f6a2025b3271680c0a9bc30a7fda5dbbe8ebe15f24ac28ab8c6bb934d"
+      "sha256": "19ccb43a1476a6c73c1b8a44d3fe3ade0f7f53dd30fde7bc0e119fd9e01c3f5e"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "2c2795b65510d7b91c2233ab8e97fdf23ee86250417ed67c11859ad0c8eabf58"
+      "sha256": "7373454c7e8fd717f53607219b0ab2c2ceb0ae78d178197a862b1a5b50320cdb"
     },
     {
       "path": "CLAUDE.md",
@@ -1877,7 +1877,7 @@
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "05914a8830bf41b402117a3faed81d999018d077bc21c9893ea3d9755bb24a5c"
+      "sha256": "49489d578ba9cc8e4afb3971a5c17ea2c720d8ad2cd140b6c98cdec15576895c"
     },
     {
       "path": "memory/protocol-dt-integration.md",
@@ -2613,7 +2613,7 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "11c1752deb65ff37fa9c6c45dcaf7dcec2a5dd4cc4a3f155192bcf077b0cd66c"
+      "sha256": "523427240f2f4050f1ad34d1340cfc663eb5a11637845ec92efb71b3b10a2e88"
     },
     {
       "path": "scripts/day-close.sh",
@@ -3077,7 +3077,7 @@
     },
     {
       "path": "scripts/peer-session-finalize.sh",
-      "sha256": "c6c5170a604c103ed730b7a40f15c4a04c729e6b6cfe3fe0e4dcb84a5f083839"
+      "sha256": "bbbe214dfdbd926f1e6ad4351188a5225ce843e4e5c9ccf6be7e52f85413572c"
     },
     {
       "path": "scripts/pending-phases-sweep.sh",
@@ -4041,6 +4041,7 @@
     "scripts/tests/test_issue_1706_sweep_path.sh",
     "scripts/tests/test_issue_1709_arch_refs.sh",
     "scripts/tests/test_issue_1741_worktree.sh",
+    "scripts/tests/test_issue_1773_sessions_root.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",
