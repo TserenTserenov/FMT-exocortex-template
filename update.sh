@@ -3486,12 +3486,13 @@ workspace_copy_matches() {
     [ "$(hash_file "$src")" = "$(hash_file "$dst")" ]
 }
 
-# Rules, hooks (WP-529 Phase 246) and skill specs (issue #1689): a workspace copy equal to
-# what the previous template wrote is safe to replace silently; any other copy carries the
-# user's own edit. Called before the template clone moves, so SRC is the previous version.
+# Rules, hooks (WP-529 Phase 246) and skill files (issue #1689 for SKILL.md, #1776 for the
+# other files of a skill): a workspace copy equal to what the previous template wrote is safe
+# to replace silently; any other copy carries the user's own edit. Called before the template
+# clone moves, so SRC is the previous version.
 record_rule_workspace_state() {
     local fpath="$1" src dst
-    case "$fpath" in .claude/rules/*|.claude/hooks/*|.codex/*|.claude/skills/*/SKILL.md) ;; *) return 0 ;; esac
+    case "$fpath" in .claude/rules/*|.claude/hooks/*|.codex/*|.claude/skills/*) ;; *) return 0 ;; esac
     src="$SCRIPT_DIR/$fpath"
     dst="$WORKSPACE_DIR/$fpath"
     if [ ! -f "$dst" ] || { [ -f "$src" ] && workspace_copy_matches "$fpath" "$src" "$dst"; }; then
@@ -3525,20 +3526,25 @@ backup_platform_file_before_overwrite() {
     echo "  ↳ backup: $dst → $PLATFORM_BACKUP_FILE"
 }
 
-# backup_edited_skill FPATH SRC DST — issue #1689: the update keeps only the USER-SPACE block
-# of a skill spec. A copy that matched the previous template, or already equals what SRC
-# renders to, is replaced silently; any other one is saved first and named in the log.
+# backup_edited_skill FPATH SRC DST — the update keeps only the USER-SPACE block of a skill
+# spec (issue #1689) and nothing of the user's edits in the other files of a skill (#1776).
+# A copy that matched the previous template, or already equals what SRC renders to, is
+# replaced silently; any other one is saved first and named in the log.
 # Non-zero when the copy could not be saved: the caller must then leave DST alone.
 backup_edited_skill() {
-    local fpath="$1" src="$2" dst="$3"
+    local fpath="$1" src="$2" dst="$3" what
     [ -f "$dst" ] || return 0
     rule_was_safe_to_update "$fpath" && return 0
     workspace_copy_matches "$fpath" "$src" "$dst" && return 0
+    case "$fpath" in
+        */SKILL.md) what="рабочая копия отличается от шаблона не только блоком USER-SPACE" ;;
+        *) what="рабочая копия отличается от шаблона (файл скилла правили)" ;;
+    esac
     if ! backup_platform_file_before_overwrite "$fpath" "$dst"; then
-        echo "  ⚠ $fpath — не заменён: рабочая копия отличается от шаблона не только блоком USER-SPACE, а сохранить её копию не удалось. Сверьте: diff \"$src\" \"$dst\""
+        echo "  ⚠ $fpath — не заменён: $what, а сохранить её копию не удалось. Сверьте: diff \"$src\" \"$dst\""
         return 1
     fi
-    echo "  ⚠ $fpath — рабочая копия отличалась от шаблона не только блоком USER-SPACE и заменена версией шаблона; прежняя версия: $PLATFORM_BACKUP_FILE"
+    echo "  ⚠ $fpath — $what; заменена версией шаблона, прежняя версия: $PLATFORM_BACKUP_FILE"
     SKILLS_REPLACED+=("$fpath")
 }
 
@@ -3653,9 +3659,9 @@ report_secret_scan_gap_summary() {
 report_replaced_skills_summary() {
     [ "${#SKILLS_REPLACED[@]}" -gt 0 ] || return 0
     echo ""
-    echo "  ⚠ Скиллы, отличавшиеся от шаблона не только блоком USER-SPACE, заменены версией шаблона (${#SKILLS_REPLACED[@]}); прежние версии — в $SKILLS_BACKUP_RUN"
+    echo "  ⚠ Файлы скиллов с вашими правками заменены версией шаблона (${#SKILLS_REPLACED[@]}); прежние версии — в $SKILLS_BACKUP_RUN"
     printf '    %s\n' "${SKILLS_REPLACED[@]}"
-    echo "    Обновление сохраняет только блок <!-- USER-SPACE --> скилла; свои правки держите в нём или в extensions/."
+    echo "    Обновление сохраняет только блок <!-- USER-SPACE --> в SKILL.md; свои правки держите в нём или в extensions/."
 }
 
 copy_platform_file_preserving_user_space() {
@@ -3710,6 +3716,11 @@ copy_platform_file_preserving_user_space() {
                 # #1010 F3: the regular update path keeps the USER-SPACE block of a skill spec
                 # (Step 5, SKILL.md branch); the repair/stale-repair path did not and dropped it.
                 user_section=$(sed -n '/^<!-- USER-SPACE -->/,/^<!-- \/USER-SPACE -->/p' "$dst" 2>/dev/null || true)
+                backup_edited_skill "$fpath" "$src" "$dst" || return 1
+                ;;
+            # #1776: the other files of a skill (templates, references) have no USER-SPACE block;
+            # an edited copy is saved before the template version replaces it.
+            .claude/skills/*)
                 backup_edited_skill "$fpath" "$src" "$dst" || return 1
                 ;;
         esac
