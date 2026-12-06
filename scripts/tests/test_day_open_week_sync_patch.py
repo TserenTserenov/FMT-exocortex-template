@@ -430,7 +430,7 @@ class WeekSyncPatchTest(PatchCase):
         self.assertIn("**Портфель в работе:** ~35h РП / ~56h физ в неделю", out)   # 10+25, 8 h x 7 days
         self.assertIn("сумма оценок РП на сегодня: ~10h", out)   # WP-561 found by its bare «#» number
 
-    def test_budget_patch_matches_numbers_with_leading_zeros(self):
+    def test_budget_zero_padded_wp(self):
         # 0.43.0 code audit: «WP-0561» in priorities.yaml did not match the plan's «561» and the day
         # got about 0 hours; a number with or without zeros is one work product.
         text = self.run_patch()
