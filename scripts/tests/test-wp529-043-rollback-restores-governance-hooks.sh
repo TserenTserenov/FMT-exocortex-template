@@ -5,6 +5,9 @@
 # deliver. Contract: a hook the user never edited is replaced with the target release's copy, an
 # edited one stays and is named, and the installer of an older release is not handed a flag it
 # reads as a path. Drives the real functions of update.sh against a throwaway folder (no network).
+# 0.43 code audit, finding install-2: the hooks are returned before Step 6e writes the older release's
+# manifest, so a run interrupted after that write leaves the older hooks, and the rerun (which sees no
+# rollback any more) has nothing left to restore.
 set -uo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
@@ -18,7 +21,8 @@ fail() { echo "  FAIL: $1"; FAILS=$((FAILS + 1)); }
 
 FUNCS="$TMP/funcs.sh"
 for fn in hash_file effective_governance_repo atomic_copy_executable \
-  remember_untouched_governance_hooks restore_rolled_back_governance_hooks backfill_platform_hooks; do
+  remember_untouched_governance_hooks restore_rolled_back_governance_hooks \
+  restore_rollback_hooks_before_manifest backfill_platform_hooks; do
   awk -v signature="$fn() {" '$0 == signature { found=1 } found { print } found && /^}$/ { exit }' \
     "$UPDATE_SH" >> "$FUNCS"
   grep -q "^$fn() {" "$FUNCS" || { echo "FATAL: $fn not found in update.sh" >&2; exit 2; }
@@ -55,7 +59,9 @@ to_older_release() {
 EOF
 }
 
-# rollback DIR [setup command]: remember, apply the older release, run the hook backfill.
+# rollback DIR [interrupted]: remember, apply the older release, return the hooks (before Step 6e),
+# run the hook backfill. With "interrupted" the run stops after Step 6e, and a rerun that sees no
+# rollback (the manifest already names the older release) runs the backfill alone.
 rollback() (
   # shellcheck disable=SC1090
   . "$FUNCS"
@@ -63,6 +69,10 @@ rollback() (
   ROLLBACK_UNTOUCHED_HOOKS=""; SECRET_SCAN_GAPS=(); ENV_GOVERNANCE_REPO=DS-strategy
   remember_untouched_governance_hooks
   to_older_release "$1"
+  restore_rollback_hooks_before_manifest 2>&1 || exit 1
+  if [ "${2:-}" = interrupted ]; then
+    ROLLBACK_DETECTED=false; ROLLBACK_UNTOUCHED_HOOKS=""
+  fi
   backfill_platform_hooks 2>&1
 )
 
@@ -110,6 +120,21 @@ make_install "$TMP/d"
 
 grep -q '^    remember_untouched_governance_hooks$' "$UPDATE_SH" && ok "confirmed rollback remembers hooks before apply" \
   || fail "remember_untouched_governance_hooks is not called at confirmation"
+
+echo "== interrupted after the older manifest is written (audit install-2) =="
+make_install "$TMP/e"
+out=$(rollback "$TMP/e" interrupted); rc=$?
+[ "$rc" -eq 0 ] && ok "rerun backfill succeeds" || fail "rc=$rc: $out"
+for hook in pre-commit pre-push; do
+  [ "$(cat "$TMP/e/DS-strategy/.githooks/$hook")" = "$OLDER_HOOK" ] \
+    && ok "$hook is the older release's copy after the rerun" || fail "$hook kept the newer copy"
+done
+restore_line=$(grep -n '^if ! restore_rollback_hooks_before_manifest; then$' "$UPDATE_SH" | cut -d: -f1)
+# shellcheck disable=SC2016  # the pattern is the literal text of update.sh
+manifest_line=$(grep -n '^    cp "$MANIFEST" "$SCRIPT_DIR/update-manifest.json"' "$UPDATE_SH" | tail -1 | cut -d: -f1)
+[ -n "$restore_line" ] && [ -n "$manifest_line" ] && [ "$restore_line" -lt "$manifest_line" ] \
+  && ok "hooks are returned before Step 6e writes the manifest" \
+  || fail "order: restore at line ${restore_line:-none}, manifest at line ${manifest_line:-none}"
 
 echo
 if [ "$FAILS" -gt 0 ]; then
