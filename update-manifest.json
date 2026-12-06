@@ -3721,7 +3721,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "63ff0a3f5ae06bdaa6decc9ec4d1b18ce850ecdb464c65a3d1e39f7ea727a05d"
+      "sha256": "9b703bc0bdb07f0c0b1d46f2e4116f861c0f0089ee945c5e8b251e3b46392d2c"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3769,7 +3769,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "bd7689e6cf5d4ed3dbf689c1afd2c0fd50124c6618286420c2326b55cd42c5a6"
+      "sha256": "25b7cdbee80e6c0173245415eb122c8f7090c33337d6faa004e3584262e5cbdf"
     }
   ],
   "excluded_paths": [
