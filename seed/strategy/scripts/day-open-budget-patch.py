@@ -120,8 +120,10 @@ def today_scoped_hours(text, today_wps):
     Returns None if today_wps is empty (nothing to scope to)."""
     if not today_wps:
         return None
-    nums = [str(wp).replace('WP-', '').strip() for wp in today_wps]
-    wp_res = [re.compile(rf"WP-{re.escape(num)}(?!\d)") for num in nums]
+    # A number with or without leading zeros is one work product: «WP-044» in priorities.yaml
+    # and «WP-44» in the plan table gave about 0 hours before (0.43.0 code audit).
+    nums = [str(int(m.group(1))) for m in (re.match(r"\s*(?:WP-)?(\d+)", str(wp)) for wp in today_wps) if m]
+    wp_res = [re.compile(rf"WP-0*{num}(?!\d)") for num in nums]
     in_table = False
     h_col = None
     num_col = None
@@ -142,7 +144,8 @@ def today_scoped_hours(text, today_wps):
                 # A table rebuilt from the week plan carries the bare WP number in «#».
                 num_col = next((i for i, c in enumerate(cells) if c.strip() == "#"), None)
             continue
-        in_num_col = num_col is not None and len(cells) > num_col and cells[num_col].strip("* ") in nums
+        num_cell = cells[num_col].strip("* ") if num_col is not None and len(cells) > num_col else ""
+        in_num_col = num_cell.isdigit() and str(int(num_cell)) in nums
         if h_col is not None and len(cells) > h_col and (in_num_col or any(r.search(stripped) for r in wp_res)):
             m = H_CELL_RE.match(cells[h_col].strip())
             if m:

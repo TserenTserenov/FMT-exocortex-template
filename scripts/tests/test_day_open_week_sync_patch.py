@@ -430,6 +430,20 @@ class WeekSyncPatchTest(PatchCase):
         self.assertIn("**Портфель в работе:** ~35h РП / ~56h физ в неделю", out)   # 10+25, 8 h x 7 days
         self.assertIn("сумма оценок РП на сегодня: ~10h", out)   # WP-561 found by its bare «#» number
 
+    def test_budget_zero_padded_wp(self):
+        # 0.43.0 code audit: «WP-0561» in priorities.yaml did not match the plan's «561» and the day
+        # got about 0 hours; a number with or without zeros is one work product.
+        text = self.run_patch()
+        self.dayplan.write_text(text.replace("</details>\n", "\n**Портфель в работе:** 47h\n\n</details>\n", 2),
+                                encoding="utf-8")
+        self.priorities.write_text("phys_hours: 8\ntoday:\n  - WP-0561\n", encoding="utf-8")
+        subprocess.run(
+            [sys.executable, str(BUDGET), "--dayplan", str(self.dayplan),
+             "--priorities", str(self.priorities), "--hours-scope", "week"],
+            capture_output=True, text=True, check=True,
+        )
+        self.assertIn("сумма оценок РП на сегодня: ~10h", self.dayplan.read_text(encoding="utf-8"))
+
     def test_degraded_rerun_adds_one_red_line(self):
         self.run_patch(None)
         out = self.run_patch(None, None)
