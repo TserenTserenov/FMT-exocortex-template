@@ -147,7 +147,10 @@ count_hits() {
 # each other forever. Scope: ONLY check [1/5] (author-content); the other
 # checks below intentionally still see excluded paths — this must not become
 # a general validation bypass.
-EXCLUDED_LIST=$(jq -r '.excluded_paths[]? // empty' "$TEMPLATE_DIR/update-manifest.json" 2>/dev/null || true)
+# 0.43.1: a deprecated path is a leftover the update names with the command to remove it (a
+# git-clone install keeps tracked deprecated files); its author content is not the template's
+# either. Same scope: check [1/5] only.
+EXCLUDED_LIST=$(jq -r '.excluded_paths[]?, (.deprecated_files[]?.path // empty)' "$TEMPLATE_DIR/update-manifest.json" 2>/dev/null || true)
 is_excluded_path() {
     local rel="$1" ex
     [ -n "$EXCLUDED_LIST" ] || return 1
