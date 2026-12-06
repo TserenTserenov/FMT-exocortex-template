@@ -943,6 +943,11 @@ jobs:
       - name: Run update.sh modified-skill test
         run: bash scripts/tests/test-update-modified-skill.sh
 
+      # Issue #1776: an edited file of a skill other than SKILL.md is replaced by the template
+      # version too, and the previous copy is kept under .backups/skills-pre-update/.
+      - name: Run update.sh modified-skill-file test
+        run: bash scripts/tests/test-update-modified-skill-file.sh
+
       # 0.43.1: the release page text is built before the tag and cut to GitHub's limit
       # (0.43.0: 145717 characters, the page failed after the tag was pushed).
       - name: Run release page text test
