@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "65a93c140cc4bd50f5bc00bba18eadc621db341d5c7a2cb249331528af080f76"
+      "sha256": "436a7d9dd1f53dea0ba9f1804eb9cb7e742696db61ff8f1d97f3234cae4c9bc0"
     },
     {
       "path": "CLAUDE.md",
@@ -2617,7 +2617,7 @@
     },
     {
       "path": "scripts/day-close.sh",
-      "sha256": "9e85808bddc5b9946ba3fccdb718fe68ed38c0a7f4783840722fac3eab83f1ea"
+      "sha256": "a88faa7c497d7d076496f476877917fc90b66c3dceed969239da4cdf39f2f459"
     },
     {
       "path": "scripts/day-open-bottleneck-patch.sh",
@@ -3721,7 +3721,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "a7c3a0c800683560ce25432bafb2e83604204a06120ec115cc3958e8da179709"
+      "sha256": "d69cf54f095dbfaf08303af335147a5d4614a3d6d0873aad77fb3972e8cc6458"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3769,7 +3769,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "0665a5e21d39684a12370cbec9cdec76387877935edac4a9c62aa23e7b73ea3c"
+      "sha256": "99a6c50bd470ec3ceff464506e1cf37eee5f90bddedc15e2887dafcbebb51fd0"
     }
   ],
   "excluded_paths": [

@@ -965,7 +965,7 @@ put_platform_file() {
     target=$(readlink "$dst")
     tmp=$(mktemp "$dst.setup-XXXXXX") || return 1
     if cp -p "$src" "$tmp" && rm -f "$dst" && mv -f "$tmp" "$dst"; then
-        echo "  ⚠ $rel был ссылкой на $target: на месте ссылки теперь обычный файл шаблона, файл по ссылке не изменён."
+        echo "  ⚠ $rel был ссылкой на $target: на месте ссылки теперь обычный файл, файл по ссылке не изменён."
         return 0
     fi
     rm -f "$tmp"

@@ -3860,7 +3860,7 @@ replace_protective_link() {
     target=$(readlink "$dst")
     tmp=$(mktemp "$dst.update-XXXXXX") || return 1
     if cp -p "$src" "$tmp" && rm -f "$dst" && mv -f "$tmp" "$dst"; then
-        echo "  ⚠ $fpath был ссылкой на $target: на месте ссылки теперь обычный файл шаблона, файл по ссылке не изменён."
+        echo "  ⚠ $fpath был ссылкой на $target: на месте ссылки теперь обычный файл, файл по ссылке не изменён."
         return 0
     fi
     rm -f "$tmp"

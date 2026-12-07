@@ -146,7 +146,7 @@ for pair in "hooks.json:.codex/hooks.json" "guard.sh:.claude/hooks/destructive-g
     || fail "$rel: the personal file changed"
   [ -f "$WS/$rel" ] && [ ! -L "$WS/$rel" ] && ok "$rel: the link is replaced by a regular file" \
     || fail "$rel: still a link or missing: $(ls -l "$WS/$rel" 2>&1)"
-  grep -qF "$rel был ссылкой на $TMP/personal/$personal: на месте ссылки теперь обычный файл шаблона, файл по ссылке не изменён." "$TMP/setup5.log" \
+  grep -qF "$rel был ссылкой на $TMP/personal/$personal: на месте ссылки теперь обычный файл, файл по ссылке не изменён." "$TMP/setup5.log" \
     && ok "$rel: the link and its target are named" || fail "$rel: no line about the link"
 done
 cmp -s "$ROOT/.claude/hooks/destructive-guard.sh" "$WS/.claude/hooks/destructive-guard.sh" \

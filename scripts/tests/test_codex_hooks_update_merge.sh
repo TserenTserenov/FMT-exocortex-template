@@ -531,7 +531,7 @@ check "L: the personal file is not changed" cmp -s "$TEST_ROOT/user-l.json" "$TE
 check "L: the link is replaced by a regular file" regular_file "$WORKSPACE_DIR/$HOOKS"
 expect_merged L
 check "L: the output names the link and its target" in_log \
-    ".codex/hooks.json был ссылкой на $TEST_ROOT/personal/hooks.json: на месте ссылки теперь обычный файл шаблона, файл по ссылке не изменён." out-l.log
+    ".codex/hooks.json был ссылкой на $TEST_ROOT/personal/hooks.json: на месте ссылки теперь обычный файл, файл по ссылке не изменён." out-l.log
 check "L: no temporary file left next to it" [ "$(find "$WORKSPACE_DIR/.codex" -name 'hooks.json.update-*' | wc -l | tr -d ' ')" -eq 0 ]
 
 echo "--- L2: a link to a file that does not exist ---"
