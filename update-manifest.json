@@ -1065,7 +1065,7 @@
     },
     {
       "path": ".gitignore",
-      "sha256": "1ac47443ffc83ddd52fe3cd190dbfa3c9c3e0c91932b2fc8af941e610b57fec7"
+      "sha256": "92de20d5c6896395446e8dac0394207a73ad3da0fd658ec400fd7d575db95f33"
     },
     {
       "path": ".gitleaks.toml",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f98292277d4234ba0e4457fe82bf6658c5d1a0c940f552f039455d2d10d67774"
+      "sha256": "65a93c140cc4bd50f5bc00bba18eadc621db341d5c7a2cb249331528af080f76"
     },
     {
       "path": "CLAUDE.md",
@@ -3089,7 +3089,7 @@
     },
     {
       "path": "scripts/postman-address-book.py",
-      "sha256": "b413aac52458bdf31a87a20fb6c7dee3fb54d78beff2fc5efc71fa4d8e087269"
+      "sha256": "a1f4e35c8a67a5fc4fd61077dedacabb315aa4aa7d03adac0f56ad4a81a5e123"
     },
     {
       "path": "scripts/postman-address-book.yaml",
@@ -3721,7 +3721,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "9b703bc0bdb07f0c0b1d46f2e4116f861c0f0089ee945c5e8b251e3b46392d2c"
+      "sha256": "a7c3a0c800683560ce25432bafb2e83604204a06120ec115cc3958e8da179709"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3769,7 +3769,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "a901819f2972f7846bbdcc45687ffb8742f33d7b7744f1bf4dced954bc82f4bd"
+      "sha256": "0665a5e21d39684a12370cbec9cdec76387877935edac4a9c62aa23e7b73ea3c"
     }
   ],
   "excluded_paths": [

@@ -889,17 +889,38 @@ backup_before_setup_overwrite() {
 # there that differs from the template's is saved first (backup_before_setup_overwrite); the workspace
 # .codex/config.toml is never replaced and .codex/hooks.json is merged (install_codex_hooks).
 install_platform_tree() {
-    local src_dir="$1" rel_dir="$2" src rel dst
+    local src_dir="$1" rel_dir="$2" src rel dst outside reported="/nonexistent-link-root"
+    mkdir -p "$WORKSPACE_DIR/$rel_dir"
+    if outside=$(setup_dir_outside_workspace "$WORKSPACE_DIR/$rel_dir"); then
+        echo "  ⚠ $rel_dir — папка ведёт по ссылке за пределы рабочей папки ($outside): файлы шаблона туда не установлены. Замените ссылку обычной папкой и повторите установку."
+        return 0
+    fi
     while IFS= read -r src; do
         rel="$rel_dir/${src#"$src_dir"/}"
         dst="$WORKSPACE_DIR/$rel"
         mkdir -p "$(dirname "$dst")"
+        # 0.43.1 code audit (P1): a hooks folder that is a link to a folder outside the workspace made
+        # every write land there. Such a folder is named once and its files are not installed.
+        if [ "$rel" != .codex/config.toml ] && outside=$(setup_dir_outside_workspace "$(dirname "$dst")"); then
+            # One line per linked folder: the files of its subfolders resolve under the same outside path.
+            case "$outside/" in "$reported"/*) continue ;; esac
+            reported=$(dirname "$dst")
+            reported=$(cd "$reported" && pwd -P)
+            echo "  ⚠ $(dirname "$rel") — папка ведёт по ссылке за пределы рабочей папки ($outside): файлы шаблона туда не установлены. Замените ссылку обычной папкой и повторите установку."
+            continue
+        fi
         if [ ! -e "$dst" ] && [ ! -L "$dst" ]; then
             cp "$src" "$dst"
             continue
         fi
         if [ -d "$dst" ]; then
             echo "  ○ $rel — на этом месте ваша папка, оставлена как есть (файл шаблона не установлен)."
+            continue
+        fi
+        if [ -L "$dst" ] && [ "$rel" != .codex/config.toml ] && cmp -s "$src" "$dst"; then
+            # 0.43.1 code audit (P2): a link to a file with the template's content stays a link otherwise,
+            # and a later edit of the linked file changes the guard.
+            put_platform_file "$src" "$rel"
             continue
         fi
         cmp -s "$src" "$dst" && continue
@@ -918,6 +939,16 @@ install_platform_tree() {
         put_platform_file "$src" "$rel" || continue
         echo "  ⚠ $rel — ваша версия отличалась от шаблона и заменена; копия: $SETUP_BACKUP_FILE"
     done < <(find "$src_dir" -type f | LC_ALL=C sort)
+}
+
+# setup_dir_outside_workspace DIR — true (and prints the real path) when DIR resolves outside the
+# workspace through a link.
+setup_dir_outside_workspace() {
+    local real ws
+    real=$(cd "$1" 2>/dev/null && pwd -P) || return 1
+    ws=$(cd "$WORKSPACE_DIR" 2>/dev/null && pwd -P) || return 1
+    case "$real/" in "$ws"/*) return 1 ;; esac
+    printf '%s\n' "$real"
 }
 
 # put_platform_file SRC REL — write SRC to $WORKSPACE_DIR/REL. 0.43 code audit, finding install-4: a

@@ -2774,19 +2774,32 @@ backfill_legacy_agent_fault_shims() {
 # never edited is only knowable before apply, while the newer seed and history
 # list are on disk.
 ROLLBACK_UNTOUCHED_HOOKS=""
+# 0.43.1 code audit (P1): the list lived only in the memory of the run. A run interrupted after apply
+# replaced the newer seed and history, but before the hooks were returned, left a rerun with nothing to
+# prove the hooks untouched. The list is kept here, one "<hook> <sha256>" line per untouched hook, until
+# the hooks are returned; a hook still byte-equal to its recorded copy counts as untouched on a rerun.
+ROLLBACK_HOOKS_STATE="$SCRIPT_DIR/.rollback-untouched-hooks"
 
 remember_untouched_governance_hooks() {
-    local governance_repo history hook target
+    local governance_repo history hook target hash lines=""
     governance_repo=$(effective_governance_repo) || return 0
     history="$SCRIPT_DIR/scripts/governance-hooks-history.sha256"
     for hook in pre-commit pre-push; do
         target="$WORKSPACE_DIR/$governance_repo/.githooks/$hook"
         [ -f "$target" ] && [ ! -L "$target" ] || continue
+        hash=$(hash_file "$target")
         if cmp -s "$SCRIPT_DIR/seed/strategy/.githooks/$hook" "$target" \
-            || { [ -f "$history" ] && grep -qxF "$(hash_file "$target")  $hook" "$history"; }; then
+            || { [ -f "$history" ] && grep -qxF "$hash  $hook" "$history"; } \
+            || { [ -f "$ROLLBACK_HOOKS_STATE" ] && grep -qxF "$hook $hash" "$ROLLBACK_HOOKS_STATE"; }; then
             ROLLBACK_UNTOUCHED_HOOKS="$ROLLBACK_UNTOUCHED_HOOKS $hook"
+            lines="$lines$hook $hash"$'\n'
         fi
     done
+    if [ -n "$lines" ]; then
+        printf '%s' "$lines" > "$ROLLBACK_HOOKS_STATE.tmp" && mv -f "$ROLLBACK_HOOKS_STATE.tmp" "$ROLLBACK_HOOKS_STATE"
+    else
+        rm -f "$ROLLBACK_HOOKS_STATE"
+    fi
 }
 
 # refuse_rollback_with_kimi_guards — 0.43 code audit, finding install-1: the Kimi guards live in the
@@ -2797,25 +2810,59 @@ remember_untouched_governance_hooks() {
 # (MANIFEST) has no adapter stops before any change while a block of this workspace is in a Kimi config,
 # and names the command to remove it first. Returns 0 when the rollback may go on; exits otherwise.
 refuse_rollback_with_kimi_guards() {
-    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py" found rc=0
-    [ -f "$installer" ] && py_available || return 0
+    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py" found="" rc=3
     manifest_sha256_of "$MANIFEST" .codex/hooks/kimi_guard_adapter.py >/dev/null && return 0
-    found=$("$PY_BIN" "$installer" --workspace "$WORKSPACE_DIR" --check-any 2>/dev/null) || rc=$?
+    if [ -f "$installer" ] && py_available; then
+        found=$("$PY_BIN" "$installer" --workspace "$WORKSPACE_DIR" --check-any 2>/dev/null) && rc=0 || rc=$?
+    fi
     case "$rc" in
-        0)
-            echo "🔴 Остановлено: к этой папке подключены защитные проверки Kimi, а в выпуске v$UPSTREAM_VERSION их нет." >&2
-            echo "   После возврата Kimi отказывал бы в любом действии в папке IWE. Файлы настроек Kimi с проверками:" >&2
-            printf '     %s\n' "$found" >&2
-            echo "   Сначала отключите проверки (ваши настройки Kimi обновление не меняет), затем повторите возврат:" >&2
-            echo "     \"$PY_BIN\" \"$installer\" --workspace \"$WORKSPACE_DIR\" --remove" >&2
+        0) stop_rollback_for_kimi_guards "$found" ;;
+        1) return 0 ;;
+    esac
+    # 0.43.1 code audit (P1): the installer could not answer (no python3, or one without tomllib, which
+    # the installer needs and update.sh may not pick) — read the configs as text instead.
+    found=$(kimi_configs_naming_workspace) && rc=0 || rc=$?
+    case "$rc" in
+        0) stop_rollback_for_kimi_guards "$found" ;;
+        2)
+            echo "🔴 Остановлено: файл настроек Kimi не читается ($found), и нельзя проверить, подключены ли к этой папке защитные проверки Kimi." >&2
+            echo "   Верните право чтения на файл или отключите проверки, затем повторите возврат." >&2
             exit "$EXIT_USAGE"
             ;;
-        1) return 0 ;;
-        *)
-            echo "⚠ Не удалось проверить, подключены ли защитные проверки Kimi к этой папке. Если подключали, до возврата отключите их:"
-            echo "    \"$PY_BIN\" \"$installer\" --workspace \"$WORKSPACE_DIR\" --remove"
-            ;;
     esac
+}
+
+# kimi_configs_naming_workspace — the Kimi configs whose text names this workspace's Kimi adapter
+# (the hook command of install-kimi-guards.py holds both), one per line. 0 = some found, 1 = none,
+# 2 = a config exists but cannot be read (its path is printed).
+kimi_configs_naming_workspace() {
+    local ws home config found=1
+    ws=$(cd "$WORKSPACE_DIR" 2>/dev/null && pwd -P) || ws="$WORKSPACE_DIR"
+    for home in "$HOME/.kimi" "$HOME/.kimi-code" ${KIMI_SHARE_DIR:+"$KIMI_SHARE_DIR"} ${KIMI_CODE_HOME:+"$KIMI_CODE_HOME"}; do
+        config="$home/config.toml"
+        [ -e "$config" ] || continue
+        if [ ! -r "$config" ]; then
+            printf '%s\n' "$config"
+            return 2
+        fi
+        if grep -qF kimi_guard_adapter.py "$config" && grep -qF "$ws" "$config"; then
+            printf '%s\n' "$config"
+            found=0
+        fi
+    done
+    return "$found"
+}
+
+# stop_rollback_for_kimi_guards CONFIGS — stop before any change: the Kimi configs CONFIGS hold a
+# guard block of this workspace, and the target release has no adapter for it.
+stop_rollback_for_kimi_guards() {
+    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py"
+    echo "🔴 Остановлено: к этой папке подключены защитные проверки Kimi, а в выпуске v$UPSTREAM_VERSION их нет." >&2
+    echo "   После возврата Kimi отказывал бы в любом действии в папке IWE. Файлы настроек Kimi с проверками:" >&2
+    printf '     %s\n' "$1" >&2
+    echo "   Сначала отключите проверки (ваши настройки Kimi обновление не меняет), затем повторите возврат:" >&2
+    echo "     python3 \"$installer\" --workspace \"$WORKSPACE_DIR\" --remove" >&2
+    exit "$EXIT_USAGE"
 }
 
 # restore_rolled_back_governance_hooks GOVERNANCE_DIR — put the target release's
@@ -2858,7 +2905,8 @@ restore_rollback_hooks_before_manifest() {
     governance_dir="$WORKSPACE_DIR/$governance_repo"
     [ -d "$governance_dir/.githooks" ] && [ ! -L "$governance_dir" ] && [ ! -L "$governance_dir/.githooks" ] \
         || return 0
-    restore_rolled_back_governance_hooks "$governance_dir"
+    restore_rolled_back_governance_hooks "$governance_dir" || return 1
+    rm -f "$ROLLBACK_HOOKS_STATE"
 }
 
 backfill_platform_hooks() {
@@ -3708,7 +3756,11 @@ report_replaced_skills_summary() {
 }
 
 copy_platform_file_preserving_user_space() {
-    local src="$1" dst="$2" fpath="$3" user_section="" merge_rc
+    local src="$1" dst="$2" fpath="$3" user_section="" merge_rc outside
+    if protective_link_path "$fpath" && outside=$(dir_outside_workspace "$(dirname "$dst")"); then
+        echo "  ⚠ $fpath — не обновлён: его папка ведёт по ссылке за пределы рабочей папки ($outside), проверки IWE туда не пишутся. Замените ссылку обычной папкой и повторите обновление."
+        return 1
+    fi
     if [ -f "$dst" ]; then
         case "$fpath" in
             .claude/rules/*)
@@ -3769,16 +3821,32 @@ copy_platform_file_preserving_user_space() {
         esac
         case "$fpath" in .claude/rules/*) backup_platform_file_before_overwrite "$fpath" "$dst" ;; esac
     fi
-    case "$fpath" in
-        .claude/hooks/*|.codex/*)
-            if [ -L "$dst" ]; then
-                replace_protective_link "$src" "$dst" "$fpath"
-                return
-            fi
-            ;;
-    esac
+    if [ -L "$dst" ] && protective_link_path "$fpath"; then
+        replace_protective_link "$src" "$dst" "$fpath"
+        return
+    fi
     cp "$src" "$dst"
     [ -z "$user_section" ] || reinject_user_section "$dst" "$user_section"
+}
+
+# protective_link_path FPATH — true for a protective file that must live in the workspace itself: a
+# hook or the Codex wiring. .codex/config.toml is the user's own Codex config, linked on purpose.
+protective_link_path() {
+    case "$1" in
+        .codex/config.toml) return 1 ;;
+        .claude/hooks/*|.codex/*) return 0 ;;
+    esac
+    return 1
+}
+
+# dir_outside_workspace DIR — 0.43.1 code audit (P1): a hooks folder that is a link to a folder outside
+# the workspace made every write land there. True (and prints the real path) when DIR resolves outside.
+dir_outside_workspace() {
+    local real ws
+    real=$(cd "$1" 2>/dev/null && pwd -P) || return 1
+    ws=$(cd "$WORKSPACE_DIR" 2>/dev/null && pwd -P) || return 1
+    case "$real/" in "$ws"/*) return 1 ;; esac
+    printf '%s\n' "$real"
 }
 
 # replace_protective_link SRC DST FPATH — 0.43 code audit, finding install-4: a protective file of the
@@ -4900,6 +4968,13 @@ for entry in data.get('files', []):
                     if copy_platform_file_preserving_user_space "$SCRIPT_DIR/$fpath" "$dst" "$fpath"; then
                         case "$fpath" in *.sh|.claude/bin/*) chmod +x "$dst" ;; esac
                         echo "  ⟲ $fpath → workspace (stale repair)"
+                        REPAIRED=$((REPAIRED + 1))
+                    fi
+                elif [ -L "$dst" ] && protective_link_path "$fpath" && ! is_author_mode; then
+                    # 0.43.1 code audit (P2): a link to a file with the template's content was left in place,
+                    # so a later edit of the linked file changed the guard. The copy replaces the link.
+                    if copy_platform_file_preserving_user_space "$SCRIPT_DIR/$fpath" "$dst" "$fpath"; then
+                        case "$fpath" in *.sh|.claude/bin/*) chmod +x "$dst" ;; esac
                         REPAIRED=$((REPAIRED + 1))
                     fi
                 fi

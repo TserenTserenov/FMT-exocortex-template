@@ -52,7 +52,8 @@ cp "$TMP/config.connected" "$KIMI/config.toml"
 
 echo "== R: update.sh before the ROLLBACK prompt =="
 FUNCS="$TMP/funcs.sh"
-for fn in py_available manifest_sha256_of refuse_rollback_with_kimi_guards; do
+for fn in py_available manifest_sha256_of refuse_rollback_with_kimi_guards kimi_configs_naming_workspace \
+  stop_rollback_for_kimi_guards; do
   awk -v signature="$fn() {" 'index($0, signature) == 1 { found = 1 } found { print } found && /^}$/ { exit }' \
     "$UPDATE_SH" >> "$FUNCS"
   grep -q "^$fn() {" "$FUNCS" || { echo "FATAL: $fn not found in update.sh" >&2; exit 2; }
@@ -66,11 +67,12 @@ PYEOF
 }
 manifest "$TMP/older.json" update.sh
 manifest "$TMP/newer.json" update.sh .codex/hooks/kimi_guard_adapter.py
-# refuse MANIFEST — run the function with this repository as the template and HOME's Kimi config.
+# refuse MANIFEST [PY] — run the function with this repository as the template and HOME's Kimi config;
+# PY stands in for the Python update.sh picked.
 refuse() (
   # shellcheck disable=SC1090
   . "$FUNCS"
-  SCRIPT_DIR="$ROOT" WORKSPACE_DIR="$WS" PY_BIN="$PY" MANIFEST="$1" UPSTREAM_VERSION=0.42.2 EXIT_USAGE=1
+  SCRIPT_DIR="$ROOT" WORKSPACE_DIR="$WS" PY_BIN="${2:-$PY}" MANIFEST="$1" UPSTREAM_VERSION=0.42.2 EXIT_USAGE=1
   export KIMI_SHARE_DIR="$KIMI"
   HOME="$TMP/home"
   refuse_rollback_with_kimi_guards
@@ -96,6 +98,30 @@ out=$(refuse "$TMP/older.json" 2>&1); rc=$?
 if [ "$rc" -eq 0 ] && grep -q 'went on' <<<"$out" && ! grep -q 'Остановлено' <<<"$out"; then
   ok "no block: goes on quietly"
 else fail "no block: rc=$rc: $out"; fi
+
+echo "== R2: the installer cannot answer (a Python without tomllib), the configs are read as text =="
+NO_TOML="$TMP/python-no-tomllib"
+cat > "$NO_TOML" <<SH
+#!/bin/sh
+# A Python update.sh may pick: runs the manifest helper, but the installer cannot read TOML (exit 3).
+case "\$1" in *install-kimi-guards.py) exit 3 ;; esac
+exec "$PY" "\$@"
+SH
+chmod +x "$NO_TOML"
+cp "$TMP/config.connected" "$KIMI/config.toml"
+out=$(refuse "$TMP/older.json" "$NO_TOML" 2>&1); rc=$?
+if [ "$rc" -eq 1 ] && grep -qF "$KIMI/config.toml" <<<"$out" && ! grep -q 'went on' <<<"$out"; then
+  ok "a block found as text: stops and names the config"
+else fail "text fallback with a block: rc=$rc: $out"; fi
+chmod 000 "$KIMI/config.toml"
+out=$(refuse "$TMP/older.json" "$NO_TOML" 2>&1); rc=$?
+chmod 600 "$KIMI/config.toml"
+if [ "$rc" -eq 1 ] && grep -q 'не читается' <<<"$out"; then ok "an unreadable config: stops"
+else fail "unreadable config: rc=$rc: $out"; fi
+printf 'default_model = "mine"\n' > "$KIMI/config.toml"
+out=$(refuse "$TMP/older.json" "$NO_TOML" 2>&1); rc=$?
+if [ "$rc" -eq 0 ] && grep -q 'went on' <<<"$out"; then ok "no block in the text: goes on"
+else fail "text fallback without a block: rc=$rc: $out"; fi
 
 prompt_line=$(grep -n 'Это ОТКАТ на более старый релиз. Чтобы продолжить' "$UPDATE_SH" | head -1 | cut -d: -f1)
 call_line=$(grep -n '^    refuse_rollback_with_kimi_guards$' "$UPDATE_SH" | head -1 | cut -d: -f1)

@@ -103,6 +103,9 @@ with tempfile.TemporaryDirectory() as ws:
     rc, out, err = deliver("WP-007", summary="седьмая")
     expect("WP-007 reaches the WP-7 card", rc == 0 and out.get("outcome") == "доставлено"
            and "седьмая" in box.read_text(encoding="utf-8"), f"{rc} {out} {err}")
+    rc, out, err = deliver("WP-0044", summary="девятая")
+    expect("WP-0044 (an extra zero) reaches the WP-044 card", rc == 0 and out.get("outcome") == "доставлено"
+           and "девятая" in padded_box.read_text(encoding="utf-8"), f"{rc} {out} {err}")
     rc, out, err = deliver("WP-45", summary="восьмая")
     expect("a number with no card in any spelling is still closed", rc != 0 and "закрыт" in out.get("reason", ""),
            f"{rc} {out} {err}")

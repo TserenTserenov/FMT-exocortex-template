@@ -10,10 +10,10 @@
 #     stay in their places, the previous file is kept in .backups/setup-pre-overwrite/<run>/;
 #   - an edited hook and an edited .claude/settings.json are replaced, a copy is kept and named;
 #   - a further run with nothing changed keeps no new copy.
-# Runs the real setup.sh (--core, SETUP_CI=1) five times into a disposable workspace and HOME.
+# Runs the real setup.sh (--core, SETUP_CI=1) seven times into a disposable workspace and HOME.
 set -uo pipefail
 case "${1:-}" in
-  -h|--help) echo "usage: bash $0   (five real setup.sh --core runs into a temp workspace, about 50 s)"; exit 0 ;;
+  -h|--help) echo "usage: bash $0   (seven real setup.sh --core runs into a temp workspace, about 70 s)"; exit 0 ;;
 esac
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
@@ -153,6 +153,27 @@ cmp -s "$ROOT/.claude/hooks/destructive-guard.sh" "$WS/.claude/hooks/destructive
   && ok "the hook is the template's" || fail "the hook differs from the template's"
 grep -q 'OWN-READ' "$WS/.codex/hooks.json" && ok "hooks.json keeps the own entries read through the link" \
   || fail "hooks.json lost the own entries"
+
+echo "== a hook linked to a file with the template's content, and the hooks folder linked outside (0.43.1 code audit) =="
+rm -f "$WS/.claude/hooks/destructive-guard.sh"
+cp "$ROOT/.claude/hooks/destructive-guard.sh" "$TMP/personal/same-guard.sh"
+ln -s "$TMP/personal/same-guard.sh" "$WS/.claude/hooks/destructive-guard.sh"
+run_setup "$TMP/setup6.log"
+[ -f "$WS/.claude/hooks/destructive-guard.sh" ] && [ ! -L "$WS/.claude/hooks/destructive-guard.sh" ] \
+  && ok "a link to the same content is replaced by a regular file" || fail "the link stays: $(ls -l "$WS/.claude/hooks/destructive-guard.sh" 2>&1)"
+mv "$WS/.claude/hooks" "$TMP/outside-hooks"
+echo "# OUTSIDE EDIT" >> "$TMP/outside-hooks/destructive-guard.sh"
+cp "$TMP/outside-hooks/destructive-guard.sh" "$TMP/outside-guard.before"
+ln -s "$TMP/outside-hooks" "$WS/.claude/hooks"
+run_setup "$TMP/setup7.log"
+cmp -s "$TMP/outside-guard.before" "$TMP/outside-hooks/destructive-guard.sh" \
+  && ok "the outside hooks folder is not written" || fail "the outside hook changed"
+grep -qF ".claude/hooks — папка ведёт по ссылке за пределы рабочей папки" "$TMP/setup7.log" \
+  && ok "the linked hooks folder is named" || fail "no line about the linked hooks folder"
+[ "$(grep -c 'папка ведёт по ссылке за пределы рабочей папки' "$TMP/setup7.log")" -eq 1 ] \
+  && ok "named once, not per file" || fail "named $(grep -c 'папка ведёт по ссылке' "$TMP/setup7.log") times"
+rm -f "$WS/.claude/hooks"
+mv "$TMP/outside-hooks" "$WS/.claude/hooks"
 
 echo
 echo "setup-rerun-keeps-own-files: $PASSES passed, $FAILS failed"

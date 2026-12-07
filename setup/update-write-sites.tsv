@@ -51,6 +51,8 @@ fn:backup_memory_file_before_overwrite	A	plan	copy of a memory file into .backup
 fn:backup_hook_before_overwrite	A	plan	copy of a hook into .backups before overwrite
 fn:copy_platform_file_preserving_user_space	A	plan	copies a platform file and re-appends the user block
 fn:replace_protective_link	H	caller	replaces a protective file that is a symbolic link by a regular file through a sibling temp file; the linked file is not written (caller: copy_platform_file_preserving_user_space)
+fn:remember_untouched_governance_hooks	A	none	writes and removes .rollback-untouched-hooks in the template clone: the list of untouched governance hooks of a confirmed rollback, kept until the hooks are returned (0.43.1 code audit); git-ignored, never delivered
+fn:restore_rollback_hooks_before_manifest	A	none	removes .rollback-untouched-hooks after the governance hooks are returned; the hooks themselves are written by restore_rolled_back_governance_hooks
 fn:run_sync_canary	R	none	runs the sync bundle self-test, reads only
 fn:cleanup_update	T	none	removes the temp directory on exit
 top:Step 0	A	plan	self-update: staged copy, chmod, rename over update.sh, then exec; the plan holds update.sh as a sibling rename only, and the lock is taken before this step

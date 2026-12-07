@@ -67,6 +67,7 @@ rollback() (
   . "$FUNCS"
   WORKSPACE_DIR="$1"; SCRIPT_DIR="$1/FMT-exocortex-template"; ROLLBACK_DETECTED=true
   ROLLBACK_UNTOUCHED_HOOKS=""; SECRET_SCAN_GAPS=(); ENV_GOVERNANCE_REPO=DS-strategy
+  ROLLBACK_HOOKS_STATE="$SCRIPT_DIR/.rollback-untouched-hooks"
   remember_untouched_governance_hooks
   to_older_release "$1"
   restore_rollback_hooks_before_manifest 2>&1 || exit 1
@@ -129,6 +130,36 @@ for hook in pre-commit pre-push; do
   [ "$(cat "$TMP/e/DS-strategy/.githooks/$hook")" = "$OLDER_HOOK" ] \
     && ok "$hook is the older release's copy after the rerun" || fail "$hook kept the newer copy"
 done
+echo "== interrupted after apply, before the hooks were returned (0.43.1 code audit, P1) =="
+make_install "$TMP/f"
+# The first run remembers the hooks and applies the older release (seed and history replaced), then stops.
+(
+  # shellcheck disable=SC1090
+  . "$FUNCS"
+  WORKSPACE_DIR="$TMP/f"; SCRIPT_DIR="$TMP/f/FMT-exocortex-template"; ENV_GOVERNANCE_REPO=DS-strategy
+  ROLLBACK_UNTOUCHED_HOOKS=""; ROLLBACK_HOOKS_STATE="$SCRIPT_DIR/.rollback-untouched-hooks"
+  remember_untouched_governance_hooks
+  to_older_release "$TMP/f"
+)
+# The rerun is a rollback again (the manifest was not written) and starts with an empty list.
+out=$(
+  # shellcheck disable=SC1090
+  . "$FUNCS"
+  WORKSPACE_DIR="$TMP/f"; SCRIPT_DIR="$TMP/f/FMT-exocortex-template"; ROLLBACK_DETECTED=true
+  ROLLBACK_UNTOUCHED_HOOKS=""; SECRET_SCAN_GAPS=(); ENV_GOVERNANCE_REPO=DS-strategy
+  ROLLBACK_HOOKS_STATE="$SCRIPT_DIR/.rollback-untouched-hooks"
+  remember_untouched_governance_hooks
+  restore_rollback_hooks_before_manifest 2>&1 || exit 1
+  backfill_platform_hooks 2>&1
+); rc=$?
+[ "$rc" -eq 0 ] && ok "rerun succeeds" || fail "rc=$rc: $out"
+for hook in pre-commit pre-push; do
+  [ "$(cat "$TMP/f/DS-strategy/.githooks/$hook")" = "$OLDER_HOOK" ] \
+    && ok "$hook is the older release's copy after the rerun" || fail "$hook kept the newer copy"
+done
+[ ! -e "$TMP/f/FMT-exocortex-template/.rollback-untouched-hooks" ] && ok "the remembered list is removed after the hooks return" \
+  || fail "the remembered list stays: $(cat "$TMP/f/FMT-exocortex-template/.rollback-untouched-hooks")"
+
 restore_line=$(grep -n '^if ! restore_rollback_hooks_before_manifest; then$' "$UPDATE_SH" | cut -d: -f1)
 # shellcheck disable=SC2016  # the pattern is the literal text of update.sh
 manifest_line=$(grep -n '^    cp "$MANIFEST" "$SCRIPT_DIR/update-manifest.json"' "$UPDATE_SH" | tail -1 | cut -d: -f1)
