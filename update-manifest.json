@@ -81,7 +81,7 @@
     },
     {
       "path": ".claude/hooks/destructive-guard.sh",
-      "sha256": "99c5a8b158ecebaa91c273579782daec7730732a8197b76ec5c476dee9bdc6ba"
+      "sha256": "8f14d1be346acc72063b48450696f143c875d2bce5fb4a62b5112b21524a3da6"
     },
     {
       "path": ".claude/hooks/destructive-mcp-guard.sh",
@@ -261,7 +261,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-guard-file-writes.sh",
-      "sha256": "69dd478c836ed1933ad1129f6704918b6546f8e5c2ae3924c393999bc63754db"
+      "sha256": "e7045159b38a77aaa13a353ffa46cac24c9d109b244cbd5372600d484e5b44ae"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-indirect-input.sh",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "436a7d9dd1f53dea0ba9f1804eb9cb7e742696db61ff8f1d97f3234cae4c9bc0"
+      "sha256": "77c6ebe656ec5417add340537d268593b982ff74018f86dcdfc01ed433946d44"
     },
     {
       "path": "CLAUDE.md",
@@ -3077,7 +3077,7 @@
     },
     {
       "path": "scripts/peer-session-finalize.sh",
-      "sha256": "bbbe214dfdbd926f1e6ad4351188a5225ce843e4e5c9ccf6be7e52f85413572c"
+      "sha256": "1c82796e91e7c3a72d854def7eb775d3154147eec1663901d6f312f8f145b8aa"
     },
     {
       "path": "scripts/pending-phases-sweep.sh",
@@ -3721,7 +3721,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "d69cf54f095dbfaf08303af335147a5d4614a3d6d0873aad77fb3972e8cc6458"
+      "sha256": "8b5f5859f65d69479b60b50faf6b503870b44aaaea875a876857df1bad8a3285"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3769,7 +3769,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "99a6c50bd470ec3ceff464506e1cf37eee5f90bddedc15e2887dafcbebb51fd0"
+      "sha256": "9136c771153926396e1e7f59048d85901457ea439246c9100b962d93d207f797"
     }
   ],
   "excluded_paths": [

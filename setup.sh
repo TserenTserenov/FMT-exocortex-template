@@ -964,7 +964,9 @@ put_platform_file() {
     fi
     target=$(readlink "$dst")
     tmp=$(mktemp "$dst.setup-XXXXXX") || return 1
-    if cp -p "$src" "$tmp" && rm -f "$dst" && mv -f "$tmp" "$dst"; then
+    # The link is put back when the move fails after its removal (0.43.1 red team, P3): the message
+    # below must stay true.
+    if cp -p "$src" "$tmp" && rm -f "$dst" && { mv -f "$tmp" "$dst" || { ln -s "$target" "$dst"; false; }; }; then
         echo "  ⚠ $rel был ссылкой на $target: на месте ссылки теперь обычный файл, файл по ссылке не изменён."
         return 0
     fi

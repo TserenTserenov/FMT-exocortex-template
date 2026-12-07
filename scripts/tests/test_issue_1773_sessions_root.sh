@@ -46,6 +46,14 @@ else
     fail "finalize without MC-sessions looked in: ${got:-<nothing printed>}"
 fi
 
+out=$(env -i HOME="$TMP/home" PATH="/usr/bin:/bin" IWE_DIR="$TMP/no-mc" IWE_GOVERNANCE_REPO=DS-strategy \
+    IWE_SESSIONS_ROOT="$TMP/no-such-folder" bash "$ROOT/scripts/peer-session-finalize.sh" --validate "$SESSION_ID" 2>&1); rc=$?
+if [ "$rc" -ne 0 ] && grep -qF "папки журналов из IWE_SESSIONS_ROOT нет" <<<"$out" && ! grep -qF "DS-strategy/sessions" <<<"$out"; then
+    pass "finalize stops when the folder named by IWE_SESSIONS_ROOT is missing (0.43.1 red team)"
+else
+    fail "finalize with a missing IWE_SESSIONS_ROOT: rc=$rc, $out"
+fi
+
 # --- 2. rule-engine.sh _check_orz_filled -----------------------------------------------------
 FN=$(awk '/^_check_orz_filled\(\) \{/{copy=1} copy{print} copy && /^}/{exit}' "$ROOT/.claude/hooks/rule-engine.sh")
 [ -n "$FN" ] || { fail "_check_orz_filled() not found in rule-engine.sh"; exit 1; }

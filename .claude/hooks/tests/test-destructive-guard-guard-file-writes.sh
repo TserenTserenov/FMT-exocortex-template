@@ -96,7 +96,23 @@ expect "cp --target-dir=" block 'cp --target-dir=.claude/hooks /tmp/a'
 expect "cp --targ abbreviation" block 'cp --targ .claude/hooks /tmp/a'
 expect "dotglob turns * into a dot-file match" block 'shopt -s dotglob; rm */hooks/x.sh'
 
+# === the folders that hold the guards, moved or removed whole (0.43.1 red team, finding 2) ===
+expect "mv the .codex folder" block 'mv .codex /tmp/x'
+expect "mv the .claude folder" block 'mv .claude /tmp/c'
+expect "mv ./.codex/ with slashes" block 'mv ./.codex/ /tmp/x'
+expect "rm -r the .codex folder" block 'rm -r .codex'
+expect "rm -r the .claude folder by a full path" block 'rm -r "$HOME/IWE/.claude"'
+expect "mv the .codex folder through a glob" block 'mv .cod?x /tmp/x'
+expect "unlink .codex" block 'unlink .codex'
+
 # === reading a guard file and unrelated writes stay allowed ===
+expect "cp -r the .claude folder out" pass 'cp -r .claude /tmp/backup'
+expect "mv between skill folders" pass 'mv .claude/skills/a .claude/skills/b'
+expect "rm a file inside .claude, not a guard" pass 'rm .claude/skills/x/tmp.txt'
+expect "rm a .codex backup file" pass 'rm .codex.bak'
+expect "ls the .claude folder" pass 'ls -la .claude'
+expect "mv into .claude/skills" pass 'mv /tmp/new-skill .claude/skills/'
+
 expect "cp -t into /tmp from a guard file" pass 'cp -t /tmp .codex/hooks/kimi_guard_adapter.py'
 expect "rm with */* globs" pass 'rm data/*/*.json'
 expect "sed -i with */* globs" pass 'sed -i s/a/b/ */*.json'
