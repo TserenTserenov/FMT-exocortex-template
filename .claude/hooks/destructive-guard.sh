@@ -401,6 +401,9 @@ fi
 CMD=$(printf '%s' "$HOOK_INPUT" | jq -j '.tool_input.command | @base64' | perl -MMIME::Base64 -0777 -ne 'print decode_base64($_)' && printf x) \
   || block "jq отказал при извлечении команды после успешной валидации — блокирую."
 CMD=${CMD%x}
+# Kept before the line joining below, which drops a final backslash: bash 5 and dash pass it on as a
+# word of its own, so a plain-mv check on the rewritten text would miss the real destination.
+CMD_AS_SENT=$CMD
 # Base64 too: the exact bytes, without stripping a CR that is really in the path (rc.12, F14).
 CWD=$(printf '%s' "$HOOK_INPUT" | jq -j '(.cwd // .tool_input.cwd // empty) | @base64' 2>/dev/null \
   | perl -MMIME::Base64 -0777 -ne 'print decode_base64($_)' 2>/dev/null || true)
@@ -2527,7 +2530,7 @@ mv_word='[^][:space:][:cntrl:];&|<>()$`{}*?"'"'"'\#[-]'"${mv_char}*"
 mv_blank=$'[ \t\n]*'
 mv_plain="^${mv_blank}mv([ ]+-[finv]+)*([ ]+--)?([ ]+${mv_word}){2,}${mv_blank}\$"
 DG_PLAIN_MV=""
-if [[ "$CMD" =~ $mv_plain ]]; then DG_PLAIN_MV=1; fi
+if [[ "$CMD_AS_SENT" =~ $mv_plain ]]; then DG_PLAIN_MV=1; fi
 if [ -n "$ARG_CALLS$ARG_RAW_CALLS" ]; then
   ARG_WRITE_TARGETS=$(printf '%s\n%s\n' "$ARG_CALLS" "$ARG_RAW_CALLS" | DG_PLAIN_MV="$DG_PLAIN_MV" perl -e "$ARG_OPERANDS_PL") \
     || fail_check "perl, операнды записи по аргументу"

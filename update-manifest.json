@@ -81,7 +81,7 @@
     },
     {
       "path": ".claude/hooks/destructive-guard.sh",
-      "sha256": "4fddf63d04dabfffb943908323cc317c4fdc197fa93542b3d5211624d1c486e1"
+      "sha256": "18554787b2998bc2a39cb14e654297d0947a666005946c14b29d6a32f38f25a9"
     },
     {
       "path": ".claude/hooks/destructive-mcp-guard.sh",
@@ -261,7 +261,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-guard-file-writes.sh",
-      "sha256": "04e72b65195ff1f1091ade2e1e552f04bbfc2c06d0900f18b372dcc110702c62"
+      "sha256": "c501646401cf5ecc8f4d28ea4aa843c1954dff11bf0c7aaa09b70cc81ef6c0e2"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-indirect-input.sh",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "67372e6633e313fcf301edc4ee3e56e5df86b3e1824c781e48da02bef5718952"
+      "sha256": "56ac9f7a021c8643eeb1297a2ea2d89a5ebf3c8ebdf2e02cb4e5d88d6f3db48e"
     },
     {
       "path": "CLAUDE.md",
@@ -1317,7 +1317,7 @@
     },
     {
       "path": "docs/releases/0.43.1/README.md",
-      "sha256": "18dc1355ebc1d94f353fb2e27fbfbb13aa7d8217193267721e4a1abd73b65aee"
+      "sha256": "a19421239e846ab32492f0f94b95f19bd947f6caee0c0e35de8875adbfaa6ca6"
     },
     {
       "path": "docs/response-clarity-catalog.md",

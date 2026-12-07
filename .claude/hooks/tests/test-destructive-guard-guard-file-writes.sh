@@ -129,6 +129,7 @@ expect "a carriage return as the real destination" block $'mv a .codex \r'
 expect "a vertical tab as the real destination" block $'mv a .codex \v'
 expect "a form feed as the real destination" block $'mv a .codex \f'
 expect "a unit separator as the real destination" block $'mv a .codex \x1f'
+expect "a final backslash as the real destination" block 'mv a .codex \'
 
 # === where the last word cannot be trusted as the destination, the folder still counts as moved ===
 expect "brace pair as the last word" block 'mv a .codex{,.bak}'
