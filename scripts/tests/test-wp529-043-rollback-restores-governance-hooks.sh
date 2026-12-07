@@ -160,6 +160,15 @@ done
 [ ! -e "$TMP/f/FMT-exocortex-template/.rollback-untouched-hooks" ] && ok "the remembered list is removed after the hooks return" \
   || fail "the remembered list stays: $(cat "$TMP/f/FMT-exocortex-template/.rollback-untouched-hooks")"
 
+echo "== a link in place of the temporary list is not written through (0.43.1 code audit on rc.3) =="
+make_install "$TMP/g"
+echo "mine" > "$TMP/personal.txt"
+ln -s "$TMP/personal.txt" "$TMP/g/FMT-exocortex-template/.rollback-untouched-hooks.tmp"
+rollback "$TMP/g" >/dev/null
+[ "$(cat "$TMP/personal.txt")" = mine ] && ok "the linked file keeps its content" \
+  || fail "the linked file was overwritten: $(cat "$TMP/personal.txt")"
+[ "$(cat "$TMP/g/DS-strategy/.githooks/pre-push")" = "$OLDER_HOOK" ] && ok "hooks still return" || fail "hooks kept the newer copy"
+
 restore_line=$(grep -n '^if ! restore_rollback_hooks_before_manifest; then$' "$UPDATE_SH" | cut -d: -f1)
 # shellcheck disable=SC2016  # the pattern is the literal text of update.sh
 manifest_line=$(grep -n '^    cp "$MANIFEST" "$SCRIPT_DIR/update-manifest.json"' "$UPDATE_SH" | tail -1 | cut -d: -f1)

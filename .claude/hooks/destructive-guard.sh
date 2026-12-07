@@ -2470,8 +2470,16 @@ ARG_OPERANDS_PL='
     } elsif ($writer =~ /^(?:mv|rm|unlink)$/) {
       # The folders .claude and .codex themselves too: `mv .codex x` switches every Codex guard off
       # (0.43.1 red team, finding 2). Role F marks an operand whose folder counts as a whole.
-      print "x\tF\t$_\t-\n" for grep { length } (@ops, map { /^--target-directory=(.+)$/ ? $1 : () } @opts);
-      next;
+      my @whole = (@ops, map { /^--target-directory=(.+)$/ ? $1 : () } @opts);
+      # `mv notes.txt .codex/` leaves the folder in place: its destination is an ordinary write
+      # target. Only for a single plain mv (DG_PLAIN_MV) with no source whose name would replace a
+      # guard inside the folder.
+      if ($ENV{DG_PLAIN_MV} && $writer eq "mv" && @ops >= 2 && $ops[-1] !~ m{(?:^|/)\.\.(?:/|$)}
+          && !grep({ m{(?:^|/)(?:hooks|hooks\.json|config\.toml|settings(?:\.local)?\.json|bin)/*$}i }
+                   @ops[0 .. $#ops - 1])) {
+        push @targets, pop @whole;
+      }
+      print "x\tF\t$_\t-\n" for grep { length } @whole;
     } elsif ($writer =~ /^(?:ln|truncate)$/) {
       @targets = (@ops, map { /^--target-directory=(.+)$/ ? $1 : () } @opts);
     } elsif ($writer eq "sed") {
@@ -2510,8 +2518,18 @@ ARG_CALLS=$(printf '%s' "$CMD_EXEC" | MODE=match NAME=iwe-no-such-command \
 ARG_RAW_CALLS=$(printf '%s' "$CMD_EXEC" | perl -e "$ARG_RAW_CALLS_PL") \
   || fail_check "perl, вызовы с записью по аргументу в тексте со скобками"
 ARG_WRITE_TARGETS=""
+# The whole command is one plain `mv [-finv] [--] word word...`: no other command or wrapper to add
+# arguments, nothing for the shell to expand, no option after an operand. Only then is the last word
+# surely the destination of the move.
+mv_char='[^][:space:][:cntrl:];&|<>()$`{}*?"'"'"'\#[]'
+mv_word='[^][:space:][:cntrl:];&|<>()$`{}*?"'"'"'\#[-]'"${mv_char}*"
+# Only what the shell itself skips around a command: a carriage return or a form feed is a word to it.
+mv_blank=$'[ \t\n]*'
+mv_plain="^${mv_blank}mv([ ]+-[finv]+)*([ ]+--)?([ ]+${mv_word}){2,}${mv_blank}\$"
+DG_PLAIN_MV=""
+if [[ "$CMD" =~ $mv_plain ]]; then DG_PLAIN_MV=1; fi
 if [ -n "$ARG_CALLS$ARG_RAW_CALLS" ]; then
-  ARG_WRITE_TARGETS=$(printf '%s\n%s\n' "$ARG_CALLS" "$ARG_RAW_CALLS" | perl -e "$ARG_OPERANDS_PL") \
+  ARG_WRITE_TARGETS=$(printf '%s\n%s\n' "$ARG_CALLS" "$ARG_RAW_CALLS" | DG_PLAIN_MV="$DG_PLAIN_MV" perl -e "$ARG_OPERANDS_PL") \
     || fail_check "perl, операнды записи по аргументу"
 fi
 if [ -n "$ARG_WRITE_TARGETS" ]; then

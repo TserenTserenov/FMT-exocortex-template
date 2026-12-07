@@ -81,7 +81,7 @@
     },
     {
       "path": ".claude/hooks/destructive-guard.sh",
-      "sha256": "8f14d1be346acc72063b48450696f143c875d2bce5fb4a62b5112b21524a3da6"
+      "sha256": "4fddf63d04dabfffb943908323cc317c4fdc197fa93542b3d5211624d1c486e1"
     },
     {
       "path": ".claude/hooks/destructive-mcp-guard.sh",
@@ -261,7 +261,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-guard-file-writes.sh",
-      "sha256": "e7045159b38a77aaa13a353ffa46cac24c9d109b244cbd5372600d484e5b44ae"
+      "sha256": "04e72b65195ff1f1091ade2e1e552f04bbfc2c06d0900f18b372dcc110702c62"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-indirect-input.sh",
@@ -1317,7 +1317,7 @@
     },
     {
       "path": "docs/releases/0.43.1/README.md",
-      "sha256": "ae5481cffbca33693cccab795834fe00440351830ffa6f94d1a070cc03c4b52a"
+      "sha256": "18dc1355ebc1d94f353fb2e27fbfbb13aa7d8217193267721e4a1abd73b65aee"
     },
     {
       "path": "docs/response-clarity-catalog.md",
@@ -3773,7 +3773,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "9136c771153926396e1e7f59048d85901457ea439246c9100b962d93d207f797"
+      "sha256": "16bafc40474e23a8c829d703ddeb6bce1f5aeb6c7e962eb3c0692b8b6f6344c0"
     }
   ],
   "excluded_paths": [

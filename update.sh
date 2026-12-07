@@ -2796,6 +2796,8 @@ remember_untouched_governance_hooks() {
         fi
     done
     if [ -n "$lines" ]; then
+        # rm first: a redirect follows a link left under this name and would overwrite its target.
+        rm -f "$ROLLBACK_HOOKS_STATE.tmp"
         printf '%s' "$lines" > "$ROLLBACK_HOOKS_STATE.tmp" && mv -f "$ROLLBACK_HOOKS_STATE.tmp" "$ROLLBACK_HOOKS_STATE"
     else
         rm -f "$ROLLBACK_HOOKS_STATE"
