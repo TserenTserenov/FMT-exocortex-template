@@ -1316,6 +1316,10 @@
       "sha256": "e956702f90374c2a734566d600901ade3a624c5432661deabd561c821395495e"
     },
     {
+      "path": "docs/releases/0.43.1/README.md",
+      "sha256": "d0a52d6519840f6feeb57300d9f4d93f644a049ac0d5b6897c44fd1b468c137c"
+    },
+    {
       "path": "docs/response-clarity-catalog.md",
       "sha256": "406b9a5936cc4746f4fb30bc632b9d6129f806fffb67fb15d46549903c093425"
     },
