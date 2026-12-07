@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "version": "0.43.0",
+  "version": "0.43.1",
   "description": "Manifest of files in the standalone English IWE distribution. Used by update.sh.",
   "files": [
     {
@@ -797,7 +797,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "2ddecea1c4b66037658b5c242657c90eb9ad2272498c595dafb607e4ed6809f9"
+      "sha256": "4a366187a1c02f1e4be5511aa71c4172c398ff21ccd3475e45ca9f350122806b"
     },
     {
       "path": "CITATION.cff",
@@ -829,7 +829,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "be3c6212daded15f2e1c121366c04793dc8532644cad084a7a8f76c97b3e2765"
+      "sha256": "1e842cf4c685e80d1e8f4c0322aaee56f251760d8c40e901c8547325e042b0e0"
     },
     {
       "path": "REPO-TYPE.md",
@@ -1102,6 +1102,10 @@
     {
       "path": "docs/releases/0.42/README.md",
       "sha256": "97bda860cde16098c13f69ce92695922cd1914732dffa241f8682588d6ab2d78"
+    },
+    {
+      "path": "docs/releases/0.43.1/README.md",
+      "sha256": "e5adf38dc71148933dc7c06c2703163bbd74766bd2b25a4a0f1c7d26b5943acd"
     },
     {
       "path": "docs/response-clarity-catalog.md",
