@@ -401,6 +401,9 @@ fi
 CMD=$(printf '%s' "$HOOK_INPUT" | jq -j '.tool_input.command | @base64' | perl -MMIME::Base64 -0777 -ne 'print decode_base64($_)' && printf x) \
   || block "jq отказал при извлечении команды после успешной валидации — блокирую."
 CMD=${CMD%x}
+# Kept before the line joining below, which drops a final backslash: bash 5 and dash pass it on as a
+# word of its own, so a plain-mv check on the rewritten text would miss the real destination.
+CMD_AS_SENT=$CMD
 # Base64 too: the exact bytes, without stripping a CR that is really in the path (rc.12, F14).
 CWD=$(printf '%s' "$HOOK_INPUT" | jq -j '(.cwd // .tool_input.cwd // empty) | @base64' 2>/dev/null \
   | perl -MMIME::Base64 -0777 -ne 'print decode_base64($_)' 2>/dev/null || true)
@@ -2233,13 +2236,16 @@ PROTECTED_TARGET_PL='
     return $name =~ glob_re($comp);
   }
   sub protected_path {
-    my ($path) = @_;
+    my ($path, $whole) = @_;
     my @parts;
     for my $p (split m{/+}, $path) {
       next if $p eq q{} || $p eq ".";
       if ($p eq ".." && @parts && $parts[-1] ne "..") { pop @parts; next; }
       push @parts, $p;
     }
+    # A moved or removed operand that is the .claude or .codex folder itself (role F, see the operand
+    # reader): the guards inside go with it.
+    return 1 if $whole && @parts && (names($parts[-1], ".claude") || names($parts[-1], ".codex"));
     # The hooks and bin folders count themselves too, not only what lies in them: `mv .claude/hooks x`
     # and `ln -s x .codex/hooks` switch the checks off as surely as a write inside (WP-484 F350).
     for my $k (0 .. $#parts - 1) {
@@ -2268,11 +2274,13 @@ PROTECTED_TARGET_PL='
     }
     return 0;
   }
-  my @targets;
+  my (@targets, %whole);
   while (my $line = <STDIN>) {
     chomp $line;
-    my (undef, undef, $target) = split /\t/, $line, 4;
-    push @targets, $target if defined $target;
+    my (undef, $role, $target) = split /\t/, $line, 4;
+    next unless defined $target;
+    push @targets, $target;
+    $whole{$target} = 1 if defined $role && $role eq "F";
   }
   my ($hit, @unresolved) = (0);
   for my $target (@targets) {
@@ -2281,8 +2289,8 @@ PROTECTED_TARGET_PL='
       alarm 3;
       $produced = 0;
       # The target as written is compared first, before any expansion.
-      $hit = 1 if protected_path($target);
-      unless ($hit) { for my $path (braces($target, 0)) { if (protected_path($path)) { $hit = 1; last; } } }
+      $hit = 1 if protected_path($target, $whole{$target});
+      unless ($hit) { for my $path (braces($target, 0)) { if (protected_path($path, $whole{$target})) { $hit = 1; last; } } }
       alarm 0;
       1;
     };
@@ -2462,7 +2470,20 @@ ARG_OPERANDS_PL='
       push @targets, $ops[-1] if @ops && !$explicit;
     } elsif ($writer eq "rsync") {
       push @targets, $ops[-1] if @ops;
-    } elsif ($writer =~ /^(?:ln|mv|rm|unlink|truncate)$/) {
+    } elsif ($writer =~ /^(?:mv|rm|unlink)$/) {
+      # The folders .claude and .codex themselves too: `mv .codex x` switches every Codex guard off
+      # (0.43.1 red team, finding 2). Role F marks an operand whose folder counts as a whole.
+      my @whole = (@ops, map { /^--target-directory=(.+)$/ ? $1 : () } @opts);
+      # `mv notes.txt .codex/` leaves the folder in place: its destination is an ordinary write
+      # target. Only for a single plain mv (DG_PLAIN_MV) with no source whose name would replace a
+      # guard inside the folder.
+      if ($ENV{DG_PLAIN_MV} && $writer eq "mv" && @ops >= 2 && $ops[-1] !~ m{(?:^|/)\.\.(?:/|$)}
+          && !grep({ m{(?:^|/)(?:hooks|hooks\.json|config\.toml|settings(?:\.local)?\.json|bin)/*$}i }
+                   @ops[0 .. $#ops - 1])) {
+        push @targets, pop @whole;
+      }
+      print "x\tF\t$_\t-\n" for grep { length } @whole;
+    } elsif ($writer =~ /^(?:ln|truncate)$/) {
       @targets = (@ops, map { /^--target-directory=(.+)$/ ? $1 : () } @opts);
     } elsif ($writer eq "sed") {
       @targets = @ops if grep { /^-[^-]*i/ || /^--in-place/ } @opts;
@@ -2500,8 +2521,18 @@ ARG_CALLS=$(printf '%s' "$CMD_EXEC" | MODE=match NAME=iwe-no-such-command \
 ARG_RAW_CALLS=$(printf '%s' "$CMD_EXEC" | perl -e "$ARG_RAW_CALLS_PL") \
   || fail_check "perl, вызовы с записью по аргументу в тексте со скобками"
 ARG_WRITE_TARGETS=""
+# The whole command is one plain `mv [-finv] [--] word word...`: no other command or wrapper to add
+# arguments, nothing for the shell to expand, no option after an operand. Only then is the last word
+# surely the destination of the move.
+mv_char='[^][:space:][:cntrl:];&|<>()$`{}*?"'"'"'\#[]'
+mv_word='[^][:space:][:cntrl:];&|<>()$`{}*?"'"'"'\#[-]'"${mv_char}*"
+# Only what the shell itself skips around a command: a carriage return or a form feed is a word to it.
+mv_blank=$'[ \t\n]*'
+mv_plain="^${mv_blank}mv([ ]+-[finv]+)*([ ]+--)?([ ]+${mv_word}){2,}${mv_blank}\$"
+DG_PLAIN_MV=""
+if [[ "$CMD_AS_SENT" =~ $mv_plain ]]; then DG_PLAIN_MV=1; fi
 if [ -n "$ARG_CALLS$ARG_RAW_CALLS" ]; then
-  ARG_WRITE_TARGETS=$(printf '%s\n%s\n' "$ARG_CALLS" "$ARG_RAW_CALLS" | perl -e "$ARG_OPERANDS_PL") \
+  ARG_WRITE_TARGETS=$(printf '%s\n%s\n' "$ARG_CALLS" "$ARG_RAW_CALLS" | DG_PLAIN_MV="$DG_PLAIN_MV" perl -e "$ARG_OPERANDS_PL") \
     || fail_check "perl, операнды записи по аргументу"
 fi
 if [ -n "$ARG_WRITE_TARGETS" ]; then

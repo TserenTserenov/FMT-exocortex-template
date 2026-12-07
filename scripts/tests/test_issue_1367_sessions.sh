@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# #1367: ordinary ORZ files and peer meta.yaml both reach sessions-today.md.
+# #1367: ordinary ORZ files and peer meta.yaml both reach sessions-today.md; a WP number with zeros too.
 set -euo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
@@ -65,6 +65,20 @@ wp: ""
 # Нет РП
 EOF
 
+# A WP number written with zeros is the same WP (0.43.1 tester, finding 1).
+cat > "$SESSIONS/$today-05-zeros.md" <<EOF
+---
+date: $today
+type: work
+wp: WP-044
+duration_h: 1
+agent: Codex
+artifacts: []
+---
+
+# Сессия $today — Номер с нулями
+EOF
+
 PYTHONUSERBASE="${PYTHONUSERBASE:-$(python3 -m site --user-base 2>/dev/null || true)}"
 env -i PATH="$PATH" HOME="$TMP/home" PYTHONUSERBASE="$PYTHONUSERBASE" \
   WORKSPACE_DIR="$WS" IWE_ROOT="$WS" \
@@ -79,8 +93,8 @@ if [ ! -f "$OUTPUT" ]; then
 fi
 
 rows=$(grep -c '^| .* | WP-' "$OUTPUT" || true)
-if [ "$rows" -ne 2 ]; then
-  printf 'FAIL: expected 2 sessions, got %s\n' "$rows" >&2
+if [ "$rows" -ne 3 ]; then
+  printf 'FAIL: expected 3 sessions, got %s\n' "$rows" >&2
   cat "$OUTPUT" >&2
   exit 1
 fi
@@ -88,6 +102,8 @@ grep -qF 'WP-7' "$OUTPUT"
 grep -qF 'Обычная задача' "$OUTPUT"
 grep -qF 'WP-8' "$OUTPUT"
 grep -qF 'Пир-сессия' "$OUTPUT"
+grep -qF '| WP-44 |' "$OUTPUT" && grep -qF 'Номер с нулями' "$OUTPUT" \
+  || { echo 'FAIL: the session of WP-044 is missing or not shown as WP-44' >&2; cat "$OUTPUT" >&2; exit 1; }
 if grep -qE 'WP-9|Дубликат|Нет РП' "$OUTPUT"; then
   echo 'FAIL: included a different date, duplicate, or WP-less session' >&2
   cat "$OUTPUT" >&2

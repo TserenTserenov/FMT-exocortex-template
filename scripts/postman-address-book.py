@@ -149,7 +149,10 @@ def existing_spelling(rule: dict | None, groups: dict) -> dict:
     n = groups.get("n")
     if not rule or not n or not n.isdigit():
         return groups
-    for spelling in dict.fromkeys((n, n.zfill(3), str(int(n)))):
+    # The number itself first, then without zeros and in the three-digit form of that number:
+    # «WP-0044» must find the card «WP-044» (0.43.1 code audit, P2).
+    plain = str(int(n))
+    for spelling in dict.fromkeys((n, plain.zfill(3), plain)):
         trial = {**groups, "n": spelling}
         if Path(fill(rule["when"][len("path-missing:"):], trial)).exists():
             return trial

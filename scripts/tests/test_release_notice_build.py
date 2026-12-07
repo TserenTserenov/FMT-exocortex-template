@@ -398,6 +398,9 @@ def test_ready_text_gets_the_security_count(tmp_path, monkeypatch):
     (READY.replace("releases/tag/v0.43.1", "releases/tag/v0.43.0"), "нет ссылки на страницу выпуска"),
     (READY + "<script>x</script>", "разметка вне Telegram-набора"),
     (READY + "\n" + "а" * rnb.MAX_MESSAGE_CHARS, "сообщение длиннее"),
+    (READY.replace("</b>", ""), "нет закрывающего тега для <b>"),
+    (READY + "</i>", "лишний или не тот закрывающий тег </i>"),
+    (READY.replace("<b>Обновление", "<b><i>Обновление"), "лишний или не тот закрывающий тег </b>"),
 ])
 def test_ready_text_failing_a_check_stops_the_run(tmp_path, monkeypatch, capsys, text, problem):
     assert _run_ready(tmp_path, monkeypatch, text) == 2

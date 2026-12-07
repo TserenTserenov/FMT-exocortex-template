@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "version": "0.43.0",
+  "version": "0.43.1",
   "description": "Манифест платформенных файлов FMT-exocortex-template. Используется update.sh для доставки обновлений.",
   "files": [
     {
@@ -81,7 +81,7 @@
     },
     {
       "path": ".claude/hooks/destructive-guard.sh",
-      "sha256": "99c5a8b158ecebaa91c273579782daec7730732a8197b76ec5c476dee9bdc6ba"
+      "sha256": "18554787b2998bc2a39cb14e654297d0947a666005946c14b29d6a32f38f25a9"
     },
     {
       "path": ".claude/hooks/destructive-mcp-guard.sh",
@@ -261,7 +261,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-guard-file-writes.sh",
-      "sha256": "69dd478c836ed1933ad1129f6704918b6546f8e5c2ae3924c393999bc63754db"
+      "sha256": "c501646401cf5ecc8f4d28ea4aa843c1954dff11bf0c7aaa09b70cc81ef6c0e2"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-indirect-input.sh",
@@ -1065,7 +1065,7 @@
     },
     {
       "path": ".gitignore",
-      "sha256": "1ac47443ffc83ddd52fe3cd190dbfa3c9c3e0c91932b2fc8af941e610b57fec7"
+      "sha256": "92de20d5c6896395446e8dac0394207a73ad3da0fd658ec400fd7d575db95f33"
     },
     {
       "path": ".gitleaks.toml",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0938f18880d231aaabd96709acb8727545ccbe882995cc894e4a7cce3324bd3f"
+      "sha256": "56ac9f7a021c8643eeb1297a2ea2d89a5ebf3c8ebdf2e02cb4e5d88d6f3db48e"
     },
     {
       "path": "CLAUDE.md",
@@ -1314,6 +1314,10 @@
     {
       "path": "docs/releases/0.42/README.md",
       "sha256": "e956702f90374c2a734566d600901ade3a624c5432661deabd561c821395495e"
+    },
+    {
+      "path": "docs/releases/0.43.1/README.md",
+      "sha256": "a19421239e846ab32492f0f94b95f19bd947f6caee0c0e35de8875adbfaa6ca6"
     },
     {
       "path": "docs/response-clarity-catalog.md",
@@ -2617,7 +2621,7 @@
     },
     {
       "path": "scripts/day-close.sh",
-      "sha256": "9e85808bddc5b9946ba3fccdb718fe68ed38c0a7f4783840722fac3eab83f1ea"
+      "sha256": "a88faa7c497d7d076496f476877917fc90b66c3dceed969239da4cdf39f2f459"
     },
     {
       "path": "scripts/day-open-bottleneck-patch.sh",
@@ -3077,7 +3081,7 @@
     },
     {
       "path": "scripts/peer-session-finalize.sh",
-      "sha256": "bbbe214dfdbd926f1e6ad4351188a5225ce843e4e5c9ccf6be7e52f85413572c"
+      "sha256": "1c82796e91e7c3a72d854def7eb775d3154147eec1663901d6f312f8f145b8aa"
     },
     {
       "path": "scripts/pending-phases-sweep.sh",
@@ -3089,7 +3093,7 @@
     },
     {
       "path": "scripts/postman-address-book.py",
-      "sha256": "b413aac52458bdf31a87a20fb6c7dee3fb54d78beff2fc5efc71fa4d8e087269"
+      "sha256": "a1f4e35c8a67a5fc4fd61077dedacabb315aa4aa7d03adac0f56ad4a81a5e123"
     },
     {
       "path": "scripts/postman-address-book.yaml",
@@ -3721,7 +3725,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "9b703bc0bdb07f0c0b1d46f2e4116f861c0f0089ee945c5e8b251e3b46392d2c"
+      "sha256": "8b5f5859f65d69479b60b50faf6b503870b44aaaea875a876857df1bad8a3285"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3769,7 +3773,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "a901819f2972f7846bbdcc45687ffb8742f33d7b7744f1bf4dced954bc82f4bd"
+      "sha256": "16bafc40474e23a8c829d703ddeb6bce1f5aeb6c7e962eb3c0692b8b6f6344c0"
     }
   ],
   "excluded_paths": [

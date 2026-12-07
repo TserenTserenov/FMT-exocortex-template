@@ -343,6 +343,20 @@ def review(client, items: list[dict], entries: list[str], summary: str = "") -> 
 READY_TAG = re.compile(r'</?(?:b|i|u|s|code|pre)>|<a href="https://[^"<>\s]+">|</a>')
 
 
+def unbalanced_tags(message: str) -> list[str]:
+    """Tags of the Telegram set must close in order: Telegram refuses a message with an open
+    <b> or a stray </i> (0.43.1 code audit, P2)."""
+    stack: list[str] = []
+    for match in READY_TAG.finditer(message):
+        tag = match.group()
+        name = re.match(r"</?([a-z]+)", tag).group(1)
+        if not tag.startswith("</"):
+            stack.append(name)
+        elif not stack or stack.pop() != name:
+            return [f"разметка не закрыта по порядку: лишний или не тот закрывающий тег {tag}"]
+    return [f"разметка не закрыта: нет закрывающего тега для <{stack[-1]}>"] if stack else []
+
+
 def ready_problems(version: str, message: str) -> list[str]:
     """Deterministic checks of an announcement written and approved by the release lead."""
     problems = []
@@ -352,6 +366,8 @@ def ready_problems(version: str, message: str) -> list[str]:
         problems.append(f"сообщение длиннее {MAX_MESSAGE_CHARS} символов ({len(message)})")
     if re.search(r"[<>]", READY_TAG.sub("", message)):
         problems.append("разметка вне Telegram-набора (b, i, u, s, code, pre, a href=https)")
+    else:
+        problems += unbalanced_tags(message)
     if release_url(version) not in message:
         problems.append(f"нет ссылки на страницу выпуска {release_url(version)}")
     return problems

@@ -531,7 +531,7 @@ check "L: the personal file is not changed" cmp -s "$TEST_ROOT/user-l.json" "$TE
 check "L: the link is replaced by a regular file" regular_file "$WORKSPACE_DIR/$HOOKS"
 expect_merged L
 check "L: the output names the link and its target" in_log \
-    ".codex/hooks.json был ссылкой на $TEST_ROOT/personal/hooks.json: на месте ссылки теперь обычный файл шаблона, файл по ссылке не изменён." out-l.log
+    ".codex/hooks.json был ссылкой на $TEST_ROOT/personal/hooks.json: на месте ссылки теперь обычный файл, файл по ссылке не изменён." out-l.log
 check "L: no temporary file left next to it" [ "$(find "$WORKSPACE_DIR/.codex" -name 'hooks.json.update-*' | wc -l | tr -d ' ')" -eq 0 ]
 
 echo "--- L2: a link to a file that does not exist ---"
@@ -542,6 +542,28 @@ check "L2: update exits 0 (rc=$RC)" [ "$RC" -eq 0 ]
 check "L2: nothing is created where the link pointed" [ ! -e "$TEST_ROOT/personal/missing.json" ]
 check "L2: the workspace file is a regular file" regular_file "$WORKSPACE_DIR/$HOOKS"
 check "L2: the workspace file is the template's" cmp -s "$TEMPLATE_DIR/$HOOKS" "$WORKSPACE_DIR/$HOOKS"
+
+echo "--- L3: a link to a file with the template's content (0.43.1 code audit, P2) ---"
+rm -f "$WORKSPACE_DIR/$HOOKS"
+cp "$TEMPLATE_DIR/$HOOKS" "$TEST_ROOT/personal/same.json"
+ln -s "$TEST_ROOT/personal/same.json" "$WORKSPACE_DIR/$HOOKS"
+run_update "$TEST_ROOT/out-l3.log"; RC=$?
+check "L3: update exits 0 (rc=$RC)" [ "$RC" -eq 0 ]
+check "L3: the link is replaced by a regular file" regular_file "$WORKSPACE_DIR/$HOOKS"
+check "L3: the linked file is not changed" cmp -s "$TEMPLATE_DIR/$HOOKS" "$TEST_ROOT/personal/same.json"
+
+echo "--- L4: the .codex folder is a link to a folder outside the workspace (0.43.1 code audit, P1) ---"
+rm -f "$WORKSPACE_DIR/$HOOKS"
+mkdir -p "$TEST_ROOT/outside"
+mv "$WORKSPACE_DIR/.codex" "$TEST_ROOT/outside/codex"
+user_file "$OLD_HOOKS_FILE" "$TEST_ROOT/outside/codex/hooks.json"
+cp "$TEST_ROOT/outside/codex/hooks.json" "$TEST_ROOT/outside-before.json"
+ln -s "$TEST_ROOT/outside/codex" "$WORKSPACE_DIR/.codex"
+run_update "$TEST_ROOT/out-l4.log"; RC=$?
+check "L4: the file in the outside folder is not changed" cmp -s "$TEST_ROOT/outside-before.json" "$TEST_ROOT/outside/codex/hooks.json"
+check "L4: the output names the folder and why" in_log "$HOOKS — не обновлён: его папка ведёт по ссылке за пределы рабочей папки" out-l4.log
+rm -f "$WORKSPACE_DIR/.codex"
+mv "$TEST_ROOT/outside/codex" "$WORKSPACE_DIR/.codex"
 
 if [ "$FAIL" -gt 0 ]; then
     for log in "$TEST_ROOT"/out-*.log; do
