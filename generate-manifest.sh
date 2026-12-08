@@ -162,6 +162,10 @@ GITHUB_CI_ONLY_EXCLUDE=(
     ".github/author-sourced-paths.txt"
     ".github/aisystant-sync-targets.yaml"       # CI-only: targets of aisystant-sync.yml (WP-5 F81.6, moved from the root)
     ".github/promotion-status.yaml"             # author-only: promotion log written by scripts/promote-common.sh (WP-5 F81.6, moved from the root)
+    # 0.43.1: the release page text builder and its test serve .github/workflows/release.yml,
+    # which installs never run (not delivered).
+    ".github/scripts/release-body.sh"
+    ".github/scripts/test-release-body.sh"
 )
 SETUP_EXPLICIT_INCLUDE=(
     "setup/build-runtime.sh"

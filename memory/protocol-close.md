@@ -143,7 +143,7 @@ python3 scripts/process-runner.py relocate-card <run_id> \
 
 > **DP.D.288.** Пилот уже свободен. Показывать пилоту процесс не нужно — только итоговый короткий отчёт в конце (см. «Отчёт Quick Close» ниже). Детали (SHA, полный чеклист) — по запросу, не по умолчанию.
 
-**4. Session Index (шаг `session-index`/`session-index-write`, раннер маршрутизирует по наличию `session_file` сам — WP-7, 07.07).** Если сессия зафиксирована файлом `sessions/YYYY-MM-DD-<тема>.md` (не folder-структура peer-conversation, у той регистрацию уже делает `peer-session-finalize.sh`) — добавить строку в `sessions/00-index.md`: `Агенты` = только исполнявший агент, `Ходы`/`Эскал` = `—`, `Отчёт` = ссылка на файл сессии. [[narrative]]
+**4. Session Index (шаг `session-index`/`session-index-write`, раннер маршрутизирует по наличию `session_file` сам — WP-7, 07.07).** Если сессия зафиксирована файлом `sessions/YYYY-MM-DD-<тема>.md` (не folder-структура peer-conversation, у той регистрацию уже делает `peer-session-finalize.sh`) — добавить строку в `00-index.md` корня записей сессий (`MC-sessions` в папке IWE, если он есть, иначе `sessions/` хранилища стратегии): `Агенты` = только исполнявший агент, `Ходы`/`Эскал` = `—`, `Отчёт` = ссылка на файл сессии. [[narrative]]
 
 **5. WP Context File (БЛОКИРУЮЩЕЕ, факт а не шаблон, шаг `wp-context-update` — ai-контракт: вход `[git_diff, session_summary]`, выход `[status, what_tried, what_learned, what_next, what_blocked, depends_on, valid_until]`)** — обновить секцию «Осталось» (structured формат): [[gate]]
    - in_progress → structured handoff

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build the urgent security notice for subscribers from new [security] CHANGELOG lines (WP-529 F275).
+"""Build the urgent security notice for subscribers from new act-now CHANGELOG entries (WP-529 F275).
 
-Input (stdin): the lines printed by `scripts/changelog-diff-lines.sh <base> --security-only`.
+Input (stdin): the lines printed by `scripts/changelog-diff-lines.sh <base> --act-now-only`.
 Output (stdout): plain text for the bot's /api/template-update (the bot escapes it and appends
 the commit link). Deterministic, no model: the urgent path must not depend on a provider.
 
@@ -19,15 +19,15 @@ MAX_MESSAGE_CHARS = 3500  # Telegram limit is 4096; headroom for the bot's commi
 MAX_TOPIC_CHARS = 90
 MAX_TOPICS = 8
 
-ENTRY_RE = re.compile(r"^- \[security\]\s+(?:\((#\d+)\)\s+)?(.*)$")
+ENTRY_RE = re.compile(r"^- \[security\] \[act-now\]\s+(?:\((#\d+)\)\s+)?(.*)$")
 # The topic is the entry's subject: text before the first code path in parentheses
 # ("Проверка опасных команд агента (`.claude/hooks/...`) ..."), else before the first sentence end.
 CODE_PAREN_RE = re.compile(r"\s*\(`")
 SENTENCE_END_RE = re.compile(r"[.:;](\s|$)")
 
 HOW_TO_ACT = (
-    "Что делать: обычная установка получает эти исправления с ближайшим выпуском шаблона. "
-    "Когда придёт анонс выпуска, скажите своему Claude «обнови мой экзокортекс»."
+    "Что делать: действовать нужно сейчас, не дожидаясь выпуска. "
+    "Что именно сделать, сказано в записи об этом исправлении в журнале изменений."
 )
 
 
@@ -80,7 +80,7 @@ def render(groups: list[tuple[str, list[str]]]) -> str:
     if rest:
         rows.append(f"• и ещё тем: {len(rest)}, исправлений: {sum(len(prs) for _, prs in rest)}")
     text = "\n".join(
-        [f"🔒 Исправления защиты IWE: {total}", "", "В шаблон влиты исправления защиты:", *rows, "",
+        [f"🔒 Срочно по защите IWE: {total}", "", "Нужно ваше действие:", *rows, "",
          HOW_TO_ACT, "", f"Подробности — в журнале изменений: {CHANGELOG_URL}"]
     )
     # Topic and PR caps keep the text far below the limit; a breach is a builder bug, not a cut.
@@ -92,7 +92,7 @@ def render(groups: list[tuple[str, list[str]]]) -> str:
 def main() -> int:
     groups = parse(sys.stdin.read().splitlines())
     if not groups:
-        print("security-notice-build: no [security] entries on stdin", file=sys.stderr)
+        print("security-notice-build: no act-now security entries on stdin", file=sys.stderr)
         return 1
     print(render(groups))
     return 0

@@ -339,8 +339,57 @@ def review(client, items: list[dict], entries: list[str], summary: str = "") -> 
     return ask_json(client, EDITOR_MODEL, EDITOR_PROMPT, "\n\n".join(blocks), EDITOR_SCHEMA)
 
 
+# Telegram HTML the bot accepts; a ready text may use nothing else (0.43.1).
+READY_TAG = re.compile(r'</?(?:b|i|u|s|code|pre)>|<a href="https://[^"<>\s]+">|</a>')
+
+
+def unbalanced_tags(message: str) -> list[str]:
+    """Tags of the Telegram set must close in order: Telegram refuses a message with an open
+    <b> or a stray </i> (0.43.1 code audit, P2)."""
+    stack: list[str] = []
+    for match in READY_TAG.finditer(message):
+        tag = match.group()
+        name = re.match(r"</?([a-z]+)", tag).group(1)
+        if not tag.startswith("</"):
+            stack.append(name)
+        elif not stack or stack.pop() != name:
+            return [f"разметка не закрыта по порядку: лишний или не тот закрывающий тег {tag}"]
+    return [f"разметка не закрыта: нет закрывающего тега для <{stack[-1]}>"] if stack else []
+
+
+def ready_problems(version: str, message: str) -> list[str]:
+    """Deterministic checks of an announcement written and approved by the release lead."""
+    problems = []
+    if not message.strip():
+        problems.append("пустой текст")
+    if len(message) > MAX_MESSAGE_CHARS:
+        problems.append(f"сообщение длиннее {MAX_MESSAGE_CHARS} символов ({len(message)})")
+    if re.search(r"[<>]", READY_TAG.sub("", message)):
+        problems.append("разметка вне Telegram-набора (b, i, u, s, code, pre, a href=https)")
+    else:
+        problems += unbalanced_tags(message)
+    if release_url(version) not in message:
+        problems.append(f"нет ссылки на страницу выпуска {release_url(version)}")
+    return problems
+
+
+def add_security_line(message: str, entries: list[str]) -> str:
+    """Count the release's security fixes in code: the model may leave them out (WP-529)."""
+    count = sum(entry.startswith("[security]") for entry in entries)
+    if not count:
+        return message
+    return message.replace(HOW_TO_UPDATE, f"🔒 Исправлений защиты в этом обновлении: {count}.\n\n{HOW_TO_UPDATE}")
+
+
 def build(version: str, entries: list[str], client) -> dict:
     """Return the notice record: message_html, kind (built|short) and the check trail."""
+    record = compose(version, entries, client)
+    record["message_html"] = add_security_line(record["message_html"], entries)
+    return record
+
+
+def compose(version: str, entries: list[str], client) -> dict:
+    """The generated or short announcement, before the code-counted lines."""
     attempts: list[dict] = []
     remarks: list[str] = []
     if client is None:
@@ -378,6 +427,8 @@ def main() -> int:
     parser.add_argument("--entries", required=True, type=Path, help="CHANGELOG entries of the notify window")
     parser.add_argument("--out-dir", required=True, type=Path)
     parser.add_argument("--sha", default=os.environ.get("GITHUB_SHA", ""))
+    parser.add_argument("--ready-text", type=Path,
+                        help="announcement approved by the release lead (Telegram HTML); sent as is after checks")
     args = parser.parse_args()
 
     if not re.fullmatch(r"\d+\.\d+\.\d+(?:-[0-9A-Za-z.]+)?", args.version):
@@ -388,9 +439,20 @@ def main() -> int:
         print("release-notice-build: no CHANGELOG entries", file=sys.stderr)
         return 2
 
-    api_key = os.environ.get("OPENROUTER_API_KEY")
-    client = OpenRouterClient(api_key) if api_key else None
-    record = {"version": args.version, "sha": args.sha, "source_entries": len(entries), **build(args.version, entries, client)}
+    if args.ready_text:
+        message = args.ready_text.read_text(encoding="utf-8").strip()
+        problems = ready_problems(args.version, message)
+        if problems:
+            # An approved text that fails the checks stops the run: no silent fallback to another text.
+            print("release-notice-build: ready text rejected: " + "; ".join(problems), file=sys.stderr)
+            return 2
+        built = {"kind": "ready", "message_html": add_security_line(message, entries),
+                 "source": str(args.ready_text), "attempts": []}
+    else:
+        api_key = os.environ.get("OPENROUTER_API_KEY")
+        client = OpenRouterClient(api_key) if api_key else None
+        built = build(args.version, entries, client)
+    record = {"version": args.version, "sha": args.sha, "source_entries": len(entries), **built}
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
     (args.out_dir / "notice.json").write_text(json.dumps(record, ensure_ascii=False, indent=2), encoding="utf-8")

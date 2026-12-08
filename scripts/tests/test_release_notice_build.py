@@ -347,3 +347,62 @@ def test_message_stays_short_for_five_items():
     items = [dict(it, source_index=n) for n, it in enumerate(items, 1)]
     message = rnb.render("0.42.2", items, SUMMARY)
     assert len(message) < rnb.MAX_MESSAGE_CHARS
+
+
+def test_security_fixes_are_counted_even_when_the_model_skips_them():
+    entries = ENTRIES + ["[security] (#1) Ключи в журнале скрываются.", "[security] (#2) Проверка команд строже."]
+
+    record = rnb.build("0.44.0", entries, None)
+
+    assert "🔒 Исправлений защиты в этом обновлении: 2.\n\n<b>Как обновить:</b>" in record["message_html"]
+
+
+def test_release_without_security_fixes_has_no_security_line():
+    record = rnb.build("0.44.0", ENTRIES, None)
+
+    assert "Исправлений защиты" not in record["message_html"]
+
+
+# 0.43.1: the release lead's own announcement goes out as written, after deterministic checks.
+READY = (
+    "🔄 <b>Обновление шаблона IWE 0.43.1</b>\n\nИсправления после 0.43.\n\n"
+    '<a href="https://github.com/TserenTserenov/FMT-exocortex-template/releases/tag/v0.43.1">Все изменения</a>\n\n'
+    + rnb.HOW_TO_UPDATE
+)
+
+
+def _run_ready(tmp_path, monkeypatch, text, entries=ENTRIES_TEXT):
+    (tmp_path / "entries.txt").write_text(entries, encoding="utf-8")
+    (tmp_path / "ready.html").write_text(text, encoding="utf-8")
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.setattr(sys, "argv", ["x", "--version", "0.43.1", "--entries", str(tmp_path / "entries.txt"),
+                                      "--out-dir", str(tmp_path / "out"), "--ready-text", str(tmp_path / "ready.html")])
+    return rnb.main()
+
+
+def test_ready_text_is_sent_as_written(tmp_path, monkeypatch):
+    assert _run_ready(tmp_path, monkeypatch, READY) == 0
+    record = json.loads((tmp_path / "out" / "notice.json").read_text(encoding="utf-8"))
+    assert record["kind"] == "ready"
+    assert (tmp_path / "out" / "notice.html").read_text(encoding="utf-8") == READY
+
+
+def test_ready_text_gets_the_security_count(tmp_path, monkeypatch):
+    entries = ENTRIES_TEXT + "- [security] Закрыта утечка токена в журнал.\n"
+    assert _run_ready(tmp_path, monkeypatch, READY, entries) == 0
+    assert "🔒 Исправлений защиты в этом обновлении: 1." in (tmp_path / "out" / "notice.html").read_text(encoding="utf-8")
+
+
+@pytest.mark.parametrize("text, problem", [
+    ("", "пустой текст"),
+    (READY.replace("releases/tag/v0.43.1", "releases/tag/v0.43.0"), "нет ссылки на страницу выпуска"),
+    (READY + "<script>x</script>", "разметка вне Telegram-набора"),
+    (READY + "\n" + "а" * rnb.MAX_MESSAGE_CHARS, "сообщение длиннее"),
+    (READY.replace("</b>", ""), "нет закрывающего тега для <b>"),
+    (READY + "</i>", "лишний или не тот закрывающий тег </i>"),
+    (READY.replace("<b>Обновление", "<b><i>Обновление"), "лишний или не тот закрывающий тег </b>"),
+])
+def test_ready_text_failing_a_check_stops_the_run(tmp_path, monkeypatch, capsys, text, problem):
+    assert _run_ready(tmp_path, monkeypatch, text) == 2
+    assert problem in capsys.readouterr().err
+    assert not (tmp_path / "out" / "notice.html").exists()

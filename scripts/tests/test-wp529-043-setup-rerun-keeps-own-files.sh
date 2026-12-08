@@ -10,10 +10,10 @@
 #     stay in their places, the previous file is kept in .backups/setup-pre-overwrite/<run>/;
 #   - an edited hook and an edited .claude/settings.json are replaced, a copy is kept and named;
 #   - a further run with nothing changed keeps no new copy.
-# Runs the real setup.sh (--core, SETUP_CI=1) four times into a disposable workspace and HOME.
+# Runs the real setup.sh (--core, SETUP_CI=1) seven times into a disposable workspace and HOME.
 set -uo pipefail
 case "${1:-}" in
-  -h|--help) echo "usage: bash $0   (four real setup.sh --core runs into a temp workspace, about 40 s)"; exit 0 ;;
+  -h|--help) echo "usage: bash $0   (seven real setup.sh --core runs into a temp workspace, about 70 s)"; exit 0 ;;
 esac
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
@@ -128,6 +128,52 @@ run_setup "$TMP/setup4.log"
 grep -q 'Is a directory' "$TMP/setup4.log" && fail "noise: $(grep -m1 'Is a directory' "$TMP/setup4.log")" || ok "no 'Is a directory' noise"
 [ -f "$WS/.codex/config.toml/mine" ] && grep -q '.codex/config.toml — на этом месте ваша папка, оставлена как есть' "$TMP/setup4.log" \
   && ok "the folder stays and is named" || fail "the folder: $(ls -la "$WS/.codex" | head -5)"
+
+echo "== hooks.json and a hook are links to personal files (0.43 code audit, install-4) =="
+mkdir -p "$TMP/personal"
+cp "$TMP/user/.codex/hooks.json" "$TMP/personal/hooks.json"
+cp "$TMP/user/.claude/hooks/destructive-guard.sh" "$TMP/personal/guard.sh"
+cp "$TMP/personal/hooks.json" "$TMP/personal-hooks.before"
+cp "$TMP/personal/guard.sh" "$TMP/personal-guard.before"
+rm -f "$WS/.codex/hooks.json" "$WS/.claude/hooks/destructive-guard.sh"
+ln -s "$TMP/personal/hooks.json" "$WS/.codex/hooks.json"
+ln -s "$TMP/personal/guard.sh" "$WS/.claude/hooks/destructive-guard.sh"
+run_setup "$TMP/setup5.log"
+for pair in "hooks.json:.codex/hooks.json" "guard.sh:.claude/hooks/destructive-guard.sh"; do
+  personal=${pair%%:*} rel=${pair#*:}
+  before="$TMP/personal-${personal%%.*}.before"
+  cmp -s "$before" "$TMP/personal/$personal" && ok "$rel: the personal file is not changed" \
+    || fail "$rel: the personal file changed"
+  [ -f "$WS/$rel" ] && [ ! -L "$WS/$rel" ] && ok "$rel: the link is replaced by a regular file" \
+    || fail "$rel: still a link or missing: $(ls -l "$WS/$rel" 2>&1)"
+  grep -qF "$rel был ссылкой на $TMP/personal/$personal: на месте ссылки теперь обычный файл, файл по ссылке не изменён." "$TMP/setup5.log" \
+    && ok "$rel: the link and its target are named" || fail "$rel: no line about the link"
+done
+cmp -s "$ROOT/.claude/hooks/destructive-guard.sh" "$WS/.claude/hooks/destructive-guard.sh" \
+  && ok "the hook is the template's" || fail "the hook differs from the template's"
+grep -q 'OWN-READ' "$WS/.codex/hooks.json" && ok "hooks.json keeps the own entries read through the link" \
+  || fail "hooks.json lost the own entries"
+
+echo "== a hook linked to a file with the template's content, and the hooks folder linked outside (0.43.1 code audit) =="
+rm -f "$WS/.claude/hooks/destructive-guard.sh"
+cp "$ROOT/.claude/hooks/destructive-guard.sh" "$TMP/personal/same-guard.sh"
+ln -s "$TMP/personal/same-guard.sh" "$WS/.claude/hooks/destructive-guard.sh"
+run_setup "$TMP/setup6.log"
+[ -f "$WS/.claude/hooks/destructive-guard.sh" ] && [ ! -L "$WS/.claude/hooks/destructive-guard.sh" ] \
+  && ok "a link to the same content is replaced by a regular file" || fail "the link stays: $(ls -l "$WS/.claude/hooks/destructive-guard.sh" 2>&1)"
+mv "$WS/.claude/hooks" "$TMP/outside-hooks"
+echo "# OUTSIDE EDIT" >> "$TMP/outside-hooks/destructive-guard.sh"
+cp "$TMP/outside-hooks/destructive-guard.sh" "$TMP/outside-guard.before"
+ln -s "$TMP/outside-hooks" "$WS/.claude/hooks"
+run_setup "$TMP/setup7.log"
+cmp -s "$TMP/outside-guard.before" "$TMP/outside-hooks/destructive-guard.sh" \
+  && ok "the outside hooks folder is not written" || fail "the outside hook changed"
+grep -qF ".claude/hooks — папка ведёт по ссылке за пределы рабочей папки" "$TMP/setup7.log" \
+  && ok "the linked hooks folder is named" || fail "no line about the linked hooks folder"
+[ "$(grep -c 'папка ведёт по ссылке за пределы рабочей папки' "$TMP/setup7.log")" -eq 1 ] \
+  && ok "named once, not per file" || fail "named $(grep -c 'папка ведёт по ссылке' "$TMP/setup7.log") times"
+rm -f "$WS/.claude/hooks"
+mv "$TMP/outside-hooks" "$WS/.claude/hooks"
 
 echo
 echo "setup-rerun-keeps-own-files: $PASSES passed, $FAILS failed"

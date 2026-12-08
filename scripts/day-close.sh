@@ -2066,8 +2066,11 @@ def add_session(session_id, data, description):
     if str(data.get("date", "")) != today:
         return
     wp = str(data.get("task_id") or data.get("wp") or "")
-    if not re.fullmatch(r"WP-[1-9][0-9]*", wp):
+    # «WP-044» and «WP-44» name one work product (0.43.1 tester, finding 1; same class as #1788).
+    number = re.fullmatch(r"WP-0*([1-9][0-9]*)", wp)
+    if not number:
         return
+    wp = f"WP-{number.group(1)}"
     start = str(data.get("start_time") or "")
     time = start[11:16] if len(start) >= 16 else "—"
     description = re.sub(r"\s+", " ", str(description or "")).replace("|", r"\|")
