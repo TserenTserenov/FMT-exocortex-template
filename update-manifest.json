@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "5adc1f008c46fcb74f23224eef5fa264695eac78a40ce8939493cc96356b3217"
+      "sha256": "1efd70aba26bb3f142c41bfbb3748ff23f43fedad9bd4f1990a3bfbf09127d49"
     },
     {
       "path": "CLAUDE.md",
@@ -1873,7 +1873,7 @@
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "49489d578ba9cc8e4afb3971a5c17ea2c720d8ad2cd140b6c98cdec15576895c"
+      "sha256": "9e4f6bdc96eb8017e18e803fec67f7b63115b50dda47ec75aa7ef7720a582908"
     },
     {
       "path": "memory/protocol-dt-integration.md",
