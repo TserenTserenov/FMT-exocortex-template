@@ -583,6 +583,7 @@ build_release_run() {
     # фикстура доставляет его, как это делает настоящий манифест.
     mkdir -p "$UP_DIR/setup/lib"
     cp "$REPO_ROOT/setup/lib/apply-op.sh" "$UP_DIR/setup/lib/apply-op.sh"
+    cp "$REPO_ROOT/setup/lib/codex-hooks-report.sh" "$UP_DIR/setup/lib/codex-hooks-report.sh"
     python3 - "$UP_DIR" "$release_version" <<'PY'
 import hashlib
 import json
@@ -592,7 +593,7 @@ import sys
 root, version = pathlib.Path(sys.argv[1]), sys.argv[2]
 files = [
     {"path": path, "sha256": hashlib.sha256((root / path).read_bytes()).hexdigest()}
-    for path in ("CLAUDE.md", "docs/note.md", "update.sh", "setup/lib/apply-op.sh")
+    for path in ("CLAUDE.md", "docs/note.md", "update.sh", "setup/lib/apply-op.sh", "setup/lib/codex-hooks-report.sh")
 ]
 manifest = {"schema_version": 2, "version": version, "files": files, "deprecated_files": []}
 (root / "update-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")

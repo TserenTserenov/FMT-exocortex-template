@@ -76,6 +76,7 @@ EOF
 # доставляет его, как это делает настоящий манифест.
 mkdir -p "$UPSTREAM/setup/lib"
 cp "$SELF_DIR/lib/apply-op.sh" "$UPSTREAM/setup/lib/apply-op.sh"
+cp "$SELF_DIR/lib/codex-hooks-report.sh" "$UPSTREAM/setup/lib/codex-hooks-report.sh"
 
 python3 -c "
 import hashlib
@@ -95,7 +96,7 @@ manifest = {
         entry('.claude/hooks/dummy-hook.sh'),
         entry('memory/dummy-memo.md'),
         entry('extensions/day-open.checks.md'),
-        entry('setup/lib/apply-op.sh'),
+        entry('setup/lib/apply-op.sh'), entry('setup/lib/codex-hooks-report.sh'),
     ],
     'deprecated_files': [],
 }

@@ -35,6 +35,7 @@ printf '#!/bin/bash\necho v2\n' > "$UPSTREAM/scripts/dummy-new.sh"
 # WP-529 Phase 245: Step 5 writes via the executor setup/lib/apply-op.sh — the fixture
 # manifest delivers it, as the real generator does.
 cp "$ROOT/setup/lib/apply-op.sh" "$UPSTREAM/setup/lib/apply-op.sh"
+cp "$ROOT/setup/lib/codex-hooks-report.sh" "$UPSTREAM/setup/lib/codex-hooks-report.sh"
 python3 - "$UPSTREAM" <<'PY'
 import hashlib, json, sys
 from pathlib import Path
@@ -44,7 +45,7 @@ def entry(path):
 manifest = {
     "schema_version": 2,
     "version": "0.99.0-brt-test",
-    "files": [entry("CLAUDE.md"), entry("scripts/dummy-new.sh"), entry("setup/lib/apply-op.sh")],
+    "files": [entry("CLAUDE.md"), entry("scripts/dummy-new.sh"), entry("setup/lib/apply-op.sh"), entry("setup/lib/codex-hooks-report.sh")],
     "deprecated_files": [],
 }
 (root / "update-manifest.json").write_text(json.dumps(manifest))
@@ -63,6 +64,7 @@ cp "$SCRIPT_DIR/CLAUDE.md" "$SCRIPT_DIR/.claude.md.base"
 # download it — update.sh takes a copy from the clone.
 mkdir -p "$SCRIPT_DIR/setup/lib"
 cp "$ROOT/setup/lib/apply-op.sh" "$SCRIPT_DIR/setup/lib/apply-op.sh"
+cp "$ROOT/setup/lib/codex-hooks-report.sh" "$SCRIPT_DIR/setup/lib/codex-hooks-report.sh"
 
 WORKSPACE_DIR="$TEST_ROOT/repo"
 cp "$SCRIPT_DIR/CLAUDE.md" "$WORKSPACE_DIR/CLAUDE.md"

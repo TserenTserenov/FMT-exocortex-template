@@ -91,13 +91,14 @@ write_upstream_manifest() {
     # фикстура доставляет его, как это делает настоящий манифест.
     mkdir -p "$UPSTREAM/setup/lib"
     cp "$TEMPLATE_DIR/setup/lib/apply-op.sh" "$UPSTREAM/setup/lib/apply-op.sh"
+    cp "$TEMPLATE_DIR/setup/lib/codex-hooks-report.sh" "$UPSTREAM/setup/lib/codex-hooks-report.sh"
     python3 - "$UPSTREAM" "$HOOK" <<'PY'
 import hashlib, json, sys
 from pathlib import Path
 root, hook = Path(sys.argv[1]), sys.argv[2]
 entry = lambda p: {"path": p, "sha256": hashlib.sha256((root / p).read_bytes()).hexdigest()}
 manifest = {"schema_version": 2, "version": "0.99.0-test-modified-hook",
-            "files": [entry("CLAUDE.md"), entry(hook), entry("setup/lib/apply-op.sh")], "deprecated_files": []}
+            "files": [entry("CLAUDE.md"), entry(hook), entry("setup/lib/apply-op.sh"), entry("setup/lib/codex-hooks-report.sh")], "deprecated_files": []}
 (root / "update-manifest.json").write_text(json.dumps(manifest), encoding="utf-8")
 PY
 }
@@ -114,6 +115,7 @@ cp -p "$UPSTREAM/$HOOK" "$SCRIPT_DIR/$HOOK"
 cp "$UPSTREAM/update-manifest.json" "$SCRIPT_DIR/update-manifest.json"
 mkdir -p "$SCRIPT_DIR/setup/lib"
 cp "$UPSTREAM/setup/lib/apply-op.sh" "$SCRIPT_DIR/setup/lib/apply-op.sh"
+cp "$UPSTREAM/setup/lib/codex-hooks-report.sh" "$SCRIPT_DIR/setup/lib/codex-hooks-report.sh"
 
 cat > "$WORKSPACE_DIR/.exocortex.env" <<'EOF'
 GOVERNANCE_REPO="pilot-governance"
@@ -125,7 +127,7 @@ git -C "$SCRIPT_DIR" init -q -b main 2>/dev/null || git -C "$SCRIPT_DIR" init -q
 git -C "$SCRIPT_DIR" config user.email t@t
 git -C "$SCRIPT_DIR" config user.name t
 git -C "$SCRIPT_DIR" add -- update.sh update-manifest.json CLAUDE.md .claude.md.base "$HOOK" \
-    .claude/lib/frontmatter.sh scripts/lib/common.sh setup/lib/apply-op.sh
+    .claude/lib/frontmatter.sh scripts/lib/common.sh setup/lib/apply-op.sh setup/lib/codex-hooks-report.sh
 git -C "$SCRIPT_DIR" commit -q -m "at upstream version"
 
 # The pilot's edit: a protective rule switched off, the file stays executable.

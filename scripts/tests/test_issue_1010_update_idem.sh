@@ -87,6 +87,7 @@ write_manifest() {
     # фикстурный манифест доставляет его, как это делает настоящий генератор.
     mkdir -p "$UPSTREAM/setup/lib"
     cp "$REPO_ROOT/setup/lib/apply-op.sh" "$UPSTREAM/setup/lib/apply-op.sh"
+    cp "$REPO_ROOT/setup/lib/codex-hooks-report.sh" "$UPSTREAM/setup/lib/codex-hooks-report.sh"
     # $1 = manifest version
     python3 - "$UPSTREAM" "$1" "$SKILL" "$DEP_TRACKED" "$DEP_UNTRACKED" "$DEP_SKILL" "$DEP_MEM" "$DEP_REPO_ONLY" <<'PY'
 import hashlib, json, sys
@@ -97,7 +98,7 @@ entry = lambda p: {"path": p, "sha256": hashlib.sha256((root / p).read_bytes()).
 manifest = {
     "schema_version": 2,
     "version": version,
-    "files": [entry(skill), entry("setup/lib/apply-op.sh")],
+    "files": [entry(skill), entry("setup/lib/apply-op.sh"), entry("setup/lib/codex-hooks-report.sh")],
     "deprecated_files": [
         {"path": dep_tracked, "reason": "test: replaced"},
         {"path": dep_untracked, "reason": "test: replaced"},
@@ -127,6 +128,7 @@ cp "$REPO_ROOT/scripts/lib/common.sh" "$SCRIPT_DIR/scripts/lib/common.sh"
 # скачивают — update.sh берёт копию из клона).
 mkdir -p "$SCRIPT_DIR/setup/lib"
 cp "$REPO_ROOT/setup/lib/apply-op.sh" "$SCRIPT_DIR/setup/lib/apply-op.sh"
+cp "$REPO_ROOT/setup/lib/codex-hooks-report.sh" "$SCRIPT_DIR/setup/lib/codex-hooks-report.sh"
 printf 'GOVERNANCE_REPO="pilot-governance"\n' > "$WORKSPACE_DIR/.exocortex.env"
 # update.sh refuses to run without CLAUDE.md at the template root; not in the
 # fixture manifest, so no run touches it.

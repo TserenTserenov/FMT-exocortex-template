@@ -57,8 +57,9 @@ PY
 UPSTREAM="$TEST_ROOT/upstream"
 mkdir -p "$UPSTREAM/setup/lib"
 cp "$SELF_DIR/lib/apply-op.sh" "$UPSTREAM/setup/lib/apply-op.sh"
+cp "$SELF_DIR/lib/codex-hooks-report.sh" "$UPSTREAM/setup/lib/codex-hooks-report.sh"   # WP-5 F81.6 D: arrives with the update, as in the transition run
 printf '%s\n' "$NEW_CLAUDE" > "$UPSTREAM/CLAUDE.md"
-write_manifest "$UPSTREAM" 0.99.0-test-legacy-base CLAUDE.md setup/lib/apply-op.sh
+write_manifest "$UPSTREAM" 0.99.0-test-legacy-base CLAUDE.md setup/lib/apply-op.sh setup/lib/codex-hooks-report.sh
 
 # install_036 NAME [EDIT] — a workspace as setup.sh 0.36 left it, with the manifest of the installed release.
 # EDIT, when given, is a line the pilot appended to the template copy before update.sh 0.36 committed the clone.
@@ -175,7 +176,7 @@ echo "--- Scenario T: top-level refusal, a download fails ---"
 install_036 t
 mv "$UPSTREAM/setup/lib/apply-op.sh" "$TEST_ROOT/apply-op.sh.away"   # listed in the manifest, now a 404
 printf '\n' >> "$UPSTREAM/CLAUDE.md"
-write_manifest "$UPSTREAM" 0.99.1-test-legacy-base CLAUDE.md
+write_manifest "$UPSTREAM" 0.99.1-test-legacy-base CLAUDE.md setup/lib/codex-hooks-report.sh
 python3 - "$UPSTREAM/update-manifest.json" <<'PY'
 import hashlib, json, sys
 p = sys.argv[1]

@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0a00f27319ec14e7cf6819cb7c506eaa0941aa627f8fea56d5f016408c930c11"
+      "sha256": "ae3700233487ef7d9722e5b6007192c3678a78266d509af3f92d5df23dea5964"
     },
     {
       "path": "CLAUDE.md",
@@ -1477,7 +1477,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "41a9a0581b198411afdb53f5af48dbc72c57ca75c4e28823aff9afe58fa243cc"
+      "sha256": "f81faab2ad911df92b1b8706b13c71de6a87a5ff47996503b3f9afe81a1b4d6c"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3241,7 +3241,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "90799ac58eca69f10c324ceb39ce1edfa9d46566df924c013f4deb606cf3e2ea"
+      "sha256": "b69816c9ffb5cf360f4d8c4fdb06514f29b43b9fd14ea040333d4717a0fafa6c"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3429,7 +3429,7 @@
     },
     {
       "path": "scripts/tests/test_update_build_runtime_fail_closed.sh",
-      "sha256": "d1179337756e0866c417dce843a5d63219048d538bc80303dc2c2e956fd4c72d"
+      "sha256": "2948d57b5c4dfb304d5597941a6b60c50f50efaed78e7ecb45e46989dc56346a"
     },
     {
       "path": "scripts/tests/test_update_delivers_python_resolver_before_roles.sh",
@@ -3736,6 +3736,10 @@
       "sha256": "8a1581183b032029442c1db60b27f0f01a3c1a6df72f19684aeb0e515e8e44ef"
     },
     {
+      "path": "setup/lib/codex-hooks-report.sh",
+      "sha256": "49886647743d5a8a311ccbf859b1d55e9366b4c36713de0446d7c38c236dcd34"
+    },
+    {
       "path": "setup/optional/setup-cloud-scheduler.sh",
       "sha256": "56d0b414d2b1bd2922cbd8265f71d5de0611ac9555bd31441c4adbe535de493e"
     },
@@ -3757,7 +3761,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "16bafc40474e23a8c829d703ddeb6bce1f5aeb6c7e962eb3c0692b8b6f6344c0"
+      "sha256": "10d3b4bba145a50aa7d8751ed2a62ca22a7ec3386880d3be63e3aeb4ca4b4581"
     }
   ],
   "excluded_paths": [
@@ -3928,6 +3932,7 @@
     "scripts/tests/test_close_verify_fallback.py",
     "scripts/tests/test_codex_hooks_delivered.sh",
     "scripts/tests/test_codex_hooks_update_merge.sh",
+    "scripts/tests/test_codex_report_lib.sh",
     "scripts/tests/test_copy_to_aisystant.py",
     "scripts/tests/test_critical_alert_notify_outcome.sh",
     "scripts/tests/test_day_close_prepare.py",
@@ -4166,6 +4171,7 @@
     "scripts/tests/test_translate_unapproved_report.py",
     "scripts/tests/test_update_download_batch_network_failure_failclosed.sh",
     "scripts/tests/test_update_drop_dead_railway_mcp.sh",
+    "scripts/tests/test_update_lib_load.sh",
     "scripts/tests/test_update_retry_and_classify_undeliverable_file.sh",
     "scripts/tests/test_update_verify_batch_integrity_hash_mismatch_failclosed.sh",
     "scripts/tests/test_validate_filters.sh",

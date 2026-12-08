@@ -52,7 +52,7 @@ SCRIPT_DIR="$TEST_ROOT/repo/FMT-exocortex-template"
 WORKSPACE_DIR="$TEST_ROOT/repo"
 STUB_DIR="$TEST_ROOT/stubs"
 FILES=(CLAUDE.md "$HOOKS" .claude/scripts/codex-hooks-merge.py .claude/scripts/settings-merge-preview.py
-    setup/lib/apply-op.sh)
+    setup/lib/apply-op.sh setup/lib/codex-hooks-report.sh)
 mkdir -p "$FAKE_HOME" "$STUB_DIR" "$SCRIPT_DIR/.claude/lib" "$SCRIPT_DIR/scripts/lib"
 
 OLD_HOOKS_FILE="$TEST_ROOT/old-hooks.json"
@@ -407,9 +407,11 @@ F_ROOT="$TEST_ROOT/f"
 mkdir -p "$F_ROOT"
 {
     for fn in hash_file py_available backup_hook_before_overwrite merge_codex_hooks \
-            codex_hooks_merge_entries copy_platform_file_preserving_user_space; do
+            copy_platform_file_preserving_user_space; do
         awk -v fn="$fn" '$0 ~ "^" fn "\\(\\) \\{" { on = 1 } on { print } on && /^}/ { on = 0 }' "$TEMPLATE_DIR/update.sh"
     done
+    # codex_hooks_merge_entries lives in this library since WP-5 F81.6 part D
+    cat "$TEMPLATE_DIR/setup/lib/codex-hooks-report.sh"
     cat <<'SH'
 rule_was_safe_to_update() { return 1; }
 reinject_user_section() { :; }
