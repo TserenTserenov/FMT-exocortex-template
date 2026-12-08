@@ -33,10 +33,18 @@ FUNCS="$TMP/funcs.sh"
 extract() {
   awk -v signature="$1() {" '$0 == signature { found=1 } found { print } found && /^}$/ { exit }' "$UPDATE_SH"
 }
-for fn in physical_dir move_deprecated_to_backup remove_propagated_copies codex_hooks_merge_entries; do
+for fn in physical_dir move_deprecated_to_backup remove_propagated_copies; do
   extract "$fn" >> "$FUNCS"
   grep -q "^$fn() {" "$FUNCS" || { echo "FATAL: $fn not found in update.sh" >&2; exit 2; }
 done
+# codex_hooks_merge_entries: in update.sh up to 0.43, in setup/lib/codex-hooks-report.sh next to it
+# since WP-5 F81.6 part D (update.sh loads the library after Step 2).
+extract codex_hooks_merge_entries >> "$FUNCS"
+if ! grep -q "^codex_hooks_merge_entries() {" "$FUNCS"; then
+  CODEX_REPORT_LIB="$(dirname "$UPDATE_SH")/setup/lib/codex-hooks-report.sh"
+  [ -f "$CODEX_REPORT_LIB" ] || { echo "FATAL: codex_hooks_merge_entries not found in update.sh or $CODEX_REPORT_LIB" >&2; exit 2; }
+  cat "$CODEX_REPORT_LIB" >> "$FUNCS"
+fi
 # Helpers of the finding-B fix; an older update.sh has none of them, and the test then shows its result.
 for fn in retired_template_copy prepare_retired_codex_hooks restore_own_codex_hooks keep_own_codex_config; do
   extract "$fn" >> "$FUNCS"

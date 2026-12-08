@@ -79,7 +79,8 @@ chmod +x "$UPSTREAM/$NEW_HOOK"
 printf -- '---\nname: new-template-skill\ndescription: test fixture\n---\n\n# New skill\n' > "$UPSTREAM/$NEW_SKILL"
 printf '# Template CLAUDE.md\n\n## 1. Platform section\n\nUpstream content.\n' > "$UPSTREAM/CLAUDE.md"
 cp "$TEMPLATE_DIR/setup/lib/apply-op.sh" "$UPSTREAM/setup/lib/apply-op.sh"
-write_manifest "$UPSTREAM" 0.99.0-test-author-ro CLAUDE.md "$NEW_HOOK" "$NEW_SKILL" setup/lib/apply-op.sh
+cp "$TEMPLATE_DIR/setup/lib/codex-hooks-report.sh" "$UPSTREAM/setup/lib/codex-hooks-report.sh"
+write_manifest "$UPSTREAM" 0.99.0-test-author-ro CLAUDE.md "$NEW_HOOK" "$NEW_SKILL" setup/lib/apply-op.sh setup/lib/codex-hooks-report.sh
 
 # Scheduler stubs: refuse every call, nothing reaches the real host.
 for tool in launchctl systemctl crontab; do
@@ -141,6 +142,7 @@ make_sandbox() {
     cp "$UPSTREAM/CLAUDE.md" "$sd/CLAUDE.md"
     cp "$UPSTREAM/CLAUDE.md" "$sd/.claude.md.base"
     cp "$UPSTREAM/setup/lib/apply-op.sh" "$sd/setup/lib/apply-op.sh"
+    cp "$UPSTREAM/setup/lib/codex-hooks-report.sh" "$sd/setup/lib/codex-hooks-report.sh"
     if [ "$4" = at ]; then
         mkdir -p "$sd/$(dirname "$NEW_SKILL")"
         cp -p "$UPSTREAM/$NEW_HOOK" "$sd/$NEW_HOOK"
@@ -148,7 +150,7 @@ make_sandbox() {
         cp "$UPSTREAM/update-manifest.json" "$sd/update-manifest.json"
         new_files=("$NEW_HOOK" "$NEW_SKILL")
     else
-        write_manifest "$sd" 0.98.0-test-author-ro CLAUDE.md setup/lib/apply-op.sh
+        write_manifest "$sd" 0.98.0-test-author-ro CLAUDE.md setup/lib/apply-op.sh setup/lib/codex-hooks-report.sh
     fi
     (
         cd "$sd" || exit 1
@@ -156,7 +158,7 @@ make_sandbox() {
             git config user.email t@t && git config user.name t &&
             git add -- update.sh update-manifest.json CLAUDE.md .claude.md.base \
                 ${new_files[@]+"${new_files[@]}"} \
-                .claude/lib/frontmatter.sh scripts/lib/common.sh setup/lib/apply-op.sh &&
+                .claude/lib/frontmatter.sh scripts/lib/common.sh setup/lib/apply-op.sh setup/lib/codex-hooks-report.sh &&
             git commit -q -m "template clone fixture"
     ) || { echo "sandbox $1: git fixture failed" >&2; exit 1; }
     printf 'GOVERNANCE_REPO="pilot-governance"\n' > "$ws/.exocortex.env"

@@ -125,6 +125,7 @@ write_upstream() {
     # фикстура доставляет его, как это делает настоящий манифест.
     mkdir -p "$upstream_dir/setup/lib"
     cp "$SELF_DIR/lib/apply-op.sh" "$upstream_dir/setup/lib/apply-op.sh"
+    cp "$SELF_DIR/lib/codex-hooks-report.sh" "$upstream_dir/setup/lib/codex-hooks-report.sh"
     python3 - "$upstream_dir" <<'PYEOF'
 import hashlib, json, sys
 from pathlib import Path
@@ -134,7 +135,7 @@ def entry(p):
 manifest = {
     'schema_version': 2,
     'version': '0.99.0-test-524',
-    'files': [entry('CLAUDE.md'), entry('scripts/tests/test_launchd_identity_runtime.sh'), entry('setup/lib/apply-op.sh')],
+    'files': [entry('CLAUDE.md'), entry('scripts/tests/test_launchd_identity_runtime.sh'), entry('setup/lib/apply-op.sh'), entry('setup/lib/codex-hooks-report.sh')],
     'deprecated_files': [],
 }
 (root / 'update-manifest.json').write_text(json.dumps(manifest, indent=2))

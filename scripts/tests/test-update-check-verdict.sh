@@ -64,6 +64,10 @@ cat > "$UPSTREAM/CLAUDE.md" <<'EOF'
 Upstream content, new release.
 EOF
 cp "$UPSTREAM/CLAUDE.md" "$UPSTREAM_INCOMPLETE/CLAUDE.md"
+# WP-5 F81.6 D: update.sh loads setup/lib/codex-hooks-report.sh after Step 2, --check included
+for d in "$UPSTREAM" "$UPSTREAM_INCOMPLETE"; do
+    mkdir -p "$d/setup/lib" && cp "$TEMPLATE_DIR/setup/lib/codex-hooks-report.sh" "$d/setup/lib/codex-hooks-report.sh"
+done
 
 # write_manifest DIR VERSION [MISSING_PATH] — MISSING_PATH is listed but never served.
 write_manifest() {
@@ -71,8 +75,8 @@ write_manifest() {
 import hashlib, json, sys
 from pathlib import Path
 root, version, missing = Path(sys.argv[1]), sys.argv[2], sys.argv[3]
-files = [{"path": "CLAUDE.md",
-          "sha256": hashlib.sha256((root / "CLAUDE.md").read_bytes()).hexdigest()}]
+files = [{"path": p, "sha256": hashlib.sha256((root / p).read_bytes()).hexdigest()}
+         for p in ("CLAUDE.md", "setup/lib/codex-hooks-report.sh")]
 if missing:
     files.append({"path": missing, "sha256": "0" * 64})
 manifest = {"schema_version": 2, "version": version, "files": files, "deprecated_files": []}
@@ -163,8 +167,9 @@ new_install() {
     unset CHANNEL SHIM_RELEASE_SHA SHIM_UPDATER_OVERRIDE
     WS="$TEST_ROOT/$1/repo"
     SD="$WS/FMT-exocortex-template"
-    mkdir -p "$SD/.claude/lib" "$SD/scripts/lib" "$TEST_ROOT/$1/home"
+    mkdir -p "$SD/.claude/lib" "$SD/scripts/lib" "$SD/setup/lib" "$TEST_ROOT/$1/home"
     cp "$TEMPLATE_DIR/update.sh" "$SD/update.sh"
+    cp "$UPSTREAM/setup/lib/codex-hooks-report.sh" "$SD/setup/lib/codex-hooks-report.sh"
     cp "$TEMPLATE_DIR/.claude/lib/frontmatter.sh" "$SD/.claude/lib/frontmatter.sh"
     cp "$TEMPLATE_DIR/scripts/lib/common.sh" "$SD/scripts/lib/common.sh"
     chmod +x "$SD/update.sh"
@@ -188,7 +193,7 @@ PY
     git -C "$SD" config user.email t@t
     git -C "$SD" config user.name t
     git -C "$SD" add -- update.sh update-manifest.json CLAUDE.md .claude.md.base \
-        .claude/lib/frontmatter.sh scripts/lib/common.sh
+        .claude/lib/frontmatter.sh scripts/lib/common.sh setup/lib/codex-hooks-report.sh
     git -C "$SD" commit -q -m "installed release"
     printf 'GOVERNANCE_REPO="pilot-governance"\n' > "$WS/.exocortex.env"
     cp "$SD/CLAUDE.md" "$WS/CLAUDE.md"

@@ -57,6 +57,7 @@ tail -n 1 "$UPDATE_SH_REAL" >> "$UPSTREAM/update.sh"
 # доставляет его, как это делает настоящий манифест.
 mkdir -p "$UPSTREAM/setup/lib"
 cp "$SELF_DIR/lib/apply-op.sh" "$UPSTREAM/setup/lib/apply-op.sh"
+cp "$SELF_DIR/lib/codex-hooks-report.sh" "$UPSTREAM/setup/lib/codex-hooks-report.sh"
 
 python3 - "$UPSTREAM" <<'PYEOF'
 import hashlib, json, sys
@@ -67,7 +68,7 @@ def entry(p):
 manifest = {
     'schema_version': 2,
     'version': '0.99.0-test-505',
-    'files': [entry('CLAUDE.md'), entry('.claude/hooks/dummy-hook.sh'), entry('update.sh'), entry('setup/lib/apply-op.sh')],
+    'files': [entry('CLAUDE.md'), entry('.claude/hooks/dummy-hook.sh'), entry('update.sh'), entry('setup/lib/apply-op.sh'), entry('setup/lib/codex-hooks-report.sh')],
     'deprecated_files': [],
 }
 (root / 'update-manifest.json').write_text(json.dumps(manifest))

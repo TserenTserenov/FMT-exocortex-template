@@ -125,6 +125,7 @@ EOF
 
 # The executor itself is delivered like the real manifest delivers it.
 cp "$SELF_DIR/lib/apply-op.sh" "$UPSTREAM/setup/lib/apply-op.sh"
+cp "$SELF_DIR/lib/codex-hooks-report.sh" "$UPSTREAM/setup/lib/codex-hooks-report.sh"
 
 build_manifest() {
 python3 - "$UPSTREAM" <<'PYEOF'
@@ -141,7 +142,7 @@ manifest = {
         entry('.claude/hooks/dummy-hook.sh'),
         entry('memory/dummy-memo.md'),
         entry('scripts/plan-executor-probe.sh'),
-        entry('setup/lib/apply-op.sh'),
+        entry('setup/lib/apply-op.sh'), entry('setup/lib/codex-hooks-report.sh'),
     ],
     'deprecated_files': [],
 }
