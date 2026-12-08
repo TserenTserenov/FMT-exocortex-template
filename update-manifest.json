@@ -949,7 +949,7 @@
     },
     {
       "path": ".claude/skills/vdv/SKILL.md",
-      "sha256": "4f3922ae7089d5fa82727d1dbda8790d3d0750352366858d5c60eb294a71345b"
+      "sha256": "941c7b3993d6a885cb44f8fe319c9b2eb1ddf73cd38338032cd2231fc406677f"
     },
     {
       "path": ".claude/skills/vdv/test_cases.md",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "56ac9f7a021c8643eeb1297a2ea2d89a5ebf3c8ebdf2e02cb4e5d88d6f3db48e"
+      "sha256": "864513e45fd1cd2a96d409118e36fe9d080eceb36be453ab61872a7dd370bc95"
     },
     {
       "path": "CLAUDE.md",
