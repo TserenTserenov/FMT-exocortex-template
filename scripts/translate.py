@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # see WP-415 (IWE translation pipeline: RU FMT-exocortex-template → EN iwesys)
-"""IWE document translator: RU source → EN candidate via Claude models on OpenRouter.
+"""IWE document translator: RU source → EN candidate via an LLM on OpenRouter.
 
 Usage:
     # Translate files to output directory
@@ -33,13 +33,11 @@ import yaml
 
 from glossary_source import GlossaryError, load_glossary
 
-DEFAULT_MODEL = "anthropic/claude-sonnet-4.6"
-# claude-sonnet-4.6 supports up to 128K completion tokens on OpenRouter
-# (verified via /api/v1/models); 16K turned out to be an arbitrary self-
-# imposed cap, not a model limit — it truncated the largest current doc
-# (docs/LEARNING-PATH.md, ~1700 lines) with no error until the
-# TranslationTruncated check above was added. 64K leaves headroom above
-# that file's real need without approaching the model's own ceiling.
+DEFAULT_MODEL = "openai/gpt-6.2-sol"
+# gpt-6.2-sol supports up to 128K completion tokens on OpenRouter
+# (verified via /api/v1/models). The output cap is ours: an earlier 16K cap
+# silently truncated docs/LEARNING-PATH.md (~1700 lines at the time) until the
+# TranslationTruncated check above was added; 64K leaves ample headroom.
 MAX_OUTPUT_TOKENS = 65536
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 # OpenRouter grants the standard (non-strict) rate limit only when these
@@ -851,7 +849,7 @@ def main() -> int:
         "--mode",
         choices=["translate", "discover", "delta"],
         default="translate",
-        help="translate: call Claude API and write output; "
+        help="translate: call the model API and write output; "
              "discover: find untranslated terms (CSV to stdout); "
              "delta: translate only category-D files changed since last sync",
     )
