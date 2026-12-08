@@ -4167,6 +4167,7 @@
     "scripts/tests/test_tag_release_candidate.sh",
     "scripts/tests/test_template_hygiene_checks.sh",
     "scripts/tests/test_translate_delta.py",
+    "scripts/tests/test_translate_finish_reason.py",
     "scripts/tests/test_translate_parse.py",
     "scripts/tests/test_translate_unapproved_report.py",
     "scripts/tests/test_update_download_batch_network_failure_failclosed.sh",
