@@ -969,7 +969,7 @@
     },
     {
       "path": "docs/developer/SCRIPT-PROMOTION.md",
-      "sha256": "ec29f607c6003937e6d477662da2bf1d290edb111d6460d0c75818aa8cfb5719"
+      "sha256": "5075c1b0616145ac06f0385dcadbedef1a7f42d92fa363f6a8aa261536402250"
     },
     {
       "path": "docs/developer/code-style.md",
@@ -1117,7 +1117,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "36928110e0b11e9094b5c5ba848387ed4fc7b13ba229e78e3531355608b288ff"
+      "sha256": "aaa6dace47b1b66ccbee16ad0491d8852f4cf9e771a57d5b74f7fa94fb58b34e"
     },
     {
       "path": "docs/skills-catalog.md",
