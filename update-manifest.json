@@ -3213,7 +3213,7 @@
     },
     {
       "path": "scripts/test-wp-inbox.sh",
-      "sha256": "8274c7104e9ba2b5b3ef679c2e40568bca82f2039368431ccc45b90c6bc4c144"
+      "sha256": "ef5607c8d8764f28cb2f649de7ea494530e3e723a04a6cdfc9f6f8e4f1d67b46"
     },
     {
       "path": "scripts/tests/check-wp-registered-smoke.sh",

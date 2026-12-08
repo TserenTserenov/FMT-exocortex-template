@@ -260,7 +260,7 @@ check "срочная после mark: пометка сохранена, ста
 
 # WP-503 F117 (peer session 2026-12-08-11): a request is declared by the sender (--ask); `mark` and
 # `resolve` of a request ask wp-inbox-decision.py check-ask (here a stub: it accepts a --by that
-# holds STUB-OK; the real checks are in DS-my-strategy/scripts/tests/test-wp-inbox-decision-ask.sh);
+# holds STUB-OK; the real checks are in scripts/tests/test-wp-inbox-decision-ask.sh);
 # the archive stays refused until the request has a final outcome.
 mkdir -p "$REPO/inbox/WP-15" "$REPO/scripts"; echo card > "$REPO/inbox/WP-15/WP-15.md"
 cat > "$REPO/scripts/wp-inbox-decision.py" <<'PY'
