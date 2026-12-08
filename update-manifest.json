@@ -1061,7 +1061,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "ea18e70c40fce9e2dcc4c7158dcf3c7d385863a1159d48de550f302d7ca3e30d"
+      "sha256": "921f0d885d15d9225f172845fe1eb08f0829a486c009fa58c487e4b999e31860"
     },
     {
       "path": ".gitignore",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0f7045009a5969f89fe2620b30c6850173f2cb964b597d6b73e50cc87d783b59"
+      "sha256": "839e79c6f6f76f41234236d2944574b5c5dfee01cd0df12eb83f6da4c6914fd1"
     },
     {
       "path": "CLAUDE.md",
@@ -3213,7 +3213,7 @@
     },
     {
       "path": "scripts/test-wp-inbox.sh",
-      "sha256": "82a5c13ddeda4d8bae9e25f5adc3d030027a2797fb9714098ce43238be3aa603"
+      "sha256": "8274c7104e9ba2b5b3ef679c2e40568bca82f2039368431ccc45b90c6bc4c144"
     },
     {
       "path": "scripts/tests/check-wp-registered-smoke.sh",
@@ -3513,7 +3513,7 @@
     },
     {
       "path": "scripts/wp-inbox.sh",
-      "sha256": "751e55563a654fda9c08518af8746ae16b17d9da68a6c5a5b2d33632b18a188f"
+      "sha256": "0fa80e618f4acdc905c7bb16bdd70828445df4d2bf22a0cdaf73aac359f1b2a8"
     },
     {
       "path": "scripts/wp-list.py",
@@ -3902,6 +3902,7 @@
     "scripts/tests/test-update-step0-staged-rename.sh",
     "scripts/tests/test-update-write-sites.sh",
     "scripts/tests/test-week-review-delivery-postcondition.sh",
+    "scripts/tests/test-wp-inbox-decision-ask.sh",
     "scripts/tests/test-wp262-setup-mcp-signin.sh",
     "scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh",
     "scripts/tests/test-wp529-043-rollback-restores-governance-hooks.sh",
