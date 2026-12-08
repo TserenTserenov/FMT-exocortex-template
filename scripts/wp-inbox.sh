@@ -12,10 +12,32 @@
 #                      one lock (kept in the checkout's git dir), so within one checkout the id is
 #                      atomic with the effect; copies on different hosts may repeat it until they sync.
 #                      stdout: «И-N записана в …» (new) or «И-N уже записана (доставка ID) в …» (duplicate).
+#                      [--critical "<why it matters for the work going on now>"]   urgent entry (WP-561
+#                      F103, pilot decision 06.12): header «## И-N · date · из … · срочно · новое» and a line
+#                      «Срочно: <why>». An ordinary entry that arrives while a session of the WP works waits
+#                      for the next session or the pilot's request; an urgent one stops that session
+#                      (inbox-admission-gate.sh) until it is triaged. When marking an urgent entry, say in
+#                      --by whether the urgency held: «…; срочность: подтверждена» or «…; срочность: нет».
 #   wp-inbox.sh list   --wp WP-N [--all]       «новое» entries (with --all also «учтено»)
 #   wp-inbox.sh count  --wp WP-N               number of «новое» entries
-#   wp-inbox.sh digest --wp WP-N               fingerprint of «новое» entries (empty if none)
+#   wp-inbox.sh digest --wp WP-N [--max-id K]  fingerprint of «новое» entries (empty if none);
+#                                              with --max-id only entries numbered ≤ K (the inbox
+#                                              gate: a deferral survives entries that arrive later)
+#                      [--ask "<what the receiving WP has to do>"]   a request (WP-503 F117, peer session
+#                      2026-12-08-11): header «## И-N · date · из … · просьба · новое» and a line
+#                      «Просьба: <text>». A request is not a reference: `mark` refuses it (see below).
+#                      An entry without --ask is a reference; if its text looks like a request
+#                      («ваша часть», «добавьте», «поставьте», «просим»), add only warns on stderr.
 #   wp-inbox.sh mark   --wp WP-N --id K --by "<who/what processed it>"   «новое» → «учтено», idempotent
+#                      A request («· просьба ·» in the header) is marked only with a decision
+#                      that has an address: --by "session=…; consent=…; place=Осталось|Ф<N>;
+#                      outcome=accepted|done|forwarded|dropped[; commit=…|forward=…]"; mark asks
+#                      wp-inbox-decision.py check-ask to verify it against the card (exit 1 if not).
+#   wp-inbox.sh resolve --wp WP-N --id K --by "result=done|forwarded|dropped; commit=…|forward=…|…"
+#                      closes a request already «учтено» with outcome=accepted: appends the final
+#                      result to its «Учтено:» line (verified by check-ask --resolve, like `mark`).
+#                      Archive of the WP stays refused (check-text exit 1) while a request is «учтено»
+#                      without a final outcome=|result= done|forwarded|dropped.
 #   wp-inbox.sh pending                        every WP with «новое» entries, oldest first: «WP-N<TAB>count<TAB>oldest date»
 #   wp-inbox.sh check-text [--wp WP-N]         mailbox text on stdin; prints the «новое» headers
 #                                              (with --wp also the refusal text on stderr)
@@ -60,7 +82,9 @@ cmd="${1:-}"
 [[ -n "$cmd" ]] || die "команда не указана (add|list|count|digest|mark|pending)"
 shift
 
-to="" wp="" from="" pointer="" summary="" id="" by="" rev="" all=0 delivery_id=""
+to="" wp="" from="" pointer="" summary="" id="" by="" rev="" all=0 delivery_id="" max_id="" max_id_set=0
+critical="" critical_set=0
+ask="" ask_set=0
 repo="${IWE_WORKSPACE:-$HOME/IWE}/${IWE_GOVERNANCE_REPO:-DS-strategy}"
 while [[ $# -gt 0 ]]; do
   case "$1" in
@@ -72,16 +96,19 @@ while [[ $# -gt 0 ]]; do
     --id) id="${2:-}"; shift 2 ;;
     --by) by="${2:-}"; shift 2 ;;
     --delivery-id) delivery_id="${2:-}"; shift 2 ;;
+    --critical) critical="${2:-}"; critical_set=1; shift 2 ;;
+    --ask) ask="${2:-}"; ask_set=1; shift 2 ;;
     --repo) repo="${2:-}"; shift 2 ;;
     --rev) rev="${2:-}"; shift 2 ;;
     --all) all=1; shift ;;
+    --max-id) max_id="${2:-}"; max_id_set=1; shift 2 ;;
     *) die "неизвестный флаг: $1" ;;
   esac
 done
 
 if [[ -n "$rev" ]]; then
   case "$cmd" in
-    add|mark) die "--rev только для чтения (list|count|digest|pending): $cmd пишет в рабочую копию" ;;
+    add|mark|resolve) die "--rev только для чтения (list|count|digest|pending): $cmd пишет в рабочую копию" ;;
   esac
   git -C "$repo" rev-parse --verify --quiet "$rev^{commit}" >/dev/null \
     || die "ревизия '$rev' не найдена в $repo (для origin/main сначала git fetch)" 1
@@ -112,6 +139,37 @@ filter_status() {
   LC_ALL=C awk -v want="$1" '/^## И-[0-9]+ · / { p = ($0 ~ (" · " want "$")) } p'
 }
 
+# Keep only entries numbered ≤ $1 (whole entries: header and body).
+filter_max_id() {
+  LC_ALL=C awk -v max="$1" '/^## И-[0-9]+ · / { n = $0; sub(/^## И-/, "", n); sub(/ .*/, "", n); p = (n + 0 <= max + 0) } p'
+}
+
+# Verify the decision on a request against the card: `check_ask <wp> <id> <by> [--resolve]`.
+# The helper is wp-inbox-decision.py of the same governance repo; without it nothing is verified,
+# so the request is not marked (fail closed). Its message goes to stderr.
+check_ask() {
+  local helper="$repo/scripts/wp-inbox-decision.py"
+  [[ -f "$helper" ]] || { echo "wp-inbox: нет $helper: проверить адрес просьбы нечем" >&2; return 1; }
+  python3 "$helper" check-ask --repo "$repo" --wp "$1" --id "$2" --by "$3" ${4:+"$4"}
+}
+
+# Headers of requests («· просьба ·») that are «учтено» but whose «Учтено:» line has no final
+# outcome=|result= done|forwarded|dropped. Mailbox text on stdin. A request without the service
+# line counts as open too: nothing proves that anyone decided on it.
+open_ask_headers() {
+  LC_ALL=C awk '
+    function flush() { if (hdr != "" && !final) print hdr; hdr = "" }
+    /^## И-[0-9]+ · / {
+      flush()
+      final = 0
+      if ($0 ~ / · просьба · / && $0 ~ / · учтено$/) hdr = $0
+      next
+    }
+    hdr != "" && /^Учтено: / && ($0 ~ /^Учтено: ([^;]*; )*(outcome|result)=(done|forwarded|dropped)(;|$)/) { final = 1 }
+    END { flush() }
+  '
+}
+
 # Entries with status $2 of WP number $1 as one stream.
 entries_with_status() {
   box_text "$1" | filter_status "$2"
@@ -136,6 +194,17 @@ check_text() {
   fi
   entries=$(printf '%s\n' "$text" | filter_status "новое") || die "разбор текста ящика не удался" 2
   fresh=$(printf '%s\n' "$entries" | LC_ALL=C grep -E '^## И-[0-9]+ · ' || true)
+  # WP-503 F117: a request already «учтено» (outcome=accepted, the task is written in the card)
+  # keeps the archive closed until it has a final outcome=|result= done|forwarded|dropped.
+  open_asks=$(printf '%s\n' "$text" | open_ask_headers) || die "разбор просьб в ящике не удался" 2
+  if [[ -z "$fresh" && -n "$open_asks" ]]; then
+    printf '%s\n' "$open_asks" >&2
+    {
+      printf 'wp-inbox: %s нельзя переносить в архив: в ящике просьбы без итога (заголовки выше): задача принята, но не выполнена, не переслана и не снята.\n' "$who"
+      printf '   Закройте итог: wp-inbox-decision.py resolve --outcome done --commit <sha> | --outcome forwarded --forward "И-<N> РП-<M>" | --outcome dropped --quote "<слова пилота>" (нужны --repo, --wp, --id, --session).\n'
+    } >&2
+    exit 1
+  fi
   [[ -z "$fresh" ]] && exit 0
   printf '%s\n' "$fresh"
   if [[ -n "$wp" ]]; then
@@ -183,6 +252,20 @@ box="$dir/INBOX.md"
 case "$cmd" in
   add)
     [[ -n "$from" && -n "$pointer" && -n "$summary" ]] || die "add требует --from, --pointer и --summary"
+    # Urgency is the sender's claim and must say why (WP-561 F103): an empty reason is refused.
+    if [[ "$critical_set" == 1 && -z "$(one_line "$critical")" ]]; then
+      die "--critical требует причину: почему запись срочная для идущей работы по РП"
+    fi
+    # The urgency mark is the field before the status; a sender name ending in it would forge one.
+    [[ "$(one_line "$from")" != *" · срочно" ]] || die "--from не может оканчиваться на « · срочно»: срочность задаётся флагом --critical"
+    # A request is the sender's declaration and says what the receiver has to do (WP-503 F117).
+    if [[ "$ask_set" == 1 && -z "$(one_line "$ask")" ]]; then
+      die "--ask требует текст: что именно должен сделать получатель РП"
+    fi
+    [[ "$(one_line "$from")" != *" · просьба" ]] || die "--from не может оканчиваться на « · просьба»: просьба задаётся флагом --ask"
+    if [[ "$ask_set" == 0 ]] && printf '%s' "$summary" | LC_ALL=C grep -qE '[Вв]аша часть|[Вв]ашу часть|[Дд]обавьте|[Пп]оставьте|[Пп]росим|[Пп]росьба'; then
+      echo "wp-inbox: предупреждение: текст похож на просьбу к получателю; если это просьба, повторите запись с --ask \"<что сделать>\" (тип не меняется сам)" >&2
+    fi
     if [[ -n "$delivery_id" ]]; then
       [[ "$delivery_id" =~ ^[A-Za-z0-9._:-]{1,80}$ ]] || die "идентификатор доставки: только латиница, цифры и . _ : -, до 80 знаков"
     fi
@@ -236,7 +319,14 @@ case "$cmd" in
     fi
     next=$((last + 1))
     {
-      printf '\n## И-%s · %s · из %s · новое\n' "$next" "$(date +%Y-%m-%d)" "$(one_line "$from")"
+      urgent_mark=""
+      [[ "$critical_set" == 1 ]] && urgent_mark=" · срочно"
+      # The request mark goes before the urgency mark: readers of urgency look for « · срочно · новое».
+      ask_mark=""
+      [[ "$ask_set" == 1 ]] && ask_mark=" · просьба"
+      printf '\n## И-%s · %s · из %s%s%s · новое\n' "$next" "$(date +%Y-%m-%d)" "$(one_line "$from")" "$ask_mark" "$urgent_mark"
+      [[ "$critical_set" == 1 ]] && printf 'Срочно: %s\n' "$(one_line "$critical")"
+      [[ "$ask_set" == 1 ]] && printf 'Просьба: %s\n' "$(one_line "$ask")"
       printf 'Указатель: %s\n' "$(one_line "$pointer")"
       printf 'Выжимка: %s\n' "$(one_line "$summary")"
       [[ -z "$delivery_id" ]] || printf 'Доставка: %s\n' "$delivery_id"
@@ -255,6 +345,10 @@ case "$cmd" in
     ;;
   digest)
     out=$(entries_with_status "$n" "новое")
+    if [[ "$max_id_set" == 1 ]]; then
+      [[ "$max_id" =~ ^[0-9]+$ ]] || die "--max-id требует число"
+      out=$(printf '%s\n' "$out" | filter_max_id "$max_id")
+    fi
     [[ -z "$out" ]] || printf '%s\n' "$out" | sha256_stdin
     ;;
   mark)
@@ -266,6 +360,11 @@ case "$cmd" in
     if [[ "$header" == *" · учтено" ]]; then
       echo "И-$id уже учтена"
       exit 0
+    fi
+    # A request is not a reference (WP-503 F117): its decision carries an outcome and an address in
+    # the card, checked here by wp-inbox-decision.py check-ask (fail closed: no helper, no mark).
+    if [[ "$header" == *" · просьба · "* ]]; then
+      check_ask "$n" "$id" "$by" || die "И-$id в ящике РП-$n — просьба: пометка «учтено» отклонена (адрес в карточке и исход не подтверждены, см. выше)" 1
     fi
     tmp="$box.tmp.$$"
     # A CRLF header keeps its CR, and the «Учтено:» line gets one too: the file keeps its
@@ -288,6 +387,38 @@ case "$cmd" in
     fi
     mv "$tmp" "$box"
     echo "И-$id помечена «учтено»"
+    ;;
+  resolve)
+    # Final outcome of a request that is already «учтено» (outcome=accepted): the fields are
+    # appended to its «Учтено:» line, so the identity hash of the entry does not change.
+    [[ "$id" =~ ^[0-9]+$ && -n "$by" ]] || die "resolve требует числовой --id и --by"
+    [[ -f "$box" ]] || die "у РП-$n нет ящика входящих" 1
+    header=$(LC_ALL=C grep -E "^## И-$id · " "$box" || true)
+    [[ -n "$header" ]] || die "в ящике РП-$n нет записи И-$id" 1
+    header="${header%$'\r'}"
+    [[ "$header" == *" · просьба · "* && "$header" == *" · учтено" ]] || die "И-$id — не просьба со статусом «учтено»: resolve применим только к ней" 1
+    check_ask "$n" "$id" "$by" --resolve || die "И-$id: итог отклонён (нет outcome=accepted, итог уже есть или доказательства не подтверждены, см. выше)" 1
+    tmp="$box.tmp.$$"
+    rc=0
+    LC_ALL=C awk -v id="$id" -v by="$(one_line "$by")" '
+      $0 ~ ("^## И-" id " · ") { inside = 1; print; next }
+      /^## И-[0-9]+ · / { inside = 0 }
+      inside && /^Учтено: / && !done {
+        cr = sub(/\r$/, "") ? "\r" : ""
+        if ($0 ~ /^Учтено: ([^;]*; )*(outcome|result)=(done|forwarded|dropped)(;|$)/) { final = 1; print $0 cr; done = 1; next }
+        print $0 "; " by cr; done = 1; next
+      }
+      { print }
+      END { if (!done) exit 3; if (final) exit 4 }
+    ' "$box" > "$tmp" || rc=$?
+    if [[ "$rc" -ne 0 ]]; then
+      rm -f "$tmp"
+      [[ "$rc" -eq 3 ]] && die "у И-$id нет строки «Учтено:» — исход дописать некуда" 1
+      [[ "$rc" -eq 4 ]] && die "у И-$id уже есть итог (done|forwarded|dropped) — не меняю" 1
+      die "не удалось переписать ящик РП-$n (awk, код $rc) — ящик не изменён" 1
+    fi
+    mv "$tmp" "$box"
+    echo "И-$id: итог записан"
     ;;
   *) die "неизвестная команда: $cmd" ;;
 esac

@@ -883,6 +883,10 @@ jobs:
       - name: Run WP inbox mailbox and archive gate test
         run: bash scripts/test-wp-inbox.sh
 
+      # WP-503 F117 (0.44): a request letter is marked only with an outcome and an address in the card.
+      - name: Run WP inbox request-check test
+        run: bash scripts/tests/test-wp-inbox-decision-ask.sh
+
       # WP-529, 0.43 early checks (01.12): a repeated setup.sh keeps the user's Codex config, merges
       # .codex/hooks.json and keeps a copy of every hook it replaces; the merge keeps an own handler
       # at its place inside a platform group.

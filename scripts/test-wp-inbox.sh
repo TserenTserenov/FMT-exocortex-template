@@ -242,4 +242,80 @@ rc=0; inbox mark --wp 13 --id 3 --by "x" >/dev/null 2>&1 || rc=$?
 check "mark заголовка, поправленного руками: код 1" "1" "$rc"
 check "mark заголовка, поправленного руками: ящик не тронут" "yes" "$(cmp -s "$REPO/box13.keep" "$BOX13" && echo yes || echo no)"
 
+# WP-561 F103 (pilot decision 06.12): the sender marks an urgent entry; the mark
+# sits before the status, so every reader still sees «новое» / «учтено».
+mkdir -p "$REPO/inbox/WP-14"; echo card > "$REPO/inbox/WP-14/WP-14.md"
+BOX14="$REPO/inbox/WP-14/INBOX.md"
+inbox add --to WP-14 --from "РП-1" --pointer p --summary "срочное" --critical "останови выкладку" >/dev/null
+check "срочная: заголовок с пометкой перед статусом" "1" "$(LC_ALL=C grep -c '^## И-1 · [0-9-]* · из РП-1 · срочно · новое$' "$BOX14")"
+check "срочная: причина записана строкой «Срочно:»" "1" "$(grep -c '^Срочно: останови выкладку$' "$BOX14")"
+check "срочная: count видит её как «новое»" "1" "$(inbox count --wp 14)"
+rc=0; inbox add --to WP-14 --from "РП-2" --pointer p --summary x --critical "   " >/dev/null 2>&1 || rc=$?
+check "срочная без причины: отказ, код 2" "2" "$rc"
+rc=0; inbox add --to WP-14 --from "РП-2 · срочно" --pointer p --summary x >/dev/null 2>&1 || rc=$?
+check "пометка срочности через имя отправителя: отказ, код 2" "2" "$rc"
+check "отказы ничего не дописали" "1" "$(grep -c '^## И-' "$BOX14")"
+inbox mark --wp 14 --id 1 --by "тест; срочность: подтверждена" >/dev/null
+check "срочная после mark: пометка сохранена, статус «учтено»" "1" "$(LC_ALL=C grep -c '^## И-1 · .* · срочно · учтено$' "$BOX14")"
+
+# WP-503 F117 (peer session 2026-12-08-11): a request is declared by the sender (--ask); `mark` and
+# `resolve` of a request ask wp-inbox-decision.py check-ask (here a stub: it accepts a --by that
+# holds STUB-OK; the real checks are in scripts/tests/test-wp-inbox-decision-ask.sh);
+# the archive stays refused until the request has a final outcome.
+mkdir -p "$REPO/inbox/WP-15" "$REPO/scripts"; echo card > "$REPO/inbox/WP-15/WP-15.md"
+cat > "$REPO/scripts/wp-inbox-decision.py" <<'PY'
+import sys
+by = sys.argv[sys.argv.index("--by") + 1]
+sys.exit(0 if "STUB-OK" in by else 1)
+PY
+BOX15="$REPO/inbox/WP-15/INBOX.md"
+inbox add --to WP-15 --from "РП-530" --pointer p --summary "поставьте флаг" --ask "поставить флаг полосы" >/dev/null
+check "просьба: заголовок с пометкой перед статусом" "1" "$(LC_ALL=C grep -c '^## И-1 · [0-9-]* · из РП-530 · просьба · новое$' "$BOX15")"
+check "просьба: текст записан строкой «Просьба:»" "1" "$(grep -c '^Просьба: поставить флаг полосы$' "$BOX15")"
+check "просьба: count видит её как «новое»" "1" "$(inbox count --wp 15)"
+rc=0; inbox add --to WP-15 --from "РП-2" --pointer p --summary x --ask "   " >/dev/null 2>&1 || rc=$?
+check "просьба без текста: отказ, код 2" "2" "$rc"
+rc=0; inbox add --to WP-15 --from "РП-2 · просьба" --pointer p --summary x >/dev/null 2>&1 || rc=$?
+check "пометка просьбы через имя отправителя: отказ, код 2" "2" "$rc"
+warn=$(inbox add --to WP-15 --from "РП-3" --pointer p --summary "Ваша часть: Добавьте строку" 2>&1 >/dev/null || true)
+check "справка похожа на просьбу (с заглавной): предупреждение, тип не меняется" "yes" "$([[ "$warn" == *"похож"* && "$(grep -c -E '^## И-2 · .* · новое$' "$BOX15")" == 1 ]] && echo yes || echo no)"
+inbox add --to WP-15 --from "РП-1" --pointer p --summary "срочная просьба" --ask "остановить выкладку" --critical "ломает работу" >/dev/null
+check "срочная просьба: «просьба» стоит перед «срочно», статус в конце" "1" "$(LC_ALL=C grep -c '^## И-3 · [0-9-]* · из РП-1 · просьба · срочно · новое$' "$BOX15")"
+cp "$BOX15" "$REPO/box15.keep"
+rc=0; inbox mark --wp 15 --id 1 --by "тест" >/dev/null 2>&1 || rc=$?
+check "mark просьбы без подтверждённого адреса: отказ, код 1" "1" "$rc"
+check "mark просьбы без подтверждённого адреса: ящик не тронут" "yes" "$(cmp -s "$REPO/box15.keep" "$BOX15" && echo yes || echo no)"
+inbox mark --wp 15 --id 2 --by "справка прочитана" >/dev/null
+check "mark справки без --ask работает как раньше" "1" "$(grep -c -E '^## И-2 · .* · учтено$' "$BOX15")"
+inbox mark --wp 15 --id 1 --by "session=s1; consent=пилот; place=Осталось; outcome=accepted; STUB-OK" >/dev/null
+check "mark просьбы с подтверждённым адресом: статус «учтено»" "1" "$(grep -c -E '^## И-1 · .* · просьба · учтено$' "$BOX15")"
+rc=0; inbox check-text --wp 15 < "$BOX15" >/dev/null 2>&1 || rc=$?
+check "принятая, но не выполненная просьба держит архив: код 1" "1" "$rc"
+HEADERS_BEFORE=$(grep -c '^## И-' "$BOX15")
+rc=0; inbox resolve --wp 15 --id 1 --by "result=done; commit=abc1234" >/dev/null 2>&1 || rc=$?
+check "resolve без подтверждения проверяющим: отказ, код 1" "1" "$rc"
+rc=0; inbox resolve --wp 15 --id 2 --by "result=done; STUB-OK" >/dev/null 2>&1 || rc=$?
+check "resolve справки (не просьбы): отказ, код 1" "1" "$rc"
+inbox resolve --wp 15 --id 1 --by "result=done; commit=abc1234; STUB-OK" >/dev/null
+check "resolve: все заголовки на месте" "$HEADERS_BEFORE" "$(grep -c '^## И-' "$BOX15")"
+check "resolve: заголовок И-1 остался со статусом «просьба · учтено»" "1" "$(grep -c -E '^## И-1 · .* · просьба · учтено$' "$BOX15")"
+check "resolve: итог дописан в строку «Учтено:» после решения" "1" "$(grep -c -E '^Учтено: session=s1; .*outcome=accepted; STUB-OK; result=done; commit=abc1234; STUB-OK$' "$BOX15")"
+check "resolve: тело письма на месте" "1" "$(awk '/^## И-1 · /{p=1} p && /^Просьба: поставить флаг полосы$/{c++} /^## И-2 · /{p=0} END{print c+0}' "$BOX15")"
+check "resolve: хеш соседа И-2 не изменился (строки не склеились)" "1" "$(awk '/^## И-2 · /{p=1;next} /^## И-3 · /{p=0} p && /^Указатель: /{c++} END{print c+0}' "$BOX15")"
+rc=0; inbox check-text --wp 15 < "$BOX15" >/dev/null 2>&1 || rc=$?
+check "после итога И-1 остаётся «новое» И-3: архив закрыт, код 1" "1" "$rc"
+err=$(inbox resolve --wp 15 --id 1 --by "result=dropped; STUB-OK" 2>&1 >/dev/null || true)
+check "повторный resolve: отказ именно из-за уже записанного итога" "yes" "$([[ "$err" == *"уже есть итог"* ]] && echo yes || echo no)"
+# The urgent request is processed and finished at once; then the archive is allowed.
+inbox mark --wp 15 --id 3 --by "session=s1; consent=пилот; place=РП-9; outcome=forwarded; forward=И-4 РП-9; STUB-OK" >/dev/null
+check "срочная просьба сразу с итогом: заголовок остался, статус «учтено»" "1" "$(grep -c -E '^## И-3 · .* · просьба · срочно · учтено$' "$BOX15")"
+rc=0; inbox check-text --wp 15 < "$BOX15" >/dev/null 2>&1 || rc=$?
+check "все просьбы с итогом, «новых» нет: архив разрешён, код 0" "0" "$rc"
+rc=0; inbox resolve --wp 15 --id 1 --by "result=done; STUB-OK" --rev HEAD >/dev/null 2>&1 || rc=$?
+check "resolve с --rev: отказ (пишет в рабочую копию)" "2" "$rc"
+rm -rf "$REPO/scripts"
+inbox add --to WP-15 --from "РП-5" --pointer p --summary "s" --ask "ещё" >/dev/null
+rc=0; inbox mark --wp 15 --id 4 --by "session=s; consent=c; place=Осталось; outcome=accepted" >/dev/null 2>&1 || rc=$?
+check "нет проверяющего скрипта: просьба не помечается (закрыто по умолчанию)" "1" "$rc"
+
 exit "$fail"
