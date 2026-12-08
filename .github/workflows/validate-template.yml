@@ -890,6 +890,7 @@ jobs:
         run: |
           bash scripts/tests/test-wp529-043-setup-rerun-keeps-own-files.sh
           bash scripts/tests/test_codex_hooks_update_merge.sh
+          bash scripts/tests/test_codex_memory_access.sh
 
       # Issues #942/#944: calendar_source switch and stale priorities.yaml.
       - name: Run Day Open calendar switch and stale priorities test

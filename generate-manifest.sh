@@ -171,6 +171,7 @@ SETUP_EXPLICIT_INCLUDE=(
     "setup/build-runtime.sh"
     "setup/install-iwe-paths.sh"
     "setup/install-dsh-skills.sh"                # update.sh re-asserts the DSH skills entry on every upgrade — without delivery the call has no target
+    "setup/install-codex-memory.sh"             # run by the person (docs/AGENT-VENDOR-SETUP.md); Codex writes into the shared memory only after it
     "setup/install-kimi-guards.py"              # run by the person (docs/KIMI-SETUP.md); the guards reach Kimi only through it
     "setup/validate-template.sh"
     "setup/lib/apply-op.sh"                     # WP-529 Phase 245: Step 5 of update.sh writes through this executor; without delivery the update will stop
