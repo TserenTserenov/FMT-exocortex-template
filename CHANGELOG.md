@@ -11,7 +11,7 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ### Added
 
-- [behavior] (#0000) При переходе на Codex накопленная память остаётся с вами: Codex читает указатель `memory/MEMORY.md` в начале сессии (правило в `AGENTS.md`), а после команды `bash FMT-exocortex-template/setup/install-codex-memory.sh --workspace .` может и пополнять память. Установка и обновление песочницу Codex не расширяют. Всё, что читает Codex, уходит в OpenAI: перед первой сессией просмотрите память (`docs/AGENT-VENDOR-SETUP.md`, «Первый день»)
+- [behavior] (#1802) При переходе на Codex накопленная память остаётся с вами: Codex читает указатель `memory/MEMORY.md` в начале сессии (правило в `AGENTS.md`), а после команды `bash FMT-exocortex-template/setup/install-codex-memory.sh --workspace .` может и пополнять память. Установка и обновление песочницу Codex не расширяют. Всё, что читает Codex, уходит в OpenAI: перед первой сессией просмотрите память (`docs/AGENT-VENDOR-SETUP.md`, «Первый день»)
   - Цель: 20 · Результат: служебное — смена помощника не обнуляет накопленную память
   - Как проверить: `bash scripts/tests/test_codex_memory_access.sh` — «0 failed»
   - Как откатить: git revert слияния этого запроса; если команду уже запускали, удалите из `.codex/config.toml` раздел между строками «IWE shared memory»

@@ -7,6 +7,9 @@
 #
 # Usage: bash scripts/tests/test_codex_memory_access.sh   (KEEP=1 keeps the temp dir)
 set -uo pipefail
+case "${1:-}" in
+    -h|--help) echo "usage: bash $0   (one real setup.sh --core run into a temp workspace)"; exit 0 ;;
+esac
 
 TEMPLATE_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 GRANT="$TEMPLATE_DIR/setup/install-codex-memory.sh"
