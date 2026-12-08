@@ -1061,7 +1061,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "ea18e70c40fce9e2dcc4c7158dcf3c7d385863a1159d48de550f302d7ca3e30d"
+      "sha256": "d709f3ad77bf68e969b28295869a14cffbb2f1ca6022ed79b85fcadbe030ee50"
     },
     {
       "path": ".gitignore",
@@ -1077,15 +1077,15 @@
     },
     {
       "path": "AGENTS-agent-blocks.md",
-      "sha256": "6cfe9d8f2cd7154ac7c40a5e7da36cc82c55763444c209f32cbc5f4e7ee0c93c"
+      "sha256": "7835ad0dd783d62dd752d76dfa389f3f361474876b86ac4f54b09b9bec8c963f"
     },
     {
       "path": "AGENTS.md",
-      "sha256": "c48c30f9999a697679748e4af64cbc44c789c5f4b49f1a66d1afffb73e2ea9e0"
+      "sha256": "769905847f7721e95cc77068f7c46af3df013e54c8016a9e618bda1ce3867479"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1c68c53d0cbc955736535fa5589fb8ab17096286b850b6427e9ef65e6db559a6"
+      "sha256": "199e73058cbba9045281c5a314230487d3df560a00b3ab23388923b9b396ac90"
     },
     {
       "path": "CLAUDE.md",
@@ -1105,7 +1105,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "dc01c571a6dbca66794c614d10a82c1ff362c1a5de0c0137ba0e2cae0f710df7"
+      "sha256": "e439f4d83cecd00f9283a228a9f03b6b5ab00961e6b0cf0062373084c8ec4d3b"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1477,7 +1477,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "f81faab2ad911df92b1b8706b13c71de6a87a5ff47996503b3f9afe81a1b4d6c"
+      "sha256": "dd83b8b7fc2e332ca604d307f371331e85dbc16bcbcb0ca7dc3e0a5d99031dc9"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3720,6 +3720,10 @@
       "sha256": "1b8e977709c329c628b95e81cf884bb8d24704655cdce0412207e2372e8f2e01"
     },
     {
+      "path": "setup/install-codex-memory.sh",
+      "sha256": "b45f1e1323d1be83d1f70e9340737097ba2ba9e9693ac27799ac5e52e328003e"
+    },
+    {
       "path": "setup/install-dsh-skills.sh",
       "sha256": "fa5256a1e0b3ace438e9c088f495403315d411c8cdca6392ef76cd6d82caa138"
     },
@@ -3932,6 +3936,7 @@
     "scripts/tests/test_close_verify_fallback.py",
     "scripts/tests/test_codex_hooks_delivered.sh",
     "scripts/tests/test_codex_hooks_update_merge.sh",
+    "scripts/tests/test_codex_memory_access.sh",
     "scripts/tests/test_codex_report_lib.sh",
     "scripts/tests/test_copy_to_aisystant.py",
     "scripts/tests/test_critical_alert_notify_outcome.sh",
