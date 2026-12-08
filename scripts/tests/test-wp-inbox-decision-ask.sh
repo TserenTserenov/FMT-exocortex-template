@@ -10,6 +10,8 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 HELPER="$ROOT/seed/strategy/scripts/wp-inbox-decision.py"   # in the template the helper is a seed copy (installed into the strategy repo)
 SCRIPTS="${IWE_SCRIPTS:-$ROOT/scripts}"
+# the helper needs only the standard library: resolve the interpreter through the shared resolver (WP-529 F6)
+PY=$(bash "$ROOT/scripts/lib/find-python3.sh" --stdlib-only) || { echo "нет python3 для помощника"; exit 1; }
 INBOX_SH="$SCRIPTS/wp-inbox.sh"
 grep -q -- 'check_ask' "$INBOX_SH" || { echo "SKIP: $INBOX_SH без check-ask (старая версия wp-inbox.sh)"; exit 0; }
 
@@ -55,7 +57,7 @@ printf -- '---\nwp: 21\n---\n' > "$REPO/inbox/WP-21/WP-21.md"
 fail=0
 check() { if [[ "$2" == "$3" ]]; then echo "ok   $1"; else echo "FAIL $1: ожидалось '$2', получено '$3'"; fail=1; fi; }
 add() { bash "$INBOX_SH" add --repo "$REPO" "$@" >/dev/null; }
-rec() { python3 "$HELPER" record --repo "$REPO" --wp 20 --rev HEAD --session s1 --consent "пилот 08.12" "$@" >/dev/null 2>&1; }
+rec() { "$PY" "$HELPER" record --repo "$REPO" --wp 20 --rev HEAD --session s1 --consent "пилот 08.12" "$@" >/dev/null 2>&1; }
 snap() { G add -A && G commit -qm snap; }
 # Insert a line after the first line equal to $2 in the card (portable: no sed -i, no \n in sed).
 after() { python3 -I - "$CARD" "$1" "$2" <<'PY'
@@ -143,21 +145,21 @@ check "принятые, но не выполненные просьбы (И-1, 
 snap
 HEAD_SHA=$(G rev-parse --short HEAD)
 N=$(headers)
-rc=0; python3 "$HELPER" resolve --repo "$REPO" --wp 20 --id 1 --rev HEAD --session s2 --outcome done --commit deadbeef1 >/dev/null 2>&1 || rc=$?
+rc=0; "$PY" "$HELPER" resolve --repo "$REPO" --wp 20 --id 1 --rev HEAD --session s2 --outcome done --commit deadbeef1 >/dev/null 2>&1 || rc=$?
 check "resolve с несуществующим коммитом: отказ" "1" "$rc"
-python3 "$HELPER" resolve --repo "$REPO" --wp 20 --id 1 --rev HEAD --session s2 --outcome done --commit "$HEAD_SHA" >/dev/null
+"$PY" "$HELPER" resolve --repo "$REPO" --wp 20 --id 1 --rev HEAD --session s2 --outcome done --commit "$HEAD_SHA" >/dev/null
 check "resolve: итог дописан в строку «Учтено:»" "1" "$(grep -c -E "^Учтено: .*outcome=accepted; result=done; closer=s2; commit=$HEAD_SHA$" "$BOX")"
 check "resolve: все заголовки на месте" "$N" "$(headers)"
 check "resolve: заголовок И-1 остался" "1" "$(grep -c -E '^## И-1 · .* · просьба · учтено$' "$BOX")"
 check "resolve: у каждого письма своя строка «Указатель:» (ничего не склеилось)" "$N" "$(grep -c '^Указатель: ' "$BOX")"
-rc=0; python3 "$HELPER" resolve --repo "$REPO" --wp 20 --id 1 --rev HEAD --session s3 --outcome dropped --quote "пилот" >/dev/null 2>&1 || rc=$?
+rc=0; "$PY" "$HELPER" resolve --repo "$REPO" --wp 20 --id 1 --rev HEAD --session s3 --outcome dropped --quote "пилот" >/dev/null 2>&1 || rc=$?
 check "повторный resolve того же письма: отказ" "1" "$rc"
-rc=0; python3 "$HELPER" resolve --repo "$REPO" --wp 20 --id 4 --rev HEAD --session s2 --outcome done --commit "$HEAD_SHA" >/dev/null 2>&1 || rc=$?
+rc=0; "$PY" "$HELPER" resolve --repo "$REPO" --wp 20 --id 4 --rev HEAD --session s2 --outcome done --commit "$HEAD_SHA" >/dev/null 2>&1 || rc=$?
 check "resolve справки (не просьбы): отказ" "1" "$rc"
 snap
-rc=0; python3 "$HELPER" resolve --repo "$REPO" --wp 20 --id 2 --rev HEAD --session s2 --outcome dropped >/dev/null 2>&1 || rc=$?
+rc=0; "$PY" "$HELPER" resolve --repo "$REPO" --wp 20 --id 2 --rev HEAD --session s2 --outcome dropped >/dev/null 2>&1 || rc=$?
 check "dropped без цитаты пилота: отказ" "1" "$rc"
-python3 "$HELPER" resolve --repo "$REPO" --wp 20 --id 2 --rev HEAD --session s2 --outcome dropped --quote "пилот 09.12: снять" >/dev/null
+"$PY" "$HELPER" resolve --repo "$REPO" --wp 20 --id 2 --rev HEAD --session s2 --outcome dropped --quote "пилот 09.12: снять" >/dev/null
 rc=0; bash "$INBOX_SH" check-text --wp 20 < "$BOX" >/dev/null 2>&1 || rc=$?
 check "остаётся принятая И-5 и «новое» справки: архив закрыт" "1" "$rc"
 rc=0; rec --id 4 --place "Осталось" --outcome accepted || rc=$?
@@ -167,7 +169,7 @@ check "справка учитывается как раньше" "0" "$rc"
 rc=0; bash "$INBOX_SH" check-text --wp 20 < "$BOX" >/dev/null 2>&1 || rc=$?
 check "И-5 без итога держит архив: код 1" "1" "$rc"
 snap
-python3 "$HELPER" resolve --repo "$REPO" --wp 20 --id 5 --rev HEAD --session s2 --outcome done --commit "$HEAD_SHA" >/dev/null
+"$PY" "$HELPER" resolve --repo "$REPO" --wp 20 --id 5 --rev HEAD --session s2 --outcome done --commit "$HEAD_SHA" >/dev/null
 rc=0; bash "$INBOX_SH" check-text --wp 20 < "$BOX" >/dev/null 2>&1 || rc=$?
 check "у всех просьб итог, «новых» нет: архив разрешён, код 0" "0" "$rc"
 check "в конце все письма на месте" "$N" "$(headers)"
@@ -184,7 +186,7 @@ lines.insert(n, "Учтено: я")
 open(p, "w", encoding="utf-8").write("\n".join(lines))
 PY
 snap
-rc=0; python3 "$HELPER" resolve --repo "$REPO" --wp 20 --id 6 --rev HEAD --session s2 --outcome done --commit "$HEAD_SHA" >/dev/null 2>&1 || rc=$?
+rc=0; "$PY" "$HELPER" resolve --repo "$REPO" --wp 20 --id 6 --rev HEAD --session s2 --outcome done --commit "$HEAD_SHA" >/dev/null 2>&1 || rc=$?
 check "просьба «учтено» без outcome=accepted: resolve отказ" "1" "$rc"
 
 # Real card shapes: list-style phases header, an example inside a code block, a heading «Осталось по Ф1».
@@ -217,7 +219,7 @@ phases:
 EOC
 for n in 1 2 3 4; do bash "$INBOX_SH" add --repo "$REPO" --to WP-22 --from "РП-1" --pointer p --summary "s$n" --ask "задача $n" >/dev/null; done
 snap
-rec22() { python3 "$HELPER" record --repo "$REPO" --wp 22 --rev HEAD --session s1 --consent "пилот" "$@" >/dev/null 2>&1; }
+rec22() { "$PY" "$HELPER" record --repo "$REPO" --wp 22 --rev HEAD --session s1 --consent "пилот" "$@" >/dev/null 2>&1; }
 rc=0; rec22 --id 1 --place "Осталось" --outcome accepted || rc=$?
 check "строка задачи только внутри блока кода: отказ" "1" "$rc"
 rc=0; rec22 --id 3 --place "Осталось" --outcome accepted || rc=$?

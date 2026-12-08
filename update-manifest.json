@@ -3225,7 +3225,7 @@
     },
     {
       "path": "scripts/tests/fixtures/python-resolver-baseline.txt",
-      "sha256": "ec6e97d4161e36e1152fd3cc0bbd6c32163ae400aac8a670df44871454662423"
+      "sha256": "9aad818ab9f9ca3f8fed3ca15e14972c3a5970fb0d0200b00e1005ebc8a05cb7"
     },
     {
       "path": "scripts/tests/lib/capture_fixture.sh",
