@@ -6,7 +6,7 @@ name: Aisystant Sync (Pipeline 1, pull-only)
 #
 # Manual dispatch only, on purpose -- unlike translate-sync.yml (Pipeline 2,
 # push-triggered), this workflow never fires on a plain push. Two reasons:
-#   1. aisystant-sync-targets.yaml ships with an empty target list (the real
+#   1. .github/aisystant-sync-targets.yaml ships with an empty target list (the real
 #      aisystant repo name(s) are not decided yet), so an auto-triggered run
 #      would only ever produce a "nothing to do" no-op today.
 #   2. Once targets ARE configured, a live publish should stay an explicit,

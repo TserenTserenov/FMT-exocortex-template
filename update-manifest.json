@@ -1068,10 +1068,6 @@
       "sha256": "92de20d5c6896395446e8dac0394207a73ad3da0fd658ec400fd7d575db95f33"
     },
     {
-      "path": ".gitleaks.toml",
-      "sha256": "8f8e45c4f9588936f348726a26a72828d579323506d70711693f5e18db398117"
-    },
-    {
       "path": ".mcp.json",
       "sha256": "fe9c9d80ac2f282c17fd1f8692f8e088104e1b6a01555cda33289744e9526c56"
     },
@@ -1089,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "864513e45fd1cd2a96d409118e36fe9d080eceb36be453ab61872a7dd370bc95"
+      "sha256": "d40eefe7591020fb8856bdc5a5c7b13a69443f8a61bf8d4939135e36ff665d6f"
     },
     {
       "path": "CLAUDE.md",
@@ -1102,10 +1098,6 @@
     {
       "path": "REPO-TYPE.md",
       "sha256": "342059ac98920243b55c8985619dfda3c442196e46e7dfdf0ba3dfccfe51401a"
-    },
-    {
-      "path": "aisystant-sync-targets.yaml",
-      "sha256": "a254a6cefa1593a49f31d81ec9741a5a80163c82378340fc5e570a0e26073897"
     },
     {
       "path": "docs/AGENT-FAULT-PROCESS.md",
@@ -1217,7 +1209,7 @@
     },
     {
       "path": "docs/critical-files-map.yaml",
-      "sha256": "70728619f2e4ebe6d02110b5f91cafe574815fb118eedf997c5c352e56056d2c"
+      "sha256": "c30ff083bb2c7c60f069b9dfa5634181c41e775b2ad9c5086d7142fccbce7f26"
     },
     {
       "path": "docs/hindsight-setup.md",
@@ -1485,7 +1477,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "9c13913dc9414e4ae0744b81aec2d26d9d119fd8ecb8009d0163d95f1276d485"
+      "sha256": "41a9a0581b198411afdb53f5af48dbc72c57ca75c4e28823aff9afe58fa243cc"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -2596,10 +2588,6 @@
       "sha256": "900760de5ddb5975461abb8c118b1fb6ac68dc28f2cfa20f090efe9492427b3b"
     },
     {
-      "path": "scripts/copy-to-aisystant.py",
-      "sha256": "8dfc2169a0c9aeb537ab4699745940fbf3464cb198c265754f38a4212aba3172"
-    },
-    {
       "path": "scripts/coverage-skills.sh",
       "sha256": "c1873882c6e9f0683cb0c712381ff589f8992504c1397532269099e52efbd47c"
     },
@@ -3109,7 +3097,7 @@
     },
     {
       "path": "scripts/promote-common.sh",
-      "sha256": "e38e99960deadaa06b1f16a28c2cc76ab829a551e51ec04d50d1f450fd6bd520"
+      "sha256": "f9f988c73feb7f60a6fe56d013e28e3990776e781ac0886bc2ec3e799fd221ca"
     },
     {
       "path": "scripts/release-receipt.sh",
@@ -3169,7 +3157,7 @@
     },
     {
       "path": "scripts/skill-promote.sh",
-      "sha256": "e5ec3dfb92cfdf550ecc5489ded2f6faa826068fb7ab7a4adb3d78a763344af2"
+      "sha256": "6c4cc7f740c3f111bf3fb06731307b7fb62675f05dc7cbe17327512fb0dcc6c1"
     },
     {
       "path": "scripts/skill_agents.py",
@@ -3197,7 +3185,7 @@
     },
     {
       "path": "scripts/style-promote.sh",
-      "sha256": "380f9779a4d58c04dbc62c4af747b76e2d2617f57c6d4984d3aaa2bca12d901f"
+      "sha256": "90bb58da6812626dedd39969cf76c75d39589d17df1e0bf60a910b9ca0542c31"
     },
     {
       "path": "scripts/sync-agent-instructions.sh",
@@ -3764,10 +3752,6 @@
       "sha256": "2c272b39ddd44df57c5585f766c688263ab6d2d023eb93a07b0db07f23328a4a"
     },
     {
-      "path": "translation-manifest.yaml",
-      "sha256": "fee09736bf9743dc7fb77e68727f4f54b3fb7c7223aca40165e36adb122b651e"
-    },
-    {
       "path": "translation/en-doc-style.md",
       "sha256": "eb404961303d4d48cefef78ddf543edc6effc03b8f07e25ac30eae36070c39c9"
     },
@@ -3779,7 +3763,9 @@
   "excluded_paths": [
     ".githooks/test-urgent-action-check.py",
     ".githooks/urgent-action-check",
+    ".github/aisystant-sync-targets.yaml",
     ".github/author-sourced-paths.txt",
+    ".github/promotion-status.yaml",
     ".github/scripts/author-source-gate.sh",
     ".github/scripts/release-body.sh",
     ".github/scripts/test-author-source-gate.sh",
@@ -3787,6 +3773,7 @@
     ".github/workflows/author-source-gate.yml",
     ".github/workflows/nightly-template-audit.yml",
     ".github/workflows/urgent-sender-action.yml",
+    ".gitleaks.toml",
     "docs/developer/BRANCH-PROTECTION-EMERGENCY.md",
     "docs/developer/PACK-SUBSCRIBE-LIVE-CHECK.md",
     "docs/developer/PEER-FANOUT-LIVE-CHECK.md",
@@ -3802,7 +3789,6 @@
     "docs/developer/release-audit-log.md",
     "docs/developer/testing-as-spec.md",
     "docs/developer/working-with-claude.md",
-    "promotion-status.yaml",
     "scripts/agent-dashboard.py",
     "scripts/assemble_distribution.py",
     "scripts/audit-ad-hoc-roles.py",
@@ -3811,6 +3797,7 @@
     "scripts/check-copy-pairs.sh",
     "scripts/check-manifest-rename-coverage.py",
     "scripts/check-shipped-config-secrets.sh",
+    "scripts/copy-to-aisystant.py",
     "scripts/delivery_checks.py",
     "scripts/export-glossary-snapshot.py",
     "scripts/fetch-glossary-concepts.py",
@@ -4260,6 +4247,7 @@
     "setup/update-write-sites.tsv",
     "setup/ux-walkthrough-prompt.md",
     "setup/wp529-f21-toggle-required-review.sh",
+    "translation-manifest.yaml",
     "translation/glossary-local.csv",
     "translation/glossary-snapshot-allowlist.yaml",
     "translation/glossary-snapshot.csv",
@@ -4454,6 +4442,25 @@
     {
       "path": "setup/test-extractor-subscription-env.sh",
       "reason": "moved to scripts/tests/test-extractor-subscription-env.sh in 0.43 (030edc7a, WP-5 F81.5); a 0.42.2 git-clone install keeps the old copy and setup.sh --validate failed on it (WP-529, 0.43.1)"
+    },
+    {
+      "path": "aisystant-sync-targets.yaml",
+      "reason": "moved to .github/aisystant-sync-targets.yaml (WP-5 F81.6): author-only sync targets, read only by the CI workflow aisystant-sync.yml; not delivered. git-clone installs keep the tracked copy (update.sh skips it)"
+    },
+    {
+      "path": "translation-manifest.yaml",
+      "reason": "no longer delivered (WP-5 F81.6): translation pipeline config, read only by CI scripts that installs do not receive; stays in the template repository root. git-clone installs keep the tracked copy (update.sh skips it)",
+      "excluded_confirmed": true
+    },
+    {
+      "path": "scripts/copy-to-aisystant.py",
+      "reason": "no longer delivered (WP-5 F81.6): run only by the CI workflow aisystant-sync.yml. git-clone installs keep the tracked copy (update.sh skips it)",
+      "excluded_confirmed": true
+    },
+    {
+      "path": ".gitleaks.toml",
+      "reason": "no longer delivered (WP-5 F81.6): gitleaks config for the template's own nightly audit; no delivered tool reads it. git-clone installs keep the tracked copy (update.sh skips it)",
+      "excluded_confirmed": true
     }
   ]
 }
