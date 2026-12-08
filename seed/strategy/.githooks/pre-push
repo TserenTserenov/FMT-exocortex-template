@@ -33,10 +33,16 @@ EOF
     if [ "$r_sha" != "0000000000000000000000000000000000000000" ]; then
       base="$r_sha"
     else
-      base=$(git merge-base origin/main "$l_sha" 2>/dev/null) || base=""
+      base=""
+      for ref in origin/HEAD origin/main origin/master; do
+        git rev-parse --verify -q "$ref" >/dev/null || continue
+        if base=$(git merge-base "$ref" "$l_sha"); then break; fi
+      done
+      # No fork point (the first push): nothing on the server to compare with.
+      [ -n "$base" ] || continue
     fi
-    if [ -z "$base" ] || ! closes=$(git log --no-renames --diff-filter=D --name-only --format= "$base..$l_sha" -- inbox); then
-      echo "❌ Push blocked ($r_ref): no base to check inbound mailboxes and wp-inbox-close-gate.sh is missing — run git fetch origin and /iwe-update." >&2
+    if ! closes=$(git log --no-renames --diff-filter=D --name-only --format= "$base..$l_sha" -- inbox); then
+      echo "❌ Push blocked ($r_ref): cannot read the pushed commits to check inbound mailboxes and wp-inbox-close-gate.sh is missing — run git fetch origin and /iwe-update." >&2
       exit 1
     fi
     if printf '%s\n' "$closes" | grep -qE '^inbox/WP-[0-9]+/INBOX\.md$'; then

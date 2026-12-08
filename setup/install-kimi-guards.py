@@ -6,8 +6,13 @@ block to ~/.kimi/config.toml (terminal Kimi) and ~/.kimi-code/config.toml (Kimi 
 whichever exist. The block runs .codex/hooks/kimi_guard_adapter.py of one workspace. Nothing runs
 it automatically: the person decides.
 
-    python3 install-kimi-guards.py --workspace PATH [--check | --dry-run | --remove]
+    python3 install-kimi-guards.py --workspace PATH [--check | --check-any | --dry-run | --remove]
                                    [--kimi-home DIR ...]
+
+--check-any (0.43 code audit, finding install-1): does any config hold a hook of ours for this
+workspace, in any version? update.sh asks it before a rollback to a release without the adapter:
+such a hook would deny every Kimi action in the workspace. Exit 0 - yes (the config paths are printed),
+1 - no, 3 - a config could not be read (nothing is known).
 
 The config holds the user's keys: it is never printed, the copy kept next to it and the new file get
 mode 600, and the file is replaced atomically only when the result parses as TOML and differs from the
@@ -203,12 +208,32 @@ def process(config, workspace, mode):
     return True, f"{config}: {verb}; прежняя версия: {copy}"
 
 
+def check_any(configs, workspace):
+    """0 when some config holds a hook of ours for workspace (paths printed), 1 when none, 3 when unknown."""
+    found, unknown = [], False
+    for config in configs:
+        try:
+            with open(os.path.realpath(config), encoding="utf-8", newline="") as handle:
+                data = parse(handle.read())
+        except (Refuse, OSError, UnicodeDecodeError) as exc:
+            print(f"✗ {config}: не прочитан — {exc}", file=sys.stderr)
+            unknown = True
+            continue
+        if our_hooks(data, workspace):
+            found.append(config)
+    for config in found:
+        print(config)
+    if found:
+        return 0
+    return 3 if unknown else 1
+
+
 def main(argv):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--workspace", required=True)
     parser.add_argument("--kimi-home", action="append", help="folder holding config.toml; may repeat")
     group = parser.add_mutually_exclusive_group()
-    for name in ("check", "dry-run", "remove"):
+    for name in ("check", "check-any", "dry-run", "remove"):
         group.add_argument(f"--{name}", dest="mode", action="store_const", const=name)
     args = parser.parse_args(argv)
     mode = args.mode or "install"
@@ -230,6 +255,8 @@ def main(argv):
         homes += [Path(os.environ[name]) for name in ("KIMI_SHARE_DIR", "KIMI_CODE_HOME") if os.environ.get(name)]
         homes = list(dict.fromkeys(homes))
     configs = [home / "config.toml" for home in homes if (home / "config.toml").is_file()]
+    if mode == "check-any":
+        return check_any(configs, workspace)
     if not configs:
         print("✗ файл настроек Kimi не найден: запустите Kimi один раз и повторите", file=sys.stderr)
         return 1

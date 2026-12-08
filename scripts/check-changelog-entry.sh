@@ -41,6 +41,20 @@ if [[ -z "$added" ]]; then
     exit 1
 fi
 
+# An urgent entry goes to every subscriber, and the PR number right after the markers
+# is how an edit of it is told apart from a new one (changelog-diff-lines.sh).
+# One awk over the whole input: an early-exiting `grep -q` pipeline under pipefail
+# let a malformed entry through when the added text was large.
+if ! malformed=$(printf '%s\n' "$added" | cut -f2 |
+    awk '/^- \[security\] \[act-now\]/ && !/^- \[security\] \[act-now\] \(#[0-9]+\) /'); then
+    echo "FAIL: не удалось проверить форму срочных записей"
+    exit 1
+fi
+if [[ -n "$malformed" ]]; then
+    echo 'FAIL: срочная запись должна начинаться с "- [security] [act-now] (#номер) "'
+    exit 1
+fi
+
 with_heading=$(printf '%s\n' "$added" | awk -F'\t' '$1 ~ /^### /')
 if [[ -z "$with_heading" ]]; then
     echo "FAIL: новые пункты в [Unreleased] стоят вне подраздела (нужен заголовок ### Added/Changed/Fixed/...)"

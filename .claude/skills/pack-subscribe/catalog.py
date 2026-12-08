@@ -31,6 +31,7 @@ import json
 import os
 import re
 import sys
+import unicodedata
 import urllib.request
 from dataclasses import dataclass
 from pathlib import Path
@@ -46,10 +47,21 @@ ACCESS_VALUES = ("open", "by-subscription")
 INTERNAL_ONLY = "internal-only"
 # The search skills discover local packs by the PACK-* glob, so a name
 # without the prefix would be cloned but never searched.
-NAME_RE = re.compile(r"^PACK-[A-Za-z0-9][A-Za-z0-9._-]*$")
+NAME_RE = re.compile(r"PACK-[A-Za-z0-9][A-Za-z0-9._-]*")
+# name, url and owner are substituted into shell lines of the skill and into a
+# file the agent loads at every session start, and the catalog may be someone
+# else's: only characters that mean nothing there are allowed.
+OWNER_RE = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,99}")
 # Only https: other git transports (ext::, file://, ssh with options) can run
 # commands or read local files when a catalog comes from someone else.
-URL_RE = re.compile(r"^https://[A-Za-z0-9.-]+/[^\s]+$")
+URL_RE = re.compile(r"https://[A-Za-z0-9.-]+/[A-Za-z0-9._~/%+-]+")
+# Shown to the user and read by the agent: one line, no control characters.
+TEXT_FIELDS = ("domain", "description", "audience")
+TEXT_LIMIT = 500
+FORBIDDEN_CATEGORIES = frozenset({"Cc", "Cf", "Cs", "Zl", "Zp"})
+# What reaches the agent. "offered" is read here and never passed on.
+KNOWN_FIELDS = (*REQUIRED, "audience")
+SHOWN_LIMIT = 80
 FETCH_TIMEOUT_S = 10
 FETCH_LIMIT_BYTES = 1_000_000
 
@@ -70,6 +82,11 @@ def warn(message: str) -> None:
     print(f"[pack-catalog] {message}", file=sys.stderr)
 
 
+def shown(value: str) -> str:
+    """A rejected value for a message the agent reads: escaped and cut short."""
+    return repr(value)[:SHOWN_LIMIT]
+
+
 def entry_problems(entry: object) -> list[str]:
     """Schema problems of one entry; an empty list means the entry is valid."""
     if not isinstance(entry, dict):
@@ -79,15 +96,27 @@ def entry_problems(entry: object) -> list[str]:
         value = entry.get(key)
         if not isinstance(value, str) or not value.strip():
             problems.append(f"missing or empty field '{key}'")
-    name = entry.get("name")
-    if isinstance(name, str) and name and not NAME_RE.match(name):
-        problems.append(f"name '{name}' must match {NAME_RE.pattern}")
-    url = entry.get("url")
-    if isinstance(url, str) and url and not URL_RE.match(url):
-        problems.append(f"url '{url}' must be an https:// address")
+    for key, pattern, rule in (
+        ("name", NAME_RE, f"must match {NAME_RE.pattern}"),
+        ("owner", OWNER_RE, "must be an account name (letters, digits, '.', '_', '-')"),
+        ("url", URL_RE, "must be an https:// address without spaces, quotes or shell characters"),
+    ):
+        value = entry.get(key)
+        if isinstance(value, str) and value and not pattern.fullmatch(value):
+            problems.append(f"{key} {shown(value)} {rule}")
+    for key in TEXT_FIELDS:
+        value = entry.get(key)
+        if isinstance(value, str) and (
+            len(value) > TEXT_LIMIT
+            or any(unicodedata.category(char) in FORBIDDEN_CATEGORIES for char in value)
+        ):
+            problems.append(
+                f"field '{key}' must be one line of at most {TEXT_LIMIT} characters, "
+                "without invisible or control characters"
+            )
     access = entry.get("access")
     if isinstance(access, str) and access and access not in ACCESS_VALUES:
-        problems.append(f"access '{access}' must be one of {', '.join(ACCESS_VALUES)}")
+        problems.append(f"access {shown(access)} must be one of {', '.join(ACCESS_VALUES)}")
     for key in ("audience", "offered"):
         if key in entry and not isinstance(entry[key], str):
             problems.append(f"field '{key}' must be a string")
@@ -196,7 +225,9 @@ def merge(sources: list[Source]) -> tuple[list[dict], set[str]]:
                 continue
             name = entry["name"]
             if name not in merged:
-                merged[name] = dict(entry, source=source.label)
+                # Unknown keys are not validated, so they are not passed on.
+                known = {key: entry[key] for key in KNOWN_FIELDS if key in entry}
+                merged[name] = dict(known, source=source.label)
     return list(merged.values()), internal
 
 

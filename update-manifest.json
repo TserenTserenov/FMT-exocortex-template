@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "version": "0.42.2",
+  "version": "0.43.1",
   "description": "Манифест платформенных файлов FMT-exocortex-template. Используется update.sh для доставки обновлений.",
   "files": [
     {
@@ -81,7 +81,7 @@
     },
     {
       "path": ".claude/hooks/destructive-guard.sh",
-      "sha256": "cb50d21b8b60b966986f595cb15c29d12b81776032f5d83ff10f2fab91e9c46b"
+      "sha256": "18554787b2998bc2a39cb14e654297d0947a666005946c14b29d6a32f38f25a9"
     },
     {
       "path": ".claude/hooks/destructive-mcp-guard.sh",
@@ -177,7 +177,7 @@
     },
     {
       "path": ".claude/hooks/rule-engine.sh",
-      "sha256": "b86045faac1b0dac432102e3271eb753ce03adaaf1fd143cd379531e952a44f8"
+      "sha256": "d5667ae5a4d1cf5fa32c9f2d444592cee7718ccb60d26fd8c0fbdd9905e6ffe5"
     },
     {
       "path": ".claude/hooks/secret-bypass-analyzer.py",
@@ -258,6 +258,10 @@
     {
       "path": ".claude/hooks/tests/test-destructive-guard-git-branch-remote.sh",
       "sha256": "e9d4d63fcae18c2884b77d5f7c6a6cbc228042cc603da673636a3edcc6f074a4"
+    },
+    {
+      "path": ".claude/hooks/tests/test-destructive-guard-guard-file-writes.sh",
+      "sha256": "c501646401cf5ecc8f4d28ea4aa843c1954dff11bf0c7aaa09b70cc81ef6c0e2"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-indirect-input.sh",
@@ -417,11 +421,11 @@
     },
     {
       "path": ".claude/process-pattern-catalog.yaml",
-      "sha256": "a0d194a5e76a0c598cce1917168fb266ca39c8fe5530b3de09a72a387aec7588"
+      "sha256": "3e47be95739b6f3abd610b0cbcd763d718712cf4f2ac2b0495b10713b4a04e70"
     },
     {
       "path": ".claude/rules-lazy/blocking-rules-full.md",
-      "sha256": "1d05cb7d6c09b0126956fea4c25b34f46754906d16f669071e4f713b47fa32ae"
+      "sha256": "f83f046fe13a031d0571aca1ceaaee7854e4074891796ba2cb46e194cfc638fe"
     },
     {
       "path": ".claude/rules-lazy/drift-guard.md",
@@ -585,15 +589,15 @@
     },
     {
       "path": ".claude/skills/consent/SKILL.md",
-      "sha256": "fea318ed0cd2e6895b202afd9ba8e7003c5fe039106bbdd1634fda164710fbd6"
+      "sha256": "c6a5a05a3200f111659e60ae5f8071536942571ea63682cac9468a5e49ac2bef"
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "263f7500d385a035e12c2e191dc7f6e0913dfee52cbf45afcec05ac9222f369e"
+      "sha256": "ba246524b15e6c06d64b6c4d5808bae3c33ddc7bb38865ee35f1c41d350a7812"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "2aae7c163de0451be1e0d10075b7bf945971c8153e1abdaa9ad1f41ed6d7ee43"
+      "sha256": "b9812e3886042099dae50e838b3665d27a18dd6fc6dc4f48d8ae4d7542f08018"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -601,11 +605,11 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "144fbb96268d6a76a1e7422ea70c9726f0f33ba53d6b2387d63be6a2a4615ac9"
+      "sha256": "3009845cb433bde24ceab101bed3772d360fa4821c451c40fdb4a5525c4eaf0c"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
-      "sha256": "f87a320f5f7bb2bcce47e404d6a4f162a390ce353d6d1f10b28bf2437791a984"
+      "sha256": "406d5992f5e8abebb26a0e86c346bf399c48a78483db784dd408c8ff72b92e7f"
     },
     {
       "path": ".claude/skills/day-open/templates.md",
@@ -777,11 +781,11 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/SKILL.md",
-      "sha256": "a34272d990ffe91d0b3746be43884c1633f18c1f11d412b3df04f9c848390bcc"
+      "sha256": "4ce7a30cbd4b348d1589b1065cc5a510e750bc26a29d257e7524f974a827b0f0"
     },
     {
       "path": ".claude/skills/pack-subscribe/catalog.py",
-      "sha256": "9b1d57e4a2ba1949c88178df579d40ddaa53d24da088834645cbb6b160de6f35"
+      "sha256": "c136863ef1b90bd9f5743941c5a1745b34ab349dba3b5bf386c8e545f73537df"
     },
     {
       "path": ".claude/skills/pack-subscribe/check-pack-symlinks.sh",
@@ -789,7 +793,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/pack-catalog.yaml",
-      "sha256": "2a52c93d39475d9b6bd115830107a5502663a1850e05b4d2557ee7dabfe13b48"
+      "sha256": "586748ab3946da4fbb2e92f74af65e4a600d1a56345c43d782facbf6e13957fb"
     },
     {
       "path": ".claude/skills/pack-subscribe/subscription-lib.sh",
@@ -797,7 +801,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriber-memo.md",
-      "sha256": "630530abe0ab56d31b9fb108cc5ff8c6d2351c4b66eea111a90edc0a70526e63"
+      "sha256": "5237ee689f2dba4e4c5988ac425f0bc2397355bc2ec036a1683f303527a58591"
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriptions-extension.md",
@@ -841,7 +845,7 @@
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/CLAUDE.md",
-      "sha256": "fecf3935e64f884fddd64e4581a65f82c1acc6b03a3e8486578987aa4d1e197a"
+      "sha256": "6704439a284756980c15d1a54c90d36cf26dc13f73efa9fd04e2d8afb113fb60"
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/README.md",
@@ -981,7 +985,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "143bbc1f6a2025b3271680c0a9bc30a7fda5dbbe8ebe15f24ac28ab8c6bb934d"
+      "sha256": "19ccb43a1476a6c73c1b8a44d3fe3ade0f7f53dd30fde7bc0e119fd9e01c3f5e"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1045,11 +1049,11 @@
     },
     {
       "path": ".github/workflows/notify-security.yml",
-      "sha256": "b195e6a69b005acd307c23096b664f91d3f1bbaf9ec78d31f3dd395eec24e4bd"
+      "sha256": "3b134b261b41972227929a4e63392864002224ddc4f8efb25193932de2e327da"
     },
     {
       "path": ".github/workflows/notify-update.yml",
-      "sha256": "fce71ac341f2d93a9011553745da09a56e1fe2ad5e2dce2e91773793f53d889a"
+      "sha256": "14a1cff50abb672dffad3ea7901c4664c3068b0c0aef86345d0146cacf2ff809"
     },
     {
       "path": ".github/workflows/post-release-audit.yml",
@@ -1057,11 +1061,11 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "3b58a5513511bb34aeee6836f1ef82300bc134fd7fb797f7c618717e658f4eda"
+      "sha256": "aebc387aecb9f5fb147a0ce04560f9d3494f092210ccdc6e2736b11525579ce9"
     },
     {
       "path": ".gitignore",
-      "sha256": "1ac47443ffc83ddd52fe3cd190dbfa3c9c3e0c91932b2fc8af941e610b57fec7"
+      "sha256": "92de20d5c6896395446e8dac0394207a73ad3da0fd658ec400fd7d575db95f33"
     },
     {
       "path": ".gitleaks.toml",
@@ -1085,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "86811f70d7a759f9b477f00b46e3a12e0b410f49ccb3248023af19cded0df215"
+      "sha256": "864513e45fd1cd2a96d409118e36fe9d080eceb36be453ab61872a7dd370bc95"
     },
     {
       "path": "CLAUDE.md",
@@ -1109,7 +1113,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "ad72b2ca25bdcdb0c384301dd3b2ccbad0337aedd325766bb6879cd8b4c8d7ad"
+      "sha256": "dc01c571a6dbca66794c614d10a82c1ff362c1a5de0c0137ba0e2cae0f710df7"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1137,7 +1141,7 @@
     },
     {
       "path": "docs/DESTRUCTIVE-GUARD.md",
-      "sha256": "231f3ba99e74361c91d28f6d956ef085b25ec84a163709d92a0d7f0d4da59234"
+      "sha256": "7f348289074c9aa22e7b7c62c8475563c26d0dea57f5df8282933f35deac8b1f"
     },
     {
       "path": "docs/IWE-HELP.md",
@@ -1149,7 +1153,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "4d32b6317baaf4de4e9e4713a29db255cce092bf88dd90f1fad189754ba11e69"
+      "sha256": "476db140f117608aafbaa7a794cbb3d3f3d3d0841fe5ecb8cf3c325b05115e5a"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -1241,7 +1245,7 @@
     },
     {
       "path": "docs/learning-path/05-daily-work.md",
-      "sha256": "084d9e85917290df80956b85990a18336a0ce584bc966d63c57c8854d9c72f83"
+      "sha256": "7efe6266bbdeaa1697c8573c25a2864c8c1e9fe658deb9faf6f8f4476f67a343"
     },
     {
       "path": "docs/learning-path/06-knowledge-pack.md",
@@ -1265,7 +1269,7 @@
     },
     {
       "path": "docs/learning-path/11-quick-reference.md",
-      "sha256": "44c97b3a61f353481c5b1fb4c31814d34b264c01f6a8dc3953611a41a5c7b5bf"
+      "sha256": "ab204ed4b73ba0d8e946acc59d28d3f8d9b97e2e0d82ad2dd2641c530b1ce56b"
     },
     {
       "path": "docs/migrations/strategy-v0.27.0.md",
@@ -1310,6 +1314,10 @@
     {
       "path": "docs/releases/0.42/README.md",
       "sha256": "e956702f90374c2a734566d600901ade3a624c5432661deabd561c821395495e"
+    },
+    {
+      "path": "docs/releases/0.43.1/README.md",
+      "sha256": "a19421239e846ab32492f0f94b95f19bd947f6caee0c0e35de8875adbfaa6ca6"
     },
     {
       "path": "docs/response-clarity-catalog.md",
@@ -1477,7 +1485,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "a88ca85c96eff5647ef4198ff76666dea41215b39cb7ca4f225a83269ca4055b"
+      "sha256": "9c13913dc9414e4ae0744b81aec2d26d9d119fd8ecb8009d0163d95f1276d485"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -1873,7 +1881,7 @@
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "05914a8830bf41b402117a3faed81d999018d077bc21c9893ea3d9755bb24a5c"
+      "sha256": "49489d578ba9cc8e4afb3971a5c17ea2c720d8ad2cd140b6c98cdec15576895c"
     },
     {
       "path": "memory/protocol-dt-integration.md",
@@ -1885,7 +1893,7 @@
     },
     {
       "path": "memory/protocol-open.md",
-      "sha256": "6b29d90cd33927459c88843140957a18b6342c010fdd60373054505f42159890"
+      "sha256": "da6832c8873a21721365d507a1b0700ee61715eedfad060607c10dd312fff8aa"
     },
     {
       "path": "memory/protocol-work.md",
@@ -2457,7 +2465,7 @@
     },
     {
       "path": "scripts/changelog-diff-lines.sh",
-      "sha256": "7e9309a875b3fad9af4475592a568426221f9d703117c0cdea4c9e1e10198dfe"
+      "sha256": "e904aa3ce5647cffe44cd3bf6ccfb215f2dd1e6407a77d7c74562179dd016881"
     },
     {
       "path": "scripts/changelog-flush.sh",
@@ -2465,7 +2473,7 @@
     },
     {
       "path": "scripts/check-changelog-entry.sh",
-      "sha256": "fa367b8bb3137c87ababa117debca231d90c874c26237f3585e2cc0bf36b5b57"
+      "sha256": "d8b29ec1cfc906b4aa10ab9695b60158946a2b785581202f2a1063ce8f83124f"
     },
     {
       "path": "scripts/check-changelog-fields.py",
@@ -2601,7 +2609,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "d203327b46c4e288b332e30ef797f9ba6fe9abb709afc17d58f876e3a112ae5c"
+      "sha256": "3e9c9d8c81bc3c2ce64096d260f8acd1a51e16a1efd509dbb053af853e17a4df"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -2609,11 +2617,11 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "11c1752deb65ff37fa9c6c45dcaf7dcec2a5dd4cc4a3f155192bcf077b0cd66c"
+      "sha256": "523427240f2f4050f1ad34d1340cfc663eb5a11637845ec92efb71b3b10a2e88"
     },
     {
       "path": "scripts/day-close.sh",
-      "sha256": "9e85808bddc5b9946ba3fccdb718fe68ed38c0a7f4783840722fac3eab83f1ea"
+      "sha256": "a88faa7c497d7d076496f476877917fc90b66c3dceed969239da4cdf39f2f459"
     },
     {
       "path": "scripts/day-open-bottleneck-patch.sh",
@@ -2621,7 +2629,7 @@
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "d36f1d049dc1bfebede5f929778e5087add23f538d32adca69f9818494fc5e9b"
+      "sha256": "b3c058a3666bd378993bcd448e5ef7187b2e7f997b1e06898fd103e5d4256071"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
@@ -2737,7 +2745,7 @@
     },
     {
       "path": "scripts/governance-hooks-history.sha256",
-      "sha256": "c50f61f5fb2f43b92954d9f4649951620d3dfebe4d544cb4456c6fc7f5374a38"
+      "sha256": "63c6d4247a2302025befa20ef96d8dcc80a02bf3290472f75c937ea6d77b45dd"
     },
     {
       "path": "scripts/governance-repo-contract.json",
@@ -2817,7 +2825,7 @@
     },
     {
       "path": "scripts/iwe-consent.sh",
-      "sha256": "a2d88b47eccb2d2e22a4329d0daae223a9b5d15d3fac765df0b60f3ff493ea4d"
+      "sha256": "dbdb9e6f379a1104b9659400824be9cdb94cd9c11469e7997a7707935e9169a3"
     },
     {
       "path": "scripts/iwe-drift-helpers/check-arch-version.sh",
@@ -3073,7 +3081,7 @@
     },
     {
       "path": "scripts/peer-session-finalize.sh",
-      "sha256": "c6c5170a604c103ed730b7a40f15c4a04c729e6b6cfe3fe0e4dcb84a5f083839"
+      "sha256": "1c82796e91e7c3a72d854def7eb775d3154147eec1663901d6f312f8f145b8aa"
     },
     {
       "path": "scripts/pending-phases-sweep.sh",
@@ -3085,7 +3093,7 @@
     },
     {
       "path": "scripts/postman-address-book.py",
-      "sha256": "ed0b61cc866d4097c7a7ddfabfe23469a6345f3111513ed76ddb45198269803d"
+      "sha256": "a1f4e35c8a67a5fc4fd61077dedacabb315aa4aa7d03adac0f56ad4a81a5e123"
     },
     {
       "path": "scripts/postman-address-book.yaml",
@@ -3125,7 +3133,7 @@
     },
     {
       "path": "scripts/security-notice-build.py",
-      "sha256": "cc127ab08893468afbdb2822ac937f498cdf8814a7908d962bd450080dc52c36"
+      "sha256": "33e0cade65516fb1363c618335114611ab591166afb91450f1e6bf76e8664b55"
     },
     {
       "path": "scripts/server-calendar.sh",
@@ -3513,7 +3521,7 @@
     },
     {
       "path": "scripts/wp-inbox-close-gate.sh",
-      "sha256": "9d8625533ffc69b34a8e42c0c8f634c595ad3c705e684b8049b6ac236f46c1b6"
+      "sha256": "88176c7db3c0cfe46b87671ff9241a9fe84c31d7cf2bd76a61c666ed0e4c12d0"
     },
     {
       "path": "scripts/wp-inbox.sh",
@@ -3537,7 +3545,7 @@
     },
     {
       "path": "seed/strategy/.githooks/pre-push",
-      "sha256": "3323f5971c920c13b03ffed8484b06b96c0be196139a22d8c5098fc472ac4367"
+      "sha256": "27c4214284756f40e693b0476cafd86474e11c67650f8a18322d5624309baf59"
     },
     {
       "path": "seed/strategy/exocortex/agent-fault-profile/.gitignore",
@@ -3557,7 +3565,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "49ed4bfb19076910196fbde92308a42af6427abeeed9c8c0e5a63ef4332436e1"
+      "sha256": "6392a3b684cde260ef23ffa39401f7d1dc4016c084e2c55bf7e2ce1492137d3a"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
@@ -3717,7 +3725,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "63ff0a3f5ae06bdaa6decc9ec4d1b18ce850ecdb464c65a3d1e39f7ea727a05d"
+      "sha256": "8b5f5859f65d69479b60b50faf6b503870b44aaaea875a876857df1bad8a3285"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3733,7 +3741,7 @@
     },
     {
       "path": "setup/install-kimi-guards.py",
-      "sha256": "a2481d32e78549b4c48e662ed0a0db8bcb726a07717f5bceff001293fb4f538f"
+      "sha256": "d1fd766d59d653a41144b558444fa92c104f8c8ad0b25ea0a0f4c4fe0a7713cf"
     },
     {
       "path": "setup/lib/apply-op.sh",
@@ -3749,7 +3757,7 @@
     },
     {
       "path": "setup/validate-template.sh",
-      "sha256": "ef0a6c9ec22fe55500361b6bbdb959230bfe3ae951b42b0568cbe4bc054ad6ee"
+      "sha256": "b99609ac1d9a274ac77a3f4a81650595d9531b62c05034bc4da93eda8822ba79"
     },
     {
       "path": "shared/rubrics/form-089.yaml",
@@ -3765,7 +3773,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "119e5379c050ed06eddcd3580fc81da5d72a557e9f9cf85fa62e4351a6d645b4"
+      "sha256": "16bafc40474e23a8c829d703ddeb6bce1f5aeb6c7e962eb3c0692b8b6f6344c0"
     }
   ],
   "excluded_paths": [
@@ -3773,7 +3781,9 @@
     ".githooks/urgent-action-check",
     ".github/author-sourced-paths.txt",
     ".github/scripts/author-source-gate.sh",
+    ".github/scripts/release-body.sh",
     ".github/scripts/test-author-source-gate.sh",
+    ".github/scripts/test-release-body.sh",
     ".github/workflows/author-source-gate.yml",
     ".github/workflows/nightly-template-audit.yml",
     ".github/workflows/urgent-sender-action.yml",
@@ -3824,6 +3834,7 @@
     "scripts/tests/fixtures/ds-publish-637a526.sh",
     "scripts/tests/fixtures/ledger-event-diff-5b7307ed78.py",
     "scripts/tests/git-sync-status-smoke.sh",
+    "scripts/tests/iwe-consent-smoke.sh",
     "scripts/tests/iwe-paths-scripts-resolution-smoke.sh",
     "scripts/tests/lib/extract-update-download-batch.sh",
     "scripts/tests/peer-fanout-smoke.sh",
@@ -3889,6 +3900,7 @@
     "scripts/tests/test-update-linux-scheduler.sh",
     "scripts/tests/test-update-manifest-fetch.sh",
     "scripts/tests/test-update-modified-hook.sh",
+    "scripts/tests/test-update-modified-skill-file.sh",
     "scripts/tests/test-update-modified-skill.sh",
     "scripts/tests/test-update-plan-executor.sh",
     "scripts/tests/test-update-publish-gate-delivery.sh",
@@ -3901,6 +3913,7 @@
     "scripts/tests/test-week-review-delivery-postcondition.sh",
     "scripts/tests/test-wp262-setup-mcp-signin.sh",
     "scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh",
+    "scripts/tests/test-wp529-043-rollback-restores-governance-hooks.sh",
     "scripts/tests/test-wp529-043-setup-rerun-keeps-own-files.sh",
     "scripts/tests/test-wp529-f261-changelog-append-fields.sh",
     "scripts/tests/test-wp529-f261-release-branch-base.sh",
@@ -4035,6 +4048,8 @@
     "scripts/tests/test_issue_1706_sweep_path.sh",
     "scripts/tests/test_issue_1709_arch_refs.sh",
     "scripts/tests/test_issue_1741_worktree.sh",
+    "scripts/tests/test_issue_1773_sessions_root.sh",
+    "scripts/tests/test_issue_1787_cp1251.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",
@@ -4119,8 +4134,11 @@
     "scripts/tests/test_issue_f267_capabilities.sh",
     "scripts/tests/test_issue_f267_capability_guard.sh",
     "scripts/tests/test_issue_f267_stage2.sh",
+    "scripts/tests/test_issue_leftover_scan.sh",
     "scripts/tests/test_issue_python_resolver_contract.sh",
     "scripts/tests/test_issue_rc14_merge.py",
+    "scripts/tests/test_issue_rollback_kimi.sh",
+    "scripts/tests/test_issue_watchdog_repo.sh",
     "scripts/tests/test_issue_wp516_verify_skill.py",
     "scripts/tests/test_issues_919_920_929_day_open.sh",
     "scripts/tests/test_issues_942_944_day_open.sh",
@@ -4424,6 +4442,18 @@
     {
       "path": "scripts/test_archive_cadence_sweep.py",
       "reason": "moved to scripts/tests/test_archive_cadence_sweep.py (WP-5 F81.5): tests live in scripts/tests/, which is not delivered to installs; users never run it. git-clone installs keep the tracked old copy (update.sh skips it)"
+    },
+    {
+      "path": "setup/test-strategist-notereview-migration.py",
+      "reason": "moved to scripts/tests/test-strategist-notereview-migration.py in 0.43 (030edc7a, WP-5 F81.5); a 0.42.2 git-clone install keeps the old copy and setup.sh --validate failed on it (WP-529, 0.43.1)"
+    },
+    {
+      "path": "setup/test-scheduler-interval-slack.sh",
+      "reason": "moved to scripts/tests/test-scheduler-interval-slack.sh in 0.43 (030edc7a, WP-5 F81.5); a 0.42.2 git-clone install keeps the old copy and setup.sh --validate failed on it (WP-529, 0.43.1)"
+    },
+    {
+      "path": "setup/test-extractor-subscription-env.sh",
+      "reason": "moved to scripts/tests/test-extractor-subscription-env.sh in 0.43 (030edc7a, WP-5 F81.5); a 0.42.2 git-clone install keeps the old copy and setup.sh --validate failed on it (WP-529, 0.43.1)"
     }
   ]
 }

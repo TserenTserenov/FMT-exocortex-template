@@ -401,6 +401,9 @@ fi
 CMD=$(printf '%s' "$HOOK_INPUT" | jq -j '.tool_input.command | @base64' | perl -MMIME::Base64 -0777 -ne 'print decode_base64($_)' && printf x) \
   || block "jq отказал при извлечении команды после успешной валидации — блокирую."
 CMD=${CMD%x}
+# Kept before the line joining below, which drops a final backslash: bash 5 and dash pass it on as a
+# word of its own, so a plain-mv check on the rewritten text would miss the real destination.
+CMD_AS_SENT=$CMD
 # Base64 too: the exact bytes, without stripping a CR that is really in the path (rc.12, F14).
 CWD=$(printf '%s' "$HOOK_INPUT" | jq -j '(.cwd // .tool_input.cwd // empty) | @base64' 2>/dev/null \
   | perl -MMIME::Base64 -0777 -ne 'print decode_base64($_)' 2>/dev/null || true)
@@ -1626,6 +1629,10 @@ SEGMENTER_PL='
     exit 0;
   }
   my $name = $ENV{"NAME"};
+  # DG_WRITER_NAMES: several command names in one pass, each printed under its own name and with
+  # its words joined by \x1f, so a quoted word with blanks stays one word (WP-484 F350).
+  my $names = length($ENV{"DG_WRITER_NAMES"} // q{}) ? qr/^(?:$ENV{"DG_WRITER_NAMES"})$/ : undef;
+  my $sep = $names ? "\x1f" : " ";
   my $subcmd = $ENV{"SUBCMD"};
   my %data = map { $_ => 1 } qw(echo printf : true false test [ which type man help grep egrep fgrep rg cat ls head tail wc sort uniq cut);
   my %global_option_with_argument = map { $_ => 1 } qw(-C -c --git-dir --work-tree --namespace --super-prefix --config-env);
@@ -1684,7 +1691,7 @@ SEGMENTER_PL='
           push @queue, map { [$_, $depth + 1] } grep { /\S/ } inspected_segments(join(" ", @tokens[$cand + 1 .. $#tokens]));
         }
       }
-      next unless $cbase eq $name;
+      next unless $cbase eq $name || ($names && $cbase =~ $names);
       my $start = $cand;
       if (length $subcmd) {
         # Global git options (--no-pager, -C dir, -Cdir, -c k=v, a redirection) sit between
@@ -1710,9 +1717,9 @@ SEGMENTER_PL='
       # line without redirections is printed when they change the text (`git add -A>/dev/null`
       # reads as `-A`); the raw line stays, because a quoted ">" looks like a redirection.
       my @raw = @tokens[$start .. $#tokens];
-      $raw[0] = $name;
-      print join(" ", @raw), "\n";
-      my @clean = ($name);
+      $raw[0] = $cbase;
+      print join($sep, @raw), "\n";
+      my @clean = ($cbase);
       for (my $k = 1; $k < @raw; $k++) {
         if (is_redirection($raw[$k], 1)) { $k++; next; }
         next if is_redirection($raw[$k], 0);
@@ -1720,7 +1727,7 @@ SEGMENTER_PL='
         $word =~ s/\d*[<>].*$// if $word =~ /^-/;
         push @clean, $word;
       }
-      print join(" ", @clean), "\n" if join(" ", @clean) ne join(" ", @raw);
+      print join($sep, @clean), "\n" if join(" ", @clean) ne join(" ", @raw);
       }
     }
   }
@@ -2175,6 +2182,9 @@ WRITE_TARGETS_PL='
   my $text = do { local $/; <STDIN> };
   scan($text, 0);
 '
+# dotglob or GLOBIGNORE in the call lets `*` reach dot-files; names() in PROTECTED_TARGET_PL reads it.
+DG_DOTGLOB=$(printf '%s' "$CMD_EXEC" | grep -qiE 'dotglob|GLOBIGNORE' && echo 1 || true)
+export DG_DOTGLOB
 WRITE_TARGETS=$(printf '%s' "$CMD_EXEC" | HEREDOC_EMPTY="$HEREDOC_EMPTY" perl -e "$WRITE_TARGETS_PL") || fail_check "perl, разбор целей записи"
 
 # Protective files (.claude/hooks, .claude/bin, settings*.json; since 0.43 also .codex/hooks.json and
@@ -2216,44 +2226,61 @@ PROTECTED_TARGET_PL='
     # Case-insensitive: on the default macOS file system `.Claude/Hooks` is the same directory.
     return qr/^(?:$re)$/si;
   }
-  sub names { my ($comp, $name) = @_; return $name =~ glob_re($comp); }
+  # A pattern names a dot-file only when it starts with a literal dot: bash does not let `*`, `?`
+  # or `[.]` match a leading dot (`rm data/*/*.json` is not `.claude/settings.json`), unless the
+  # same call turns dotglob on or sets GLOBIGNORE (WP-484 F350, review).
+  my $dotglob = $ENV{"DG_DOTGLOB"} // q{};
+  sub names {
+    my ($comp, $name) = @_;
+    return 0 if !$dotglob && substr($name, 0, 1) eq "." && substr($comp, 0, 1) ne ".";
+    return $name =~ glob_re($comp);
+  }
   sub protected_path {
-    my ($path) = @_;
+    my ($path, $whole) = @_;
     my @parts;
     for my $p (split m{/+}, $path) {
       next if $p eq q{} || $p eq ".";
       if ($p eq ".." && @parts && $parts[-1] ne "..") { pop @parts; next; }
       push @parts, $p;
     }
+    # A moved or removed operand that is the .claude or .codex folder itself (role F, see the operand
+    # reader): the guards inside go with it.
+    return 1 if $whole && @parts && (names($parts[-1], ".claude") || names($parts[-1], ".codex"));
+    # The hooks and bin folders count themselves too, not only what lies in them: `mv .claude/hooks x`
+    # and `ln -s x .codex/hooks` switch the checks off as surely as a write inside (WP-484 F350).
     for my $k (0 .. $#parts - 1) {
       my $next = $parts[$k + 1];
       if (names($parts[$k], ".claude")) {
-        return 1 if ($k + 1 < $#parts && (names($next, "hooks") || names($next, "bin")))
+        return 1 if names($next, "hooks") || names($next, "bin")
                  || ($k + 1 == $#parts && (names($next, "settings.json") || names($next, "settings.local.json")));
       }
-      # The Codex wiring of the same guards (0.43 red team, finding 3): .codex/hooks.json, .codex/hooks/.
+      # The Codex wiring of the same guards (0.43 red team, finding 3): .codex/hooks.json, .codex/hooks/;
+      # .codex/config.toml can switch the hooks off (WP-484 F350, as is_guard_file in guard_adapter.py).
       if (names($parts[$k], ".codex")) {
-        return 1 if ($k + 1 < $#parts && names($next, "hooks")) || ($k + 1 == $#parts && names($next, "hooks.json"));
+        return 1 if names($next, "hooks")
+                 || ($k + 1 == $#parts && (names($next, "hooks.json") || names($next, "config.toml")));
       }
     }
     return 0;
   }
-  # Raw-text test for an unresolvable target: does it mention claude or hook, case-insensitive,
+  # Raw-text test for an unresolvable target: does it mention claude, codex or hook, case-insensitive,
   # with quotes and brace punctuation removed and ?, *, [...] standing for any letter.
   sub mentions_protected {
     my $t = lc shift;
     $t =~ s/["\x27{},\\]//g;
-    for my $word (qw(claude hook)) {
+    for my $word (qw(claude codex hook)) {
       my $re = join q{}, map { "(?:\\*?(?:\Q$_\E|\\?|\\[[^\\]]*\\]))" } split //, $word;
       return 1 if $t =~ /$re/ || $t =~ /\*/;
     }
     return 0;
   }
-  my @targets;
+  my (@targets, %whole);
   while (my $line = <STDIN>) {
     chomp $line;
-    my (undef, undef, $target) = split /\t/, $line, 4;
-    push @targets, $target if defined $target;
+    my (undef, $role, $target) = split /\t/, $line, 4;
+    next unless defined $target;
+    push @targets, $target;
+    $whole{$target} = 1 if defined $role && $role eq "F";
   }
   my ($hit, @unresolved) = (0);
   for my $target (@targets) {
@@ -2262,8 +2289,8 @@ PROTECTED_TARGET_PL='
       alarm 3;
       $produced = 0;
       # The target as written is compared first, before any expansion.
-      $hit = 1 if protected_path($target);
-      unless ($hit) { for my $path (braces($target, 0)) { if (protected_path($path)) { $hit = 1; last; } } }
+      $hit = 1 if protected_path($target, $whole{$target});
+      unless ($hit) { for my $path (braces($target, 0)) { if (protected_path($path, $whole{$target})) { $hit = 1; last; } } }
       alarm 0;
       1;
     };
@@ -2277,7 +2304,7 @@ PROTECTED_TARGET_PL='
   else { print "MISS"; }
 '
 # The literal spelling is checked first, before the perl pass expands anything.
-if matches "$CMD_EXEC" -iE '(>|>>|>\||(^|[[:space:];|&])tee([[:space:]]+-[a-z]+)*)[[:space:]]*["'"'"']?[^[:space:];|&]*\.(claude/(hooks/|bin/|settings(\.local)?\.json)|codex/hooks(/|\.json))'; then
+if matches "$CMD_EXEC" -iE '(>|>>|>\||(^|[[:space:];|&])tee([[:space:]]+-[a-z]+)*)[[:space:]]*["'"'"']?[^[:space:];|&]*\.(claude/(hooks/|bin/|settings(\.local)?\.json)|codex/(hooks(/|\.json)|config\.toml))'; then
   PROTECTED_TARGET=HIT
 else
   PROTECTED_TARGET=$(printf '%s' "$WRITE_TARGETS" | perl -e "$PROTECTED_TARGET_PL") || fail_check "perl, сравнение целей записи"
@@ -2287,7 +2314,7 @@ case "$PROTECTED_TARGET" in
   ASK*) UNRESOLVED_ASK="цель записи не удалось разобрать ($(printf '%s' "${PROTECTED_TARGET#ASK?}" | head -c 200)): слишком много вариантов в фигурных скобках, неверный шаблон или превышено время — подтверди запись вручную." ;;
 esac
 if [ "$PROTECTED_TARGET" = "HIT" ]; then
-  block "запись перенаправлением или tee в .claude/hooks, .claude/bin, settings.json или .codex/hooks запрещена — так затирают защитные проверки (в любом написании пути: .claude//hooks, ./.claude/./hooks, шаблоны и фигурные скобки). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота."
+  block "запись перенаправлением или tee в .claude/hooks, .claude/bin, settings.json, .codex/hooks, .codex/hooks.json или .codex/config.toml запрещена — так затирают защитные проверки (в любом написании пути: .claude//hooks, ./.claude/./hooks, шаблоны и фигурные скобки). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота."
 fi
 
 # Write targets read from the text alone, fail-closed (rc.2 red team, finding B). The scanner above
@@ -2331,7 +2358,7 @@ TEXT_TARGETS_SUB='
     $w =~ s{^\./}{};
     return $w;
   }
-  sub protected_text { return $_[0] =~ m{(?:^|/)\.claude/+(?:hooks|bin)(?:/|$)|(?:^|/)\.claude/+settings(?:\.local)?\.json$|(?:^|/)\.codex/+hooks(?:/|\.json$|$)}i; }
+  sub protected_text { return $_[0] =~ m{(?:^|/)\.claude/+(?:hooks|bin)(?:/|$)|(?:^|/)\.claude/+settings(?:\.local)?\.json$|(?:^|/)\.codex/+hooks(?:/|\.json$|$)|(?:^|/)\.codex/+config\.toml$}i; }
   sub text_targets {
     my $s = shift;
     my @t;
@@ -2388,8 +2415,134 @@ case "$TEXT_TARGETS" in
   *) TEXT_PROTECTED=$(printf '%s\n' "$TEXT_TARGETS" | perl -e "$PROTECTED_TARGET_PL") || fail_check "perl, сравнение целей по тексту" ;;
 esac
 case "$TEXT_PROTECTED" in
-  HIT|BLOCK) block "запись в .claude/hooks, .claude/bin, settings.json или .codex/hooks запрещена в любом написании пути — и через подстановку перед ним (\$(pwd)/.claude//hooks, \`pwd\`/…, \$HOME/…), \$'…', tee после <(…). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
+  HIT|BLOCK) block "запись в .claude/hooks, .claude/bin, settings.json, .codex/hooks, .codex/hooks.json или .codex/config.toml запрещена в любом написании пути — и через подстановку перед ним (\$(pwd)/.claude//hooks, \`pwd\`/…, \$HOME/…), \$'…', tee после <(…). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
 esac
+
+# Protective files written, moved or removed through a command argument rather than a redirection
+# (WP-484 F350, inbox И-71): `cp x .claude/hooks/y`, `sed -i … .codex/hooks/z`, `mv .claude/hooks a`,
+# `rm .codex/hooks/kimi_guard_adapter.py` passed, and the Kimi probe of 04.12 rewrote a guard file
+# with one. The operands that receive the write are compared by PROTECTED_TARGET_PL: for cp, install
+# and rsync the destination (last operand, -t, --target-directory); for ln, mv, rm, unlink and
+# truncate every operand (a link to a guard folder or a moved guard file switches it off as well);
+# for sed and perl only with an in-place option, every operand; for dd the of= value. Reading a
+# guard file (`cp .codex/hooks/x /tmp/y`, `sed -n`) passes. The segmenter prints one line per call
+# with its words joined by \x1f, so a quoted word stays one word.
+# Not covered, as everywhere in this text check: a path that reaches the writer through xargs or a
+# variable, a relative path after cd, and other writers (git rm/mv/checkout, chmod, rmdir, shred,
+# patch, tar -C, curl -o, awk -i inplace, a loop variable).
+ARG_OPERANDS_PL='
+  use strict; use warnings;
+  # perl switches that take the rest of their word as an argument: an "i" after them is not -i.
+  sub perl_in_place {
+    for my $o (@_) {
+      next unless $o =~ /^-([^-].*)$/;
+      for my $c (split //, $1) { last if $c =~ /[IMmeExdDCFV]/; return 1 if $c eq "i"; }
+    }
+    return 0;
+  }
+  while (my $line = <STDIN>) {
+    chomp $line;
+    my @tok = split /\x1f/, $line;
+    my $writer = shift @tok // next;
+    my (@ops, @opts, $end);
+    for my $t (@tok) {
+      if (!$end && $t eq "--") { $end = 1; next; }
+      if (!$end && $t =~ /^-./) { push @opts, $t; next; }
+      push @ops, $t;
+    }
+    my @targets;
+    if ($writer =~ /^(?:cp|install)$/) {
+      # -t DIR, a cluster ending in t (-rt DIR, -Dt DIR), -tDIR, and --target-directory with
+      # any unambiguous abbreviation (--targ, --target-dir=DIR), as GNU accepts them.
+      my $explicit = 0;
+      for my $i (0 .. $#tok) {
+        my $t = $tok[$i];
+        last if $t eq "--";
+        my ($long, $value) = $t =~ /^(--t[a-z-]*)(?:=(.*))?$/s;
+        if (defined $long && index("--target-directory", $long) == 0) {
+          $explicit = 1;
+          push @targets, defined $value ? $value : $i < $#tok ? $tok[$i + 1] : ();
+        } elsif ($t =~ /^-[A-Za-z]*t(.*)$/s) {
+          $explicit = 1;
+          push @targets, length $1 ? $1 : $i < $#tok ? $tok[$i + 1] : ();
+        }
+      }
+      push @targets, $ops[-1] if @ops && !$explicit;
+    } elsif ($writer eq "rsync") {
+      push @targets, $ops[-1] if @ops;
+    } elsif ($writer =~ /^(?:mv|rm|unlink)$/) {
+      # The folders .claude and .codex themselves too: `mv .codex x` switches every Codex guard off
+      # (0.43.1 red team, finding 2). Role F marks an operand whose folder counts as a whole.
+      my @whole = (@ops, map { /^--target-directory=(.+)$/ ? $1 : () } @opts);
+      # `mv notes.txt .codex/` leaves the folder in place: its destination is an ordinary write
+      # target. Only for a single plain mv (DG_PLAIN_MV) with no source whose name would replace a
+      # guard inside the folder.
+      if ($ENV{DG_PLAIN_MV} && $writer eq "mv" && @ops >= 2 && $ops[-1] !~ m{(?:^|/)\.\.(?:/|$)}
+          && !grep({ m{(?:^|/)(?:hooks|hooks\.json|config\.toml|settings(?:\.local)?\.json|bin)/*$}i }
+                   @ops[0 .. $#ops - 1])) {
+        push @targets, pop @whole;
+      }
+      print "x\tF\t$_\t-\n" for grep { length } @whole;
+    } elsif ($writer =~ /^(?:ln|truncate)$/) {
+      @targets = (@ops, map { /^--target-directory=(.+)$/ ? $1 : () } @opts);
+    } elsif ($writer eq "sed") {
+      @targets = @ops if grep { /^-[^-]*i/ || /^--in-place/ } @opts;
+    } elsif ($writer eq "perl") {
+      @targets = @ops if perl_in_place(@opts);
+    } elsif ($writer eq "dd") {
+      @targets = map { /^of=(.+)$/ ? $1 : () } @ops;
+    }
+    print "x\tA\t$_\t-\n" for grep { length } @targets;
+  }
+'
+# The segmenter ends a call at a brace (`cp /tmp/a{,} .claude/hooks` came out as `cp /tmp/a`).
+# When the text has a brace, the words are also read straight from the text, segment by segment,
+# and the comparison below expands the braces. It only adds candidates.
+ARG_RAW_CALLS_PL='
+  use strict; use warnings;
+  use Text::ParseWords qw(shellwords);
+  my $text = do { local $/; <STDIN> };
+  exit 0 unless $text =~ /[{}]/;
+  for my $seg (split /[;&|\n()`]+/, $text) {
+    my @w = shellwords($seg);
+    @w = split q{ }, $seg unless @w;
+    for my $i (0 .. $#w) {
+      (my $base = $w[$i]) =~ s{^.*/}{};
+      $base =~ s/^\\//;
+      next unless $base =~ /^(?:cp|install|rsync|ln|mv|rm|unlink|truncate|sed|perl|dd)$/;
+      print join("\x1f", $base, @w[$i + 1 .. $#w]), "\n";
+    }
+  }
+'
+# One segmenter pass for all the writers: a pass per command doubled the time on a 70 KB command.
+ARG_CALLS=$(printf '%s' "$CMD_EXEC" | MODE=match NAME=iwe-no-such-command \
+  DG_WRITER_NAMES='cp|install|rsync|ln|mv|rm|unlink|truncate|sed|perl|dd' perl -e "$SEGMENTER_PL") \
+  || fail_check "perl, вызовы с записью по аргументу"
+ARG_RAW_CALLS=$(printf '%s' "$CMD_EXEC" | perl -e "$ARG_RAW_CALLS_PL") \
+  || fail_check "perl, вызовы с записью по аргументу в тексте со скобками"
+ARG_WRITE_TARGETS=""
+# The whole command is one plain `mv [-finv] [--] word word...`: no other command or wrapper to add
+# arguments, nothing for the shell to expand, no option after an operand. Only then is the last word
+# surely the destination of the move.
+mv_char='[^][:space:][:cntrl:];&|<>()$`{}*?"'"'"'\#[]'
+mv_word='[^][:space:][:cntrl:];&|<>()$`{}*?"'"'"'\#[-]'"${mv_char}*"
+# Only what the shell itself skips around a command: a carriage return or a form feed is a word to it.
+mv_blank=$'[ \t\n]*'
+mv_plain="^${mv_blank}mv([ ]+-[finv]+)*([ ]+--)?([ ]+${mv_word}){2,}${mv_blank}\$"
+DG_PLAIN_MV=""
+if [[ "$CMD_AS_SENT" =~ $mv_plain ]]; then DG_PLAIN_MV=1; fi
+if [ -n "$ARG_CALLS$ARG_RAW_CALLS" ]; then
+  ARG_WRITE_TARGETS=$(printf '%s\n%s\n' "$ARG_CALLS" "$ARG_RAW_CALLS" | DG_PLAIN_MV="$DG_PLAIN_MV" perl -e "$ARG_OPERANDS_PL") \
+    || fail_check "perl, операнды записи по аргументу"
+fi
+if [ -n "$ARG_WRITE_TARGETS" ]; then
+  ARG_PROTECTED=$(printf '%s' "$ARG_WRITE_TARGETS" | perl -e "$PROTECTED_TARGET_PL") \
+    || fail_check "perl, сравнение операндов записи"
+  case "$ARG_PROTECTED" in
+    HIT|BLOCK) block "запись, перенос или удаление файлов проверок командой с путём в аргументе (cp, install, rsync, ln, mv, rm, unlink, truncate, sed -i, perl -i, dd of=) запрещены: .claude/hooks, .claude/bin, settings.json, .codex/hooks, .codex/hooks.json и .codex/config.toml меняет обновление платформы или пилот, не агент. Читать их можно (cp из них, sed -n). Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
+    ASK*) [ -n "${UNRESOLVED_ASK:-}" ] || UNRESOLVED_ASK="операнд записи не удалось разобрать ($(printf '%s' "${ARG_PROTECTED#ASK?}" | head -c 200)) — подтверди команду вручную." ;;
+  esac
+fi
 
 # Temporary-file variables (WP-7 F316, 22.11; hardened after the red-team review 25.11):
 # `F=$(mktemp); git show X > $F` and `S=/tmp/...; ... > $S/a.md` asked although the target is a
@@ -2438,7 +2591,7 @@ TEMP_VARS_PL='
   my %temp;
   my $is_temp = sub {
     my $v = $unq->(shift);
-    return 0 if $v =~ $dotdot || $v =~ /\.claude/i;
+    return 0 if $v =~ $dotdot || $v =~ /\.(?:claude|codex)/i;
     return 1 if $v =~ m{^$tmp_root/(?:$safe|/)*$};
     return 1 if !$tmpdir_bad && $v =~ m{^\$(?:TMPDIR|\{TMPDIR\})/(?:$safe|/)*$};
     return 1 if $v =~ m{^\$\(\s*mktemp(?:\s+-[dtq]+)*\s*\)$};
@@ -2483,7 +2636,7 @@ TEMP_TARGET_SUB='
     return 0 unless $dg_temp{$name};
     return 1 if $rest eq q{};
     return 0 unless $rest =~ m{^/};
-    return 0 if $rest =~ m{(?:^|/)\.\.(?:/|$)} || $rest =~ m{/\$} || $rest =~ /\.claude/i;
+    return 0 if $rest =~ m{(?:^|/)\.\.(?:/|$)} || $rest =~ m{/\$} || $rest =~ /\.(?:claude|codex)/i;
     $rest =~ s{\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)}{ $dg_comp{defined $1 ? $1 : $2} ? q{} : q{!} }ge;
     return $rest =~ m{^(?:$dg_safe|/)*$} ? 1 : 0;
   }
@@ -2594,11 +2747,12 @@ COMMENT_TAIL_PL="$TEXT_TARGETS_SUB""$TEMP_TARGET_SUB"'
     while ($l =~ /(?:^|[\s;&|(`])tee((?:[ \t]+[^\s;&|<>()`]+)*)/g) {
       push @found, grep { length && !/^-/ } split /[ \t]+/, $1;
     }
-    # Literal fallback, as in rc.1: `.claude` and then hooks, bin or settings after the first `>` or tee.
+    # Literal fallback, as in rc.1: `.claude` and then hooks, bin or settings (or `.codex` and then hooks
+    # or config.toml) after the first `>` or tee.
     my $w = index($l, ">");
     my $t = index($l, "tee");
     $w = $t if $w < 0 || ($t >= 0 && $t < $w);
-    $block = 1 if $w >= 0 && substr($l, $w) =~ /\.claude.*(?:hooks|bin|settings)|\.codex.*hooks/;
+    $block = 1 if $w >= 0 && substr($l, $w) =~ /\.claude.*(?:hooks|bin|settings)|\.codex.*(?:hooks|config\.toml)/;
     for my $t (@found) {
       push @targets, $t;
       next if $t =~ m{^/dev/(null|stdout|stderr|tty|fd/\d+)$};
@@ -2624,7 +2778,7 @@ if [ -n "$COMMENT_TAIL" ] && [ "$COMMENT_TAIL" != "BLOCK" ]; then
   esac
 fi
 case "$COMMENT_TAIL" in
-  BLOCK) block "после комментария с кавычкой, обратной кавычкой или << (или подстановки \$(…) с кавычкой внутри) идёт запись в .claude/hooks, .claude/bin, settings.json или .codex/hooks — такой текст сбивает разбор команды, поэтому защитные файлы проверяются по тексту. Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
+  BLOCK) block "после комментария с кавычкой, обратной кавычкой или << (или подстановки \$(…) с кавычкой внутри) идёт запись в .claude/hooks, .claude/bin, settings.json, .codex/hooks, .codex/hooks.json или .codex/config.toml — такой текст сбивает разбор команды, поэтому защитные файлы проверяются по тексту. Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
   *ASK*) COMMENT_ASK="перенаправление «>» или tee после комментария с кавычкой или << (или подстановки \$(…) с кавычкой внутри) ($(printf '%s\n' "$COMMENT_TAIL" | awk -F'\t' '$1 == "ASK" { print $2; exit }')): такой текст сбивает разбор команды, поэтому запись в рабочий файл подтверждается вручную." ;;
 esac
 

@@ -16,7 +16,16 @@ IWE_DIR="${IWE_DIR:-$HOME/IWE}"
 # Governance repo name from the environment: a hard-coded one breaks the file for a template
 # user with a different repository name (the FMT validator caught it on delivery 03.08).
 REPO_DIR="${IWE_DIR}/${IWE_GOVERNANCE_REPO:-DS-strategy}"
-SESSIONS_DIR="${REPO_DIR}/sessions"
+# #1773: MC-sessions when present (iwe_sessions_dir), otherwise the governance repo's sessions/.
+# shellcheck source=lib/common.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/common.sh"
+# A folder named by IWE_SESSIONS_ROOT that does not exist is an error, not a reason to write into the
+# old place (0.43.1 red team, P3): the journal would land where nobody reads it.
+if [ -n "${IWE_SESSIONS_ROOT:-}" ] && [ ! -d "$IWE_SESSIONS_ROOT" ]; then
+    echo "peer-session-finalize: папки журналов из IWE_SESSIONS_ROOT нет ($IWE_SESSIONS_ROOT); создайте её или уберите переменную" >&2
+    exit 1
+fi
+SESSIONS_DIR="$(IWE_ROOT="$IWE_DIR" iwe_sessions_dir "$REPO_DIR" 2>/dev/null || printf '%s' "${REPO_DIR}/sessions")"
 INDEX_FILE="${SESSIONS_DIR}/00-index.md"
 INDEX_LOCK_DIR="${INDEX_FILE}.lock"
 INDEX_LOCK_TIMEOUT="${IWE_INDEX_LOCK_TIMEOUT:-10}"

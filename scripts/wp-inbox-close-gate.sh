@@ -180,15 +180,48 @@ gate_pre_commit() {
 }
 
 # Base of the pushed range: the remote tip, or for a new branch its fork point
-# from origin/main. No trustworthy base = refusal, not a silent pass.
+# from the remote's default branch. Prints nothing when a new branch has no such
+# point (the first push to an empty remote). Return 1: the remote tip is unknown
+# locally, nothing can be compared.
 range_base() {
-  local local_sha="$1" remote_sha="$2"
+  local local_sha="$1" remote_sha="$2" ref base
   if [ "$remote_sha" != "$ZERO_SHA" ]; then
-    git cat-file -e "${remote_sha}^{commit}" 2>/dev/null && { printf '%s\n' "$remote_sha"; return 0; }
-    return 1
+    git cat-file -e "${remote_sha}^{commit}" 2>/dev/null || return 1
+    printf '%s\n' "$remote_sha"
+    return 0
   fi
-  git rev-parse --verify -q origin/main >/dev/null || return 1
-  git merge-base origin/main "$local_sha"
+  for ref in origin/HEAD origin/main origin/master; do
+    git rev-parse --verify -q "$ref" >/dev/null || continue
+    if base=$(git merge-base "$ref" "$local_sha"); then
+      printf '%s\n' "$base"
+      return 0
+    fi
+  done
+  return 0
+}
+
+# warn_unprocessed_archive <tip>: a push with no base has nothing on the server to
+# compare with, and its history is not replayed (pre-commit guards a closing when
+# it is committed). Name what the archived mailboxes still hold; never refuse.
+warn_unprocessed_archive() {
+  local tip="$1" paths path num fresh
+  paths=$(git_out ls-tree -r --name-only "$tip" -- archive/wp-contexts) || return 0
+  paths=$(printf '%s\n' "$paths" | grep -E "$ARCH_RE" || true)
+  [ -n "$paths" ] || return 0
+  if ! INBOX_TOOL=$(find_inbox_tool); then
+    echo "⚠️  Отправка без базы: wp-inbox.sh не найден, ящики входящих в архиве не проверены." >&2
+    return 0
+  fi
+  for path in $paths; do
+    num=$(wp_num_of "$path")
+    # The checker's own refusal text would contradict a push that goes through.
+    if ! fresh=$(fresh_headers "$tip:$path" 2>/dev/null); then
+      echo "⚠️  РП-$num: ящик в архиве не разобрать, возможно заголовок правили руками ($path)." >&2
+    elif [ -n "$fresh" ]; then
+      printf '⚠️  РП-%s: в архиве неразобранные входящие (отправка не отменяется):\n%s\n' "$num" "$fresh" >&2
+    fi
+  done
+  return 0
 }
 
 # archive_written <before rev> <after rev> <archive path>: 0 when the archive
@@ -258,7 +291,7 @@ EOF
 }
 
 gate_pre_push() {
-  local local_sha remote_ref remote_sha tip base refused=0
+  local local_sha remote_ref remote_sha tip base refused=0 unknown_remote=0
   while read -r _ local_sha remote_ref remote_sha; do
     [ -n "${local_sha:-}" ] || continue
     [ "$local_sha" = "$ZERO_SHA" ] && continue
@@ -270,16 +303,20 @@ gate_pre_push() {
     esac
     tip=$(git rev-parse --verify -q "${local_sha}^{commit}") || continue
     if ! base=$(range_base "$tip" "$remote_sha"); then
-      echo "❌ Push blocked ($remote_ref): нет базы для проверки ящиков входящих — выполните git fetch origin и повторите." >&2
-      refused=1
+      echo "❌ Push blocked ($remote_ref): коммит сервера неизвестен локально, сравнить не с чем — выполните git fetch и повторите." >&2
+      unknown_remote=1
       continue
     fi
-    check_range "$base" "$tip" || refused=1
+    if [ -n "$base" ]; then
+      check_range "$base" "$tip" || refused=1
+    else
+      warn_unprocessed_archive "$tip"
+    fi
   done
   if [ "$refused" -ne 0 ]; then
     echo "❌ Push blocked: отправляемые коммиты закрывают РП с неразобранным ящиком входящих (РП-503 Ф110)." >&2
   fi
-  return "$refused"
+  [ "$refused" -eq 0 ] && [ "$unknown_remote" -eq 0 ]
 }
 
 case "${1:-}" in

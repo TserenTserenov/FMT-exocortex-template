@@ -37,8 +37,8 @@ runs_on: [claude, kimi, codex]
 
 - `status` (default) — показать текущее состояние consent
 - `opt-in [scope1,scope2,...]` — дать согласие (default scope: `stage_evaluation`)
-- `opt-out` — отозвать согласие (opt_in=FALSE, история сохраняется)
-- `revoke` — полное удаление row (GDPR right to erasure)
+- `opt-out` — отказаться от учёта: opt_in=FALSE, согласие на анализ данных (`data_analysis`) снимается; строка остаётся
+- `revoke` — отозвать все согласия: opt_in=FALSE, пустой scope, все гранты в `consent_grant` сняты; остаётся только отметка «нет» без данных о человеке
 
 ## Algorithm
 
@@ -69,16 +69,16 @@ bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/route-task.sh" --skill consent --args "$
 /consent status
 /consent opt-in                              # default: stage_evaluation
 /consent opt-in stage_evaluation,club_activity
-/consent opt-out                             # сохраняет данные, отключает обработку
-/consent revoke                              # удаляет row полностью
+/consent opt-out                             # отказ от учёта активности, отметка «нет» сохраняется
+/consent revoke                              # снимает все согласия, хранит только отметку «нет»
 ```
 
 ## Различение opt-out vs revoke
 
 - **opt-out** — пилот говорит «не обрабатывайте больше», но данные остаются для аудита. Worker пропускает.
-- **revoke** — пилот реализует право на удаление (GDPR). Row удалена; для повторного включения нужен новый opt-in.
+- **revoke** — пилот отзывает все согласия. Строка не удаляется: подписка считается согласием (решение пилота 06.12.2026, WP-602 Ф16), и без отметки «нет» отказавшийся подписчик снова попал бы в учёт. Хранится только номер аккаунта и «нет», без данных о человеке. Для повторного включения — `opt-in` (он же возвращает снятое согласие на анализ данных).
 
-> **Note:** удаление *production-данных* (events, reflections, transitions) — отдельный процесс через `anonymization_worker`. Эта команда управляет только записью в `tracking_consent`.
+> **Note:** удаление *production-данных* (events, reflections, transitions) — отдельный процесс через `anonymization_worker`. Эта команда управляет только отметками согласия (`tracking_consent`, `consent_grant`) и ничего не удаляет.
 
 ## Зависимости
 

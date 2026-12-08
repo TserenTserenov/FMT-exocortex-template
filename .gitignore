@@ -11,6 +11,7 @@ DS-exocortex-setup/
 
 # Transaction marker retained only while an update needs recovery (#389)
 .update-incomplete
+.rollback-untouched-hooks
 
 # Claude Code — personal files (not part of the template)
 .claude/settings.local.json
