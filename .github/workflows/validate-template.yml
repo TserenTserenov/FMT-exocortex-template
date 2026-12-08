@@ -401,6 +401,7 @@ jobs:
           /bin/bash scripts/tests/test-wp529-f270-exec-bit.sh
           /bin/bash scripts/tests/test-wp529-f270-rollback-cleanup.sh
           /bin/bash scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh
+          /bin/bash scripts/tests/test-wp529-043-rollback-restores-governance-hooks.sh
           /bin/bash scripts/tests/test-wp529-f270-settings-merge-report.sh
           /bin/bash scripts/tests/test-wp529-f270-core-mode-feeders.sh
           /bin/bash scripts/tests/test-wp529-f270-clone-memory-backup.sh
@@ -913,6 +914,7 @@ jobs:
           bash .claude/hooks/tests/test-destructive-guard-git-branch-remote.sh
           bash .claude/hooks/tests/test-destructive-guard-find-chain.sh
           bash .claude/hooks/tests/test-destructive-guard-path-spellings.sh
+          bash .claude/hooks/tests/test-destructive-guard-guard-file-writes.sh
           bash .claude/hooks/tests/test-destructive-guard-reader-overwrite.sh
           bash .claude/hooks/tests/test-destructive-guard-monotone.sh
           bash .claude/hooks/tests/test-destructive-guard-legacy-floor.sh
@@ -947,6 +949,16 @@ jobs:
       # template version, and the previous copy is kept under .backups/skills-pre-update/.
       - name: Run update.sh modified-skill test
         run: bash scripts/tests/test-update-modified-skill.sh
+
+      # Issue #1776: an edited file of a skill other than SKILL.md is replaced by the template
+      # version too, and the previous copy is kept under .backups/skills-pre-update/.
+      - name: Run update.sh modified-skill-file test
+        run: bash scripts/tests/test-update-modified-skill-file.sh
+
+      # 0.43.1: the release page text is built before the tag and cut to GitHub's limit
+      # (0.43.0: 145717 characters, the page failed after the tag was pushed).
+      - name: Run release page text test
+        run: bash .github/scripts/test-release-body.sh
 
       # WP-568 F11: an author host whose workspace .claude/ dirs are a read-only
       # mirror must finish the update (new file skipped with a warning) instead of

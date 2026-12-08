@@ -2768,6 +2768,149 @@ backfill_legacy_agent_fault_shims() {
     apply_legacy_agent_fault_shims "$governance_dir"
 }
 
+# WP-529 (0.43 rc.2, rollback row): after a ROLLBACK the governance hooks of the
+# newer release still call programs the older one does not deliver, and the older
+# installer keeps any hook that differs from its own copy. Which hooks the user
+# never edited is only knowable before apply, while the newer seed and history
+# list are on disk.
+ROLLBACK_UNTOUCHED_HOOKS=""
+# 0.43.1 code audit (P1): the list lived only in the memory of the run. A run interrupted after apply
+# replaced the newer seed and history, but before the hooks were returned, left a rerun with nothing to
+# prove the hooks untouched. The list is kept here, one "<hook> <sha256>" line per untouched hook, until
+# the hooks are returned; a hook still byte-equal to its recorded copy counts as untouched on a rerun.
+ROLLBACK_HOOKS_STATE="$SCRIPT_DIR/.rollback-untouched-hooks"
+
+remember_untouched_governance_hooks() {
+    local governance_repo history hook target hash lines=""
+    governance_repo=$(effective_governance_repo) || return 0
+    history="$SCRIPT_DIR/scripts/governance-hooks-history.sha256"
+    for hook in pre-commit pre-push; do
+        target="$WORKSPACE_DIR/$governance_repo/.githooks/$hook"
+        [ -f "$target" ] && [ ! -L "$target" ] || continue
+        hash=$(hash_file "$target")
+        if cmp -s "$SCRIPT_DIR/seed/strategy/.githooks/$hook" "$target" \
+            || { [ -f "$history" ] && grep -qxF "$hash  $hook" "$history"; } \
+            || { [ -f "$ROLLBACK_HOOKS_STATE" ] && grep -qxF "$hook $hash" "$ROLLBACK_HOOKS_STATE"; }; then
+            ROLLBACK_UNTOUCHED_HOOKS="$ROLLBACK_UNTOUCHED_HOOKS $hook"
+            lines="$lines$hook $hash"$'\n'
+        fi
+    done
+    if [ -n "$lines" ]; then
+        # rm first: a redirect follows a link left under this name and would overwrite its target.
+        rm -f "$ROLLBACK_HOOKS_STATE.tmp"
+        printf '%s' "$lines" > "$ROLLBACK_HOOKS_STATE.tmp" && mv -f "$ROLLBACK_HOOKS_STATE.tmp" "$ROLLBACK_HOOKS_STATE"
+    else
+        rm -f "$ROLLBACK_HOOKS_STATE"
+    fi
+}
+
+# refuse_rollback_with_kimi_guards — 0.43 code audit, finding install-1: the Kimi guards live in the
+# user's own Kimi config (setup/install-kimi-guards.py adds a block that runs this workspace's
+# .codex/hooks/kimi_guard_adapter.py). A rollback to a release without the adapter moves it away, the
+# block stays (an update never edits that config), and the block then denies every Kimi action in the
+# workspace; the installer that removes it is gone too. So a rollback to a release whose manifest
+# (MANIFEST) has no adapter stops before any change while a block of this workspace is in a Kimi config,
+# and names the command to remove it first. Returns 0 when the rollback may go on; exits otherwise.
+refuse_rollback_with_kimi_guards() {
+    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py" found="" rc=3
+    manifest_sha256_of "$MANIFEST" .codex/hooks/kimi_guard_adapter.py >/dev/null && return 0
+    if [ -f "$installer" ] && py_available; then
+        found=$("$PY_BIN" "$installer" --workspace "$WORKSPACE_DIR" --check-any 2>/dev/null) && rc=0 || rc=$?
+    fi
+    case "$rc" in
+        0) stop_rollback_for_kimi_guards "$found" ;;
+        1) return 0 ;;
+    esac
+    # 0.43.1 code audit (P1): the installer could not answer (no python3, or one without tomllib, which
+    # the installer needs and update.sh may not pick) — read the configs as text instead.
+    found=$(kimi_configs_naming_workspace) && rc=0 || rc=$?
+    case "$rc" in
+        0) stop_rollback_for_kimi_guards "$found" ;;
+        2)
+            echo "🔴 Остановлено: файл настроек Kimi не читается ($found), и нельзя проверить, подключены ли к этой папке защитные проверки Kimi." >&2
+            echo "   Верните право чтения на файл или отключите проверки, затем повторите возврат." >&2
+            exit "$EXIT_USAGE"
+            ;;
+    esac
+}
+
+# kimi_configs_naming_workspace — the Kimi configs whose text names this workspace's Kimi adapter
+# (the hook command of install-kimi-guards.py holds both), one per line. 0 = some found, 1 = none,
+# 2 = a config exists but cannot be read (its path is printed).
+kimi_configs_naming_workspace() {
+    local ws home config found=1
+    ws=$(cd "$WORKSPACE_DIR" 2>/dev/null && pwd -P) || ws="$WORKSPACE_DIR"
+    for home in "$HOME/.kimi" "$HOME/.kimi-code" ${KIMI_SHARE_DIR:+"$KIMI_SHARE_DIR"} ${KIMI_CODE_HOME:+"$KIMI_CODE_HOME"}; do
+        config="$home/config.toml"
+        [ -e "$config" ] || continue
+        if [ ! -r "$config" ]; then
+            printf '%s\n' "$config"
+            return 2
+        fi
+        if grep -qF kimi_guard_adapter.py "$config" && grep -qF "$ws" "$config"; then
+            printf '%s\n' "$config"
+            found=0
+        fi
+    done
+    return "$found"
+}
+
+# stop_rollback_for_kimi_guards CONFIGS — stop before any change: the Kimi configs CONFIGS hold a
+# guard block of this workspace, and the target release has no adapter for it.
+stop_rollback_for_kimi_guards() {
+    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py"
+    echo "🔴 Остановлено: к этой папке подключены защитные проверки Kimi, а в выпуске v$UPSTREAM_VERSION их нет." >&2
+    echo "   После возврата Kimi отказывал бы в любом действии в папке IWE. Файлы настроек Kimi с проверками:" >&2
+    printf '     %s\n' "$1" >&2
+    echo "   Сначала отключите проверки (ваши настройки Kimi обновление не меняет), затем повторите возврат:" >&2
+    echo "     python3 \"$installer\" --workspace \"$WORKSPACE_DIR\" --remove" >&2
+    exit "$EXIT_USAGE"
+}
+
+# restore_rolled_back_governance_hooks GOVERNANCE_DIR — put the target release's
+# copy over every hook remembered as untouched. An edited hook stays; if it calls
+# the inbox gate, which the target release does not deliver, say how to replace it.
+restore_rolled_back_governance_hooks() {
+    local governance_dir="$1" hook source_hook target
+    for hook in pre-commit pre-push; do
+        source_hook="$SCRIPT_DIR/seed/strategy/.githooks/$hook"
+        target="$governance_dir/.githooks/$hook"
+        [ -f "$target" ] && [ ! -L "$target" ] && [ -d "$governance_dir/.githooks" ] || continue
+        cmp -s "$source_hook" "$target" && continue
+        case " $ROLLBACK_UNTOUCHED_HOOKS " in
+            *" $hook "*)
+                atomic_copy_executable "$source_hook" "$target" || return 1
+                echo "  ✓ $hook репозитория управления возвращён к версии этого релиза."
+                ;;
+            *)
+                if grep -q 'wp-inbox-close-gate' "$target" && [ ! -f "$SCRIPT_DIR/scripts/wp-inbox-close-gate.sh" ]; then
+                    echo "  ⚠ $hook репозитория управления изменён вами и вызывает программу, которой в этом релизе нет:"
+                    echo "    закрытие рабочего продукта будет отклоняться. Заменить копией релиза (ваши правки пропадут):"
+                    echo "    cp \"$source_hook\" \"$target\""
+                fi
+                ;;
+        esac
+    done
+}
+
+# restore_rollback_hooks_before_manifest — 0.43 code audit, finding install-2: the hooks were
+# returned to the target release in the post-apply backfill, after Step 6e had written the target
+# manifest. A run interrupted in between left the newer hooks behind, and the rerun saw no rollback
+# (the manifest already named the older release) and ran the older updater and installer, which keep a
+# hook that differs from their own copy: every commit archiving an inbox was refused for want of
+# wp-inbox-close-gate.sh. Called before Step 6e: an interruption before the manifest is written makes
+# the rerun a rollback again. Non-zero when a hook could not be written; the caller stops the run.
+restore_rollback_hooks_before_manifest() {
+    local governance_repo governance_dir
+    [ "${ROLLBACK_DETECTED:-false}" = true ] || return 0
+    governance_repo=$(effective_governance_repo) || return 0
+    governance_dir="$WORKSPACE_DIR/$governance_repo"
+    [ -d "$governance_dir/.githooks" ] && [ ! -L "$governance_dir" ] && [ ! -L "$governance_dir/.githooks" ] \
+        || return 0
+    restore_rolled_back_governance_hooks "$governance_dir" || return 1
+    rm -f "$ROLLBACK_HOOKS_STATE"
+}
+
 backfill_platform_hooks() {
     local governance_repo="${EFFECTIVE_GOVERNANCE_REPO:-$(effective_governance_repo)}"
     local governance_dir="$WORKSPACE_DIR/$governance_repo"
@@ -2838,9 +2981,12 @@ backfill_platform_hooks() {
     fi
     # issue #1670, point 4: the installer keeps a pre-commit of the user's own; when it never calls
     # the secret scan, the final summary says so (the installer already printed the line to add).
+    # An installer of an older release (after a ROLLBACK) reads the flag as a repository path.
     local secret_scan_rc=0
-    IWE_TEMPLATE="$SCRIPT_DIR" IWE_ROOT="$WORKSPACE_DIR" \
-        bash "$target_installer" --check-secret-scan "$governance_dir" || secret_scan_rc=$?
+    if grep -q -- '--check-secret-scan' "$target_installer"; then
+        IWE_TEMPLATE="$SCRIPT_DIR" IWE_ROOT="$WORKSPACE_DIR" \
+            bash "$target_installer" --check-secret-scan "$governance_dir" || secret_scan_rc=$?
+    fi
     if [ "$secret_scan_rc" -eq 3 ]; then
         SECRET_SCAN_GAPS+=("$governance_repo")
     fi
@@ -3433,12 +3579,13 @@ workspace_copy_matches() {
     [ "$(hash_file "$src")" = "$(hash_file "$dst")" ]
 }
 
-# Rules, hooks (WP-529 Phase 246) and skill specs (issue #1689): a workspace copy equal to
-# what the previous template wrote is safe to replace silently; any other copy carries the
-# user's own edit. Called before the template clone moves, so SRC is the previous version.
+# Rules, hooks (WP-529 Phase 246) and skill files (issue #1689 for SKILL.md, #1776 for the
+# other files of a skill): a workspace copy equal to what the previous template wrote is safe
+# to replace silently; any other copy carries the user's own edit. Called before the template
+# clone moves, so SRC is the previous version.
 record_rule_workspace_state() {
     local fpath="$1" src dst
-    case "$fpath" in .claude/rules/*|.claude/hooks/*|.codex/*|.claude/skills/*/SKILL.md) ;; *) return 0 ;; esac
+    case "$fpath" in .claude/rules/*|.claude/hooks/*|.codex/*|.claude/skills/*) ;; *) return 0 ;; esac
     src="$SCRIPT_DIR/$fpath"
     dst="$WORKSPACE_DIR/$fpath"
     if [ ! -f "$dst" ] || { [ -f "$src" ] && workspace_copy_matches "$fpath" "$src" "$dst"; }; then
@@ -3472,20 +3619,25 @@ backup_platform_file_before_overwrite() {
     echo "  ↳ backup: $dst → $PLATFORM_BACKUP_FILE"
 }
 
-# backup_edited_skill FPATH SRC DST — issue #1689: the update keeps only the USER-SPACE block
-# of a skill spec. A copy that matched the previous template, or already equals what SRC
-# renders to, is replaced silently; any other one is saved first and named in the log.
+# backup_edited_skill FPATH SRC DST — the update keeps only the USER-SPACE block of a skill
+# spec (issue #1689) and nothing of the user's edits in the other files of a skill (#1776).
+# A copy that matched the previous template, or already equals what SRC renders to, is
+# replaced silently; any other one is saved first and named in the log.
 # Non-zero when the copy could not be saved: the caller must then leave DST alone.
 backup_edited_skill() {
-    local fpath="$1" src="$2" dst="$3"
+    local fpath="$1" src="$2" dst="$3" what
     [ -f "$dst" ] || return 0
     rule_was_safe_to_update "$fpath" && return 0
     workspace_copy_matches "$fpath" "$src" "$dst" && return 0
+    case "$fpath" in
+        */SKILL.md) what="рабочая копия отличается от шаблона не только блоком USER-SPACE" ;;
+        *) what="рабочая копия отличается от шаблона (файл скилла правили)" ;;
+    esac
     if ! backup_platform_file_before_overwrite "$fpath" "$dst"; then
-        echo "  ⚠ $fpath — не заменён: рабочая копия отличается от шаблона не только блоком USER-SPACE, а сохранить её копию не удалось. Сверьте: diff \"$src\" \"$dst\""
+        echo "  ⚠ $fpath — не заменён: $what, а сохранить её копию не удалось. Сверьте: diff \"$src\" \"$dst\""
         return 1
     fi
-    echo "  ⚠ $fpath — рабочая копия отличалась от шаблона не только блоком USER-SPACE и заменена версией шаблона; прежняя версия: $PLATFORM_BACKUP_FILE"
+    echo "  ⚠ $fpath — $what; заменена версией шаблона, прежняя версия: $PLATFORM_BACKUP_FILE"
     SKILLS_REPLACED+=("$fpath")
 }
 
@@ -3600,13 +3752,17 @@ report_secret_scan_gap_summary() {
 report_replaced_skills_summary() {
     [ "${#SKILLS_REPLACED[@]}" -gt 0 ] || return 0
     echo ""
-    echo "  ⚠ Скиллы, отличавшиеся от шаблона не только блоком USER-SPACE, заменены версией шаблона (${#SKILLS_REPLACED[@]}); прежние версии — в $SKILLS_BACKUP_RUN"
+    echo "  ⚠ Файлы скиллов с вашими правками заменены версией шаблона (${#SKILLS_REPLACED[@]}); прежние версии — в $SKILLS_BACKUP_RUN"
     printf '    %s\n' "${SKILLS_REPLACED[@]}"
-    echo "    Обновление сохраняет только блок <!-- USER-SPACE --> скилла; свои правки держите в нём или в extensions/."
+    echo "    Обновление сохраняет только блок <!-- USER-SPACE --> в SKILL.md; свои правки держите в нём или в extensions/."
 }
 
 copy_platform_file_preserving_user_space() {
-    local src="$1" dst="$2" fpath="$3" user_section="" merge_rc
+    local src="$1" dst="$2" fpath="$3" user_section="" merge_rc outside
+    if protective_link_path "$fpath" && outside=$(dir_outside_workspace "$(dirname "$dst")"); then
+        echo "  ⚠ $fpath — не обновлён: его папка ведёт по ссылке за пределы рабочей папки ($outside), проверки IWE туда не пишутся. Замените ссылку обычной папкой и повторите обновление."
+        return 1
+    fi
     if [ -f "$dst" ]; then
         case "$fpath" in
             .claude/rules/*)
@@ -3659,11 +3815,61 @@ copy_platform_file_preserving_user_space() {
                 user_section=$(sed -n '/^<!-- USER-SPACE -->/,/^<!-- \/USER-SPACE -->/p' "$dst" 2>/dev/null || true)
                 backup_edited_skill "$fpath" "$src" "$dst" || return 1
                 ;;
+            # #1776: the other files of a skill (templates, references) have no USER-SPACE block;
+            # an edited copy is saved before the template version replaces it.
+            .claude/skills/*)
+                backup_edited_skill "$fpath" "$src" "$dst" || return 1
+                ;;
         esac
         case "$fpath" in .claude/rules/*) backup_platform_file_before_overwrite "$fpath" "$dst" ;; esac
     fi
+    if [ -L "$dst" ] && protective_link_path "$fpath"; then
+        replace_protective_link "$src" "$dst" "$fpath"
+        return
+    fi
     cp "$src" "$dst"
     [ -z "$user_section" ] || reinject_user_section "$dst" "$user_section"
+}
+
+# protective_link_path FPATH — true for a protective file that must live in the workspace itself: a
+# hook or the Codex wiring. .codex/config.toml is the user's own Codex config, linked on purpose.
+protective_link_path() {
+    case "$1" in
+        .codex/config.toml) return 1 ;;
+        .claude/hooks/*|.codex/*) return 0 ;;
+    esac
+    return 1
+}
+
+# dir_outside_workspace DIR — 0.43.1 code audit (P1): a hooks folder that is a link to a folder outside
+# the workspace made every write land there. True (and prints the real path) when DIR resolves outside.
+dir_outside_workspace() {
+    local real ws
+    real=$(cd "$1" 2>/dev/null && pwd -P) || return 1
+    ws=$(cd "$WORKSPACE_DIR" 2>/dev/null && pwd -P) || return 1
+    case "$real/" in "$ws"/*) return 1 ;; esac
+    printf '%s\n' "$real"
+}
+
+# replace_protective_link SRC DST FPATH — 0.43 code audit, finding install-4: a protective file of the
+# workspace (a hook, the Codex wiring) that is a symbolic link was written through it, so the platform
+# guards landed in the file the link pointed to (a personal one, outside the workspace). The link itself
+# is replaced by a regular file with SRC's content; the file it pointed to stays as it was. The new
+# file is written next to DST first (with SRC's mode: mktemp makes 0600), so a failed copy leaves the
+# link in place.
+replace_protective_link() {
+    local src="$1" dst="$2" fpath="$3" target tmp
+    target=$(readlink "$dst")
+    tmp=$(mktemp "$dst.update-XXXXXX") || return 1
+    # The link is put back when the move fails after its removal (0.43.1 red team, P3): the message
+    # below must stay true.
+    if cp -p "$src" "$tmp" && rm -f "$dst" && { mv -f "$tmp" "$dst" || { ln -s "$target" "$dst"; false; }; }; then
+        echo "  ⚠ $fpath был ссылкой на $target: на месте ссылки теперь обычный файл, файл по ссылке не изменён."
+        return 0
+    fi
+    rm -f "$tmp"
+    echo "  ⚠ $fpath — ссылка на $target не заменена файлом шаблона; уберите ссылку и повторите обновление."
+    return 1
 }
 
 # iwe_claude_project_slug PATH — the directory name Claude Code uses under
@@ -4768,6 +4974,13 @@ for entry in data.get('files', []):
                         echo "  ⟲ $fpath → workspace (stale repair)"
                         REPAIRED=$((REPAIRED + 1))
                     fi
+                elif [ -L "$dst" ] && protective_link_path "$fpath" && ! is_author_mode; then
+                    # 0.43.1 code audit (P2): a link to a file with the template's content was left in place,
+                    # so a later edit of the linked file changed the guard. The copy replaces the link.
+                    if copy_platform_file_preserving_user_space "$SCRIPT_DIR/$fpath" "$dst" "$fpath"; then
+                        case "$fpath" in *.sh|.claude/bin/*) chmod +x "$dst" ;; esac
+                        REPAIRED=$((REPAIRED + 1))
+                    fi
                 fi
                 ;;
             .claude/settings.json)
@@ -5842,7 +6055,7 @@ DEPRECATED_TRACKED_KEPT=()
 # queue_deprecated PATH REASON — queue a template file for the move to the run's backup, under
 # the guards every removal shares; also used for the files a confirmed rollback leaves behind.
 queue_deprecated() {
-    local fpath="$1" freason="$2"
+    local fpath="$1" freason="$2" fscope="${3:-}"
     [ -z "$fpath" ] && return 0
     # Same guard as the download loop above: a protected user file must never be
     # deleted either, even if a future manifest lists it as deprecated by mistake
@@ -5858,6 +6071,9 @@ queue_deprecated() {
     # part of that checkout; deleting it leaves the clone with a tracked
     # deletion after a clean update. Keep it and say so once.
     if [ -f "$SCRIPT_DIR/$fpath" ] && git -C "$SCRIPT_DIR" ls-files --error-unmatch -- "$fpath" >/dev/null 2>&1; then
+        # 0.43.1: the template repository still carries a repo-only (excluded) file; a clone
+        # keeps it like the canon does, so there is nothing to remove and no command to print.
+        [ "$fscope" = repo-only ] && return 0
         DEPRECATED_TRACKED_KEPT+=("$fpath")
         return 0
     fi
@@ -5870,8 +6086,8 @@ queue_deprecated() {
 if is_upstream_git_mirror; then
     echo "  ⚠ Каталог шаблона — git-зеркало с remote upstream: удаление устаревших файлов пропущено. Их должен удалить сам канон."
 else
-while IFS='|' read -r fpath freason; do
-    queue_deprecated "$fpath" "$freason"
+while IFS='|' read -r fpath freason fscope; do
+    queue_deprecated "$fpath" "$freason" "$fscope"
 done < <(
     if py_available; then
         $PY_BIN -c "
@@ -5884,12 +6100,15 @@ with open(sys.argv[1], encoding='utf-8') as f:
 # the conflict is reported, never acted on. generate-manifest.sh now filters
 # this at the source; this guard protects against a bad published manifest.
 delivered = {e.get('path') for e in data.get('files', [])}
+excluded = {e if isinstance(e, str) else e.get('path') for e in data.get('excluded_paths', [])}
 for entry in data.get('deprecated_files', []):
     path = entry.get('path','')
     if path in delivered:
         print('  ⚠ %s: и в поставке, и в deprecated_files — удаление пропущено (несогласованный манифест)' % path, file=sys.stderr)
         continue
-    print(path + '|' + entry.get('reason',''))
+    # A reason carries no '|' (generate-manifest writes them); the third field marks a file the
+    # template repository still holds as repo-only.
+    print(path + '|' + entry.get('reason','').replace('|', '/') + '|' + ('repo-only' if path in excluded else ''))
 " "$MANIFEST" || true
     fi)
 fi
@@ -6310,6 +6529,7 @@ if [ "$ROLLBACK_DETECTED" = true ]; then
         rollback_channel_hint >&2
         exit "$EXIT_USAGE"
     fi
+    refuse_rollback_with_kimi_guards
     echo "🔴 Это ОТКАТ на более старый релиз. Чтобы продолжить, введите ROLLBACK явно."
     read -p "Применить ОТКАТ? (введите ROLLBACK для подтверждения / anything else для отмены) " -r
     echo ""
@@ -6317,6 +6537,7 @@ if [ "$ROLLBACK_DETECTED" = true ]; then
         echo "Отменено."
         exit 0
     fi
+    remember_untouched_governance_hooks
     queue_rollback_leftovers
 elif [ "$ROLLBACK_UNCERTAIN" = true ]; then
     # issue #863: history could not be verified; require explicit manual approval.
@@ -7958,6 +8179,10 @@ fi
 # This ensures validators (D1/D9/D10) and future updates see the correct file list.
 # Fork-local exclusions live in update-manifest.local.json (issue #247) —
 # never written by this script, merged by check-manifest-coverage.py and 6f below.
+if ! restore_rollback_hooks_before_manifest; then
+    echo "ОШИБКА: проверки git репозитория управления не возвращены к версии v$UPSTREAM_VERSION; список версии не заменён, маркер .update-incomplete сохранён. Повторите обновление." >&2
+    exit "$EXIT_RUNTIME"
+fi
 if [ -f "$MANIFEST" ]; then
     cp "$MANIFEST" "$SCRIPT_DIR/update-manifest.json" \
         && echo "  • update-manifest.json: заменён remote manifest (v$UPSTREAM_VERSION)"

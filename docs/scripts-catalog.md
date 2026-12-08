@@ -1,6 +1,6 @@
 # Каталог скриптов IWE
 
-> Автогенерировано `scripts/generate-catalogs.py` · 2026-12-03 · НЕ редактировать вручную.
+> Автогенерировано `scripts/generate-catalogs.py` · 2026-12-08 · НЕ редактировать вручную.
 > Источник: `scripts/*.{sh,py}`, `.claude/scripts/*.{sh,py}` — те, что доставляются в установки. Это вспомогательные скрипты (хелперы, утилиты, серверы), не скиллы. Полноту каталога проверяет `python3 scripts/generate-catalogs.py --check`.
 
 ## Выпуск версий и журнал изменений
@@ -14,7 +14,7 @@
 | `changelog-flush.sh` | `scripts/changelog-flush.sh` | renames [Unreleased] → a concrete version in CHANGELOG.md |
 | `next-rc-tag.sh` | `scripts/next-rc-tag.sh` | WP-529 Phase 239: print the next release-candidate tag name for a version. |
 | `release-receipt.sh` | `scripts/release-receipt.sh` | WP-529 Phase 3 fail-closed release receipt. |
-| `security-notice-build.py` | `scripts/security-notice-build.py` | Build the urgent security notice for subscribers from new [security] CHANGELOG lines (WP-529 F275). |
+| `security-notice-build.py` | `scripts/security-notice-build.py` | Build the urgent security notice for subscribers from new act-now CHANGELOG entries (WP-529 F275). |
 | `sync-version-badge.sh` | `scripts/sync-version-badge.sh` | sync of the version badge in README.md with CHANGELOG.md |
 | `tag-release-candidate.sh` | `scripts/tag-release-candidate.sh` | WP-529 Phase 251: tag HEAD as the next release candidate vX.Y.Z-rc.N. |
 
@@ -179,7 +179,6 @@
 | `canon-reconcile-published.sh` | `scripts/canon-reconcile-published.sh` | canon-reconcile-published.sh <repo-path> <branch> [<pinned-oid>] -- replace a |
 | `classify-workspace-copy.sh` | `.claude/scripts/classify-workspace-copy.sh` | classify an author_mode-skipped workspace copy |
 | `codex-hooks-merge.py` | `.claude/scripts/codex-hooks-merge.py` | codex-hooks-merge.py - merge the template's .codex/hooks.json into the workspace copy. |
-| `copy-to-aisystant.py` | `scripts/copy-to-aisystant.py` | Pull-only mirror: publish this repo's current tree onto configured |
 | `git-dirty-guard.sh` | `scripts/git-dirty-guard.sh` | protects a repo's periodic pull from a dirty working tree. |
 | `install-hooks.sh` | `scripts/install-hooks.sh` | устанавливает .githooks/ как core.hooksPath для governance-репо. |
 | `isolate-push.sh` | `scripts/isolate-push.sh` | -cleanup-retry-conflict <conflict-worktree-path> <control-worktree> <expected-commits-csv> <target-branch> |
@@ -256,5 +255,5 @@
 | `server-calendar.sh` | `scripts/server-calendar.sh` | cross-platform replacement for mcp__ext-google-calendar in server-mode |
 | `server-news.sh` | `scripts/server-news.sh` | cross-platform replacement of WebSearch for server-mode |
 
-_Всего скриптов: 198_
+_Всего скриптов: 197_
 

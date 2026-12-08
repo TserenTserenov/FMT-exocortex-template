@@ -245,10 +245,14 @@ else
 fi
 
 echo "--- 8. PEER SESSIONS TODAY ---"
-if [ -f "$GOV/sessions/00-index.md" ]; then
-  grep "$CLOSE_DATE" "$GOV/sessions/00-index.md" || echo "(none on $CLOSE_DATE)"
+# #1773: the sessions root (MC-sessions when present), not only $GOV/sessions.
+# shellcheck source=lib/common.sh
+. "$SCRIPT_DIR/lib/common.sh"
+SESSIONS_INDEX="$(iwe_sessions_dir "$GOV" 2>/dev/null || printf '%s' "$GOV/sessions")/00-index.md"
+if [ -f "$SESSIONS_INDEX" ]; then
+  grep "$CLOSE_DATE" "$SESSIONS_INDEX" || echo "(none on $CLOSE_DATE)"
 else
-  echo "(no sessions index)"
+  echo "(no sessions index: $SESSIONS_INDEX)"
 fi
 
 echo "--- 9. DAYPLANS IN current/ (to archive) ---"

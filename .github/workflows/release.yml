@@ -90,14 +90,33 @@ jobs:
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
           echo "tag=v$VERSION" >> "$GITHUB_OUTPUT"
 
-      - name: Check if tag already exists
+      - name: Check if tag and release already exist
         id: tag_check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # exists=true only when both the tag and its GitHub release are there. A tag without a
+        # release (0.43.0: the page failed after the tag was pushed) is completed by a rerun:
+        # tag=true, exists=false — the steps below create only the release, for that same tag.
         run: |
-          if git rev-parse "refs/tags/v${{ steps.version.outputs.version }}" > /dev/null 2>&1; then
+          TAG="v${{ steps.version.outputs.version }}"
+          TAG_EXISTS=false
+          if git rev-parse "refs/tags/$TAG" > /dev/null 2>&1; then TAG_EXISTS=true; fi
+          RELEASE_EXISTS=false
+          if [ "$TAG_EXISTS" = true ] && gh release view "$TAG" > /dev/null 2>&1; then RELEASE_EXISTS=true; fi
+          echo "tag=$TAG_EXISTS" >> "$GITHUB_OUTPUT"
+          if [ "$RELEASE_EXISTS" = true ]; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Tag v${{ steps.version.outputs.version }} already exists — skipping release."
+            echo "Tag $TAG and its release already exist — skipping release."
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
+            if [ "$TAG_EXISTS" = true ]; then
+              TAG_COMMIT=$(git rev-parse "$TAG^{commit}")
+              if [ "$TAG_COMMIT" != "$(git rev-parse HEAD)" ]; then
+                echo "::error::Метка $TAG стоит на $TAG_COMMIT, а не на проверяемом коммите $(git rev-parse HEAD): страницу выпуска для неё этот запуск не создаёт."
+                exit 1
+              fi
+              echo "Tag $TAG exists without a release — this run creates the release page only."
+            fi
           fi
 
       - name: Verify release tree matches the release candidate (WP-529 Ф239)
@@ -127,19 +146,12 @@ jobs:
           fi
           echo "Дерево релиза совпадает с кандидатом $RC_LATEST."
 
-      - name: Extract CHANGELOG section for this version
+      - name: Build the release page text
         if: steps.tag_check.outputs.exists == 'false'
         id: changelog
-        run: |
-          VERSION="${{ steps.version.outputs.version }}"
-          # Extract the block between "## [$VERSION]" and the next "## [" header.
-          BODY=$(awk "/^## \[$VERSION\]/{found=1; next} found && /^## \[/{exit} found{print}" CHANGELOG.md)
-          if [ -z "$BODY" ]; then
-            BODY="Release $VERSION — see CHANGELOG.md for details."
-          fi
-          # Write to a file to preserve newlines through GitHub Actions output.
-          echo "$BODY" > /tmp/release_body.md
-          echo "Release notes extracted for $VERSION"
+        # Before the tag: a body GitHub would refuse (over 125000 characters) is cut here, so the
+        # tag is never pushed without a page. Source and limit — .github/scripts/release-body.sh.
+        run: bash .github/scripts/release-body.sh "${{ steps.version.outputs.version }}" /tmp/release_body.md
 
       - name: Create tag and GitHub release
         if: steps.tag_check.outputs.exists == 'false'
@@ -148,11 +160,14 @@ jobs:
         run: |
           VERSION="${{ steps.version.outputs.version }}"
           TAG="v$VERSION"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "Release $TAG"
-          git push origin "$TAG"
+          if [ "${{ steps.tag_check.outputs.tag }}" != true ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Release $TAG"
+            git push origin "$TAG"
+          fi
           gh release create "$TAG" \
+            --verify-tag \
             --title "IWE Template $TAG" \
             --notes-file /tmp/release_body.md \
             --latest

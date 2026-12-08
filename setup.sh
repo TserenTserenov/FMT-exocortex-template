@@ -889,17 +889,38 @@ backup_before_setup_overwrite() {
 # there that differs from the template's is saved first (backup_before_setup_overwrite); the workspace
 # .codex/config.toml is never replaced and .codex/hooks.json is merged (install_codex_hooks).
 install_platform_tree() {
-    local src_dir="$1" rel_dir="$2" src rel dst
+    local src_dir="$1" rel_dir="$2" src rel dst outside reported="/nonexistent-link-root"
+    mkdir -p "$WORKSPACE_DIR/$rel_dir"
+    if outside=$(setup_dir_outside_workspace "$WORKSPACE_DIR/$rel_dir"); then
+        echo "  ⚠ $rel_dir — папка ведёт по ссылке за пределы рабочей папки ($outside): файлы шаблона туда не установлены. Замените ссылку обычной папкой и повторите установку."
+        return 0
+    fi
     while IFS= read -r src; do
         rel="$rel_dir/${src#"$src_dir"/}"
         dst="$WORKSPACE_DIR/$rel"
         mkdir -p "$(dirname "$dst")"
+        # 0.43.1 code audit (P1): a hooks folder that is a link to a folder outside the workspace made
+        # every write land there. Such a folder is named once and its files are not installed.
+        if [ "$rel" != .codex/config.toml ] && outside=$(setup_dir_outside_workspace "$(dirname "$dst")"); then
+            # One line per linked folder: the files of its subfolders resolve under the same outside path.
+            case "$outside/" in "$reported"/*) continue ;; esac
+            reported=$(dirname "$dst")
+            reported=$(cd "$reported" && pwd -P)
+            echo "  ⚠ $(dirname "$rel") — папка ведёт по ссылке за пределы рабочей папки ($outside): файлы шаблона туда не установлены. Замените ссылку обычной папкой и повторите установку."
+            continue
+        fi
         if [ ! -e "$dst" ] && [ ! -L "$dst" ]; then
             cp "$src" "$dst"
             continue
         fi
         if [ -d "$dst" ]; then
             echo "  ○ $rel — на этом месте ваша папка, оставлена как есть (файл шаблона не установлен)."
+            continue
+        fi
+        if [ -L "$dst" ] && [ "$rel" != .codex/config.toml ] && cmp -s "$src" "$dst"; then
+            # 0.43.1 code audit (P2): a link to a file with the template's content stays a link otherwise,
+            # and a later edit of the linked file changes the guard.
+            put_platform_file "$src" "$rel"
             continue
         fi
         cmp -s "$src" "$dst" && continue
@@ -915,9 +936,43 @@ install_platform_tree() {
                 ;;
         esac
         backup_before_setup_overwrite "$rel" || continue
-        cp "$src" "$dst"
+        put_platform_file "$src" "$rel" || continue
         echo "  ⚠ $rel — ваша версия отличалась от шаблона и заменена; копия: $SETUP_BACKUP_FILE"
     done < <(find "$src_dir" -type f | LC_ALL=C sort)
+}
+
+# setup_dir_outside_workspace DIR — true (and prints the real path) when DIR resolves outside the
+# workspace through a link.
+setup_dir_outside_workspace() {
+    local real ws
+    real=$(cd "$1" 2>/dev/null && pwd -P) || return 1
+    ws=$(cd "$WORKSPACE_DIR" 2>/dev/null && pwd -P) || return 1
+    case "$real/" in "$ws"/*) return 1 ;; esac
+    printf '%s\n' "$real"
+}
+
+# put_platform_file SRC REL — write SRC to $WORKSPACE_DIR/REL. 0.43 code audit, finding install-4: a
+# hook or the Codex wiring that is a symbolic link was written through it, so the platform guards landed
+# in the file the link pointed to (a personal one, outside the workspace). A link is replaced by a regular
+# file with SRC's content, written next to it first (so a failed copy leaves the link in place); the file
+# it pointed to stays as it was. Non-zero when nothing was written.
+put_platform_file() {
+    local src="$1" rel="$2" dst="$WORKSPACE_DIR/$2" target tmp
+    if [ ! -L "$dst" ]; then
+        cp "$src" "$dst"
+        return
+    fi
+    target=$(readlink "$dst")
+    tmp=$(mktemp "$dst.setup-XXXXXX") || return 1
+    # The link is put back when the move fails after its removal (0.43.1 red team, P3): the message
+    # below must stay true.
+    if cp -p "$src" "$tmp" && rm -f "$dst" && { mv -f "$tmp" "$dst" || { ln -s "$target" "$dst"; false; }; }; then
+        echo "  ⚠ $rel был ссылкой на $target: на месте ссылки теперь обычный файл, файл по ссылке не изменён."
+        return 0
+    fi
+    rm -f "$tmp"
+    echo "  ⚠ $rel — ссылка на $target не заменена файлом шаблона; уберите ссылку и повторите установку."
+    return 1
 }
 
 # install_codex_hooks SRC REL — merge the template's .codex/hooks.json into the user's one with the
@@ -943,7 +998,10 @@ install_codex_hooks() {
         rm -f "$merged"
         return 0
     fi
-    cp "$merged" "$dst"
+    if ! put_platform_file "$merged" "$rel"; then
+        rm -f "$merged"
+        return 0
+    fi
     rm -f "$merged"
     kept=$(printf '%s\n' "$report" | awk -F '\t' '$1 == "kept" { list = list (n++ ? "; " : "") $2 } END { if (n) printf "%d: %s", n, list }')
     echo "  ✓ $rel — записи платформы обновлены, ваши записи сохранены (${kept:-своих записей нет}); прежняя версия: $SETUP_BACKUP_FILE"
