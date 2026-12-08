@@ -707,7 +707,9 @@ def run_translate(
             file_path, system_prompt, translate_keys, client, model, unlisted=unlisted
         )
 
-        if violations and violations[0].startswith(("file_too_large", "translation_truncated")):
+        if violations and violations[0].startswith(
+            ("file_too_large", "translation_truncated", "translation_rejected")
+        ):
             print(f"  SKIP {violations[0]}", file=sys.stderr)
             # Write a marker file so CI can detect skipped files
             out_path.write_text(

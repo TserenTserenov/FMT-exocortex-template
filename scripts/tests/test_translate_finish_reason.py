@@ -6,6 +6,7 @@ by a content filter or a provider error would have been written as a translation
 
 from __future__ import annotations
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -79,3 +80,22 @@ def test_translate_file_reports_a_rejected_answer_as_a_violation(tmp_path):
     assert len(violations) == 1
     assert violations[0].startswith("translation_rejected:")
     assert "content_filter" in violations[0]
+
+
+def test_run_translate_marks_a_rejected_file_instead_of_writing_it_empty(tmp_path, monkeypatch):
+    """What reaches the disk: the skip marker with the reason, never an empty file (found by review)."""
+    source = tmp_path / "src" / "doc.md"
+    source.parent.mkdir()
+    source.write_text("# Заголовок\n\nТекст.\n", encoding="utf-8")
+    monkeypatch.setattr(translate, "_make_client", lambda: ScriptedClient(("content_filter", "Partial")))
+    monkeypatch.setattr(translate, "_build_system_prompt", lambda *args, **kwargs: "system")
+    monkeypatch.chdir(tmp_path)
+    args = argparse.Namespace(output_dir=str(tmp_path / "out"), style="unused", model="model", files=[str(source)])
+
+    code = translate.run_translate(args, {}, {})
+
+    written = (tmp_path / "out" / "src" / "doc.md").read_text(encoding="utf-8")
+    assert code == 2  # a skipped file is visible as a non-zero tier, not a clean exit
+    assert written.startswith("# TRANSLATION SKIPPED\n# translation_rejected:")
+    assert "content_filter" in written
+    assert "Partial" not in written  # the cut-off text is not kept
