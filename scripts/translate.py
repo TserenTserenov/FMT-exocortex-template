@@ -199,6 +199,20 @@ class TranslationTruncated(RuntimeError):
     unchecked)."""
 
 
+class TranslationRejected(RuntimeError):
+    """The model stopped for a reason other than a normal finish (content
+    filter, provider error, missing reason) or returned no text. What it
+    returned may be a partial document, so it is never written as a
+    translation. Not retried: a repeat call spends budget without removing
+    the cause (WP-620 Ф8)."""
+
+
+# The only finish_reason of a completed answer in OpenRouter's chat-completions
+# format. Anything else (including None) is rejected: a new stop reason a
+# provider invents must fail loudly, not pass as a translation.
+FINISH_REASON_COMPLETE = "stop"
+
+
 def translate_with_retry(
     client: OpenRouterClient,
     system_prompt: str,
@@ -223,6 +237,10 @@ def translate_with_retry(
                     f"model output hit the {MAX_OUTPUT_TOKENS}-token cap before "
                     "finishing — source is too long for a single translation call"
                 )
+            if finish_reason != FINISH_REASON_COMPLETE:
+                raise TranslationRejected(f"finish_reason={finish_reason!r}, not a complete answer")
+            if not content.strip():
+                raise TranslationRejected("the model returned an empty translation")
             return content
         except RateLimitError:
             if attempt == max_retries - 1:
@@ -349,6 +367,8 @@ def translate_file(
         raw = translate_with_retry(client, system_prompt, user_content, model)
     except TranslationTruncated as e:
         return "", [f"translation_truncated: {e}"]
+    except TranslationRejected as e:
+        return "", [f"translation_rejected: {e}"]
     if unlisted is not None:
         unlisted.extend(parse_unlisted_terms(raw))
     fm_translated, en_body = _parse_translation_response(raw, fm_values, translate_keys)
@@ -687,7 +707,9 @@ def run_translate(
             file_path, system_prompt, translate_keys, client, model, unlisted=unlisted
         )
 
-        if violations and violations[0].startswith(("file_too_large", "translation_truncated")):
+        if violations and violations[0].startswith(
+            ("file_too_large", "translation_truncated", "translation_rejected")
+        ):
             print(f"  SKIP {violations[0]}", file=sys.stderr)
             # Write a marker file so CI can detect skipped files
             out_path.write_text(

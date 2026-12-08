@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1efd70aba26bb3f142c41bfbb3748ff23f43fedad9bd4f1990a3bfbf09127d49"
+      "sha256": "0d359d68e523ff77e7a300166aea3e99caab230c1749a95159511a96fb2bfe17"
     },
     {
       "path": "CLAUDE.md",
@@ -4173,6 +4173,7 @@
     "scripts/tests/test_tag_release_candidate.sh",
     "scripts/tests/test_template_hygiene_checks.sh",
     "scripts/tests/test_translate_delta.py",
+    "scripts/tests/test_translate_finish_reason.py",
     "scripts/tests/test_translate_parse.py",
     "scripts/tests/test_translate_unapproved_report.py",
     "scripts/tests/test_update_download_batch_network_failure_failclosed.sh",
