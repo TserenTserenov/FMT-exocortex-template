@@ -593,7 +593,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "ba246524b15e6c06d64b6c4d5808bae3c33ddc7bb38865ee35f1c41d350a7812"
+      "sha256": "5ea598ccfd0930c1ed45f3d1b53deb23b120afd256f8af36ab913d14dc526796"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f20138959c39faa5726dbf781acf914d0a9629c4f413cf8e2ad1a737a855764a"
+      "sha256": "0a00f27319ec14e7cf6819cb7c506eaa0941aa627f8fea56d5f016408c930c11"
     },
     {
       "path": "CLAUDE.md",
@@ -4037,6 +4037,7 @@
     "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_1773_sessions_root.sh",
     "scripts/tests/test_issue_1787_cp1251.sh",
+    "scripts/tests/test_issue_1799_10c.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",

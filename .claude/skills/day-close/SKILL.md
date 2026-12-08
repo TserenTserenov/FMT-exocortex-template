@@ -155,14 +155,15 @@ The two helper functions (`assert_staged_scope_or_stop`, `stage_and_commit_or_st
 > 3. Любое срабатывание → СТОП + собрать диагностику в отчёт дня: `git status`, `git diff`, `git log -1 --stat`, точная последовательность выполненных команд — и сообщить пилоту. Индекс намеренно не сбрасывать автоматически: там может быть доказательство инцидента или ранее сделанный `git mv`. После диагностики исправить список путей и повторить единую функцию. Это материал для установления корня #511.
 
 ### 10c. Heartbeat для Day Open guard
-Пишется ПОСЛЕ push шага 10b — DayPlan уже реально закоммичен. day-open-pipeline.sh на следующий день читает этот файл как сигнал «Day Close сделан» (fallback — присутствие архивного DayPlan в git, симметрично day-open):
+Пишется ПОСЛЕ push шага 10b — DayPlan уже реально закоммичен. Это отметка успешного закрытия для своих программ; штатный day-open-pipeline.sh проверяет архивный DayPlan в git, а не этот файл.
+
+Номер коммита передаётся в `jq` по конвейеру, а не через `$(…)`: кавычки вокруг пути внутри `$(…)` не дают проверке опасных команд разобрать запись через `>`, и она просит ручное подтверждение (#1799). Кавычки вокруг пути не убирать — без них путь с пробелом ломается. Если git не прочитал репозиторий, отметка остаётся пустой (а не «success» без коммита): сообщить об этом пользователю.
 ```bash
 mkdir -p ~/.claude/state
-jq -n \
+git -C "${IWE_GOVERNANCE_REPO:-DS-strategy}" rev-parse HEAD | jq -R \
   --arg date "$(date +%Y-%m-%d)" \
-  --arg commit "$(git -C "${IWE_GOVERNANCE_REPO:-DS-strategy}" rev-parse HEAD)" \
   --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  '{date: $date, commit_hash: $commit, timestamp: $ts, status: "success"}' \
+  '{date: $date, commit_hash: ., timestamp: $ts, status: "success"}' \
   > ~/.claude/state/day-close-last-success.json
 ```
 
