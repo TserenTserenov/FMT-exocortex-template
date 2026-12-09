@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "30381b3324e706bb3a775e9547104b9134d7b6af92353ac7fadcc2ed2d384772"
+      "sha256": "df79f801dac618a98a0407e2e30e04625f1b9fa9f7963d2c259b33f80694c2f1"
     },
     {
       "path": "CLAUDE.md",
@@ -2893,7 +2893,7 @@
     },
     {
       "path": "scripts/ledger-append.sh",
-      "sha256": "d1c71ddb34b12c8c71131dfc525fb48555dc5be6bd557fcb9b405e9c0f538d0c"
+      "sha256": "0dd7e2d5d298bb3bc76f85ee3766698e1c1d241dae5c259a3371375d7789f7fd"
     },
     {
       "path": "scripts/lib/common.sh",
@@ -3625,7 +3625,7 @@
     },
     {
       "path": "seed/strategy/scripts/ledger-append.sh",
-      "sha256": "dc243c105b0a8629ce13ff222d72ea6a2560cf61c0b66ddef66f2393134be209"
+      "sha256": "35ddb5c2cd0939ece0992ecd83615cc8b728dfe467225800f7503e76930a39b2"
     },
     {
       "path": "seed/strategy/scripts/lib/common.sh",
@@ -4053,6 +4053,7 @@
     "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_1773_sessions_root.sh",
     "scripts/tests/test_issue_1787_cp1251.sh",
+    "scripts/tests/test_issue_1797.sh",
     "scripts/tests/test_issue_1799_10c.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
