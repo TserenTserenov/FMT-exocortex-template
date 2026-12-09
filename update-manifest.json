@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "09b9f0d25467cb68aafd0a90ace9fe6079fda95ffc0773232449b9e18a655d3c"
+      "sha256": "78010bd664d349ba46ffe178df030ca26bf19248973d5e699616f86ce66ee3a1"
     },
     {
       "path": "CLAUDE.md",
@@ -2057,7 +2057,7 @@
     },
     {
       "path": "roles/extractor/scripts/extractor.sh",
-      "sha256": "84337d75e2018ce41536eee88cedd0b3bdb916ac139f4f3e77e95502d478b7c2"
+      "sha256": "e2c2dabdad5aea90dd2624c02bd5b4fcfc2e043638087f7cfd39d0102a5f32ef"
     },
     {
       "path": "roles/extractor/scripts/launchd/com.extractor.inbox-check.plist",
@@ -2657,7 +2657,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "29bfeb248d2ec9a1b1a1b05e4a34708b6ceb2ace87c6f12908864aec88975f37"
+      "sha256": "732ef302c946d25c6fe29994cf989b0c2e9f14574e67b1ae839e71319b2104eb"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -2893,7 +2893,7 @@
     },
     {
       "path": "scripts/ledger-append.sh",
-      "sha256": "d1c71ddb34b12c8c71131dfc525fb48555dc5be6bd557fcb9b405e9c0f538d0c"
+      "sha256": "0dd7e2d5d298bb3bc76f85ee3766698e1c1d241dae5c259a3371375d7789f7fd"
     },
     {
       "path": "scripts/lib/common.sh",
@@ -3589,7 +3589,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "29bfeb248d2ec9a1b1a1b05e4a34708b6ceb2ace87c6f12908864aec88975f37"
+      "sha256": "732ef302c946d25c6fe29994cf989b0c2e9f14574e67b1ae839e71319b2104eb"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -3625,7 +3625,7 @@
     },
     {
       "path": "seed/strategy/scripts/ledger-append.sh",
-      "sha256": "dc243c105b0a8629ce13ff222d72ea6a2560cf61c0b66ddef66f2393134be209"
+      "sha256": "35ddb5c2cd0939ece0992ecd83615cc8b728dfe467225800f7503e76930a39b2"
     },
     {
       "path": "seed/strategy/scripts/lib/common.sh",
@@ -4049,11 +4049,11 @@
     "scripts/tests/test_issue_1691_guide_switch.sh",
     "scripts/tests/test_issue_1692_bug_report_commit.sh",
     "scripts/tests/test_issue_1706_sweep_path.sh",
-    "scripts/tests/test_issue_1707_sched_light.sh",
     "scripts/tests/test_issue_1709_arch_refs.sh",
     "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_1773_sessions_root.sh",
     "scripts/tests/test_issue_1787_cp1251.sh",
+    "scripts/tests/test_issue_1797.sh",
     "scripts/tests/test_issue_1799_10c.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",

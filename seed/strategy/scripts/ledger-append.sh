@@ -238,6 +238,30 @@ mkdir -p "$IWE_LEDGER_DIR"
 . "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/ledger-path.sh"
 LEDGER_FILE="$(ledger_path "$SCALE" "$PERIOD")"
 LOCK_FILE="${LEDGER_FILE}.lock"  # next to data, not /tmp (Kimi fix — tmpfiles.d survival)
+BACKUP_FILE="${LEDGER_FILE}.bak"
+
+# issue #1797: the lock file, the pre-write backup and the mkdir-fallback lock
+# directory sit next to a ledger the governance repo tracks, so they showed up
+# as untracked files after every Week Close. The lock stays where it is on
+# purpose: every writer version must agree on one lock path, and unlinking a
+# flock file after use lets a third writer lock a fresh inode while a second
+# still holds the old one. Instead the leftovers are hidden from git through
+# the repo's local .git/info/exclude (the seed .gitignore does not reach
+# existing installs), and the backup is removed once the write succeeded.
+exclude_ledger_leftovers_from_git() {
+  local dir="$1" rel exclude pattern
+  git -C "$dir" rev-parse --show-toplevel >/dev/null 2>&1 || return 0
+  rel="$(git -C "$dir" rev-parse --show-prefix 2>/dev/null)" || return 0
+  # --git-path is relative to the directory git runs in, which is $dir
+  exclude="$(git -C "$dir" rev-parse --git-path info/exclude 2>/dev/null)" || return 0
+  case "$exclude" in /*) ;; *) exclude="$dir/$exclude" ;; esac
+  mkdir -p "$(dirname "$exclude")" 2>/dev/null || return 0
+  for pattern in "/${rel}**/*.yaml.lock" "/${rel}**/*.yaml.bak" "/${rel}**/*.yaml.lockdir/"; do
+    grep -qxF "$pattern" "$exclude" 2>/dev/null \
+      || printf '%s\n' "$pattern" >> "$exclude" 2>/dev/null || true
+  done
+}
+exclude_ledger_leftovers_from_git "$IWE_LEDGER_DIR"
 
 TS=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
@@ -257,8 +281,8 @@ EOF
     mv "$INIT_TMP" "$LEDGER_FILE"
   fi
 
-  # Backup before rewrite
-  cp -f "$LEDGER_FILE" "${LEDGER_FILE}.bak" 2>/dev/null || true
+  # Backup before rewrite; kept only when the write fails (issue #1797)
+  cp -f "$LEDGER_FILE" "$BACKUP_FILE" 2>/dev/null || true
 
   # Data passed via temp file, NOT string-interpolated into python source (Kimi fix #3 — critical)
   DATA_TMP=$(mktemp)
@@ -280,7 +304,7 @@ try:
         doc = yaml.safe_load(f)
 except Exception as e:
     print(f"ERROR: existing ledger file is corrupt: {e}", file=sys.stderr)
-    print(f"Backup available at ${LEDGER_FILE}.bak -- restore manually before retry", file=sys.stderr)
+    print(f"Backup available at $BACKUP_FILE -- restore manually before retry", file=sys.stderr)
     sys.exit(1)
 
 # A present ledger is evidence, not a best-effort container.  Do not silently
@@ -365,18 +389,21 @@ PYEOF
   rm -f "$DATA_TMP"
 
   if [ $PY_EXIT -eq 2 ]; then
-    # Duplicate skip — no OUT_TMP was created, nothing to rename or clean up.
+    # Duplicate skip — no OUT_TMP was created; the ledger is unchanged, so the
+    # backup is redundant.
+    rm -f "$BACKUP_FILE"
     return 0
   fi
 
   if [ $PY_EXIT -ne 0 ]; then
-    echo "ERROR: failed to append event (ledger unchanged, backup at ${LEDGER_FILE}.bak)" >&2
+    echo "ERROR: failed to append event (ledger unchanged, backup at $BACKUP_FILE)" >&2
     rm -f "$OUT_TMP" 2>/dev/null
     return 1
   fi
 
   # Atomic rename (SIGTERM/SIGKILL protection)
   mv "$OUT_TMP" "$LEDGER_FILE"
+  rm -f "$BACKUP_FILE"
   echo "OK: event '$KIND' appended to $LEDGER_FILE"
   kick_ledger_publish
 }
