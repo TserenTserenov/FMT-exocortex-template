@@ -62,6 +62,12 @@ if [[ -z "${IWE_GOVERNANCE_REPO:-}" ]] && [[ ! -d "$IWE/$GOV_REPO" ]]; then
 fi
 
 STRATEGY="$IWE/$GOV_REPO"
+# The registry path cell names the repository, not the checkout: from an isolated copy
+# (IWE_GOVERNANCE_REPO=.iwe-runtime/isolated-worktrees/<id>) it is the main checkout folder.
+GOV_REPO_NAME="$GOV_REPO"
+if [[ "$GOV_REPO" == */* ]] && GOV_COMMON_DIR=$(git -C "$STRATEGY" rev-parse --path-format=absolute --git-common-dir 2>/dev/null); then
+  GOV_REPO_NAME=$(basename "$(dirname "$GOV_COMMON_DIR")")
+fi
 REGISTRY="$STRATEGY/docs/WP-REGISTRY.md"
 INBOX="$STRATEGY/inbox"
 STATE_DIR="$IWE/.claude/state"
@@ -702,13 +708,22 @@ priority: ${PRIORITY}
 budget: ${BUDGET}
 created: ${TODAY}
 last_session: ${TODAY}
+budget_spent: 0h
 related: []
+audience: []
+artifact_kind: ""
+artifact_home: ""
+inbox: INBOX.md
 verification_class: ${VERIFICATION_CLASS}
 ${FM_STAKE}
 activation: on-demand
 ---
 
 # WP-${WP_ID}: ${TITLE}
+
+## Суть в трёх строках
+
+[Что это. Что создаётся (предмет в физическом мире). Для кого.]
 
 ## Проблема
 
@@ -730,6 +745,10 @@ ${RELATED_ROWS}
 
 - [ ] ...
 
+## Входящие
+
+Почтовый ящик: INBOX.md (непрочитанных записей: 0)
+
 ## Что узнали
 
 [Заполняется при сессиях]
@@ -750,6 +769,17 @@ then
   exit 1
 fi
 
+# Mailbox of the WP: every WP has one. Same header as wp-inbox.sh writes on the first entry,
+# so that script appends to this file unchanged. An existing mailbox is left alone.
+WP_MAILBOX="$WP_DIR/INBOX.md"
+if [[ ! -f "$WP_MAILBOX" ]]; then
+  if ! printf '# Входящие РП-%s\n\n> Только дописывание. Статус записи меняет скрипт wp-inbox.sh (mark), не правка текста.\n' "$WP_NUM" > "$WP_MAILBOX"; then
+    echo "❌ Не удалось создать почтовый ящик: $WP_MAILBOX" >&2
+    rollback_wp_creation
+    exit 1
+  fi
+fi
+
 echo "   ✅ $WP_FILE"
 if [[ "$HYPOTHESIS_RELATION" == "unclassified" ]]; then
   echo "   ⚠️  Связь с гипотезой не определена: до начала РП выберите tests/enables/responds/researches/operational" >&2
@@ -758,7 +788,7 @@ fi
 # --- Step 2: WP-REGISTRY.md ---
 echo "2/5 WP-REGISTRY.md..."
 
-if ! python3 - "$REGISTRY" "$WP_NUM" "$PRIORITY" "$TITLE" "$REPO" "$BUDGET" "$GOV_REPO" "$STAKE_CELL" "$WP_ID" <<'PYEOF'
+if ! python3 - "$REGISTRY" "$WP_NUM" "$PRIORITY" "$TITLE" "$REPO" "$BUDGET" "$GOV_REPO_NAME" "$STAKE_CELL" "$WP_ID" <<'PYEOF'
 import re
 import sys
 registry_path, wp_num, priority, title, repo, budget, gov_repo, stake, wp_id = sys.argv[1:10]
