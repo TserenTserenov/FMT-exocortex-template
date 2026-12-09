@@ -228,6 +228,20 @@ load_claude_subscription_token() {
     if [ -n "$token" ]; then
         CLAUDE_CODE_OAUTH_TOKEN="$token"
         export CLAUDE_CODE_OAUTH_TOKEN
+        return 0
+    fi
+    # issue #1707: the token files are one way to log in, not the only one. A
+    # Claude Code login of its own (claude.ai account, API key, keychain) also
+    # serves headless runs, and warning about it every run turned the Day Open
+    # scheduler light red each day. Ask the CLI itself, bounded so a stuck call
+    # cannot hold the run; any doubt (no answer, timeout, non-Claude CLI) keeps
+    # the warning below.
+    local status_out=""
+    if [ -n "${AI_CLI:-}" ] && ai_cli_is_claude 2>/dev/null; then
+        status_out="$(timeout 15 "$AI_CLI" auth status --json 2>/dev/null)" || status_out=""
+    fi
+    if printf '%s' "$status_out" | grep -Eq '"loggedIn"[[:space:]]*:[[:space:]]*true'; then
+        log "INFO: файла токена нет, но Claude Code вошёл сам (claude auth status: loggedIn) — headless-прогоны используют этот вход"
     else
         # issue #909: without this, the only diagnostic a missing token ever
         # produced was the later "протух или отозван" ERROR (line ~278) after
