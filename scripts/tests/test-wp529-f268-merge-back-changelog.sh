@@ -12,6 +12,7 @@ export GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=test@example.com
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)
 CHECK="$ROOT/scripts/check-release-merge-back.py"
+PY=$(bash "$ROOT/scripts/lib/find-python3.sh" --stdlib-only) || { echo "FAIL: no python3"; exit 1; }
 TMP=$(mktemp -d "${TMPDIR:-/tmp}/iwe-f268-mb.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 
@@ -84,7 +85,7 @@ PY
 section_of() {  # section_of <section> -> the section body of CHANGELOG.md in the work tree
     awk -v s="## [$1]" 'index($0, s) == 1 {on=1; next} on && /^## \[/ {exit} on {print}' "$W/CHANGELOG.md"
 }
-check() { (cd "$W" && python3 "$CHECK" "$@") > "$TMP/out" 2>&1; echo $?; }
+check() { (cd "$W" && "$PY" "$CHECK" "$@") > "$TMP/out" 2>&1; echo $?; }
 
 echo "== the slide: main entry added after the cut, release PR merged back =="
 new_fixture
