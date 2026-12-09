@@ -989,7 +989,7 @@
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
-      "sha256": "b3de53a646743cf4be2602589aa35ea5e5c08b88750fc6a0fc54fbeaccd76222"
+      "sha256": "3d3a4b1bc4a81ab0911878f104b86359096a1710b7efbe97f615242a2d134434"
     },
     {
       "path": ".claude/styles/genre-template/guide.md",
@@ -1053,15 +1053,15 @@
     },
     {
       "path": ".github/workflows/notify-update.yml",
-      "sha256": "b4cf8b256df0b2cc3d88bbb641bc2b4d9b0fd060bd5ff8641af4b4e76a6b9f9a"
+      "sha256": "14a1cff50abb672dffad3ea7901c4664c3068b0c0aef86345d0146cacf2ff809"
     },
     {
       "path": ".github/workflows/post-release-audit.yml",
-      "sha256": "e6238d7f2dfc34c9bbc1717ae9a4f4719557b26ca3ea2b860a4f2351a600f588"
+      "sha256": "530a92265d7702e47eaa14237ebed65f30a401682a3fc13330c97597d694677c"
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "931f556e30e2ea2150bb7252a5ffac8950eed783b8d9d858c1e08bdebb50d2f6"
+      "sha256": "016180c059b52985ce37790f37b9d5d8a607adac98163bf59904be8508901ea5"
     },
     {
       "path": ".gitignore",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1ab931d90321f50c999f0a96ca8a445d988200ff1418af73ac9ba452eb4122b4"
+      "sha256": "655f31de116c586fcd281c6fc3db4b877e771de7ac7785af1f8d07fa9022405b"
     },
     {
       "path": "CLAUDE.md",
@@ -2525,11 +2525,7 @@
     },
     {
       "path": "scripts/check-release-branch-base.sh",
-      "sha256": "eebaa7377465141240806397c9fb3ec1b8bd6dd6800baeacfbfcab04744fe228"
-    },
-    {
-      "path": "scripts/check-release-merge-back.py",
-      "sha256": "ed800b6c6b1165b406921c6e431d4d6e8e5495264b5b74cfbc5e5c2ee2401d1e"
+      "sha256": "1b5bd16ed3c7e39dd161023d5e062b9e9a088eac137587717ea06e58d644a132"
     },
     {
       "path": "scripts/check-repo-residue.sh",
@@ -2601,7 +2597,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "3e9c9d8c81bc3c2ce64096d260f8acd1a51e16a1efd509dbb053af853e17a4df"
+      "sha256": "b5659c49c9bc7dab2044607d026584c4109e173493c16546beb3f830b264dc32"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -2897,7 +2893,7 @@
     },
     {
       "path": "scripts/ledger-append.sh",
-      "sha256": "d1c71ddb34b12c8c71131dfc525fb48555dc5be6bd557fcb9b405e9c0f538d0c"
+      "sha256": "0dd7e2d5d298bb3bc76f85ee3766698e1c1d241dae5c259a3371375d7789f7fd"
     },
     {
       "path": "scripts/lib/common.sh",
@@ -3105,7 +3101,7 @@
     },
     {
       "path": "scripts/release-receipt.sh",
-      "sha256": "07fbd0c4d2bcdc3b3197207c54b18140072c08739f4b705e776b82c77bcf839d"
+      "sha256": "ab48eb0c98a37ccfea9db8f5807666db994a05e4d6757c0bd28de72dbad98e68"
     },
     {
       "path": "scripts/restore-from-exocortex.sh",
@@ -3245,7 +3241,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "d9d3defe677ae8110457f9e9ad482a9c2b4ff622379e6d56631f57708f08d868"
+      "sha256": "5205c1b4630249b3fedd99475fe64105d73e68f70b553362a72fe534d696debe"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3629,7 +3625,7 @@
     },
     {
       "path": "seed/strategy/scripts/ledger-append.sh",
-      "sha256": "dc243c105b0a8629ce13ff222d72ea6a2560cf61c0b66ddef66f2393134be209"
+      "sha256": "35ddb5c2cd0939ece0992ecd83615cc8b728dfe467225800f7503e76930a39b2"
     },
     {
       "path": "seed/strategy/scripts/lib/common.sh",
@@ -3923,9 +3919,6 @@
     "scripts/tests/test-wp529-f261-changelog-append-fields.sh",
     "scripts/tests/test-wp529-f261-release-branch-base.sh",
     "scripts/tests/test-wp529-f261-rollback-by-installed-version.sh",
-    "scripts/tests/test-wp529-f268-merge-back-changelog.sh",
-    "scripts/tests/test-wp529-f268-release-from-branch.sh",
-    "scripts/tests/test-wp529-f268-release-watchdog.sh",
     "scripts/tests/test-wp529-f270-clone-memory-backup.sh",
     "scripts/tests/test-wp529-f270-core-mode-feeders.sh",
     "scripts/tests/test-wp529-f270-exec-bit.sh",
@@ -3952,6 +3945,8 @@
     "scripts/tests/test_codex_memory_access.sh",
     "scripts/tests/test_codex_report_lib.sh",
     "scripts/tests/test_copy_to_aisystant.py",
+    "scripts/tests/test_create_wp_card_template.sh",
+    "scripts/tests/test_create_wp_isolated_copy.sh",
     "scripts/tests/test_critical_alert_notify_outcome.sh",
     "scripts/tests/test_day_close_prepare.py",
     "scripts/tests/test_day_open_checks_runner_false_positive.sh",
@@ -4060,6 +4055,7 @@
     "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_1773_sessions_root.sh",
     "scripts/tests/test_issue_1787_cp1251.sh",
+    "scripts/tests/test_issue_1797.sh",
     "scripts/tests/test_issue_1799_10c.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",

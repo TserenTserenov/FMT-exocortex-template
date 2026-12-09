@@ -217,6 +217,7 @@
 | `check-python-encoding.py` | `scripts/check-python-encoding.py` | AST gate against open()/Path.open() calls without |
 | `check-python-resolver-contract.sh` | `scripts/check-python-resolver-contract.sh` | WP-529 Phase 9 (Evgenii 20.08): anti- |
 | `check-release-branch-base.sh` | `scripts/check-release-branch-base.sh` | WP-529 Ф261 (finding 2 of the 10.11 pipeline review): the identity "candidate = release" |
+| `check-release-merge-back.py` | `scripts/check-release-merge-back.py` | WP-529 Ф268: after a release from the release branch, checks that merging it back into main keeps the released CHANGELOG entries out of `[Unreleased]` and loses no fixes |
 | `check-repo-residue.sh` | `scripts/check-repo-residue.sh` | find forgotten work in local working copies that no other check sees. |
 | `check-script-collisions.sh` | `scripts/check-script-collisions.sh` | check script collisions between the author zone and the FMT template. |
 | `check-seed-drift.sh` | `scripts/check-seed-drift.sh` | seed/strategy/scripts/ snapshots have not diverged from scripts/ |
