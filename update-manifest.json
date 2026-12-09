@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "655f31de116c586fcd281c6fc3db4b877e771de7ac7785af1f8d07fa9022405b"
+      "sha256": "0436d0c0b8a03c3baf7097edd9784fa6e88fdee238ad591201417c311445c2d2"
     },
     {
       "path": "CLAUDE.md",
@@ -2865,7 +2865,7 @@
     },
     {
       "path": "scripts/ke-report-state.py",
-      "sha256": "f0a00d963828989e0569160429cf149c4ccd59b2f3ceca5490b60957f3047e92"
+      "sha256": "2177d64b851596b6fd74a4d164928f9ace28aa940339a96f2c375c090de0932b"
     },
     {
       "path": "scripts/kimi-auto-heartbeat.sh",
@@ -4052,6 +4052,7 @@
     "scripts/tests/test_issue_1692_bug_report_commit.sh",
     "scripts/tests/test_issue_1706_sweep_path.sh",
     "scripts/tests/test_issue_1709_arch_refs.sh",
+    "scripts/tests/test_issue_1716_ke_cp1251.sh",
     "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_1773_sessions_root.sh",
     "scripts/tests/test_issue_1787_cp1251.sh",
