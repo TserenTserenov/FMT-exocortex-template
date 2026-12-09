@@ -965,7 +965,7 @@
     },
     {
       "path": "docs/developer/RELEASE-PROCESS.md",
-      "sha256": "36ed87e16a7c28752c884c6462c26f5998769284cd6d00cddc0220ce0ba6f58f"
+      "sha256": "08f6c84fabbda0f734ab0c79d25bc296fcbdf49a6dd7823c2ca88d13f53974b4"
     },
     {
       "path": "docs/developer/SCRIPT-PROMOTION.md",
@@ -1117,7 +1117,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "aaa6dace47b1b66ccbee16ad0491d8852f4cf9e771a57d5b74f7fa94fb58b34e"
+      "sha256": "712b8e0a8249a2dd65e93231cc60cd64a75434c563bc1c51c218c71f8cf1aa3b"
     },
     {
       "path": "docs/skills-catalog.md",
