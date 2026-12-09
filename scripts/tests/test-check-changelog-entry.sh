@@ -235,6 +235,10 @@ IWE_TEMPLATE="$TMP" bash "$DIFF_CHECK" "$REWORDED" --security-only > /dev/null 2
 if [[ "$unknown_rc" -eq 2 ]]; then echo "ok   [unknown filter argument exits 2]"; else echo "FAIL [unknown filter argument]: rc=$unknown_rc"; fail=1; fi
 
 check_extractor "bad base fails closed" 1 "" "ERROR: git diff failed" deadbeef
+# #1727: a well-formed base that is gone (force-push or rollback) yields no lines and a
+# warning, not a red run and not a resend of the top block.
+check_extractor "unreachable full-SHA base warns and returns nothing" 0 "" \
+    "is unreachable (force-push or rollback?)" 1111111111111111111111111111111111111111
 
 rm "$TMP/CHANGELOG.md"
 check_extractor "missing CHANGELOG fails closed" 1 "" "ERROR: CHANGELOG.md is missing" "$ORDINARY"
