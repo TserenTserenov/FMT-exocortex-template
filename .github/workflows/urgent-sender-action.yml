@@ -1,0 +1,34 @@
+name: Urgent sender action
+on:
+  pull_request:
+    paths:
+      - scripts/fmt-critical-alert.sh
+      - scripts/lib/common.sh
+      - scripts/tests/test_critical_alert_notify_outcome.sh
+      - .githooks/urgent-action-check
+      - .githooks/pre-commit
+      - .githooks/test-urgent-action-check.py
+      - .github/workflows/urgent-sender-action.yml
+  push:
+    branches: [main]
+    paths:
+      - scripts/fmt-critical-alert.sh
+      - scripts/lib/common.sh
+      - scripts/tests/test_critical_alert_notify_outcome.sh
+      - .githooks/urgent-action-check
+      - .githooks/pre-commit
+      - .githooks/test-urgent-action-check.py
+      - .github/workflows/urgent-sender-action.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  urgent-sender-action:
+    if: github.repository == 'TserenTserenov/FMT-exocortex-template'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Check urgent notifications without network or credentials
+        run: bash .githooks/urgent-action-check --all
+      - name: Prove index isolation and fail-closed checks
+        run: python3 .githooks/test-urgent-action-check.py

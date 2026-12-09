@@ -2,7 +2,7 @@
 name: day-close
 description: "Протокол закрытия дня (Day Close). Алиас для /run-protocol close day — симметрия с /day-open."
 argument-hint: ""
-version: 1.1.0
+version: 1.1.1
 layer: L1
 status: active
 browser_safe: false
@@ -12,6 +12,8 @@ triggers:
 routing:
   executor: haiku
   deterministic: false
+audience: user
+runs_on: [claude, kimi, codex]
 ---
 
 # Day Close (протокол закрытия дня)
@@ -45,9 +47,9 @@ Day Close = протокол. Блокирующее требование — н
 ### 0г. Session-guard: привязка к РП-1 (S-68 — каждый коммит обязан нести реальный РП)
 Day Close сам по себе не рабочий продукт, но `session-open-gate.sh` (S-68) не делает для него исключения — финальный коммит шага 3 ниже без привязки к `--wp` будет отклонён. Если сессия уже привязана к другому РП, вторая привязка не нужна:
 ```bash
-HARNESS_ID="${CLAUDE_CODE_SESSION_ID:-}"
+HARNESS_ID=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" whoami --field harness 2>/dev/null) || HARNESS_ID="${CLAUDE_CODE_SESSION_ID:-}"
 SESSION_DIR="${IWE_ROOT:-$HOME/IWE}/.iwe-runtime/sessions"
-AGENT="${IWE_AGENT:-claude-code}"
+AGENT=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" whoami --field agent 2>/dev/null) && [ -n "$AGENT" ] || AGENT="${IWE_AGENT:-claude-code}"
 ALREADY_BOUND=0
 if [ -n "$HARNESS_ID" ]; then
   while IFS= read -r sem; do
@@ -153,27 +155,30 @@ The two helper functions (`assert_staged_scope_or_stop`, `stage_and_commit_or_st
 > 3. Любое срабатывание → СТОП + собрать диагностику в отчёт дня: `git status`, `git diff`, `git log -1 --stat`, точная последовательность выполненных команд — и сообщить пилоту. Индекс намеренно не сбрасывать автоматически: там может быть доказательство инцидента или ранее сделанный `git mv`. После диагностики исправить список путей и повторить единую функцию. Это материал для установления корня #511.
 
 ### 10c. Heartbeat для Day Open guard
-Пишется ПОСЛЕ push шага 10b — DayPlan уже реально закоммичен. day-open-pipeline.sh на следующий день читает этот файл как сигнал «Day Close сделан» (fallback — присутствие архивного DayPlan в git, симметрично day-open):
+Пишется ПОСЛЕ push шага 10b — DayPlan уже реально закоммичен. Это отметка успешного закрытия для своих программ; штатный day-open-pipeline.sh проверяет архивный DayPlan в git, а не этот файл.
+
+Номер коммита передаётся в `jq` по конвейеру, а не через `$(…)`: кавычки вокруг пути внутри `$(…)` не дают проверке опасных команд разобрать запись через `>`, и она просит ручное подтверждение (#1799). Кавычки вокруг пути не убирать — без них путь с пробелом ломается. Если git не прочитал репозиторий, отметка остаётся пустой (а не «success» без коммита): сообщить об этом пользователю.
 ```bash
 mkdir -p ~/.claude/state
-jq -n \
+git -C "${IWE_GOVERNANCE_REPO:-DS-strategy}" rev-parse HEAD | jq -R \
   --arg date "$(date +%Y-%m-%d)" \
-  --arg commit "$(git -C "${IWE_GOVERNANCE_REPO:-DS-strategy}" rev-parse HEAD)" \
   --arg ts "$(date -u +%Y-%m-%dT%H:%M:%SZ)" \
-  '{date: $date, commit_hash: $commit, timestamp: $ts, status: "success"}' \
+  '{date: $date, commit_hash: ., timestamp: $ts, status: "success"}' \
   > ~/.claude/state/day-close-last-success.json
 ```
 
 ### 10d. Снять служебную отметку шага 0г (issue #1506)
 После push шага 10b коммитов в этом протоколе больше нет. Отметка `day-close` этого агента, открытая на шаге 0г, иначе остаётся в `.iwe-runtime/sessions/`, и следующее `session-guard.sh open` предупреждает о сессии без прав на коммит. Закрывается только отметка, записанная этим же разговором (строка `harness_session_id` совпадает; `--only-own-harness` сверяет её внутри `session-guard.sh` под блокировкой, код 3 — отметка не наша), чтобы не снять отметку параллельной сессии того же агента. Нет отметки — команда ничего не делает; отметка чужая или нет номера разговора — `session-guard.sh` отказывает с кодом 3 и ничего не меняет:
 ```bash
-AGENT="${IWE_AGENT:-claude-code}"
+AGENT=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" whoami --field agent 2>/dev/null) && [ -n "$AGENT" ] || AGENT="${IWE_AGENT:-claude-code}"
 HK_SEM="${IWE_ROOT:-$HOME/IWE}/.iwe-runtime/sessions/${AGENT}-housekeeping-day-close.open"
 [ ! -f "$HK_SEM" ] || bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" close --housekeeping day-close --agent "$AGENT" --only-own-harness
 ```
 
 ### 11. Верификация (Haiku R23)
 Sub-agent Haiku R23 (context isolation): передать чеклист + черновик итогов + список обновлённых файлов. По ❌ — исправить до показа пользователю.
+
+**Запасной путь, если у агента нет запуска помощника с чистым контекстом** (нет субагента — Codex, Kimi Code): тот же, что в шаге 4 скилла `run-protocol` — `"$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/find-python3.sh" --stdlib-only)" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/close_verify_fallback.py" --verifier <другой агент> --closer <ты> --checklist <чеклист Day Close> --files <список обновлённых файлов> --summary <черновик итогов>`; коды возврата, правило «ненулевой код, кроме 10, не значит прошло» и обязательные строки о применимости пунктов в резюме (раннер не запускался, возраст и размер карточек, статусы РП) — там же. Не тот же поставщик, что закрывающий, — иначе вердикт со слабой независимостью. В Kimi Code (расширение VS Code) путь не проверен.
 
 **EXTENSION POINT (checks):** `bash .claude/scripts/load-extensions.sh day-close checks` → exit 0: `Read` каждый файл → выполнить. Exit 1/3 (нет совпадений / нет каталога `extensions/` — штатно для новой установки, либо каталог повреждён) → пропустить молча.
 
@@ -200,9 +205,9 @@ Sub-agent Haiku R23 (context isolation): передать чеклист + че�
 - [ ] Видео: обработанные помечены (если video.enabled)
 - [ ] Governance: REPOSITORY-REGISTRY, navigation.md, MAP.002
 - [ ] Backup: `day-close.sh` выполнен
-- [ ] **Rule-engine FP-stats** (WP-272 Ф2.5): `[ -f ${IWE_WORKSPACE:-$HOME/IWE}/.claude/scripts/fp-stats.py ] && python3 ${IWE_WORKSPACE:-$HOME/IWE}/.claude/scripts/fp-stats.py --date $(date +%Y-%m-%d) || echo "skip: fp-stats.py требует rule-classifier.py"` → если есть `⚠️ REVISE` → **спросить пилота по факту флага** (WP-545 Ф5, 21.08 — заменяет прежний еженедельный R8-вопрос, который спрашивал вслепую по расписанию, не по конкретному сигналу): «правило `<X>` — это ложные срабатывания детектора, или реальный, но неудобный сигнал?» Ответ → в «Завтра начать с» вместе с решением (переформулировать правило / оставить как есть)
+- [ ] **Rule-engine FP-stats** (WP-272 Ф2.5): `[ -f ${IWE_WORKSPACE:-$HOME/IWE}/.claude/scripts/fp-stats.py ] && python3 ${IWE_WORKSPACE:-$HOME/IWE}/.claude/scripts/fp-stats.py --date $(date +%Y-%m-%d) || echo "skip: fp-stats.py не найден (rule-classifier.py для него не нужен)"` → если есть `⚠️ REVISE` → **спросить пилота по факту флага** (WP-545 Ф5, 21.08 — заменяет прежний еженедельный R8-вопрос, который спрашивал вслепую по расписанию, не по конкретному сигналу): «правило `<X>` — это ложные срабатывания детектора, или реальный, но неудобный сигнал?» Ответ → в «Завтра начать с» вместе с решением (переформулировать правило / оставить как есть)
 - [ ] Верификация compliance: /verify запускался сегодня?
-- [ ] WakaTime + Мультипликатор: часы / бюджет ПО ФАКТУ (sessions/00-index.md перечислен; ad-hoc оценены по ходам; сверхплановое — по факту); sanity check ≥10 peer-сессий
+- [ ] WakaTime + Мультипликатор: часы / бюджет ПО ФАКТУ (`00-index.md` корня записей сессий перечислен; ad-hoc оценены по ходам; сверхплановое — по факту); sanity check ≥10 peer-сессий
 - [ ] Итоги дня записаны в DayPlan **(postcondition 9a: grep подтверждён)** — **N/A на strategy_day** (шаг 0в)
 - [ ] Handoff-валидация: «Завтра начать с» содержит ВСЕ pending РП с конкретным next action — на strategy_day проверять в WeekReport (шаг 9b), в остальные дни в DayPlan (шаг 9a)
 - [ ] Сводка итогов записана в WeekReport (`<details>`, обратная хронология) **(postcondition 9b: grep подтверждён)**

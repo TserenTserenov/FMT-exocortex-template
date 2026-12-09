@@ -270,6 +270,7 @@ write_manifest() {
     # фикстурный манифест доставляет его, как это делает настоящий генератор.
     mkdir -p "$1/setup/lib"
     cp "$ROOT/setup/lib/apply-op.sh" "$1/setup/lib/apply-op.sh"
+    cp "$ROOT/setup/lib/codex-hooks-report.sh" "$1/setup/lib/codex-hooks-report.sh"
     python3 - "$1" "$2" <<'PY'
 import hashlib
 import json
@@ -279,7 +280,7 @@ import sys
 root, version = pathlib.Path(sys.argv[1]), sys.argv[2]
 files = [
     {"path": path, "sha256": hashlib.sha256((root / path).read_bytes()).hexdigest()}
-    for path in ("CLAUDE.md", "update.sh", "setup/lib/apply-op.sh")
+    for path in ("CLAUDE.md", "update.sh", "setup/lib/apply-op.sh", "setup/lib/codex-hooks-report.sh")
 ]
 manifest = {"schema_version": 2, "version": version, "files": files, "deprecated_files": []}
 (root / "update-manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

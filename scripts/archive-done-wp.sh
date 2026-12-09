@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
-# routing: helper  called-by=day-close  deterministic=true
+# routing: helper  called-by=manual  deterministic=true
+# (no template protocol calls it: Close moves inbox/WP-N with a plain git mv, guarded by
+# the governance repo hooks; this script is run by hand or by an agent)
 # see DP.SC.159, DP.ROLE.059
 # archive-done-wp.sh — atomic archiving of a completed WP
 # see DP.M.010, DP.SC.033 (WP-297)
@@ -10,23 +12,38 @@
 # Steps:
 #   1. Find inbox/WP-{N}/WP-{N}.md (WP-434 folder convention);
 #      fallback — the legacy flat inbox/WP-{N}-*.md.
-#   2. Run check-wp-transfer-completeness.sh (warn-not-block).
-#   3. Update frontmatter: status → done.
-#   4. git mv the folder (or file) inbox/ → archive/wp-contexts/.
+#   2. Refuse if the WP's inbound mailbox inbox/WP-{N}/INBOX.md still has «новое»
+#      entries (WP-503 Phase 110); nothing is touched before this check.
+#   3. Run check-wp-transfer-completeness.sh (warn-not-block).
+#   4. Update frontmatter: status → done.
+#   5. git mv the folder (or file) inbox/ → archive/wp-contexts/.
 #
 # Usage:
 #   bash archive-done-wp.sh <WP_NUM> [IWE_ROOT]
 #
+# Environment:
+#   IWE_GOVERNANCE_REPO       governance repo name under IWE_ROOT (default DS-strategy)
+#   IWE_GOVERNANCE_REPO_PATH  the repo to archive in, e.g. an isolated copy (WP-530);
+#                             unset = $IWE_ROOT/$IWE_GOVERNANCE_REPO
+#
 # Compatibility: bash 3.2+ (macOS), bash 4+ (Linux)
 
 set -uo pipefail
+# BSD grep (macOS) still honours GREP_OPTIONS; the checks below must not be inverted by it.
+unset GREP_OPTIONS
 
 WP_NUM="${1:-}"
 IWE="${2:-${IWE_ROOT:-$HOME/IWE}}"
 GOV_REPO="${IWE_GOVERNANCE_REPO:-DS-strategy}"
-INBOX="$IWE/$GOV_REPO/inbox"
-ARCHIVE="$IWE/$GOV_REPO/archive/wp-contexts"
-STRATEGY_REPO="$IWE/$GOV_REPO"
+# IWE_GOVERNANCE_REPO_PATH: the repo to archive in (an isolated copy, WP-530); unset = the shared checkout.
+STRATEGY_REPO="${IWE_GOVERNANCE_REPO_PATH:-$IWE/$GOV_REPO}"
+STRATEGY_REPO="${STRATEGY_REPO%/}"
+INBOX="$STRATEGY_REPO/inbox"
+ARCHIVE="$STRATEGY_REPO/archive/wp-contexts"
+# Helpers below take the repo as <root> + <name>; split the actual path so they look
+# at the same copy as this script, not at $IWE/$GOV_REPO.
+STRATEGY_PARENT="$(dirname "$STRATEGY_REPO")"
+STRATEGY_NAME="$(basename "$STRATEGY_REPO")"
 # check-wp-transfer-completeness.sh lives next to this script — resolve relative to
 # self so both the root copy and the promoted template copy find their own sibling.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -102,7 +119,7 @@ WP_LIST_SCRIPT="$SCRIPT_DIR/wp-list.py"
 WP_CARD=$(wp_num_card_path "$INBOX" "$WP_NUM" || true)
 if [[ -z "$WP_CARD" ]] && [[ -f "$WP_LIST_SCRIPT" ]]; then
   WP_CARD=$(python3 "$WP_LIST_SCRIPT" --list-cards --source inbox --fields wp,card --format tsv \
-    --governance-repo "$GOV_REPO" --iwe-root "$IWE" 2>/dev/null \
+    --governance-repo "$STRATEGY_NAME" --iwe-root "$STRATEGY_PARENT" 2>/dev/null \
     | awk -F'\t' -v n="$WP_NUM" '$1==n {print $2; exit}')
 fi
 if [[ -z "$WP_CARD" ]] && [[ ! -f "$WP_LIST_SCRIPT" ]]; then
@@ -138,11 +155,34 @@ else
   MOVE_DST="archive/wp-contexts/$FILENAME"
 fi
 
+# WP-503 Phase 110: a WP with «новое» entries in its inbound mailbox is not archived.
+# Checked before anything below writes or removes a file (the stub cleanup further
+# down deletes). There is no bypass: the only ways out are named in the refusal text
+# that wp-inbox.sh check-text prints (move the entry into «Осталось» of the card, or
+# mark it «учтено» with the pilot's consent). Exit 2 of check-text (a hand-edited or
+# unreadable header) refuses too: an unknown status must not pass as "nothing new".
+INBOX_BOX="$CARD_DIR/INBOX.md"
+if [[ "$MODE" == "folder" && -f "$INBOX_BOX" ]]; then
+  INBOX_TOOL="$SCRIPT_DIR/wp-inbox.sh"
+  if [[ ! -f "$INBOX_TOOL" ]]; then
+    echo "❌ WP-${WP_NUM}: у РП есть ящик входящих, но рядом нет wp-inbox.sh ($INBOX_TOOL) — проверить ящик нельзя, не архивирую" >&2
+    exit 1
+  fi
+  # --wp gets the found folder's own spelling (WP-007 from create-wp.sh, or a legacy WP-7):
+  # wp-inbox.sh builds inbox/WP-<n> from it as given, so the `mark --wp` command in the
+  # refusal text must name the folder that exists, not the normalized number.
+  bash "$INBOX_TOOL" check-text --wp "$FOLDER_NAME" < "$INBOX_BOX" >&2
+  INBOX_RC=$?
+  if [[ "$INBOX_RC" -ne 0 ]]; then
+    exit 1
+  fi
+fi
+
 echo "📦 Архивирую WP-${WP_NUM} ($MODE): $FILENAME"
 
 # Transfer completeness check (warn-not-block) — WP-5, 2026-07-10
 if [[ -x "$CHECK_SCRIPT" ]]; then
-  bash "$CHECK_SCRIPT" "$WP_NUM" "$IWE" || true
+  IWE_GOVERNANCE_REPO="$STRATEGY_NAME" bash "$CHECK_SCRIPT" "$WP_NUM" "$STRATEGY_PARENT" || true
 fi
 
 # Guard (issue #224, issue #280): create-wp.sh no longer creates an archive stub

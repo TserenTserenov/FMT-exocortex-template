@@ -2,7 +2,7 @@
 name: day-open
 description: "Day Open protocol. Collects yesterday's commits, issues, notes, calendar, bot QA, Scout, world events — builds DayPlan and compact dashboard."
 argument-hint: ""
-version: 1.1.0
+version: 1.2.2
 layer: L1
 status: active
 browser_safe: false
@@ -12,6 +12,8 @@ triggers:
 routing:
   executor: sonnet
   deterministic: false
+audience: user
+runs_on: [claude, kimi, codex]
 ---
 
 # Day Open (протокол открытия дня)
@@ -41,9 +43,9 @@ Day Open = протокол. Блокирующее требование — н�
 ### 0а. Session-guard: привязка к РП-1 (S-68 — каждый коммит обязан нести реальный РП)
 Day Open сам по себе не рабочий продукт, но `session-open-gate.sh` (S-68) не делает для него исключения — коммит шага 7c без привязки к `--wp` будет отклонён. Если сессия уже привязана к другому РП, вторая привязка не нужна:
 ```bash
-HARNESS_ID="${CLAUDE_CODE_SESSION_ID:-}"
+HARNESS_ID=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" whoami --field harness 2>/dev/null) || HARNESS_ID="${CLAUDE_CODE_SESSION_ID:-}"
 SESSION_DIR="${IWE_ROOT:-$HOME/IWE}/.iwe-runtime/sessions"
-AGENT="${IWE_AGENT:-claude-code}"
+AGENT=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" whoami --field agent 2>/dev/null) && [ -n "$AGENT" ] || AGENT="${IWE_AGENT:-claude-code}"
 ALREADY_BOUND=0
 if [ -n "$HARNESS_ID" ]; then
   while IFS= read -r sem; do
@@ -136,14 +138,31 @@ else
 fi
 ```
 Строки, которые напечатал генератор (статусы платформы, задачи, Scout), не переписывать своими словами. По `templates.md` дописываются только содержательные разделы: план дня, разбор заметок, «Требует внимания». Если наборы секций скелета и `templates.md` расходятся, основой остаётся скелет. Предыдущий DayPlan → `archive/day-plans/`.
-**7a2.** Session Log: `<governance-repo>/sessions/YYYY-MM-DD.md`. Если существует — не перезаписывать.
+**7a2.** Session Log: `<корень записей сессий>/YYYY-MM-DD.md`; корень записей сессий: `MC-sessions` в папке IWE, если он есть, иначе `<governance-repo>/sessions/` (то же правило, что у `iwe_sessions_dir` в `scripts/lib/common.sh`). Если существует — не перезаписывать.
 <!-- Шаблон Session Log: day-open-details.md § Шаг 7a2 -->
+**7a3.** Сверка таблицы плана дня с планом недели (выпуск 0.43). Запускать после того, как таблица «План на сегодня» дописана, и до шага 7b. Программа сама пересобирает таблицу: дела из приоритетов дня и вчерашнего переноса получают часы и пометки из плана недели; обязательные ежедневные РП остаются как есть; остальные строки остаются с пометкой «вне плана недели» или «не в приоритетах дня»; расхождения записываются строкой в «Требует внимания», а сбой — красной строкой в «🚨 Срочное». Таблицу после неё руками не переписывать, вывод программы не пересказывать:
+```bash
+GOV="<governance-repo>"
+DAYPLAN="$GOV/current/DayPlan YYYY-MM-DD.md"
+WEEKPLAN=$(ls -t "$GOV"/current/WeekPlan\ *.md 2>/dev/null | grep -v '(probe)' | head -1)
+if PY=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/find-python3.sh"); then
+  SCOPE=$("$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-week-sync-patch.py" \
+    --dayplan "$DAYPLAN" --priorities "$GOV/current/priorities.yaml" --weekplan "$WEEKPLAN" \
+    --inbox "$GOV/inbox" --day-rhythm-config "${IWE_ROOT:-$HOME/IWE}/memory/day-rhythm-config.yaml") || true
+  case "$SCOPE" in *hours-scope=week*) HOURS_SCOPE=week ;; *) HOURS_SCOPE=day ;; esac
+  "$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-budget-patch.py" --dayplan "$DAYPLAN" \
+    --priorities "$GOV/current/priorities.yaml" --hours-scope "$HOURS_SCOPE" || true
+else
+  echo "Шаг 7a3 не выполнен: не найден python3 с PyYAML (причина выше)" >&2
+fi
+```
+Если блок напечатал «Шаг 7a3 не выполнен», план дня не сверен с планом недели: записать это красной строкой в «🚨 Срочное» вместе с причиной, которую напечатал поиск python3. Путь плана дня задаётся в самом блоке: переменные шага 7a в отдельный запуск команды не переходят. Переменную с запасным `python3` здесь не заводить: сверке нужен PyYAML, а защитная проверка шаблона отказывает команде, чья программа задана переменной с двумя возможными значениями (И-40, 0.43).
 **7b.** `bash .claude/scripts/load-extensions.sh day-open checks` → Exit 0: выполнить верификацию. БЛОКИРУЮЩЕЕ: commit запрещён до прохождения всех checks.
-**7c.** `git commit` + `git push`.
+**7c.** `git commit` + `git push`. Журнал дня из шага 7a2 сохраняется в том хранилище, где он лежит: при `MC-sessions` — отдельным коммитом в `MC-sessions`, в хранилище стратегии его не добавлять (проверка `pre-commit-deny-legacy-sessions.sh` отклонит новый файл в `sessions/`).
 **7d.** Compact dashboard → вывести в VS Code по шаблону «Шаблон compact dashboard» из `templates.md`.
 **7e.** Снять служебную отметку шага 0а (issue #1506): без этого она остаётся в `.iwe-runtime/sessions/` до следующего дня, и каждое `session-guard.sh open` предупреждает о сессии без прав на коммит. Закрывается только отметка `day-open`, записанная этим же разговором (строка `harness_session_id` совпадает; `--only-own-harness` сверяет её внутри `session-guard.sh` под блокировкой, код 3 — отметка не наша): если шаг 0а не открыл свою отметку, потому что её уже держала параллельная сессия того же агента, чужая отметка не трогается. Нет отметки — команда ничего не делает; отметка чужая или нет номера разговора — `session-guard.sh` отказывает с кодом 3 и ничего не меняет:
 ```bash
-AGENT="${IWE_AGENT:-claude-code}"
+AGENT=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" whoami --field agent 2>/dev/null) && [ -n "$AGENT" ] || AGENT="${IWE_AGENT:-claude-code}"
 HK_SEM="${IWE_ROOT:-$HOME/IWE}/.iwe-runtime/sessions/${AGENT}-housekeeping-day-open.open"
 [ ! -f "$HK_SEM" ] || bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" close --housekeeping day-open --agent "$AGENT" --only-own-harness
 ```

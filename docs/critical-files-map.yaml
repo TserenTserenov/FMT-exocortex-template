@@ -115,7 +115,7 @@ categories:
     derived_from_block: "(setup/* без явного include ниже)"
     channel: clone-once
     owner: DP.ROLE.078
-    proof_of_delivery: "ci:integration-contract-ubuntu (setup/smoke-test-fresh-install.sh)"
+    proof_of_delivery: "ci:integration-contract-ubuntu (scripts/tests/smoke-test-fresh-install.sh)"
     note: >
       Каталог setup/ доставляется целиком один раз через git clone при
       первой установке; update.sh молча пропускает всё, кроме явных
@@ -147,7 +147,7 @@ categories:
     owner: DP.ROLE.078
     proof_of_delivery: "none — по конструкции, видимо в манифесте как причина"
     note: >
-      scripts/tests/, docs/developer/, sessions/2026-06/, promotion-status.yaml,
+      scripts/tests/, docs/developer/, sessions/2026-06/, .github/promotion-status.yaml,
       guide-kit-sync-state.yaml, ~12 dev/CI-only скриптов (см. список в
       generate-manifest.sh: EXCLUDED_SCRIPTS). Корень: issue #246/#247 — раньше
       весь scripts/ считался dev-only и 92 нужных файла не доставлялись;
@@ -221,7 +221,7 @@ open_questions:
     берёт три обязанности, или явно принять формальность как временное состояние."
   - "setup-install-time-only проверяется только на fresh-install, не на upgrade —
     файл, сломанный после первой установки, не поймает ни один текущий гейт CI.
-    Job upgrade-test гоняет setup/smoke-test-fresh-install.sh дважды (до и после
+    Job upgrade-test гоняет scripts/tests/smoke-test-fresh-install.sh дважды (до и после
     checkout HEAD), но не сам update.sh — апгрейд через update.sh отдельно
     покрыт T1-T26/issue #226 в job validate. Ни один из этих путей не
     перезапускает setup/-скрипты НА УЖЕ УСТАНОВЛЕННОЙ копии. Кандидат для Ф2/Ф3."

@@ -1,0 +1,40 @@
+#!/usr/bin/env bash
+# WP-625: exercise the urgent sender from the exact Git index, never a repaired worktree.
+# --all is used by CI/deployment; ordinary commits run only for affected paths.
+set -euo pipefail
+REPO=$(git rev-parse --show-toplevel)
+cd "$REPO"
+FILES=(scripts/fmt-critical-alert.sh scripts/lib/common.sh scripts/tests/test_critical_alert_notify_outcome.sh .githooks/urgent-action-check .githooks/pre-commit .githooks/test-urgent-action-check.py)
+case "${1:-}" in
+  --all) ;;
+  '') git diff --cached --quiet -- "${FILES[@]}" && exit 0 ;;
+  *) echo 'usage: urgent-action-check [--all]' >&2; exit 2 ;;
+esac
+# Missing, unmerged or symlink inputs cannot yield an untested successful commit.
+for path in "${FILES[@]}"; do
+  entry=$(git ls-files --stage -- "$path")
+  case "$entry" in
+    100644\ *|100755\ *) ;;
+    *) echo "urgent-action-check: missing/non-regular staged input: $path" >&2; exit 1 ;;
+  esac
+  [ "$(printf '%s' "$entry" | awk '{print $3}')" = 0 ] || exit 1
+done
+SNAPSHOT=$(mktemp -d "${TMPDIR:-/tmp}/urgent-action-check.XXXXXX")
+trap 'rm -rf "$SNAPSHOT"' EXIT
+printf '%s\0' "${FILES[@]}" | git checkout-index --prefix="$SNAPSHOT/" -z --stdin
+mkdir "$SNAPSHOT/home"
+# Tests use fake HOME and stub transports; inherited credentials and IWE paths are removed.
+python3 - "$SNAPSHOT" bash scripts/tests/test_critical_alert_notify_outcome.sh <<'RUN'
+import os
+import subprocess
+import sys
+try:
+    result = subprocess.run(sys.argv[2:], cwd=sys.argv[1], env={
+        "PATH": os.environ["PATH"], "HOME": sys.argv[1] + "/home",
+        "LC_ALL": "C", "PYTHONUTF8": "1",
+    }, timeout=120, check=False)
+except (OSError, subprocess.TimeoutExpired) as error:
+    print(f"urgent-action-check: test could not finish: {error}", file=sys.stderr)
+    sys.exit(1)
+sys.exit(result.returncode)
+RUN

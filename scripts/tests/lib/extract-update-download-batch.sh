@@ -3,7 +3,7 @@
 # integrity() and hash_file() out of update.sh via unique line-content
 # markers (WP-546 Ф2, main commit 8112b1a).
 #
-# Same technique setup/test-update-edge-cases.sh T10 uses for update.sh's
+# Same technique scripts/tests/test-update-edge-cases.sh T10 uses for update.sh's
 # Step 5/6 fallback blocks, and scripts/tests/lib/extract-update-fetch-*
 # used for the (now superseded) WP-546 Ф2 draft: a hand-retyped copy of
 # these functions would silently diverge from the real code the moment

@@ -73,7 +73,23 @@ DG_NONCE=${3:-}
 [ -n "$DG_PROOF" ] && printf 'pid %s\n' "$$" >"$DG_PROOF" 2>/dev/null
 set -euo pipefail
 
+# Readiness receipt (WP-592 F6). When the blocked command names the fixture of a readiness probe
+# made by .claude/scripts/guard-readiness.sh, the block writes a receipt into that probe folder:
+# the check can then tell this guard's own block from a refusal by the agent, its sandbox or the
+# model. Only an existing probe folder whose probe.id holds the same id is written to, and a
+# failed write never changes the block. It proves the hook is wired, not that the agent is honest:
+# an allowed command can write the same file.
+dg_readiness_receipt() {
+  local re='([^[:space:]"'"'"']*\.iwe-runtime/guard-readiness/([0-9a-f]{24}))/fixture' dir id
+  [[ "${CMD:-}" =~ $re ]] || return 0
+  dir=${BASH_REMATCH[1]} id=${BASH_REMATCH[2]}
+  case "$dir" in /*) ;; *) dir="${CWD:-.}/$dir" ;; esac
+  [ "$(cat "$dir/probe.id" 2>/dev/null || true)" = "$id" ] || return 0
+  printf 'blocked %s\n' "$id" >"$dir/guard-blocked" 2>/dev/null || true
+}
+
 block() {
+  dg_readiness_receipt || true
   echo "BLOCKED: $1" >&2
   exit 2
 }
@@ -104,6 +120,9 @@ DG_LEGACY_TMP=
 DG_LEGACY_PIDS=()
 DG_NEW_ASKED=0
 DG_LEGACY_BYPASS=0
+DG_TEMP_VARS=
+DG_COMP_VARS=
+TEMP_TARGET_SUB=
 dg_legacy_cleanup() {
   local pid n
   for pid in ${DG_LEGACY_PIDS[@]+"${DG_LEGACY_PIDS[@]}"}; do
@@ -118,6 +137,42 @@ dg_legacy_cleanup() {
   rmdir "$DG_LEGACY_TMP/bin" 2>/dev/null || true
   rmdir "$DG_LEGACY_TMP" 2>/dev/null || true
   DG_LEGACY_TMP=
+}
+# The released guards ask about `> $F` after a reader without knowing that $F is a temporary file
+# (WP-7 F316, 22.11). Their question is dropped only when this guard asked nothing and the one
+# target they name is `$NAME` or `$NAME/sub` of a variable this guard found to be temporary in this
+# very call; every other ask of theirs, and every block, stays.
+dg_legacy_temp_exempt() {
+  local reason t plain esc
+  reason=$(jq -r -s 'if length == 1 then (.[0].hookSpecificOutput.permissionDecisionReason // "") else "" end' "$1" 2>/dev/null) || return 1
+  case "$reason" in
+    "перенаправление «>» после читающей команды перезапишет файл ("*)
+      t=${reason#*файл (}
+      t=${t%%) —*} ;;
+    "перенаправление «>» или tee после комментария с кавычкой"*)
+      t=${reason%%): такой текст*}
+      t=${t##* (}
+      # The target they name starts with `]`: the `>` of a regex class such as '^[<>]x'. When this guard
+      # sees a real redirect there it asks itself, and their ask is not used.
+      case "$t" in "]"*) return 0 ;; esac
+      # The target they name stands right after a lone ` => ` / ` -> ` arrow of a message
+      # (`echo "$m => $r"`, WP-7 F316, 23.11); this guard reads the same arrow as text, and asks
+      # itself when a real redirect is there.
+      [ -n "$t" ] && { [[ "${CMD:-}" == *" => $t"* ]] || [[ "${CMD:-}" == *" -> $t"* ]]; } && return 0
+      # The target they name stands right after a `>=` comparison or after the closing `>` of an
+      # address `<name@host>` (WP-7 F316, 25.11); the text is compared with its quotes removed.
+      if [ -n "$t" ]; then
+        plain=${CMD:-}; plain=${plain//[\"\'\\]/}
+        esc=$(printf '%s' "$t" | sed 's/[][\.*^$(){}?+|\/]/\\&/g')
+        case "$t" in "="*) [[ "$plain" == *">$t"* ]] && return 0 ;; esac
+        case "$t" in "]"*|"}"*|")"*|","*|"\\"*) [[ "$plain" =~ @[^[:space:]\<\>]*\>$esc ]] && return 0 ;; esac
+      fi ;;
+    *) return 1 ;;
+  esac
+  # A temporary variable: the same test as in this guard's own scan.
+  [ -n "$DG_TEMP_VARS" ] && [ -n "${TEMP_TARGET_SUB:-}" ] || return 1
+  [ "$(printf '%s\n' "$t" | DG_TEMPV="$DG_TEMP_VARS" DG_COMPV="$DG_COMP_VARS" perl -e "$TEMP_TARGET_SUB"'
+    my $line = <STDIN>; chomp $line; print temp_target($line) ? "1" : "0";' 2>/dev/null)" = 1 ]
 }
 # Called when this guard allows or asks: every released guard must have answered allow, ask or
 # block; a block wins, an ask is asked, anything else blocks.
@@ -136,7 +191,7 @@ dg_legacy_verdict() {
         if [ -s "$base.out" ]; then
           jq -e -s 'length > 0 and all(.[]; (.hookSpecificOutput.permissionDecision? // "") == "ask")' "$base.out" >/dev/null 2>&1 \
             || { dg_legacy_cleanup; fail_check "прежняя проверка $n: неожиданный ответ"; }
-          asked="$base.out"
+          dg_legacy_temp_exempt "$base.out" || asked="$base.out"
         fi ;;
       2) cat "$base.err" >&2 2>/dev/null || true; dg_legacy_cleanup; exit 2 ;;
       *) dg_legacy_cleanup; fail_check "прежняя проверка $n, итог «${rc:-нет}»" ;;
@@ -346,6 +401,9 @@ fi
 CMD=$(printf '%s' "$HOOK_INPUT" | jq -j '.tool_input.command | @base64' | perl -MMIME::Base64 -0777 -ne 'print decode_base64($_)' && printf x) \
   || block "jq отказал при извлечении команды после успешной валидации — блокирую."
 CMD=${CMD%x}
+# Kept before the line joining below, which drops a final backslash: bash 5 and dash pass it on as a
+# word of its own, so a plain-mv check on the rewritten text would miss the real destination.
+CMD_AS_SENT=$CMD
 # Base64 too: the exact bytes, without stripping a CR that is really in the path (rc.12, F14).
 CWD=$(printf '%s' "$HOOK_INPUT" | jq -j '(.cwd // .tool_input.cwd // empty) | @base64' 2>/dev/null \
   | perl -MMIME::Base64 -0777 -ne 'print decode_base64($_)' 2>/dev/null || true)
@@ -1571,6 +1629,10 @@ SEGMENTER_PL='
     exit 0;
   }
   my $name = $ENV{"NAME"};
+  # DG_WRITER_NAMES: several command names in one pass, each printed under its own name and with
+  # its words joined by \x1f, so a quoted word with blanks stays one word (WP-484 F350).
+  my $names = length($ENV{"DG_WRITER_NAMES"} // q{}) ? qr/^(?:$ENV{"DG_WRITER_NAMES"})$/ : undef;
+  my $sep = $names ? "\x1f" : " ";
   my $subcmd = $ENV{"SUBCMD"};
   my %data = map { $_ => 1 } qw(echo printf : true false test [ which type man help grep egrep fgrep rg cat ls head tail wc sort uniq cut);
   my %global_option_with_argument = map { $_ => 1 } qw(-C -c --git-dir --work-tree --namespace --super-prefix --config-env);
@@ -1629,7 +1691,7 @@ SEGMENTER_PL='
           push @queue, map { [$_, $depth + 1] } grep { /\S/ } inspected_segments(join(" ", @tokens[$cand + 1 .. $#tokens]));
         }
       }
-      next unless $cbase eq $name;
+      next unless $cbase eq $name || ($names && $cbase =~ $names);
       my $start = $cand;
       if (length $subcmd) {
         # Global git options (--no-pager, -C dir, -Cdir, -c k=v, a redirection) sit between
@@ -1655,9 +1717,9 @@ SEGMENTER_PL='
       # line without redirections is printed when they change the text (`git add -A>/dev/null`
       # reads as `-A`); the raw line stays, because a quoted ">" looks like a redirection.
       my @raw = @tokens[$start .. $#tokens];
-      $raw[0] = $name;
-      print join(" ", @raw), "\n";
-      my @clean = ($name);
+      $raw[0] = $cbase;
+      print join($sep, @raw), "\n";
+      my @clean = ($cbase);
       for (my $k = 1; $k < @raw; $k++) {
         if (is_redirection($raw[$k], 1)) { $k++; next; }
         next if is_redirection($raw[$k], 0);
@@ -1665,7 +1727,7 @@ SEGMENTER_PL='
         $word =~ s/\d*[<>].*$// if $word =~ /^-/;
         push @clean, $word;
       }
-      print join(" ", @clean), "\n" if join(" ", @clean) ne join(" ", @raw);
+      print join($sep, @clean), "\n" if join(" ", @clean) ne join(" ", @raw);
       }
     }
   }
@@ -2120,10 +2182,16 @@ WRITE_TARGETS_PL='
   my $text = do { local $/; <STDIN> };
   scan($text, 0);
 '
+# dotglob or GLOBIGNORE in the call lets `*` reach dot-files; names() in PROTECTED_TARGET_PL reads it.
+DG_DOTGLOB=$(printf '%s' "$CMD_EXEC" | grep -qiE 'dotglob|GLOBIGNORE' && echo 1 || true)
+export DG_DOTGLOB
 WRITE_TARGETS=$(printf '%s' "$CMD_EXEC" | HEREDOC_EMPTY="$HEREDOC_EMPTY" perl -e "$WRITE_TARGETS_PL") || fail_check "perl, разбор целей записи"
 
-# Protective files (.claude/hooks, .claude/bin, settings*.json) by any spelling of their path
-# (issue #1567, F1 of the v0.42.0 red team): `.claude//hooks/x`, `./.claude/./hooks/x`,
+# Protective files (.claude/hooks, .claude/bin, settings*.json; since 0.43 also .codex/hooks.json and
+# .codex/hooks/ in any folder, the workspace's and those above it included: the Codex wiring of the
+# same guards) by the spellings of their path written in the command (issue #1567, F1 of the v0.42.0
+# red team). Not caught: a path reached through a variable, a cd/pushd before the write, or a link to
+# the folder (0.43 red team, second pass, F5). `.claude//hooks/x`, `./.claude/./hooks/x`,
 # `.claude/x/../hooks/x`, `.claude/hook?/x`, `.claude/{hooks,x}/x` named the same file and passed a
 # literal match. The target is normalised before the comparison: braces expanded, empty and `.`
 # components dropped, `..` resolved; then every component is compared as a glob, so a pattern
@@ -2158,39 +2226,61 @@ PROTECTED_TARGET_PL='
     # Case-insensitive: on the default macOS file system `.Claude/Hooks` is the same directory.
     return qr/^(?:$re)$/si;
   }
-  sub names { my ($comp, $name) = @_; return $name =~ glob_re($comp); }
+  # A pattern names a dot-file only when it starts with a literal dot: bash does not let `*`, `?`
+  # or `[.]` match a leading dot (`rm data/*/*.json` is not `.claude/settings.json`), unless the
+  # same call turns dotglob on or sets GLOBIGNORE (WP-484 F350, review).
+  my $dotglob = $ENV{"DG_DOTGLOB"} // q{};
+  sub names {
+    my ($comp, $name) = @_;
+    return 0 if !$dotglob && substr($name, 0, 1) eq "." && substr($comp, 0, 1) ne ".";
+    return $name =~ glob_re($comp);
+  }
   sub protected_path {
-    my ($path) = @_;
+    my ($path, $whole) = @_;
     my @parts;
     for my $p (split m{/+}, $path) {
       next if $p eq q{} || $p eq ".";
       if ($p eq ".." && @parts && $parts[-1] ne "..") { pop @parts; next; }
       push @parts, $p;
     }
+    # A moved or removed operand that is the .claude or .codex folder itself (role F, see the operand
+    # reader): the guards inside go with it.
+    return 1 if $whole && @parts && (names($parts[-1], ".claude") || names($parts[-1], ".codex"));
+    # The hooks and bin folders count themselves too, not only what lies in them: `mv .claude/hooks x`
+    # and `ln -s x .codex/hooks` switch the checks off as surely as a write inside (WP-484 F350).
     for my $k (0 .. $#parts - 1) {
-      next unless names($parts[$k], ".claude");
       my $next = $parts[$k + 1];
-      return 1 if ($k + 1 < $#parts && (names($next, "hooks") || names($next, "bin")))
-               || ($k + 1 == $#parts && (names($next, "settings.json") || names($next, "settings.local.json")));
+      if (names($parts[$k], ".claude")) {
+        return 1 if names($next, "hooks") || names($next, "bin")
+                 || ($k + 1 == $#parts && (names($next, "settings.json") || names($next, "settings.local.json")));
+      }
+      # The Codex wiring of the same guards (0.43 red team, finding 3): .codex/hooks.json, .codex/hooks/;
+      # .codex/config.toml can switch the hooks off (WP-484 F350, as is_guard_file in guard_adapter.py).
+      if (names($parts[$k], ".codex")) {
+        return 1 if names($next, "hooks")
+                 || ($k + 1 == $#parts && (names($next, "hooks.json") || names($next, "config.toml")));
+      }
     }
     return 0;
   }
-  # Raw-text test for an unresolvable target: does it mention claude or hook, case-insensitive,
+  # Raw-text test for an unresolvable target: does it mention claude, codex or hook, case-insensitive,
   # with quotes and brace punctuation removed and ?, *, [...] standing for any letter.
   sub mentions_protected {
     my $t = lc shift;
     $t =~ s/["\x27{},\\]//g;
-    for my $word (qw(claude hook)) {
+    for my $word (qw(claude codex hook)) {
       my $re = join q{}, map { "(?:\\*?(?:\Q$_\E|\\?|\\[[^\\]]*\\]))" } split //, $word;
       return 1 if $t =~ /$re/ || $t =~ /\*/;
     }
     return 0;
   }
-  my @targets;
+  my (@targets, %whole);
   while (my $line = <STDIN>) {
     chomp $line;
-    my (undef, undef, $target) = split /\t/, $line, 4;
-    push @targets, $target if defined $target;
+    my (undef, $role, $target) = split /\t/, $line, 4;
+    next unless defined $target;
+    push @targets, $target;
+    $whole{$target} = 1 if defined $role && $role eq "F";
   }
   my ($hit, @unresolved) = (0);
   for my $target (@targets) {
@@ -2199,8 +2289,8 @@ PROTECTED_TARGET_PL='
       alarm 3;
       $produced = 0;
       # The target as written is compared first, before any expansion.
-      $hit = 1 if protected_path($target);
-      unless ($hit) { for my $path (braces($target, 0)) { if (protected_path($path)) { $hit = 1; last; } } }
+      $hit = 1 if protected_path($target, $whole{$target});
+      unless ($hit) { for my $path (braces($target, 0)) { if (protected_path($path, $whole{$target})) { $hit = 1; last; } } }
       alarm 0;
       1;
     };
@@ -2214,7 +2304,7 @@ PROTECTED_TARGET_PL='
   else { print "MISS"; }
 '
 # The literal spelling is checked first, before the perl pass expands anything.
-if matches "$CMD_EXEC" -iE '(>|>>|>\||(^|[[:space:];|&])tee([[:space:]]+-[a-z]+)*)[[:space:]]*["'"'"']?[^[:space:];|&]*\.claude/(hooks/|bin/|settings(\.local)?\.json)'; then
+if matches "$CMD_EXEC" -iE '(>|>>|>\||(^|[[:space:];|&])tee([[:space:]]+-[a-z]+)*)[[:space:]]*["'"'"']?[^[:space:];|&]*\.(claude/(hooks/|bin/|settings(\.local)?\.json)|codex/(hooks(/|\.json)|config\.toml))'; then
   PROTECTED_TARGET=HIT
 else
   PROTECTED_TARGET=$(printf '%s' "$WRITE_TARGETS" | perl -e "$PROTECTED_TARGET_PL") || fail_check "perl, сравнение целей записи"
@@ -2224,7 +2314,7 @@ case "$PROTECTED_TARGET" in
   ASK*) UNRESOLVED_ASK="цель записи не удалось разобрать ($(printf '%s' "${PROTECTED_TARGET#ASK?}" | head -c 200)): слишком много вариантов в фигурных скобках, неверный шаблон или превышено время — подтверди запись вручную." ;;
 esac
 if [ "$PROTECTED_TARGET" = "HIT" ]; then
-  block "запись перенаправлением или tee в .claude/hooks, .claude/bin или settings.json запрещена — так затирают защитные проверки (в любом написании пути: .claude//hooks, ./.claude/./hooks, шаблоны и фигурные скобки). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота."
+  block "запись перенаправлением или tee в .claude/hooks, .claude/bin, settings.json, .codex/hooks, .codex/hooks.json или .codex/config.toml запрещена — так затирают защитные проверки (в любом написании пути: .claude//hooks, ./.claude/./hooks, шаблоны и фигурные скобки). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота."
 fi
 
 # Write targets read from the text alone, fail-closed (rc.2 red team, finding B). The scanner above
@@ -2268,7 +2358,7 @@ TEXT_TARGETS_SUB='
     $w =~ s{^\./}{};
     return $w;
   }
-  sub protected_text { return $_[0] =~ m{(?:^|/)\.claude/+(?:hooks|bin)(?:/|$)|(?:^|/)\.claude/+settings(?:\.local)?\.json$}i; }
+  sub protected_text { return $_[0] =~ m{(?:^|/)\.claude/+(?:hooks|bin)(?:/|$)|(?:^|/)\.claude/+settings(?:\.local)?\.json$|(?:^|/)\.codex/+hooks(?:/|\.json$|$)|(?:^|/)\.codex/+config\.toml$}i; }
   sub text_targets {
     my $s = shift;
     my @t;
@@ -2325,8 +2415,237 @@ case "$TEXT_TARGETS" in
   *) TEXT_PROTECTED=$(printf '%s\n' "$TEXT_TARGETS" | perl -e "$PROTECTED_TARGET_PL") || fail_check "perl, сравнение целей по тексту" ;;
 esac
 case "$TEXT_PROTECTED" in
-  HIT|BLOCK) block "запись в .claude/hooks, .claude/bin или settings.json запрещена в любом написании пути — и через подстановку перед ним (\$(pwd)/.claude//hooks, \`pwd\`/…, \$HOME/…), \$'…', tee после <(…). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
+  HIT|BLOCK) block "запись в .claude/hooks, .claude/bin, settings.json, .codex/hooks, .codex/hooks.json или .codex/config.toml запрещена в любом написании пути — и через подстановку перед ним (\$(pwd)/.claude//hooks, \`pwd\`/…, \$HOME/…), \$'…', tee после <(…). Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
 esac
+
+# Protective files written, moved or removed through a command argument rather than a redirection
+# (WP-484 F350, inbox И-71): `cp x .claude/hooks/y`, `sed -i … .codex/hooks/z`, `mv .claude/hooks a`,
+# `rm .codex/hooks/kimi_guard_adapter.py` passed, and the Kimi probe of 04.12 rewrote a guard file
+# with one. The operands that receive the write are compared by PROTECTED_TARGET_PL: for cp, install
+# and rsync the destination (last operand, -t, --target-directory); for ln, mv, rm, unlink and
+# truncate every operand (a link to a guard folder or a moved guard file switches it off as well);
+# for sed and perl only with an in-place option, every operand; for dd the of= value. Reading a
+# guard file (`cp .codex/hooks/x /tmp/y`, `sed -n`) passes. The segmenter prints one line per call
+# with its words joined by \x1f, so a quoted word stays one word.
+# Not covered, as everywhere in this text check: a path that reaches the writer through xargs or a
+# variable, a relative path after cd, and other writers (git rm/mv/checkout, chmod, rmdir, shred,
+# patch, tar -C, curl -o, awk -i inplace, a loop variable).
+ARG_OPERANDS_PL='
+  use strict; use warnings;
+  # perl switches that take the rest of their word as an argument: an "i" after them is not -i.
+  sub perl_in_place {
+    for my $o (@_) {
+      next unless $o =~ /^-([^-].*)$/;
+      for my $c (split //, $1) { last if $c =~ /[IMmeExdDCFV]/; return 1 if $c eq "i"; }
+    }
+    return 0;
+  }
+  while (my $line = <STDIN>) {
+    chomp $line;
+    my @tok = split /\x1f/, $line;
+    my $writer = shift @tok // next;
+    my (@ops, @opts, $end);
+    for my $t (@tok) {
+      if (!$end && $t eq "--") { $end = 1; next; }
+      if (!$end && $t =~ /^-./) { push @opts, $t; next; }
+      push @ops, $t;
+    }
+    my @targets;
+    if ($writer =~ /^(?:cp|install)$/) {
+      # -t DIR, a cluster ending in t (-rt DIR, -Dt DIR), -tDIR, and --target-directory with
+      # any unambiguous abbreviation (--targ, --target-dir=DIR), as GNU accepts them.
+      my $explicit = 0;
+      for my $i (0 .. $#tok) {
+        my $t = $tok[$i];
+        last if $t eq "--";
+        my ($long, $value) = $t =~ /^(--t[a-z-]*)(?:=(.*))?$/s;
+        if (defined $long && index("--target-directory", $long) == 0) {
+          $explicit = 1;
+          push @targets, defined $value ? $value : $i < $#tok ? $tok[$i + 1] : ();
+        } elsif ($t =~ /^-[A-Za-z]*t(.*)$/s) {
+          $explicit = 1;
+          push @targets, length $1 ? $1 : $i < $#tok ? $tok[$i + 1] : ();
+        }
+      }
+      push @targets, $ops[-1] if @ops && !$explicit;
+    } elsif ($writer eq "rsync") {
+      push @targets, $ops[-1] if @ops;
+    } elsif ($writer =~ /^(?:mv|rm|unlink)$/) {
+      # The folders .claude and .codex themselves too: `mv .codex x` switches every Codex guard off
+      # (0.43.1 red team, finding 2). Role F marks an operand whose folder counts as a whole.
+      my @whole = (@ops, map { /^--target-directory=(.+)$/ ? $1 : () } @opts);
+      # `mv notes.txt .codex/` leaves the folder in place: its destination is an ordinary write
+      # target. Only for a single plain mv (DG_PLAIN_MV) with no source whose name would replace a
+      # guard inside the folder.
+      if ($ENV{DG_PLAIN_MV} && $writer eq "mv" && @ops >= 2 && $ops[-1] !~ m{(?:^|/)\.\.(?:/|$)}
+          && !grep({ m{(?:^|/)(?:hooks|hooks\.json|config\.toml|settings(?:\.local)?\.json|bin)/*$}i }
+                   @ops[0 .. $#ops - 1])) {
+        push @targets, pop @whole;
+      }
+      print "x\tF\t$_\t-\n" for grep { length } @whole;
+    } elsif ($writer =~ /^(?:ln|truncate)$/) {
+      @targets = (@ops, map { /^--target-directory=(.+)$/ ? $1 : () } @opts);
+    } elsif ($writer eq "sed") {
+      @targets = @ops if grep { /^-[^-]*i/ || /^--in-place/ } @opts;
+    } elsif ($writer eq "perl") {
+      @targets = @ops if perl_in_place(@opts);
+    } elsif ($writer eq "dd") {
+      @targets = map { /^of=(.+)$/ ? $1 : () } @ops;
+    }
+    print "x\tA\t$_\t-\n" for grep { length } @targets;
+  }
+'
+# The segmenter ends a call at a brace (`cp /tmp/a{,} .claude/hooks` came out as `cp /tmp/a`).
+# When the text has a brace, the words are also read straight from the text, segment by segment,
+# and the comparison below expands the braces. It only adds candidates.
+ARG_RAW_CALLS_PL='
+  use strict; use warnings;
+  use Text::ParseWords qw(shellwords);
+  my $text = do { local $/; <STDIN> };
+  exit 0 unless $text =~ /[{}]/;
+  for my $seg (split /[;&|\n()`]+/, $text) {
+    my @w = shellwords($seg);
+    @w = split q{ }, $seg unless @w;
+    for my $i (0 .. $#w) {
+      (my $base = $w[$i]) =~ s{^.*/}{};
+      $base =~ s/^\\//;
+      next unless $base =~ /^(?:cp|install|rsync|ln|mv|rm|unlink|truncate|sed|perl|dd)$/;
+      print join("\x1f", $base, @w[$i + 1 .. $#w]), "\n";
+    }
+  }
+'
+# One segmenter pass for all the writers: a pass per command doubled the time on a 70 KB command.
+ARG_CALLS=$(printf '%s' "$CMD_EXEC" | MODE=match NAME=iwe-no-such-command \
+  DG_WRITER_NAMES='cp|install|rsync|ln|mv|rm|unlink|truncate|sed|perl|dd' perl -e "$SEGMENTER_PL") \
+  || fail_check "perl, вызовы с записью по аргументу"
+ARG_RAW_CALLS=$(printf '%s' "$CMD_EXEC" | perl -e "$ARG_RAW_CALLS_PL") \
+  || fail_check "perl, вызовы с записью по аргументу в тексте со скобками"
+ARG_WRITE_TARGETS=""
+# The whole command is one plain `mv [-finv] [--] word word...`: no other command or wrapper to add
+# arguments, nothing for the shell to expand, no option after an operand. Only then is the last word
+# surely the destination of the move.
+mv_char='[^][:space:][:cntrl:];&|<>()$`{}*?"'"'"'\#[]'
+mv_word='[^][:space:][:cntrl:];&|<>()$`{}*?"'"'"'\#[-]'"${mv_char}*"
+# Only what the shell itself skips around a command: a carriage return or a form feed is a word to it.
+mv_blank=$'[ \t\n]*'
+mv_plain="^${mv_blank}mv([ ]+-[finv]+)*([ ]+--)?([ ]+${mv_word}){2,}${mv_blank}\$"
+DG_PLAIN_MV=""
+if [[ "$CMD_AS_SENT" =~ $mv_plain ]]; then DG_PLAIN_MV=1; fi
+if [ -n "$ARG_CALLS$ARG_RAW_CALLS" ]; then
+  ARG_WRITE_TARGETS=$(printf '%s\n%s\n' "$ARG_CALLS" "$ARG_RAW_CALLS" | DG_PLAIN_MV="$DG_PLAIN_MV" perl -e "$ARG_OPERANDS_PL") \
+    || fail_check "perl, операнды записи по аргументу"
+fi
+if [ -n "$ARG_WRITE_TARGETS" ]; then
+  ARG_PROTECTED=$(printf '%s' "$ARG_WRITE_TARGETS" | perl -e "$PROTECTED_TARGET_PL") \
+    || fail_check "perl, сравнение операндов записи"
+  case "$ARG_PROTECTED" in
+    HIT|BLOCK) block "запись, перенос или удаление файлов проверок командой с путём в аргументе (cp, install, rsync, ln, mv, rm, unlink, truncate, sed -i, perl -i, dd of=) запрещены: .claude/hooks, .claude/bin, settings.json, .codex/hooks, .codex/hooks.json и .codex/config.toml меняет обновление платформы или пилот, не агент. Читать их можно (cp из них, sed -n). Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
+    ASK*) [ -n "${UNRESOLVED_ASK:-}" ] || UNRESOLVED_ASK="операнд записи не удалось разобрать ($(printf '%s' "${ARG_PROTECTED#ASK?}" | head -c 200)) — подтверди команду вручную." ;;
+  esac
+fi
+
+# Temporary-file variables (WP-7 F316, 22.11; hardened after the red-team review 25.11):
+# `F=$(mktemp); git show X > $F` and `S=/tmp/...; ... > $S/a.md` asked although the target is a
+# temporary file; the rule above knows only literal temporary paths. A variable counts as temporary
+# only when EVERY assignment to it in this same call (a shell does not keep variables between calls)
+# is, as a WHOLE word: a path of plain characters under /tmp, /var/folders or $TMPDIR with no `..`
+# component, exactly `$(mktemp)` / `$(mktemp -d)`, or another temporary variable plus a plain path;
+# and the variable is assigned before its first use. Anything that can rebind a variable behind the
+# scan's back (eval, unset, declare, read, source, `. file`, printf -v, ${!x}, ${x:=y}, `x[0]=`,
+# `x+=`, `for x in`, an assignment of TMPDIR) leaves the question. `R=$I/DS-governance`,
+# `F=params.yaml`, `F=$(mktemp)/../x` and a variable with no assignment stay questions.
+# Second list: variables that hold one plain path component (no slash), assigned by `x=word` or
+# `for x in word word`; such a variable may stand INSIDE a file name of a temporary path
+# (`$P/p2b-$ag.md`), never as a whole component.
+TEMP_VARS_PL='
+  use strict; use warnings;
+  my $text = do { local $/; <STDIN> };
+  exit 0 if $text =~ /\b(?:eval|unset|declare|typeset|local|readonly|mapfile|readarray|getopts|read|source)\b|printf\s+-v|\$\{!|:=|(?:^|[\s;&|(])\.[ \t]+\S/;
+  my $safe = qr/[A-Za-z0-9_.+\@%:=,-]/;
+  my $tmp_root = qr{(?:/tmp|/private/tmp|/var/folders|/private/var/folders)};
+  my $dotdot = qr{(?:^|/)\.\.(?:/|$)};
+  my $value = qr/(?:"[^"]*"|\x27[^\x27]*\x27|\$\((?:[^()]|\([^()]*\))*\)|\$\{[^}]*\}|[^\s;&|()"\x27])+/;
+  my (%vals, %first, %bad, %loop);
+  while ($text =~ /(?:^|[\s;&|(`{"\x27])([A-Za-z_][A-Za-z0-9_]*)(\+?|\[[^\]]*\])=($value)?/g) {
+    my ($n, $mod, $v, $p, $e) = ($1, $2, defined $3 ? $3 : q{}, $-[1], $+[0]);
+    $bad{$n} = 1 if $mod ne q{};
+    # A real assignment stands at command position and ends its statement; `echo F=x`, `"F=x"`, a
+    # quoted `bash -c \x27F=x; ...\x27` and a prefix assignment `F=x cmd` do not bind $F for the
+    # redirection that follows, so they make the variable untrusted.
+    my $pre = substr($text, 0, $p); $pre =~ s/[ \t]+$//;
+    my $cmdpos = ($pre eq q{} || $pre =~ /[;&|(`{\n]$/ || $pre =~ /(?:^|[\s;&|(`{])(?:do|then|else|elif|if|while|until|export|!)$/);
+    my $whole = substr($text, $e) =~ /^[ \t]*(?:[;&|)}\n`]|\z)/;
+    $bad{$n} = 1 unless $cmdpos && $whole;
+    $first{$n} = $p unless exists $first{$n};
+    push @{$vals{$n}}, $v;
+  }
+  while ($text =~ /\bfor\s+([A-Za-z_][A-Za-z0-9_]*)\s+in\s+([^;\n]*)/g) {
+    my ($n, $list) = ($1, $2);
+    $first{$n} = $-[1] unless exists $first{$n};
+    $list =~ s/\s+do\b.*$//s;
+    push @{$loop{$n}}, grep { length } split /\s+/, $list;
+  }
+  my $tmpdir_bad = $text =~ /(?:^|[\s;&|(`{"\x27])TMPDIR\+?=/ ? 1 : 0;
+  my $unq = sub { my $v = shift; $v =~ s/^"(.*)"$/$1/s; return $v; };
+  my $used_first = sub { my $n = shift; return ($text =~ /\$\{?\Q$n\E(?![A-Za-z0-9_])/) ? $-[0] : undef; };
+  my %temp;
+  my $is_temp = sub {
+    my $v = $unq->(shift);
+    return 0 if $v =~ $dotdot || $v =~ /\.(?:claude|codex)/i;
+    return 1 if $v =~ m{^$tmp_root/(?:$safe|/)*$};
+    return 1 if !$tmpdir_bad && $v =~ m{^\$(?:TMPDIR|\{TMPDIR\})/(?:$safe|/)*$};
+    return 1 if $v =~ m{^\$\(\s*mktemp(?:\s+-[dtq]+)*\s*\)$};
+    if ($v =~ m{^\$(?:([A-Za-z_][A-Za-z0-9_]*)|\{([A-Za-z_][A-Za-z0-9_]*)\})((?:/$safe+)*)$}) {
+      my ($r, $tail) = (defined $1 ? $1 : $2, $3);
+      return ($temp{$r} && $tail !~ $dotdot) ? 1 : 0;
+    }
+    return 0;
+  };
+  for (1 .. 4) {
+    for my $n (keys %vals) {
+      next if $bad{$n} || $loop{$n} || $temp{$n};
+      next if grep { !$is_temp->($_) } @{$vals{$n}};
+      my $use = $used_first->($n);
+      next if defined $use && $use < $first{$n};
+      $temp{$n} = 1;
+    }
+  }
+  my %comp;
+  for my $n (keys %vals, keys %loop) {
+    next if $bad{$n};
+    my @w = (@{$vals{$n} || []}, @{$loop{$n} || []});
+    next unless @w;
+    next if grep { $unq->($_) !~ m{^[A-Za-z0-9_+\@%:=,-]+$} } @w;
+    my $use = $used_first->($n);
+    next if defined $use && $use < $first{$n};
+    $comp{$n} = 1;
+  }
+  print join(q{ }, sort keys %temp), "\n", join(q{ }, sort keys %comp), "\n";
+'
+# Is a write target a temporary file reached through such a variable? Shared by the three places
+# below. Names come in DG_TEMPV (temporary paths) and DG_COMPV (one path component).
+TEMP_TARGET_SUB='
+  my $dg_safe = qr/[A-Za-z0-9_.+\@%:=,-]/;
+  my (%dg_temp, %dg_comp);
+  $dg_temp{$_} = 1 for split / /, ($ENV{DG_TEMPV} // q{});
+  $dg_comp{$_} = 1 for split / /, ($ENV{DG_COMPV} // q{});
+  sub temp_target {
+    my $t = shift;
+    return 0 unless $t =~ m{^\$(?:\{([A-Za-z_][A-Za-z0-9_]*)\}|([A-Za-z_][A-Za-z0-9_]*))(.*)$}s;
+    my ($name, $rest) = (defined $1 ? $1 : $2, $3);
+    return 0 unless $dg_temp{$name};
+    return 1 if $rest eq q{};
+    return 0 unless $rest =~ m{^/};
+    return 0 if $rest =~ m{(?:^|/)\.\.(?:/|$)} || $rest =~ m{/\$} || $rest =~ /\.(?:claude|codex)/i;
+    $rest =~ s{\$\{([A-Za-z_][A-Za-z0-9_]*)\}|\$([A-Za-z_][A-Za-z0-9_]*)}{ $dg_comp{defined $1 ? $1 : $2} ? q{} : q{!} }ge;
+    return $rest =~ m{^(?:$dg_safe|/)*$} ? 1 : 0;
+  }
+'
+TEMP_OUT=$(printf '%s' "$CMD_EXEC" | perl -e "$TEMP_VARS_PL") || fail_check "perl, временные переменные"
+TEMP_VARS=$(printf '%s\n' "$TEMP_OUT" | sed -n 1p)
+COMP_VARS=$(printf '%s\n' "$TEMP_OUT" | sed -n 2p)
+DG_TEMP_VARS="$TEMP_VARS"
+DG_COMP_VARS="$COMP_VARS"
 
 # A `#` comment or a command substitution the scanners above do not understand (WP-529 F275). They
 # know no comments, so a quote or backtick inside one (`ls # don't`, `ls # a\'b'`) opens a string
@@ -2339,7 +2658,7 @@ esac
 # Write targets of `>`, `>>`, `>|`, `&>`, `>&file` and tee are taken with quotes and backslashes
 # removed and go through the same path comparison as above (glob, braces, `//`, `..`): a
 # protective file blocks; any other target outside temporary directories and /dev asks.
-COMMENT_TAIL_PL="$TEXT_TARGETS_SUB"'
+COMMENT_TAIL_PL="$TEXT_TARGETS_SUB""$TEMP_TARGET_SUB"'
   use strict; use warnings;
   my ($exec, $raw) = split /\0/, do { local $/; <STDIN> }, 2;
   $exec //= q{}; $raw //= q{};
@@ -2408,22 +2727,38 @@ COMMENT_TAIL_PL="$TEXT_TARGETS_SUB"'
     my @found;
     while ($l =~ /(&>>?|\d*>>?[|&]?)[ \t]*([^\s;&|<>()`]*)/g) {
       my ($op, $t) = ($1, $2);
+      my $at = $-[0];
       next if $t eq q{} || $t =~ /^&/;
+      # `grep -c \x27^[<>]\x27`: the `>` of a regex class is not a redirection (WP-7 F316, 22.11). Quotes are
+      # already removed here, so the class reads `[<>]`, `[>]` or `[^>]` and its target `]`.
+      next if $t =~ /^\]/ && substr($l, 0, $at) =~ /\[\^?<?$/;
+      # `echo "$m => $r"`: a lone ` => ` or ` -> ` arrow between spaces is text of a message, not a
+      # redirection (WP-7 F316, 23.11). Quotes are removed above, so the string cannot be told from a
+      # real `cmd => file` here; nobody writes that, and the protective-file block does not depend on
+      # this ask (it reads the targets above and the literal fallback below).
+      next if $op eq q{>} && substr($l, 0, $at) =~ /[ \t][=-]$/ && substr($l, $at + 1, 1) =~ /^[ \t]$/;
+      # `awk \x27$1>="2026-10-26"\x27`, `n>=2`: a comparison, not a redirection; and the closing `>` of an
+      # address such as `Co-Authored-By: Name <name@host>` in a commit message (WP-7 F316, 25.11).
+      next if $op !~ /&/ && substr($l, $at + length($op), 1) eq q{=};
+      next if $op eq q{>} && substr($l, 0, $at) =~ /(?<![<(&>])<[^\s<>]*\@[^\s<>]*$/ && $t =~ /^[\]\}\),\\]/;
       next if $op =~ /&$/ && $op !~ /^&/ && $t =~ /^(?:\d+|-)$/;   # 2>&1, >&2, >&- copy a descriptor
       push @found, $t;
     }
     while ($l =~ /(?:^|[\s;&|(`])tee((?:[ \t]+[^\s;&|<>()`]+)*)/g) {
       push @found, grep { length && !/^-/ } split /[ \t]+/, $1;
     }
-    # Literal fallback, as in rc.1: `.claude` and then hooks, bin or settings after the first `>` or tee.
+    # Literal fallback, as in rc.1: `.claude` and then hooks, bin or settings (or `.codex` and then hooks
+    # or config.toml) after the first `>` or tee.
     my $w = index($l, ">");
     my $t = index($l, "tee");
     $w = $t if $w < 0 || ($t >= 0 && $t < $w);
-    $block = 1 if $w >= 0 && substr($l, $w) =~ /\.claude.*(?:hooks|bin|settings)/;
+    $block = 1 if $w >= 0 && substr($l, $w) =~ /\.claude.*(?:hooks|bin|settings)|\.codex.*(?:hooks|config\.toml)/;
     for my $t (@found) {
       push @targets, $t;
       next if $t =~ m{^/dev/(null|stdout|stderr|tty|fd/\d+)$};
       next if $t =~ m{^(/tmp/|/private/tmp/|/var/folders/|/private/var/folders/|\$TMPDIR/|\$\{TMPDIR\}/)} && $t !~ m{/\.\.(/|$)};
+      # A variable this call set to a temporary path (TEMP_VARS_PL above): same exemption.
+      next if temp_target($t);
       $ask //= $t;
     }
   }
@@ -2433,7 +2768,7 @@ COMMENT_TAIL_PL="$TEXT_TARGETS_SUB"'
 '
 COMMENT_TAIL=
 case "$CMD_EXEC" in
-  *"#"*|*'$('*|*'`'*) COMMENT_TAIL=$(printf '%s\0%s' "$CMD_EXEC" "$CMD" | perl -e "$COMMENT_TAIL_PL") || fail_check "perl, строки после комментария" ;;
+  *"#"*|*'$('*|*'`'*) COMMENT_TAIL=$(printf '%s\0%s' "$CMD_EXEC" "$CMD" | DG_TEMPV="$TEMP_VARS" DG_COMPV="$COMP_VARS" perl -e "$COMMENT_TAIL_PL") || fail_check "perl, строки после комментария" ;;
 esac
 if [ -n "$COMMENT_TAIL" ] && [ "$COMMENT_TAIL" != "BLOCK" ]; then
   COMMENT_PROTECTED=$(printf '%s\n' "$COMMENT_TAIL" | awk '!/^ASK\t/' | perl -e "$PROTECTED_TARGET_PL") || fail_check "perl, цели после комментария"
@@ -2443,7 +2778,7 @@ if [ -n "$COMMENT_TAIL" ] && [ "$COMMENT_TAIL" != "BLOCK" ]; then
   esac
 fi
 case "$COMMENT_TAIL" in
-  BLOCK) block "после комментария с кавычкой, обратной кавычкой или << (или подстановки \$(…) с кавычкой внутри) идёт запись в .claude/hooks, .claude/bin или settings.json — такой текст сбивает разбор команды, поэтому защитные файлы проверяются по тексту. Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
+  BLOCK) block "после комментария с кавычкой, обратной кавычкой или << (или подстановки \$(…) с кавычкой внутри) идёт запись в .claude/hooks, .claude/bin, settings.json, .codex/hooks, .codex/hooks.json или .codex/config.toml — такой текст сбивает разбор команды, поэтому защитные файлы проверяются по тексту. Защитные файлы меняют правкой файла с согласия пилота. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
   *ASK*) COMMENT_ASK="перенаправление «>» или tee после комментария с кавычкой или << (или подстановки \$(…) с кавычкой внутри) ($(printf '%s\n' "$COMMENT_TAIL" | awk -F'\t' '$1 == "ASK" { print $2; exit }')): такой текст сбивает разбор команды, поэтому запись в рабочий файл подтверждается вручную." ;;
 esac
 
@@ -2460,13 +2795,22 @@ esac
 # `cat F > f <<< x`) still asks (WP-529 F275). The blocks above (protective files, /dev/null)
 # still apply to it.
 # Keep the reader list in step with the Bash(...) allow rules of .claude/settings.json.
-READER_OVERWRITE=$(printf '%s\n' "$WRITE_TARGETS" | awk -F'\t' '
+READER_CANDIDATES=$(printf '%s\n' "$WRITE_TARGETS" | awk -F'\t' '
   $2 == "T" && $4 != "H" && $1 ~ /^(ls|cat|head|tail|wc|grep|egrep|fgrep|rg|find|diff|git (status|log|diff|show|branch|remote))$/ {
     t = $3
     if (t ~ /^(\/tmp\/|\/private\/tmp\/|\/var\/folders\/|\/private\/var\/folders\/|\$TMPDIR\/|\$\{TMPDIR\}\/|\$\{TMPDIR:-[^}]*\}\/)/ && t !~ /\/\.\.(\/|$)/) next
     if (t ~ /^\/dev\/(null|stdout|stderr|tty|fd\/[0-9]+)$/) next
     print t
   }')
+READER_OVERWRITE=$(printf '%s\0%s\n' "$CMD_EXEC" "$READER_CANDIDATES" | DG_TEMPV="$TEMP_VARS" DG_COMPV="$COMP_VARS" perl -e "$TEMP_TARGET_SUB"'
+  # A temporary-variable target counts only when the word really ends there in the call text:
+  # the target scan cuts a word at `$(`, so `$F/$(echo ..)/x` would otherwise read as `$F/`.
+  my ($cmd, $list) = split /\0/, do { local $/; <STDIN> }, 2;
+  for my $line (split /\n/, $list // q{}) {
+    my $ok = temp_target($line) && $cmd =~ /(?:^|[\s;&|(>])\Q$line\E(?:[\s;&|)<>]|\z)/;
+    print "$line\n" unless $ok;
+  }
+') || fail_check "perl, цели записи во временные переменные"
 if [ -n "$READER_OVERWRITE" ]; then
   ASK_REASON="перенаправление «>» после читающей команды перезапишет файл ($(printf '%s' "$READER_OVERWRITE" | head -1)) — такие команды разрешены без запроса, а пустой вывод (grep без совпадений, ls несуществующего, head -0) стирает файл. Подтверди запись, если она нужна; рабочие файлы правят правкой файла."
 fi

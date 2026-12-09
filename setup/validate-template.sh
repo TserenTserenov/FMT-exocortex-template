@@ -147,7 +147,10 @@ count_hits() {
 # each other forever. Scope: ONLY check [1/5] (author-content); the other
 # checks below intentionally still see excluded paths — this must not become
 # a general validation bypass.
-EXCLUDED_LIST=$(jq -r '.excluded_paths[]? // empty' "$TEMPLATE_DIR/update-manifest.json" 2>/dev/null || true)
+# 0.43.1: a deprecated path is a leftover the update names with the command to remove it (a
+# git-clone install keeps tracked deprecated files); its author content is not the template's
+# either. Same scope: check [1/5] only.
+EXCLUDED_LIST=$(jq -r '.excluded_paths[]?, (.deprecated_files[]?.path // empty)' "$TEMPLATE_DIR/update-manifest.json" 2>/dev/null || true)
 is_excluded_path() {
     local rel="$1" ex
     [ -n "$EXCLUDED_LIST" ] || return 1
@@ -182,7 +185,10 @@ is_author_context_exception() {
     # personal leakage, and no local bugs/ directory exists here to confirm a
     # rename is even safe (issue #1107 triage); the copyright line of the
     # vendored guide-kit licence, which must name its holder (seen once
-    # extension-less delivered files were scanned, issue #1569).
+    # extension-less delivered files were scanned, issue #1569); two lines of
+    # the shipped pack catalog of /pack-subscribe, which by design names the
+    # public Packs on offer and their authors (the url lines are already
+    # exempt as github.com links).
     # Match the whole line, never the whole file.
     local line="$2"
     line="${line%$'\r'}"  # grep preserves a final CR in Windows line endings.
@@ -207,6 +213,8 @@ is_author_context_exception() {
         'setup/build-runtime.sh:# bug-2026-09-17-tsekh1-recovery-backups-abort: under `set -eu`, a single'|\
         'setup/build-runtime.sh:# bug-2026-09-17-tsekh1-recovery-backups-abort (continuation): leftovers from'|\
         'update.sh:# author_release_regression FPATH PAYLOAD — bug-2026-09-17-tsekh1-release-'|\
+        '.claude/skills/pack-subscribe/pack-catalog.yaml:    owner: TserenTserenov'|\
+        '.claude/skills/pack-subscribe/pack-catalog.yaml:  - name: PACK-MIM'|\
         'guide-kit/LICENSE:Copyright (c) 2026 Tseren Tserenov') return 0 ;;
     esac
     return 1
@@ -248,7 +256,8 @@ CHECK1_FAIL=0
 # caught only by the paired pattern "DS-my-strategy" on the same lines (2026-07-27).
 # One pipeline for every mode (issue #1457): docs/adr/ — historical ADR docs
 # describing the past authorial install (issue #308), same exemption class as
-# LEARNING-PATH.md/CHANGELOG.md. The exemption is by path: a plain
+# LEARNING-PATH.md/CHANGELOG.md; docs/learning-path/ holds the chapters of
+# LEARNING-PATH.md (WP-5 F81.4) and keeps the same exemption. The exemption is by path: a plain
 # `grep -v 'docs/adr/'` ran over "path:line:text" and also dropped any line in
 # any other file whose text merely mentioned docs/adr/ (WP-617 Ф4, 09.11).
 # Delivered files the extension filter below does not reach (issue #1569, F3 of the v0.42.0 red
@@ -271,7 +280,7 @@ author_global_hits() {
             grep -inIH "$1" -- "${AUTHOR_SCAN_EXTRA[@]}" 2>/dev/null
         fi
     } \
-        | drop_hits_in_paths "$SCAN_ROOT" '^docs/adr/' \
+        | drop_hits_in_paths "$SCAN_ROOT" '^docs/(adr|learning-path)/' \
         | grep -v 'github.com/' | grep -v 'githubusercontent\.com' \
         | grep -viE 'TserenTserenov/(FMT-exocortex-template|ZP|SPF)' \
         | filter_excluded_hits "$SCAN_ROOT" || true

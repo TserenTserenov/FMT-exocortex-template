@@ -20,7 +20,7 @@
 #      to a pilot on a date;
 #   F. the canary function of strategist.sh on its own, H. one table of note titles on which the safety net,
 #      the canary and the Day Open scanner must give the same answer.
-# The canary of strategist.sh is covered end to end in setup/test-strategist-isolated-scenarios.sh (B10).
+# The canary of strategist.sh is covered end to end in scripts/tests/test-strategist-isolated-scenarios.sh (B10).
 
 # SC2016: the single-quoted strings are literal prompt fragments (with backticks) and stub-script bodies
 # that must stay unexpanded.
@@ -372,7 +372,7 @@ Plain note, the model dropped the bold ✅предложено
 
 ~~Struck note~~
 EOF
-# the function and the pattern it uses are cut out of the runner by name, as setup/test-strategist-isolated-scenarios.sh does
+# the function and the pattern it uses are cut out of the runner by name, as scripts/tests/test-strategist-isolated-scenarios.sh does
 CANARY_CODE="$(sed -n '/^PROPOSED_MARK_ERE=/p;/^count_new_bold_notes() {/,/^}/p' "$ROOT/roles/strategist/scripts/strategist.sh")"
 [ -n "$CANARY_CODE" ] || fail "count_new_bold_notes is missing in strategist.sh"
 canary_count() {  # <fleeting notes file>
@@ -418,7 +418,7 @@ echo "== G2b: every text that sends the user to a manual review names a route th
 absent_in_texts "no text points at a memory file that is not shipped" 'feedback_note_review_routing'
 absent_in_texts "no text says 'ask in a chat' without naming a route" 'когда вы просите об этом в чате'
 absent_in_texts "no text says 'ask the Strategist in a chat' without naming a route" 'попросите Стратега разобрать их в чате'
-for f in docs/SETUP-GUIDE.md docs/IWE-HELP.md docs/LEARNING-PATH.md; do
+for f in docs/SETUP-GUIDE.md docs/IWE-HELP.md docs/learning-path/11-quick-reference.md; do
     check_at_least "$f: the manual review names the terminal command" 1 "$(count_fixed 'strategist.sh note-review' "$ROOT/$f")"
 done
 check "SETUP-GUIDE: the chat route names the instruction file that is shipped" "1" "$(count_fixed 'по инструкции `roles/strategist/prompts/note-review.md`' "$ROOT/docs/SETUP-GUIDE.md")"

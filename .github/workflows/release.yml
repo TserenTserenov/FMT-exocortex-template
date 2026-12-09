@@ -78,19 +78,38 @@ jobs:
               ;;
           esac
 
-      - name: Check if tag already exists
+      - name: Check if tag and release already exist
         id: tag_check
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        # exists=true only when both the tag and its GitHub release are there. A tag without a
+        # release (0.43.0: the page failed after the tag was pushed) is completed by a rerun:
+        # tag_exists=true, exists=false — the steps below create only the release, for that same tag,
+        # and only when the tag stands on the latest candidate (checked with the candidate).
         run: |
-          if git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null; then
+          TAG="v$VERSION"
+          TAG_EXISTS=false
+          if git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then TAG_EXISTS=true; fi
+          RELEASE_EXISTS=false
+          if [ "$TAG_EXISTS" = true ] && gh release view "$TAG" > /dev/null 2>&1; then RELEASE_EXISTS=true; fi
+          echo "tag_exists=$TAG_EXISTS" >> "$GITHUB_OUTPUT"
+          if [ "$RELEASE_EXISTS" = true ]; then
             echo "exists=true" >> "$GITHUB_OUTPUT"
-            echo "Метка v$VERSION уже есть — выпуск пропущен."
+            echo "Метка $TAG и её выпуск уже есть — выпуск пропущен."
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
+            # Ф268: the tag must stand on the latest candidate; that is checked in the next step,
+            # once the candidate is known.
+            if [ "$TAG_EXISTS" = true ]; then
+              echo "Метка $TAG есть, страницы выпуска нет — этот запуск создаёт только страницу."
+            fi
           fi
 
       - name: Check out the latest release candidate (WP-529 Ф239, Ф240, Ф268)
         id: rc
         if: steps.tag_check.outputs.exists == 'false'
+        env:
+          TAG_EXISTS: ${{ steps.tag_check.outputs.tag_exists }}
         run: |
           BRANCH="release/v$VERSION"
           if ! git fetch -q --tags origin "+refs/heads/$BRANCH:refs/remotes/origin/$BRANCH"; then
@@ -111,6 +130,13 @@ jobs:
           if [ "$BRANCH_TIP" != "$RC_COMMIT" ]; then
             echo "::error::Вершина $BRANCH ($BRANCH_TIP) — не последний кандидат $RC_LATEST ($RC_COMMIT): на ветке есть непроверенные коммиты. Поставьте новый кандидат (next-rc) и проверьте его, либо уберите эти коммиты с ветки."
             exit 1
+          fi
+          if [ "$TAG_EXISTS" = true ]; then
+            TAG_COMMIT=$(git rev-parse "v$VERSION^{commit}")
+            if [ "$TAG_COMMIT" != "$RC_COMMIT" ]; then
+              echo "::error::Метка v$VERSION стоит на $TAG_COMMIT, а не на последнем кандидате $RC_LATEST ($RC_COMMIT): страницу выпуска для неё этот запуск не создаёт."
+              exit 1
+            fi
           fi
           git checkout -q --detach "$RC_COMMIT"
           RC_TREE=$(git rev-parse "${RC_LATEST}^{tree}")
@@ -146,17 +172,13 @@ jobs:
           fi
           echo "Validate Template на $RC_COMMIT: успешных запусков — $GREEN."
 
-      - name: Extract CHANGELOG section for this version
+      - name: Build the release page text
         if: steps.tag_check.outputs.exists == 'false'
-        run: |
-          # Extract the block between "## [$VERSION]" and the next "## [" header.
-          BODY=$(awk -v ver="$VERSION" 'index($0, "## [" ver "]") == 1 {found=1; next} found && /^## \[/ {exit} found {print}' CHANGELOG.md)
-          if [ -z "$BODY" ]; then
-            BODY="Release $VERSION — see CHANGELOG.md for details."
-          fi
-          # Write to a file to preserve newlines through GitHub Actions output.
-          printf '%s\n' "$BODY" > "$RUNNER_TEMP/release_body.md"
-          echo "Release notes extracted for $VERSION"
+        id: changelog
+        # Before the tag: a body GitHub would refuse (over 125000 characters) is cut here, so the
+        # tag is never pushed without a page. Source and limit — .github/scripts/release-body.sh,
+        # read from the checked-out candidate (Ф268: the candidate's CHANGELOG section).
+        run: bash .github/scripts/release-body.sh "$VERSION" "$RUNNER_TEMP/release_body.md" "$REPO"
 
       - name: Decide the latest mark
         id: latest
@@ -178,12 +200,15 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           RC_TAG: ${{ steps.rc.outputs.rc_tag }}
           LATEST: ${{ steps.latest.outputs.latest }}
+          TAG_EXISTS: ${{ steps.tag_check.outputs.tag_exists }}
         run: |
           TAG="v$VERSION"
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git tag -a "$TAG" -m "Release $TAG (candidate $RC_TAG)" HEAD
-          git push origin "refs/tags/$TAG"
+          if [ "$TAG_EXISTS" != true ]; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git tag -a "$TAG" -m "Release $TAG (candidate $RC_TAG)" HEAD
+            git push origin "refs/tags/$TAG"
+          fi
           gh release create "$TAG" \
             --verify-tag \
             --title "IWE Template $TAG" \

@@ -76,7 +76,24 @@ class RegistryPackMissing(Exception):
 
 
 def resolve_iwe_root():
-    return os.environ.get("IWE_ROOT") or os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    """Workspace root that holds PACK-digital-platform.
+
+    IWE_ROOT / IWE_WORKSPACE win when set. Otherwise the file runs from one of
+    two layouts: the workspace mirror ({{WORKSPACE_DIR}}/scripts/artifactor.py,
+    root two levels up) or the template clone
+    ({{WORKSPACE_DIR}}/FMT-exocortex-template/scripts/artifactor.py, root three
+    levels up). Issue #1752: only the first layout was handled, so every
+    template install looked for the Pack inside the template clone and silently
+    skipped the name check. The template clone is recognised by its
+    update-manifest.json, which the workspace root never has.
+    """
+    explicit = os.environ.get("IWE_ROOT") or os.environ.get("IWE_WORKSPACE")
+    if explicit:
+        return explicit
+    scripts_parent = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    if os.path.isfile(os.path.join(scripts_parent, "update-manifest.json")):
+        return os.path.dirname(scripts_parent)
+    return scripts_parent
 
 
 def resolve_registry_path():
@@ -335,7 +352,15 @@ def registry_verdict(ck, data, digest, name, result_type, compatible, ai):
         code, text = ai_verdict(known, head, outcome, why, result_type, compatible, ai)
         if code == 0 and outcome == "modifier":
             text += f" ⚠ {why}"  # a warning, not a refusal: the AI's answer decides
-    ck.log("artifactor", digest, "gate", head, f"{outcome}->{code}", ai.get("kind") or result_type)
+    # Keep the title when a clarification was accepted. The head alone cannot
+    # distinguish decisions about coordinated titles such as "A and B" and "A or C".
+    log_gate = getattr(ck, "log_gate", None)
+    claim = ai.get("kind") or result_type
+    if code == 0 and outcome != "hit" and log_gate is not None:
+        log_gate(digest, head, f"{outcome}->{code}", claim, name)
+    else:
+        # The template can receive artifactor.py before its logging utility.
+        ck.log("artifactor", digest, "gate", head, f"{outcome}->{code}", claim)
     return code, text
 
 

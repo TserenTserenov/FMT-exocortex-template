@@ -250,5 +250,5 @@ fi
 
 echo ""
 echo "Следующий шаг:"
-echo "  cd $FMT_DIR && git add .claude/skills/$skill_name .claude/skills-catalog.yaml CHANGELOG.md promotion-status.yaml update-manifest.json"
+echo "  cd $FMT_DIR && git add .claude/skills/$skill_name .claude/skills-catalog.yaml CHANGELOG.md .github/promotion-status.yaml update-manifest.json"
 echo "  git commit -m 'feat(WP-7/SP1): promote skill $skill_name to platform (L1)'"

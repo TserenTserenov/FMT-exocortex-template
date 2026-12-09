@@ -333,6 +333,7 @@
     ]
   },
   "env": {
-    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1"
+    "CLAUDE_CODE_ENABLE_TODO_TOOLS": "1",
+    "IWE_AGENT": "claude-code"
   }
 }

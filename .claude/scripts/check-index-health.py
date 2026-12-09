@@ -238,7 +238,7 @@ def check_file(path: Path) -> dict:
 
 def classify(findings: dict, size_warn: int = SIZE_WARN, size_fail: int = SIZE_FAIL) -> str:
     # Defaults keep the pre-#677 single-arg call signature working for
-    # existing external callers (setup/test-update-edge-cases.sh T20) that
+    # existing external callers (scripts/tests/test-update-edge-cases.sh T20) that
     # never needed MEMORY.md's separate thresholds — main() below still
     # passes them explicitly for that one filename.
     size = 0 if findings["size_skip"] else findings["size"]

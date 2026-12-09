@@ -20,7 +20,11 @@ on:
         type: boolean
         default: true
       version:
-        description: 'Версия выпуска, чей анонс собрать независимо от даты заголовка в CHANGELOG (например 0.42.0). Пусто — обычное окно «сегодня и вчера»'
+        description: 'Версия выпуска, чей анонс собрать независимо от даты заголовка в CHANGELOG (например 0.42.0). Пусто — метки выпусков, поставленные за последние 24 ч'
+        type: string
+        default: ''
+      notice_path:
+        description: 'Готовый текст анонса, согласованный Выпускающим: файл в docs/releases/<версия>/ (Telegram HTML). Пусто — текст собирает программа'
         type: string
         default: ''
 
@@ -156,7 +160,7 @@ jobs:
           CHANGED_FILES=$(sort -u /tmp/changed_files.txt | grep -v '^$' || true)
 
           # Паттерны значимых изменений (в changelog-тексте)
-          SIGNIFICANT_PATTERNS="skill|роль|протокол|Added|Добавлено|install|update\.sh|setup|SETUP-GUIDE|LEARNING-PATH|скилл|новый|new"
+          SIGNIFICANT_PATTERNS="\[security\]|skill|роль|протокол|Added|Добавлено|install|update\.sh|setup|SETUP-GUIDE|LEARNING-PATH|скилл|новый|new"
 
           # Паттерны значимых файлов
           SIGNIFICANT_FILES="\.sh$|skills/|roles/|docs/|install|setup|synchronizer/"
@@ -191,10 +195,20 @@ jobs:
         id: notice
         env:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          NOTICE_PATH: ${{ inputs.notice_path }}
         run: |
           VERSION=$(sed -E 's/^\[([^]]+)\].*/\1/' /tmp/changelog_version.txt)
+          READY=()
+          # 0.43.1: the release lead's own text, from the repository at the run's ref; checked by the builder.
+          if [ -n "$NOTICE_PATH" ]; then
+            if ! printf '%s' "$NOTICE_PATH" | grep -qE '^docs/releases/[0-9][0-9.]*/[A-Za-z0-9._-]+$' || [ ! -f "$NOTICE_PATH" ]; then
+              echo "::error::notice_path must be an existing file docs/releases/<version>/<name>: $NOTICE_PATH"
+              exit 1
+            fi
+            READY=(--ready-text "$NOTICE_PATH")
+          fi
           python3 scripts/release-notice-build.py --version "$VERSION" \
-            --entries /tmp/changelog_entry.txt --out-dir release-notice
+            --entries /tmp/changelog_entry.txt --out-dir release-notice "${READY[@]}"
           cat release-notice/notice.html
           {
             echo "ready=true"

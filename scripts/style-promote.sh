@@ -88,4 +88,4 @@ fi
 
 echo ""
 echo "Следующий шаг:"
-echo "  cd $FMT_DIR && git add .claude/styles/$fname promotion-status.yaml && git commit -m 'feat(styles): promote $fname to platform'"
+echo "  cd $FMT_DIR && git add .claude/styles/$fname .github/promotion-status.yaml && git commit -m 'feat(styles): promote $fname to platform'"

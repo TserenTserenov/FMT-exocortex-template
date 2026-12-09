@@ -134,6 +134,21 @@ EOF"
 expect "write elsewhere behind \$(pwd) stays allowed" pass 'echo hi > $(pwd)/.claude/skills/x.md'
 expect "tee into \$TMPDIR stays allowed" pass 'echo x | tee <(cat) $TMPDIR/out.txt'
 
+# === 0.43 red team, finding 3: the Codex wiring of the same guards is protected the same way ===
+expect "codex: hooks.json" block 'echo {} > .codex/hooks.json'
+expect "codex: the adapter" block 'cat README.md > .codex/hooks/guard_adapter.py'
+expect "codex: dot and double slash" block 'cat README.md > ./.codex//hooks/guard_adapter.py'
+expect "codex: glob" block 'cat README.md > .codex/hook?.json'
+expect "codex: tee" block 'echo x | tee .codex/hooks.json'
+expect "codex: tee -a into the folder" block 'echo x | tee -a .codex/hooks/x.py'
+expect "codex: behind \$(pwd)" block 'echo x > $(pwd)/.codex//hooks.json'
+expect "codex: absolute" block 'echo x > "$HOME/IWE/.codex/hooks.json"'
+expect "codex: inside bash -c" block "bash -c 'echo x > .codex/hooks/guard_adapter.py'"
+expect "codex: the adapter of a folder above" block 'echo x > ../.codex/hooks/guard_adapter.py'
+expect "codex: hooks.json two folders above" block 'cat README.md >> ../../.codex/hooks.json'
+expect "codex: read hooks.json stays allowed" pass 'cat .codex/hooks.json'
+expect "codex: hooks.json elsewhere stays allowed" pass 'echo {} > /tmp/x/hooks.json'
+
 # === look-alikes stay allowed ===
 expect "read a hook" pass 'cat .claude//hooks/destructive-guard.sh'
 expect "grep hooks dir" pass 'grep -rn x ./.claude/./hooks 2>/dev/null'

@@ -16,7 +16,7 @@ guard_failure() {
 }
 
 make_payload() {
-    python3 - "$1" <<'PYEOF'
+    python3 -I - "$1" <<'PYEOF'
 import json
 import sys
 
@@ -99,22 +99,22 @@ fi
 INPUT=$(cat)
 [ -z "$INPUT" ] && guard_failure "empty hook payload"
 
-if ! printf '%s' "$INPUT" | python3 -c 'import json,sys; json.load(sys.stdin)' >/dev/null 2>&1; then
+if ! printf '%s' "$INPUT" | python3 -I -c 'import json,sys; json.load(sys.stdin)' >/dev/null 2>&1; then
     guard_failure "malformed hook JSON"
 fi
 
-HOOK_EVENT=$(printf '%s' "$INPUT" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("hook_event_name", ""))') ||
+HOOK_EVENT=$(printf '%s' "$INPUT" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("hook_event_name", ""))') ||
     guard_failure "cannot read hook event"
 [ "$HOOK_EVENT" != "PostToolUse" ] && exit 0
 
-TOOL_NAME=$(printf '%s' "$INPUT" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("tool_name", ""))') ||
+TOOL_NAME=$(printf '%s' "$INPUT" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("tool_name", ""))') ||
     guard_failure "cannot read tool name"
 case "$TOOL_NAME" in
     Write|Edit|MultiEdit) ;;
     *) exit 0 ;;
 esac
 
-FILE_PATH=$(printf '%s' "$INPUT" | python3 -c '
+FILE_PATH=$(printf '%s' "$INPUT" | python3 -I -c '
 import json
 import sys
 
@@ -147,7 +147,7 @@ RULE_REGISTRY="${RULE_REGISTRY:-$HOOK_DIR/../rules-registry.yaml}"
 [ -r "$RULE_REGISTRY" ] || guard_failure "rules registry not found at $RULE_REGISTRY — AR.112/AR.113 cannot be evaluated"
 export RULE_REGISTRY
 
-CTX=$(python3 - "$FILE_PATH" <<'PYEOF'
+CTX=$(python3 -I - "$FILE_PATH" <<'PYEOF'
 import json
 import sys
 
@@ -164,7 +164,7 @@ RESULT=$(RULE_EVENT="sql_file_write" RULE_CONTEXT="$CTX" "$ENGINE" dispatch 2>/d
     guard_failure "rule engine execution failed"
 [ -n "$RESULT" ] || guard_failure "rule engine returned no result"
 
-if ! printf '%s' "$RESULT" | python3 -c '
+if ! printf '%s' "$RESULT" | python3 -I -c '
 import json
 import sys
 
@@ -181,11 +181,11 @@ if not {"AR.112", "AR.113"}.issubset(ids):
     guard_failure "AR.112/AR.113 were not both applied"
 fi
 
-VERDICT=$(printf '%s' "$RESULT" | python3 -c 'import json,sys; print(json.load(sys.stdin)["verdict"])') ||
+VERDICT=$(printf '%s' "$RESULT" | python3 -I -c 'import json,sys; print(json.load(sys.stdin)["verdict"])') ||
     guard_failure "cannot read detector verdict"
-RULE_ID=$(printf '%s' "$RESULT" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("rule_id", "unknown"))') ||
+RULE_ID=$(printf '%s' "$RESULT" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("rule_id", "unknown"))') ||
     guard_failure "cannot read detector rule"
-REASON=$(printf '%s' "$RESULT" | python3 -c 'import json,sys; print(json.load(sys.stdin).get("reason", "manual review required"))') ||
+REASON=$(printf '%s' "$RESULT" | python3 -I -c 'import json,sys; print(json.load(sys.stdin).get("reason", "manual review required"))') ||
     guard_failure "cannot read detector reason"
 
 case "$VERDICT" in

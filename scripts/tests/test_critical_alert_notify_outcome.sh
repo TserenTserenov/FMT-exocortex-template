@@ -10,6 +10,12 @@ set -uo pipefail
 
 SRC_SCRIPTS="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK=$(mktemp -d)
+# System tools for the clean env: /usr/bin:/bin, plus the directory of rm where
+# coreutils live elsewhere (NixOS keeps them in /run/current-system/sw/bin).
+# It may hold real gh/curl: keep SYS_PATH after $WORK/bin so the stubs win.
+SYS_PATH="/usr/bin:/bin"
+RM_DIR=$(dirname "$(command -v rm)")
+case ":$SYS_PATH:" in *":$RM_DIR:"*) ;; *) SYS_PATH="$SYS_PATH:$RM_DIR" ;; esac
 trap 'rm -rf "$WORK"' EXIT
 # A copy of the script WITHOUT iwe-notify next to it: the real copy in the
 # template would otherwise be found and could reach the real gateway or Telegram.
@@ -53,7 +59,7 @@ run_case() {
   printf '%s' "$outcome" > "$WORK/outcome"
   # env -i: no real Telegram credentials, IWE root or gateway path from the
   # caller's environment can reach this run.
-  env -i PATH="$WORK/bin:/usr/bin:/bin" HOME="$WORK/home" IWE_WORKSPACE="$WORK/home" IWE_FMT_REPO=test-owner/test-repo \
+  env -i PATH="$WORK/bin:$SYS_PATH" HOME="$WORK/home" IWE_WORKSPACE="$WORK/home" IWE_FMT_REPO=test-owner/test-repo \
     IWE_NOTIFY_BIN="$bin" bash "$SCRIPT" > "$WORK/out" 2>&1
   rc=$?
   local calls=0
@@ -79,10 +85,14 @@ run_case "iwe-notify not found" sent 1 "$WORK/no-such-iwe-notify"
 
 rm -f "$WORK/notify.log"
 printf sent > "$WORK/outcome"
-env -i PATH="$WORK/bin:/usr/bin:/bin" HOME="$WORK/home" IWE_WORKSPACE="$WORK/home" IWE_FMT_REPO=test-owner/test-repo \
+env -i PATH="$WORK/bin:$SYS_PATH" HOME="$WORK/home" IWE_WORKSPACE="$WORK/home" IWE_FMT_REPO=test-owner/test-repo \
   IWE_NOTIFY_BIN="$WORK/iwe-notify" bash "$SCRIPT" > /dev/null 2>&1
 grep -q -- "--source fmt-critical-alert -- 🔴 FMT issues" "$WORK/notify.log" 2>/dev/null \
   && ok "source fmt-critical-alert, text after --" || bad "call form" "$(cat "$WORK/notify.log" 2>&1)"
+
+grep -q 'Что делать: открыть новую беседу' "$WORK/notify.log" \
+  && ok "urgent issue names the pilot's action in the actual notification" \
+  || bad "urgent issue has no pilot action" "$(cat "$WORK/notify.log")"
 
 echo "result: ✅ $PASS  ❌ $FAIL"
 [ "$FAIL" -eq 0 ]

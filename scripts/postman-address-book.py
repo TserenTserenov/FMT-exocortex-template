@@ -16,7 +16,7 @@ resolve prints one JSON object: kind, delivery, address_kind (path|store),
         closed-address rule fired); exit 1 if no kind matches the name or the
         book is invalid.
 
-Environment: IWE_WORKSPACE (default ~/IWE) and IWE_GOVERNANCE_REPO (the
+Environment: IWE_WORKSPACE (default {{WORKSPACE_DIR}}) and IWE_GOVERNANCE_REPO (the
 governance repository folder) fill {governance_repo}.
 """
 import argparse
@@ -142,14 +142,31 @@ def fill(template: str, groups: dict) -> str:
     return template.format(governance_repo=governance, **groups)
 
 
+def existing_spelling(rule: dict | None, groups: dict) -> dict:
+    """«WP-7» and «WP-007» name one work product: create-wp.sh writes the card folder with three
+    digits, a sender may write the number either way (0.43.0 code audit). Take the spelling whose
+    card exists; the given one when none does, so a closed addressee stays closed."""
+    n = groups.get("n")
+    if not rule or not n or not n.isdigit():
+        return groups
+    # The number itself first, then without zeros and in the three-digit form of that number:
+    # «WP-0044» must find the card «WP-044» (0.43.1 code audit, P2).
+    plain = str(int(n))
+    for spelling in dict.fromkeys((n, plain.zfill(3), plain)):
+        trial = {**groups, "n": spelling}
+        if Path(fill(rule["when"][len("path-missing:"):], trial)).exists():
+            return trial
+    return groups
+
+
 def resolve(rows: list[dict], name: str) -> dict | None:
     for row in rows:
         m = re.fullmatch(row["name_pattern"], name)
         if not m:
             continue
-        groups = m.groupdict()
-        target, closed = row, False
         rule = row.get("closed")
+        groups = existing_spelling(rule, m.groupdict())
+        target, closed = row, False
         if rule and not Path(fill(rule["when"][len("path-missing:"):], groups)).exists():
             target, closed = rule, True
         address_kind, _, address = fill(target["address"], groups).partition(":")

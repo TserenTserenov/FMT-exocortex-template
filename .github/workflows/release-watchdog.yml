@@ -32,20 +32,29 @@ jobs:
     if: github.repository == 'TserenTserenov/FMT-exocortex-template'
     env:
       GH_TOKEN: ${{ github.token }}
+      # 0.43.1: the job has no checkout, so gh cannot read the repository from .git; without GH_REPO
+      # every gh call failed («not a git repository») and the job still reported success.
+      GH_REPO: ${{ github.repository }}
       STALE_HOURS: "12"
       MERGE_BACK_HOURS: "24"
+    defaults:
+      run:
+        # bash -eo pipefail: a failing gh call fails the step instead of an empty loop.
+        shell: bash
     steps:
       - name: Close notices for PRs that are no longer open
         run: |
-          gh issue list --label release-pr-waiting --state open --json number,title \
-            --jq '.[] | "\(.number)\t\(.title)"' | while IFS=$'\t' read -r ISSUE TITLE; do
+          NOTICES=$(gh issue list --label release-pr-waiting --state open --json number,title \
+            --jq '.[] | "\(.number)\t\(.title)"')
+          while IFS=$'\t' read -r ISSUE TITLE; do
+            [ -n "$ISSUE" ] || continue
             PR=$(printf '%s' "$TITLE" | sed -n 's/.*PR #\([0-9][0-9]*\).*/\1/p')
             [ -n "$PR" ] || continue
             STATE=$(gh pr view "$PR" --json state --jq .state 2>/dev/null || echo UNKNOWN)
             if [ "$STATE" = "MERGED" ] || [ "$STATE" = "CLOSED" ]; then
               gh issue close "$ISSUE" --comment "PR #$PR: $STATE - обращение закрыто автоматически."
             fi
-          done
+          done <<< "$NOTICES"
 
       # WP-529 Ф268: a release PR release/vX.Y.Z -> main is opened at cut and stays open
       # for the whole check; it is merged back only after the release. So no notice while
@@ -61,6 +70,11 @@ jobs:
           FOUND=""
           REPO="$GITHUB_REPOSITORY"
           ISSUES=$(gh issue list --label release-pr-waiting --state all --limit 200 --json number,title,state)
+          # 0.43.1: read the PR list into a variable, not a process substitution, so that a
+          # failing gh call fails the step (bash -eo pipefail) instead of an empty loop.
+          RELEASE_PRS=$(gh pr list --state open --limit 200 --json number,headRefName,baseRefName,headRefOid,createdAt,url \
+            | jq -r '.[] | select(.headRefName | startswith("release/"))
+                | [.number, .headRefName, .baseRefName, .headRefOid, .createdAt, .url] | @tsv')
 
           # tag_time <tag>: unix time the tag was made; empty when the tag does not exist.
           tag_time() {
@@ -75,6 +89,7 @@ jobs:
           }
 
           while IFS=$'\t' read -r PR HEAD BASE SHA CREATED_AT URL; do
+            [ -n "$PR" ] || continue
             if [[ "$HEAD" =~ ^release/v([0-9]+\.[0-9]+\.[0-9]+)$ ]]; then
               VER="${BASH_REMATCH[1]}"
               TAG_AT=$(tag_time "v$VER")
@@ -108,9 +123,7 @@ jobs:
                 --body "Открытый релизный PR: $URL (коммит ${SHA:0:7}, возраст ${AGE_H} ч). Проверьте статус release-receipt и сливайте, если он зелёный. Обращение закроется само после слияния или закрытия PR."
             fi
             FOUND="${FOUND}${PR} "
-          done < <(gh pr list --state open --limit 200 --json number,headRefName,baseRefName,headRefOid,createdAt,url \
-            | jq -r '.[] | select(.headRefName | startswith("release/"))
-                | [.number, .headRefName, .baseRefName, .headRefOid, .createdAt, .url] | @tsv')
+          done <<< "$RELEASE_PRS"
           echo "found=${FOUND}" >> "$GITHUB_OUTPUT"
 
       - name: Send notice to the pilot channel (optional, fail-open)

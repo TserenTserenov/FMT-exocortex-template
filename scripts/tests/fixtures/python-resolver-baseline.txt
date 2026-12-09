@@ -2,7 +2,7 @@
 .claude/hooks/inject-communication-style.sh	FRAGMENT=$(python3 "$DISPATCHER" --event userpromptsubmit-ide --quiet --no-cache 2>/dev/null)
 .claude/hooks/rule-engine.sh	_IG_CTX="$ctx_arg" python3 "$classifier" 2>/dev/null || echo '{"phase":"unknown","skip_detected":false,"reason":"classifier error","missing":[]}'
 .claude/skills/apply-captures/SKILL.md	python3 inbox/WP-429/f2-poc/detector.py --check-candidate \
-.claude/skills/day-close/SKILL.md	- [ ] **Rule-engine FP-stats** (WP-272 Ф2.5): `[ -f ${IWE_WORKSPACE:-$HOME/IWE}/.claude/scripts/fp-stats.py ] && python3 ${IWE_WORKSPACE:-$HOME/IWE}/.claude/scripts/fp-stats.py --date $(date +%Y-%m-%d) || echo "skip: fp-stats.py требует rule-classifier.py"` → если есть `⚠️ REVISE` → **спросить пилота по факту флага** (WP-545 Ф5, 21.08 — заменяет прежний еженедельный R8-вопрос, который спрашивал вслепую по расписанию, не по конкретному сигналу): «правило `<X>` — это ложные срабатывания детектора, или реальный, но неудобный сигнал?» Ответ → в «Завтра начать с» вместе с решением (переформулировать правило / оставить как есть)
+.claude/skills/day-close/SKILL.md	- [ ] **Rule-engine FP-stats** (WP-272 Ф2.5): `[ -f ${IWE_WORKSPACE:-$HOME/IWE}/.claude/scripts/fp-stats.py ] && python3 ${IWE_WORKSPACE:-$HOME/IWE}/.claude/scripts/fp-stats.py --date $(date +%Y-%m-%d) || echo "skip: fp-stats.py не найден (rule-classifier.py для него не нужен)"` → если есть `⚠️ REVISE` → **спросить пилота по факту флага** (WP-545 Ф5, 21.08 — заменяет прежний еженедельный R8-вопрос, который спрашивал вслепую по расписанию, не по конкретному сигналу): «правило `<X>` — это ложные срабатывания детектора, или реальный, но неудобный сигнал?» Ответ → в «Завтра начать с» вместе с решением (переформулировать правило / оставить как есть)
 .claude/skills/day-close/SKILL.md	`SCRIPT="${IWE_WORKSPACE:-$HOME/IWE}/.claude/scripts/rule-classifier.py"; [ -f "$SCRIPT" ] && python3 "$SCRIPT" || echo "skip: rule-classifier.py требует ручной установки (claude CLI + PACK-agent-rules)"` (идемпотентно, kill если >60 сек). **ДО коммита** — иначе его правки уходят в незакоммиченный хвост (issue #249).
 .claude/skills/verify/SKILL.md	python3 tools/v4-lint.py cross-guide --scope guide --id "$GUIDE_ID" specs/v4-reference/
 .claude/skills/verify/SKILL.md	python3 tools/v4-lint.py cross-guide specs/v4-reference/
@@ -34,8 +34,14 @@ scripts/kimi-peer-adapter.sh	if python3 "$SCRIPT_DIR/content-filter-apply.py" "$
 scripts/kimi-peer-adapter.sh	python3 "$SCRIPT_DIR/peer-adapter-filter.py"
 scripts/kimi-peer-adapter.sh	| python3 "$HINDSIGHT_SCRIPT" 2>/dev/null || true
 scripts/llm-proxy-launcher.sh	exec python3 "$HOME/IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/scripts/llm-proxy.py" --port "$PORT"
+scripts/tests/test-update-edge-cases.sh	T28_REPORT=$(python3 "$TEMPLATE_DIR/.claude/scripts/settings-merge-preview.py" \
+scripts/tests/test-update-edge-cases.sh	if python3 "$TEMPLATE_DIR/.claude/scripts/settings-merge-preview.py" \
+scripts/tests/test-update-edge-cases.sh	python3 "$T9_PYFILE" "$T9_MCP" >/dev/null 2>&1
+scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh	pre.append({"matcher": "Bash", "hooks": [{"type": "command", "command": 'A="$PWD/.codex/hooks"; python3 "$A/guard_adapter.py" var-guard.sh'}]})
+scripts/tests/test_codex_hooks_update_merge.sh	through_var = {"type": "command", "command": 'A="$PWD/.codex/hooks"; python3 "$A/guard_adapter.py" var-guard.sh'}
 scripts/tests/test_generate_manifest_registers_setup_exclusions.sh	if ( cd "$SCRATCH" && git ls-files | python3 scripts/check-manifest-coverage.py update-manifest.json ) >/tmp/coverage-out-$$.log 2>&1; then
 scripts/tests/test_issue_463_pyyaml_explicit_diagnostics.sh	OUTPUT=$(PYTHONPATH="$TMP/fakelib" python3 "$ROOT/.claude/scripts/memory-drift-scan.py" --memory /nonexistent 2>&1)
+scripts/wp-inbox.sh	python3 "$helper" check-ask --repo "$repo" --wp "$1" --id "$2" --by "$3" ${4:+"$4"}
 scripts/wp-pool-cascade.sh	WP_LIST_OUT=$(python3 "$WP_LIST_SCRIPT" --list-cards --governance-repo "$GOV_REPO" \
 scripts/wp499-agent-coordination-test.sh	report=$(python3 "$HOME/IWE/$GOVERNANCE_REPO/scripts/lib/gateway-config-report.py" "$agent")
 setup/optional/COVER-IMAGES.md	python setup/optional/generate-post-image.py path/to/post.md
@@ -44,6 +50,3 @@ setup/optional/COVER-IMAGES.md	python setup/optional/generate-post-image.py path
 setup/optional/COVER-IMAGES.md	python setup/optional/generate-post-image.py path/to/post.md --quality high
 setup/optional/COVER-IMAGES.md	python setup/optional/generate-post-image.py path/to/post.md --size 1024x1024
 setup/optional/README.md	python setup/optional/generate-post-image.py path/to/post.md
-setup/test-update-edge-cases.sh	T28_REPORT=$(python3 "$TEMPLATE_DIR/.claude/scripts/settings-merge-preview.py" \
-setup/test-update-edge-cases.sh	if python3 "$TEMPLATE_DIR/.claude/scripts/settings-merge-preview.py" \
-setup/test-update-edge-cases.sh	python3 "$T9_PYFILE" "$T9_MCP" >/dev/null 2>&1

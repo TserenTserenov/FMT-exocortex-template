@@ -5,7 +5,9 @@
 # throwaway repositories with a local bare "origin" and a stub `gh`; no network:
 #   release.yml          — tag on the latest rc commit of release/vX.Y.Z; refusals (no rc, tip
 #                          after the rc, wrong sha, no green Validate run, bad ref, manifest);
-#                          "latest" only for the highest version; existing tag is a no-op;
+#                          "latest" only for the highest version; existing tag and release
+#                          is a no-op; a tag without a release (0.43.0) gets only its page,
+#                          and only when the tag stands on the latest rc;
 #   release-candidate.yml — cut refuses while the previous release tag is not in main;
 #   notify-update.yml    — the announcement is built from the release tag, not from main;
 #   post-release-audit.yml — the prompt is read at the release tag, untagged version skipped.
@@ -81,12 +83,19 @@ cat > "$TMP/bin/gh" <<'EOF'
 printf '%s\n' "$*" >> "$GH_LOG"
 case "$1" in
   api) cat "$GH_RUNS_FIXTURE" ;;
-  release|workflow) exit 0 ;;
+  # Releases made by the stub are remembered, so "release view" sees them.
+  release)
+    case "$2" in
+      view) [ -f "$GH_RELEASES/$3" ] ;;
+      create) mkdir -p "$GH_RELEASES" && touch "$GH_RELEASES/$3" ;;
+      *) exit 0 ;;
+    esac ;;
+  workflow) exit 0 ;;
   *) exit 1 ;;
 esac
 EOF
 chmod +x "$TMP/bin/gh"
-export PATH="$TMP/bin:$PATH" GH_LOG="$TMP/gh.log" GH_RUNS_FIXTURE="$TMP/runs.json"
+export PATH="$TMP/bin:$PATH" GH_LOG="$TMP/gh.log" GH_RUNS_FIXTURE="$TMP/runs.json" GH_RELEASES="$TMP/releases"
 
 # runs_fixture <branch> <sha> <event> <conclusion> [<event> <conclusion> ...]
 runs_fixture() {
@@ -120,6 +129,8 @@ new_fixture() {
     git init -q -b main "$W"
     git -C "$W" remote add origin "$FX/origin.git"
     mkdir -p "$W/setup"; echo "audit prompt 0.42" > "$W/setup/release-audit-prompt.md"; git -C "$W" add setup
+    # release.yml runs the release page script from the checked-out candidate.
+    mkdir -p "$W/.github/scripts"; cp "$ROOT/.github/scripts/release-body.sh" "$W/.github/scripts/"; git -C "$W" add .github
     manifest 0.42.0; changelog 0.42.0 "old release entry"
     git -C "$W" commit -qm "release 0.42.0"
     old_tag v0.42.0
@@ -140,16 +151,17 @@ new_fixture() {
     RC1=$(git -C "$W" rev-parse 'v0.43.0-rc.1^{commit}')
     RC2=$(git -C "$W" rev-parse 'v0.43.0-rc.2^{commit}')
     runs_fixture release/v0.43.0 "$RC2" pull_request success push success
+    rm -rf "$GH_RELEASES"
     : > "$GH_LOG"
 }
 
 # ---------------------------------------------------------------- release.yml simulation
 RELEASE_STEPS=(
     "Check the version and the dispatch ref"
-    "Check if tag already exists"
+    "Check if tag and release already exist"
     "Check out the latest release candidate (WP-529 Ф239, Ф240, Ф268)"
     "Check that Validate Template passed on the candidate commit"
-    "Extract CHANGELOG section for this version"
+    "Build the release page text"
     "Decide the latest mark"
     "Create tag and GitHub release"
 )
@@ -196,11 +208,19 @@ grep -q "new thing for users" "$TMP/run/release_body.md" && ok "release notes fr
 grep -q "head_sha=$RC2" "$GH_LOG" && ok "Validate runs are looked up for the candidate commit" \
   || fail "Validate lookup must name the rc commit"
 
-echo "== release: tag already exists -> no-op =="
+echo "== release: tag and release already exist -> no-op =="
 : > "$GH_LOG"
 git -C "$W" fetch -q --tags origin
 if release_flow 0.43.0 && ! grep -q "release create" "$GH_LOG"; then ok "existing v0.43.0 -> skipped, no new release"
 else fail "existing tag must be a no-op"; fi
+
+echo "== release: tag without its release page (0.43.0 case) -> page only =="
+rm -f "$GH_RELEASES/v0.43.0"; : > "$GH_LOG"
+TAG_OBJ=$(git -C "$FX/origin.git" rev-parse refs/tags/v0.43.0)
+if release_flow 0.43.0 && grep -q -- "release create v0.43.0 .*--latest=true" "$GH_LOG" \
+   && [ "$(git -C "$FX/origin.git" rev-parse refs/tags/v0.43.0)" = "$TAG_OBJ" ]; then
+  ok "rerun creates the page for the existing tag, the tag is not moved"
+else fail "page-only rerun: $(cat "$GH_LOG") / $(cat "$TMP/run/failed_step" 2>/dev/null) / $(tail -3 "$TMP/flow.log")"; fi
 
 echo "== release: fix release of an older line -> not marked latest =="
 git -C "$W" checkout -q -b release/v0.42.1 v0.42.0
@@ -248,6 +268,15 @@ runs_fixture release/v0.43.0 "$RC2" pull_request success push failure
 expect_refusal "only a pull_request run is green -> refused" "${RELEASE_STEPS[3]}" "нет успешной проверки" 0.43.0
 runs_fixture main "$RC2" push success
 expect_refusal "green run on another branch -> refused" "${RELEASE_STEPS[3]}" "нет успешной проверки" 0.43.0
+
+new_fixture
+git -C "$W" tag -a v0.43.0 -m "stray" "$RC1"
+git -C "$W" push -q origin v0.43.0
+if release_flow 0.43.0; then fail "tag on rc.1 without a release: expected a refusal"
+elif [ "$(cat "$TMP/run/failed_step")" = "$RC_STEP" ] && grep -q "а не на последнем кандидате" "$TMP/flow.log" \
+     && ! grep -q "release create" "$GH_LOG"; then
+  ok "tag on an older rc without a release -> refused, no page"
+else fail "stray tag: failed at '$(cat "$TMP/run/failed_step")', log: $(tail -3 "$TMP/flow.log")"; fi
 
 new_fixture
 expect_refusal "dispatch from a feature branch -> refused" "${RELEASE_STEPS[0]}" "Выпуск запускается с main" 0.43.0 feature

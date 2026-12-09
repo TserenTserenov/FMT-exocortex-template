@@ -39,7 +39,7 @@ from pathlib import Path
 
 import yaml
 
-DEFAULT_CONFIG = Path(__file__).parent.parent / "aisystant-sync-targets.yaml"
+DEFAULT_CONFIG = Path(__file__).parent.parent / ".github" / "aisystant-sync-targets.yaml"
 CONFIRM_TOKEN = "PUBLISH"
 
 

@@ -242,7 +242,14 @@ _check_orz_filled() {
     today=$(date +%Y-%m-%d)
     month=$(date +%Y-%m)
     repo_dir="${RULE_REPO_DIR:-$HOME/IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}}"
-    sessions_dir="${repo_dir}/sessions/${month}"
+    # #1773: MC-sessions next to the governance repo when present, as iwe_sessions_dir does.
+    if [ -n "${IWE_SESSIONS_ROOT:-}" ] && [ -d "$IWE_SESSIONS_ROOT" ]; then
+        sessions_dir="${IWE_SESSIONS_ROOT}/${month}"
+    elif [ -d "$(dirname "$repo_dir")/MC-sessions" ]; then
+        sessions_dir="$(dirname "$repo_dir")/MC-sessions/${month}"
+    else
+        sessions_dir="${repo_dir}/sessions/${month}"
+    fi
     orz_file=$(find "$sessions_dir" -maxdepth 1 -type f -name "${today}-*.md" 2>/dev/null | head -1)
     if [ -z "$orz_file" ]; then
         printf '{"check":"orz_filled","result":"warn","detail":"no ORZ session file found for %s in %s"}\n' "$today" "$sessions_dir"
