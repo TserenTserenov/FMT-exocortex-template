@@ -1095,9 +1095,20 @@ render_iwe_status() {
   # issue #1060: scheduler.sh creates this log before dispatch and writes WARN/ALARM
   # on failed tasks, then still writes "dispatch completed". A concurrent healthy
   # strategist run is logged as SKIP, which is neutral but not proof of success.
-  local scheduler_log_health=absent
+  # issue #1707: a scenario the strategist switched off on purpose (no model
+  # gateway configured) logs "GAVE UP scenario: <name> (шлюз модели не настроен"
+  # every morning. That is a choice, not a failure: it gets its own neutral
+  # state and is left out of the failure match; any other GAVE UP stays red.
+  local scheduler_disabled_re='GAVE UP scenario: [^ ]+ \(шлюз модели не настроен'
+  local scheduler_log_health=absent scheduler_scenario_disabled=false
   if [ -f "$scheduler_log" ]; then
-    if grep -Eq '(^|[[:space:]])((WARN|ALARM|ERROR|FATAL):|(FAILED|GAVE UP) scenario:)' "$scheduler_log"; then
+    if grep -Eq "$scheduler_disabled_re" "$scheduler_log"; then
+      scheduler_scenario_disabled=true
+    fi
+    # Process substitution, not a pipe: under pipefail an early `grep -q` exit
+    # can SIGPIPE the producer and turn a real match into "no failure".
+    if grep -Eq '(^|[[:space:]])((WARN|ALARM|ERROR|FATAL):|(FAILED|GAVE UP) scenario:)' \
+         < <(grep -Ev "$scheduler_disabled_re" "$scheduler_log"); then
       scheduler_log_health=failed
     elif grep -Eq '(^|[[:space:]])SKIP:' "$scheduler_log"; then
       scheduler_log_health=deferred
@@ -1130,7 +1141,11 @@ render_iwe_status() {
        [ "$watchdog_health" = completed ] || [ "$triage_stdout_health" = completed ]; then
     # Mode B-1: at least one producer finished cleanly and no present producer
     # is failed, deferred or unverified.
-    echo "| Scheduler/триаж | 🟢 | отчёт или чистый запуск за $DATE подтверждён (Mode B норм) |"
+    if [ "$scheduler_scenario_disabled" = true ]; then
+      echo "| Scheduler/триаж | ⚪ | запуск за $DATE чистый; автоматический утренний план выключен (шлюз модели не настроен) — вручную: «открывай» |"
+    else
+      echo "| Scheduler/триаж | 🟢 | отчёт или чистый запуск за $DATE подтверждён (Mode B норм) |"
+    fi
   elif [ "$scheduler_state" = "not_deployed" ]; then
     # issue #347: the scheduler was never deployed here — no unit, no
     # crontab entry, not a single log in the whole history. This is not a failure but a non-installation:
