@@ -46,6 +46,18 @@ if ! $has_base; then
         exit 1
     fi
 else
+    # #1727: after a force-push or a rollback the push event's "before" commit may be
+    # unreachable and absent from the clone. Try to fetch it by SHA; if it is still
+    # missing, nothing can be compared: warn and report no new lines. The top block is
+    # no fallback here — on a rollback it would resend entries already announced.
+    # A malformed base is not this case and still fails closed below.
+    if [[ "$base" =~ ^[0-9a-f]{40}$ ]] && ! git -C "$FMT_DIR" cat-file -e "${base}^{commit}" 2>/dev/null; then
+        git -C "$FMT_DIR" fetch -q --no-tags origin "$base" >/dev/null 2>&1 || true
+        if ! git -C "$FMT_DIR" cat-file -e "${base}^{commit}" 2>/dev/null; then
+            echo "::warning::CHANGELOG base commit $base is unreachable (force-push or rollback?): no new lines are taken from this push" >&2
+            exit 0
+        fi
+    fi
     if ! diff_output=$(git -C "$FMT_DIR" diff --unified=0 "$base"..HEAD -- CHANGELOG.md 2>&1); then
         echo "ERROR: git diff failed (base=$base): $diff_output" >&2
         exit 1
