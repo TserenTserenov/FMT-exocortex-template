@@ -930,7 +930,8 @@ backup_governance_script_before_overwrite() {
 # keeps seed byte-identical to scripts/<basename> (minus the SNAPSHOT marker line), so every
 # content the template ever shipped as current already has a commit on the seed path itself --
 # no separate history to resolve, no templated-placeholder path to a different file either
-# (none of the three governance scripts contain "{{", verified 2026-10-05).
+# (none of the three governance scripts contain "{{", verified 2026-10-05; wp-inbox-decision.py,
+# added 2026-12-09, has only Python f-string braces such as "^{{commit}}", no {{KEY}} placeholder).
 apply_governance_script_policy() {
     local relative_path="$1" governance_repo governance_dir fpath src dst
     local src_hash dst_hash verdict src_q dst_q
@@ -3346,6 +3347,8 @@ run_post_apply_backfills_or_die() {
     echo "Governance-скрипты (upgrade backfill)..."
     apply_governance_script_policy "scripts/update-derived-snapshot.py" || true
     apply_governance_script_policy "scripts/generate-executor-catalog.py" || true
+    # #1803 (WP-529 F289): wp-inbox.sh refuses to mark request letters without this helper.
+    apply_governance_script_policy "scripts/wp-inbox-decision.py" || true
     report_governance_script_policy_summary
 
     echo ""
