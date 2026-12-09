@@ -43,6 +43,23 @@ else
   echo "  skip: no zoneinfo database on this host"
 fi
 
+echo "== iwe_timezone: no zoneinfo database at all (Git Bash, issue #1734) =="
+NODB_OUT=$(TZDIR='' IWE_ZONEINFO_DIRS="$TMP/no-such-dir" iwe_timezone "$TMP/p3.yaml" 2>"$TMP/nodb.err")
+[ -z "$NODB_OUT" ] \
+  && ok "no database -> empty (system zone), not the unchecked value" \
+  || fail "no database -> empty, got «$NODB_OUT»"
+grep -q "Asia/Vladivostok" "$TMP/nodb.err" && grep -q "базы часовых поясов нет" "$TMP/nodb.err" \
+  && ok "no database warns on stderr with the value" || fail "no database warns on stderr"
+
+mkdir -p "$TMP/zi/Asia" && : > "$TMP/zi/Asia/Vladivostok"
+[ "$(TZDIR='' IWE_ZONEINFO_DIRS="$TMP/zi" iwe_timezone "$TMP/p3.yaml")" = "Asia/Vladivostok" ] \
+  && ok "database override with the zone -> value" || fail "database override with the zone"
+
+mkdir -p "$TMP/zi2"
+STRICT_OUT=$(IFS=$'\n\t'; TZDIR='' IWE_ZONEINFO_DIRS="$TMP/zi2 $TMP/zi" iwe_timezone "$TMP/p3.yaml" 2>/dev/null)
+[ "$STRICT_OUT" = "Asia/Vladivostok" ] \
+  && ok "caller with IFS=\$'\\n\\t' still finds the zone" || fail "caller IFS changes the lookup: «$STRICT_OUT»"
+
 echo "== no author time zone left in shipped platform files =="
 HITS=$(grep -rln "TZ=Asia/Nicosia\|default=\"Europe/Nicosia\"\|\`Asia/Nicosia\` (UTC+3)" \
   "$ROOT/scripts" "$ROOT/seed" "$ROOT/memory" 2>/dev/null | grep -v '/tests/' || true)
