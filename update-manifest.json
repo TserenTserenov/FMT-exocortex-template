@@ -989,7 +989,7 @@
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
-      "sha256": "b3de53a646743cf4be2602589aa35ea5e5c08b88750fc6a0fc54fbeaccd76222"
+      "sha256": "3d3a4b1bc4a81ab0911878f104b86359096a1710b7efbe97f615242a2d134434"
     },
     {
       "path": ".claude/styles/genre-template/guide.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "81807a4fff247193eac99e9f4a70e32e3e0639a67067fcf5b3c48e568e0caec5"
+      "sha256": "e8346744b59d15197b41562d02ac305813bcab737794d2a78858b2b54b99b216"
     },
     {
       "path": "CLAUDE.md",
@@ -2597,7 +2597,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "3e9c9d8c81bc3c2ce64096d260f8acd1a51e16a1efd509dbb053af853e17a4df"
+      "sha256": "b5659c49c9bc7dab2044607d026584c4109e173493c16546beb3f830b264dc32"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -2893,7 +2893,7 @@
     },
     {
       "path": "scripts/ledger-append.sh",
-      "sha256": "d1c71ddb34b12c8c71131dfc525fb48555dc5be6bd557fcb9b405e9c0f538d0c"
+      "sha256": "0dd7e2d5d298bb3bc76f85ee3766698e1c1d241dae5c259a3371375d7789f7fd"
     },
     {
       "path": "scripts/lib/common.sh",
@@ -3241,7 +3241,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "b69816c9ffb5cf360f4d8c4fdb06514f29b43b9fd14ea040333d4717a0fafa6c"
+      "sha256": "5205c1b4630249b3fedd99475fe64105d73e68f70b553362a72fe534d696debe"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3625,7 +3625,7 @@
     },
     {
       "path": "seed/strategy/scripts/ledger-append.sh",
-      "sha256": "dc243c105b0a8629ce13ff222d72ea6a2560cf61c0b66ddef66f2393134be209"
+      "sha256": "35ddb5c2cd0939ece0992ecd83615cc8b728dfe467225800f7503e76930a39b2"
     },
     {
       "path": "seed/strategy/scripts/lib/common.sh",
@@ -3945,6 +3945,8 @@
     "scripts/tests/test_codex_memory_access.sh",
     "scripts/tests/test_codex_report_lib.sh",
     "scripts/tests/test_copy_to_aisystant.py",
+    "scripts/tests/test_create_wp_card_template.sh",
+    "scripts/tests/test_create_wp_isolated_copy.sh",
     "scripts/tests/test_critical_alert_notify_outcome.sh",
     "scripts/tests/test_day_close_prepare.py",
     "scripts/tests/test_day_open_checks_runner_false_positive.sh",
@@ -4054,6 +4056,7 @@
     "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_1773_sessions_root.sh",
     "scripts/tests/test_issue_1787_cp1251.sh",
+    "scripts/tests/test_issue_1797.sh",
     "scripts/tests/test_issue_1799_10c.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",

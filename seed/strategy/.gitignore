@@ -11,3 +11,11 @@ current/.smoke-cache.json
 # the executor, not in the governance repo; route-task.sh also adds it to the
 # local .git/info/exclude of installs whose seed predates this entry.
 logs/
+
+# issue #1797: scripts/ledger-append.sh keeps its flock file, the pre-write
+# backup (left only when a write fails) and the mkdir-fallback lock directory
+# next to the ledger. Runtime state, not history; the script also adds these
+# patterns to the local .git/info/exclude of installs whose seed predates them.
+machine/ledger/**/*.yaml.lock
+machine/ledger/**/*.yaml.bak
+machine/ledger/**/*.yaml.lockdir/
