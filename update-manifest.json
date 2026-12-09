@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f9fedad6e236c0eea3dd09276fe05b46d0045e0feb4910ebd40b2e5bc64d4901"
+      "sha256": "aef346182c8967ac655bbdd93ad9c170007676ce5fe45982a2945d2a7b6c66af"
     },
     {
       "path": "CLAUDE.md",
@@ -2057,7 +2057,7 @@
     },
     {
       "path": "roles/extractor/scripts/extractor.sh",
-      "sha256": "84337d75e2018ce41536eee88cedd0b3bdb916ac139f4f3e77e95502d478b7c2"
+      "sha256": "e2c2dabdad5aea90dd2624c02bd5b4fcfc2e043638087f7cfd39d0102a5f32ef"
     },
     {
       "path": "roles/extractor/scripts/launchd/com.extractor.inbox-check.plist",
@@ -2657,7 +2657,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "29bfeb248d2ec9a1b1a1b05e4a34708b6ceb2ace87c6f12908864aec88975f37"
+      "sha256": "732ef302c946d25c6fe29994cf989b0c2e9f14574e67b1ae839e71319b2104eb"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -2865,7 +2865,7 @@
     },
     {
       "path": "scripts/ke-report-state.py",
-      "sha256": "f0a00d963828989e0569160429cf149c4ccd59b2f3ceca5490b60957f3047e92"
+      "sha256": "2177d64b851596b6fd74a4d164928f9ace28aa940339a96f2c375c090de0932b"
     },
     {
       "path": "scripts/kimi-auto-heartbeat.sh",
@@ -2897,7 +2897,7 @@
     },
     {
       "path": "scripts/lib/common.sh",
-      "sha256": "db7edc4b804bd9ca0520bcadad68d5d2486db8795f282f82c53e5025ee20aabf"
+      "sha256": "b64dadc6ddf1dbf53caebe0c3b2b7737aed20d32e10d35f9004a3f5e98ddcbb4"
     },
     {
       "path": "scripts/lib/compact_dashboard.py",
@@ -3589,7 +3589,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "29bfeb248d2ec9a1b1a1b05e4a34708b6ceb2ace87c6f12908864aec88975f37"
+      "sha256": "732ef302c946d25c6fe29994cf989b0c2e9f14574e67b1ae839e71319b2104eb"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -3629,7 +3629,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/common.sh",
-      "sha256": "8e5f0f9c6082a942fb699922c674dcd853b86e02254b66faa5ed6844a96e23f8"
+      "sha256": "c63c230dd3cb1810e84e05b1466d51a7b255d2f56950fbdafd70efa2d3b3dd1f"
     },
     {
       "path": "seed/strategy/scripts/lib/compact_dashboard.py",
@@ -4051,8 +4051,8 @@
     "scripts/tests/test_issue_1691_guide_switch.sh",
     "scripts/tests/test_issue_1692_bug_report_commit.sh",
     "scripts/tests/test_issue_1706_sweep_path.sh",
-    "scripts/tests/test_issue_1707_sched_light.sh",
     "scripts/tests/test_issue_1709_arch_refs.sh",
+    "scripts/tests/test_issue_1716_ke_cp1251.sh",
     "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_1773_sessions_root.sh",
     "scripts/tests/test_issue_1787_cp1251.sh",

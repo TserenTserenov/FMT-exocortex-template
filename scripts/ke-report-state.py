@@ -530,6 +530,12 @@ def arguments():
 
 
 def main():
+    # Issue #1716: a Windows console in cp1251 cannot encode the status signals
+    # ("🟡", "○", "⚠️"); the Day Open row died with UnicodeEncodeError. Every
+    # output path writes UTF-8, whatever the console or PYTHONIOENCODING says.
+    for stream in (sys.stdout, sys.stderr):
+        if hasattr(stream, "reconfigure"):
+            stream.reconfigure(encoding="utf-8", errors="replace")
     args = arguments()
     try:
         return reconcile(args) if args.command == "reconcile" else queue_stats(args)
