@@ -989,7 +989,7 @@
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
-      "sha256": "b3de53a646743cf4be2602589aa35ea5e5c08b88750fc6a0fc54fbeaccd76222"
+      "sha256": "3d3a4b1bc4a81ab0911878f104b86359096a1710b7efbe97f615242a2d134434"
     },
     {
       "path": ".claude/styles/genre-template/guide.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "b19156e6c96522325f3ac36d36d6ae749c9c61c3428f24f643e6ad01e6b22693"
+      "sha256": "655f31de116c586fcd281c6fc3db4b877e771de7ac7785af1f8d07fa9022405b"
     },
     {
       "path": "CLAUDE.md",
@@ -2057,7 +2057,7 @@
     },
     {
       "path": "roles/extractor/scripts/extractor.sh",
-      "sha256": "84337d75e2018ce41536eee88cedd0b3bdb916ac139f4f3e77e95502d478b7c2"
+      "sha256": "e2c2dabdad5aea90dd2624c02bd5b4fcfc2e043638087f7cfd39d0102a5f32ef"
     },
     {
       "path": "roles/extractor/scripts/launchd/com.extractor.inbox-check.plist",
@@ -2597,7 +2597,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "3e9c9d8c81bc3c2ce64096d260f8acd1a51e16a1efd509dbb053af853e17a4df"
+      "sha256": "b5659c49c9bc7dab2044607d026584c4109e173493c16546beb3f830b264dc32"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -2657,7 +2657,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "29bfeb248d2ec9a1b1a1b05e4a34708b6ceb2ace87c6f12908864aec88975f37"
+      "sha256": "732ef302c946d25c6fe29994cf989b0c2e9f14574e67b1ae839e71319b2104eb"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3241,7 +3241,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "b69816c9ffb5cf360f4d8c4fdb06514f29b43b9fd14ea040333d4717a0fafa6c"
+      "sha256": "5205c1b4630249b3fedd99475fe64105d73e68f70b553362a72fe534d696debe"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3589,7 +3589,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "29bfeb248d2ec9a1b1a1b05e4a34708b6ceb2ace87c6f12908864aec88975f37"
+      "sha256": "732ef302c946d25c6fe29994cf989b0c2e9f14574e67b1ae839e71319b2104eb"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -3945,6 +3945,8 @@
     "scripts/tests/test_codex_memory_access.sh",
     "scripts/tests/test_codex_report_lib.sh",
     "scripts/tests/test_copy_to_aisystant.py",
+    "scripts/tests/test_create_wp_card_template.sh",
+    "scripts/tests/test_create_wp_isolated_copy.sh",
     "scripts/tests/test_critical_alert_notify_outcome.sh",
     "scripts/tests/test_day_close_prepare.py",
     "scripts/tests/test_day_open_checks_runner_false_positive.sh",
@@ -4049,7 +4051,6 @@
     "scripts/tests/test_issue_1691_guide_switch.sh",
     "scripts/tests/test_issue_1692_bug_report_commit.sh",
     "scripts/tests/test_issue_1706_sweep_path.sh",
-    "scripts/tests/test_issue_1707_sched_light.sh",
     "scripts/tests/test_issue_1709_arch_refs.sh",
     "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_1773_sessions_root.sh",

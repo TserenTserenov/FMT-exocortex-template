@@ -28,8 +28,10 @@ ran=0
 ADDITIONAL_ISSUE_TESTS=(
     "scripts/tests/test-wp262-setup-mcp-signin.sh"
     "scripts/tests/test_create_wp_artifactor_gate.sh"
+    "scripts/tests/test_create_wp_card_template.sh"
     "scripts/tests/test_create_wp_contract.sh"
     "scripts/tests/test_create_wp_hypothesis_relation.sh"
+    "scripts/tests/test_create_wp_isolated_copy.sh"
     "scripts/tests/test_create_wp_registry_coherence.sh"
     "scripts/tests/test_create_wp_repeat_and_cwd.sh"
     "scripts/tests/test_create_wp_verification_class.sh"
