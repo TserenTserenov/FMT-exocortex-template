@@ -195,6 +195,10 @@ PLATFORM_HOOKS_EXPLICIT_INCLUDE=(
     # issue #941: strategist.sh publishes through $governance/scripts/ds-publish.sh,
     # which the template never shipped; update.sh delivers it only when absent.
     "seed/strategy/scripts/ds-publish.sh"
+    # #1803/#1806 (WP-529 F289): scripts/wp-inbox.sh marks a request letter only after
+    # $governance/scripts/wp-inbox-decision.py confirms it (fail closed without the helper),
+    # so existing installations need the helper, not only new ones.
+    "seed/strategy/scripts/wp-inbox-decision.py"
     # #533: existing installations need the subject-scoped Day Open reader.
     "seed/strategy/scripts/day-open-llm-fill.py"
     "seed/strategy/scripts/update-derived-snapshot.py"

@@ -1061,7 +1061,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "31b125d7ce57178b5e395f103432fc401d6cb811386ed36b12a23da49ca17cdd"
+      "sha256": "016180c059b52985ce37790f37b9d5d8a607adac98163bf59904be8508901ea5"
     },
     {
       "path": ".gitignore",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "d9b0ee22e941b001bc8327ed57723ae93e2a50c566f4b059a92210562288ddaf"
+      "sha256": "0f7064c7836d5f33389d74d97c995d567f839667414406142d000b611505c76d"
     },
     {
       "path": "CLAUDE.md",
@@ -1477,7 +1477,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "dd83b8b7fc2e332ca604d307f371331e85dbc16bcbcb0ca7dc3e0a5d99031dc9"
+      "sha256": "53f48d1b28f993370c0274c103289acbdd2d4f4b2ed49594421efbac8dc2537c"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3708,6 +3708,10 @@
       "sha256": "86ee13dc234b45b627a432da768d745f2c594f6b3aeaa5d2d2f48048d1b97dac"
     },
     {
+      "path": "seed/strategy/scripts/wp-inbox-decision.py",
+      "sha256": "7179b3dfa1305c3fc7c447bd928c2739b12d5e1bd1dfd224c359bbd7805ce3f8"
+    },
+    {
       "path": "sessions/00-index.md",
       "sha256": "0f54f13f5d2fdaaf890b0383ef39da6b253091a2ec4680269733de6d7137343e"
     },
@@ -3765,7 +3769,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "10d3b4bba145a50aa7d8751ed2a62ca22a7ec3386880d3be63e3aeb4ca4b4581"
+      "sha256": "4e9bdc8f7ab06af5b4cdfd7fae9ae8b6eb76fc0c3184da6e975c93cf9a5c2706"
     }
   ],
   "excluded_paths": [
@@ -3904,6 +3908,7 @@
     "scripts/tests/test-update-release-channel.sh",
     "scripts/tests/test-update-self-overwrite.sh",
     "scripts/tests/test-update-step0-staged-rename.sh",
+    "scripts/tests/test-update-wp-inbox-decision-delivery.sh",
     "scripts/tests/test-update-write-sites.sh",
     "scripts/tests/test-week-review-delivery-postcondition.sh",
     "scripts/tests/test-wp-inbox-decision-ask.sh",
