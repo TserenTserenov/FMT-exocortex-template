@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "716dedfe9e50083858f9f559d02dac7f913a6de790fafcb54a875a317845e3b5"
+      "sha256": "4ec99f910527bc7a117fbbc602147845cc7618284e34f61fc5aa50b29fb237b1"
     },
     {
       "path": "CLAUDE.md",
@@ -3469,7 +3469,7 @@
     },
     {
       "path": "scripts/validate-fmt-scripts.sh",
-      "sha256": "762a624987d83a768ef96741c3796cb8d52c7e6c7b6ba5f04b67fdab489494a7"
+      "sha256": "b793004a18cfe1a6c7d3224390d03dd11e00d85a335fce4032178e81f0d1fd26"
     },
     {
       "path": "scripts/validate-hypothesis-priority.sh",
