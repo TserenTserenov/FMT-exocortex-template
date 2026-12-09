@@ -989,7 +989,7 @@
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
-      "sha256": "b3de53a646743cf4be2602589aa35ea5e5c08b88750fc6a0fc54fbeaccd76222"
+      "sha256": "3d3a4b1bc4a81ab0911878f104b86359096a1710b7efbe97f615242a2d134434"
     },
     {
       "path": ".claude/styles/genre-template/guide.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "b2b2f1f040728eb752fb6ff1f0c531d9a9649952e51af6bf9bd4a284225c8f8c"
+      "sha256": "655f31de116c586fcd281c6fc3db4b877e771de7ac7785af1f8d07fa9022405b"
     },
     {
       "path": "CLAUDE.md",
@@ -2597,7 +2597,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "3e9c9d8c81bc3c2ce64096d260f8acd1a51e16a1efd509dbb053af853e17a4df"
+      "sha256": "b5659c49c9bc7dab2044607d026584c4109e173493c16546beb3f830b264dc32"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -2865,7 +2865,7 @@
     },
     {
       "path": "scripts/ke-report-state.py",
-      "sha256": "2177d64b851596b6fd74a4d164928f9ace28aa940339a96f2c375c090de0932b"
+      "sha256": "f0a00d963828989e0569160429cf149c4ccd59b2f3ceca5490b60957f3047e92"
     },
     {
       "path": "scripts/kimi-auto-heartbeat.sh",
@@ -3241,7 +3241,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "b69816c9ffb5cf360f4d8c4fdb06514f29b43b9fd14ea040333d4717a0fafa6c"
+      "sha256": "5205c1b4630249b3fedd99475fe64105d73e68f70b553362a72fe534d696debe"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3945,6 +3945,8 @@
     "scripts/tests/test_codex_memory_access.sh",
     "scripts/tests/test_codex_report_lib.sh",
     "scripts/tests/test_copy_to_aisystant.py",
+    "scripts/tests/test_create_wp_card_template.sh",
+    "scripts/tests/test_create_wp_isolated_copy.sh",
     "scripts/tests/test_critical_alert_notify_outcome.sh",
     "scripts/tests/test_day_close_prepare.py",
     "scripts/tests/test_day_open_checks_runner_false_positive.sh",
@@ -4050,7 +4052,6 @@
     "scripts/tests/test_issue_1692_bug_report_commit.sh",
     "scripts/tests/test_issue_1706_sweep_path.sh",
     "scripts/tests/test_issue_1709_arch_refs.sh",
-    "scripts/tests/test_issue_1716_ke_cp1251.sh",
     "scripts/tests/test_issue_1741_worktree.sh",
     "scripts/tests/test_issue_1773_sessions_root.sh",
     "scripts/tests/test_issue_1787_cp1251.sh",
