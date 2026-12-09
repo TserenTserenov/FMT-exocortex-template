@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "ad4d86aceda5443f338b6bc8ba8190d51c060068a2fa51c4e1306ae023dcc5d4"
+      "sha256": "716dedfe9e50083858f9f559d02dac7f913a6de790fafcb54a875a317845e3b5"
     },
     {
       "path": "CLAUDE.md",
@@ -2657,7 +2657,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "29bfeb248d2ec9a1b1a1b05e4a34708b6ceb2ace87c6f12908864aec88975f37"
+      "sha256": "3739bb86c192672568afdfdd4aaf8102593bbeba816700d0de74a147aeed52c2"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3589,7 +3589,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "29bfeb248d2ec9a1b1a1b05e4a34708b6ceb2ace87c6f12908864aec88975f37"
+      "sha256": "3739bb86c192672568afdfdd4aaf8102593bbeba816700d0de74a147aeed52c2"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -4047,6 +4047,7 @@
     "scripts/tests/test_issue_1625_runtime_warning.sh",
     "scripts/tests/test_issue_1659_strategy.sh",
     "scripts/tests/test_issue_1670_secret_scan_bytes.sh",
+    "scripts/tests/test_issue_1677_scaffold_install_paths.sh",
     "scripts/tests/test_issue_1688_hooks_path_kept.sh",
     "scripts/tests/test_issue_1691_guide_switch.sh",
     "scripts/tests/test_issue_1692_bug_report_commit.sh",
