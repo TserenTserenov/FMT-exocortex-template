@@ -1,4 +1,22 @@
 #!/bin/bash
+# WP-625: author-only test inputs are not shipped to customer forks.
+VALIDATOR_REPO_MATCH=false
+if command -v git >/dev/null 2>&1; then
+    ORIGIN_URL=$(git remote get-url origin 2>/dev/null || true)
+    # Lowercased: GitHub resolves org/repo names case-insensitively at the git
+    # protocol level (smart-HTTP/SSH clone, not just the web redirect), so an
+    # origin spelled in a different case is still the canonical repo -- found
+    # in review, the unnormalized comparison gave a false negative there.
+    ORIGIN_NORMALIZED=$(printf '%s' "$ORIGIN_URL" \
+        | sed -E 's#^[a-zA-Z][a-zA-Z0-9+.-]*://##; s#^[^@/]*@##; s#:#/#; s#\.git$##' \
+        | tr '[:upper:]' '[:lower:]')
+    [ "$ORIGIN_NORMALIZED" = "github.com/tserentserenov/fmt-exocortex-template" ] && VALIDATOR_REPO_MATCH=true
+fi
+if [ "$VALIDATOR_REPO_MATCH" = true ]; then
+    ACTION_REPO=$(git rev-parse --show-toplevel) || exit 1
+    bash "$ACTION_REPO/.githooks/urgent-action-check" || exit 1
+fi
+
 # Pre-commit hook: block platform-specific constructs without wrappers
 # Install: git config core.hooksPath .githooks
 # See: docs/PLATFORM-COMPAT.md
@@ -244,18 +262,6 @@ STAGED_VALIDATOR_SCOPE=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/
 # entry would be (scheme/creds/.git suffix stripped) so https and ssh remotes
 # both match; origin missing or unreadable also skips, since there is then no
 # basis to claim this is the author's repo.
-VALIDATOR_REPO_MATCH=false
-if command -v git >/dev/null 2>&1; then
-    ORIGIN_URL=$(git remote get-url origin 2>/dev/null || true)
-    # Lowercased: GitHub resolves org/repo names case-insensitively at the git
-    # protocol level (smart-HTTP/SSH clone, not just the web redirect), so an
-    # origin spelled in a different case is still the canonical repo -- found
-    # in review, the unnormalized comparison gave a false negative there.
-    ORIGIN_NORMALIZED=$(printf '%s' "$ORIGIN_URL" \
-        | sed -E 's#^[a-zA-Z][a-zA-Z0-9+.-]*://##; s#^[^@/]*@##; s#:#/#; s#\.git$##' \
-        | tr '[:upper:]' '[:lower:]')
-    [ "$ORIGIN_NORMALIZED" = "github.com/tserentserenov/fmt-exocortex-template" ] && VALIDATOR_REPO_MATCH=true
-fi
 if [ -n "$STAGED_VALIDATOR_SCOPE" ] && [ "$VALIDATOR_REPO_MATCH" != "true" ]; then
     echo "INTEGRATION-CONTRACT-VALIDATOR: пропущен — origin не author-репозиторий (#1234), setup/integration-contract-validator.sh в excluded_paths и не синхронизируется update.sh"
 elif [ -n "$STAGED_VALIDATOR_SCOPE" ] && [ -x "setup/integration-contract-validator.sh" ]; then
@@ -274,9 +280,9 @@ fi
 # If staged changes are in integration-contract-validator.sh OR in detector-fixtures/
 # — run test-detectors.sh. Catches regex-gap regressions in the detectors themselves.
 STAGED_DETECTOR_SCOPE=$(git diff --cached --name-only --diff-filter=ACM 2>/dev/null \
-    | grep -E '^setup/(integration-contract-validator\.sh|detector-fixtures/|test-detectors\.sh)' || true)
-if [ -n "$STAGED_DETECTOR_SCOPE" ] && [ -x "setup/test-detectors.sh" ]; then
-    if ! bash setup/test-detectors.sh >/tmp/iwe-detector-tests.$$ 2>&1; then
+    | grep -E '^(setup/(integration-contract-validator\.sh|detector-fixtures/)|scripts/tests/test-detectors\.sh)' || true)
+if [ -n "$STAGED_DETECTOR_SCOPE" ] && [ -x "scripts/tests/test-detectors.sh" ]; then
+    if ! bash scripts/tests/test-detectors.sh >/tmp/iwe-detector-tests.$$ 2>&1; then
         echo "DETECTOR-REGEX-TESTS: FAIL"
         cat /tmp/iwe-detector-tests.$$
         rm -f /tmp/iwe-detector-tests.$$

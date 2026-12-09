@@ -44,10 +44,15 @@ fn:replace_ds_publish_with_backup	A	plan	replaces ds-publish.sh with a copy in .
 fn:run_post_apply_backfills_or_die	B	not-covered	install-iwe-paths.sh writes .iwe-paths and edits shell rc files in the home directory; rc edits are class C
 fn:backfill_extractor_feeders	C	not-covered	setup-extractor-feeders.sh --schedule-only installs scheduler jobs; printed in the update summary
 fn:refresh_fpf_base_clone	B	atomic+inverse	git merge --ff-only in the FPF clone; excluded from snapshot and plan, inverse is git reset --hard to the previous revision
-fn:backup_rule_before_overwrite	A	plan	copy of a rule file into .backups before overwrite
+fn:backup_platform_file_before_overwrite	A	plan	copy of a rule, skill or other platform file into .backups/<kind>-pre-update/<run> before overwrite (#1689)
+fn:render_workspace_skill	H	caller	writes the rendered workspace copy of a skill to the output path its caller passes (comparison in temp, install path in Step 5)
+fn:workspace_copy_matches	T	none	renders the skill into a temp file to compare with the installed copy, then removes it
 fn:backup_memory_file_before_overwrite	A	plan	copy of a memory file into .backups before overwrite
 fn:backup_hook_before_overwrite	A	plan	copy of a hook into .backups before overwrite
 fn:copy_platform_file_preserving_user_space	A	plan	copies a platform file and re-appends the user block
+fn:replace_protective_link	H	caller	replaces a protective file that is a symbolic link by a regular file through a sibling temp file; the linked file is not written (caller: copy_platform_file_preserving_user_space)
+fn:remember_untouched_governance_hooks	A	none	writes and removes .rollback-untouched-hooks in the template clone: the list of untouched governance hooks of a confirmed rollback, kept until the hooks are returned (0.43.1 code audit); git-ignored, never delivered
+fn:restore_rollback_hooks_before_manifest	A	none	removes .rollback-untouched-hooks after the governance hooks are returned; the hooks themselves are written by restore_rolled_back_governance_hooks
 fn:run_sync_canary	R	none	runs the sync bundle self-test, reads only
 fn:cleanup_update	T	none	removes the temp directory on exit
 top:Step 0	A	plan	self-update: staged copy, chmod, rename over update.sh, then exec; the plan holds update.sh as a sibling rename only, and the lock is taken before this step
@@ -62,6 +67,7 @@ fn:download_batch	T	none	downloads into the temp directory
 fn:verify_batch_integrity	T	none	removes a temp remote file
 top:Step 3	B	not-covered	copies the manifest and runs iwe-capabilities.sh probe --announce; the probe writes its own announcement state, provisional
 fn:move_deprecated_to_backup	A	plan	moves a deprecated file to .backups/deprecated; operation type moved, inverse restores it when the source hash matches
+fn:restore_own_codex_hooks	A	plan	after a retired .codex/hooks.json went to .backups/deprecated, writes back the user's own entries alone (0.43 early checks, finding B)
 fn:update_plan_mkdirs_for	R	none	false positive of the scanner: mkdir there is an argument word of update_plan_add, not a command; the directory is created by the executor's own mkdir operation (setup/lib/apply-op.sh)
 top:Step 5	A	plan	applies the downloaded files through the frozen plan and the single executor (setup/lib/apply-op.sh sourced at the step start): new files, replacements, CLAUDE.md merge from staging, empty-directory removal after the deprecated moves (still direct); chmod happens on the temp file before rename; the plan file itself is built and frozen under TMPDIR_UPDATE; the deprecated move below stays direct in this increment (destination .backups is outside the clone root)
 top:Step 5b	A	plan	re-substitutes placeholders and rewrites .exocortex.env line by line; the executor writes it as one planned file

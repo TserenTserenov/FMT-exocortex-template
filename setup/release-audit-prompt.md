@@ -32,7 +32,7 @@ CHANGELOG автора.
 
 1. **Прогон валидаторов:**
    bash setup/integration-contract-validator.sh
-   bash setup/smoke-test-fresh-install.sh
+   bash scripts/tests/smoke-test-fresh-install.sh
    Зафиксируй реальные результаты и число выполненных проверок для этого SHA.
 
 2. **Delivery gap:** Сравни файлы и хеши продуктового дерева с

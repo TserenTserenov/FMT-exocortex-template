@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # see WP-415 (IWE translation pipeline: RU FMT-exocortex-template → EN iwesys)
-"""IWE document translator: RU source → EN candidate via Claude models on OpenRouter.
+"""IWE document translator: RU source → EN candidate via an LLM on OpenRouter.
 
 Usage:
     # Translate files to output directory
@@ -33,13 +33,11 @@ import yaml
 
 from glossary_source import GlossaryError, load_glossary
 
-DEFAULT_MODEL = "anthropic/claude-sonnet-4.6"
-# claude-sonnet-4.6 supports up to 128K completion tokens on OpenRouter
-# (verified via /api/v1/models); 16K turned out to be an arbitrary self-
-# imposed cap, not a model limit — it truncated the largest current doc
-# (docs/LEARNING-PATH.md, ~1700 lines) with no error until the
-# TranslationTruncated check above was added. 64K leaves headroom above
-# that file's real need without approaching the model's own ceiling.
+DEFAULT_MODEL = "openai/gpt-6.2-sol"
+# gpt-6.2-sol supports up to 128K completion tokens on OpenRouter
+# (verified via /api/v1/models). The output cap is ours: an earlier 16K cap
+# silently truncated docs/LEARNING-PATH.md (~1700 lines at the time) until the
+# TranslationTruncated check above was added; 64K leaves ample headroom.
 MAX_OUTPUT_TOKENS = 65536
 OPENROUTER_BASE_URL = "https://openrouter.ai/api/v1"
 # OpenRouter grants the standard (non-strict) rate limit only when these
@@ -201,6 +199,20 @@ class TranslationTruncated(RuntimeError):
     unchecked)."""
 
 
+class TranslationRejected(RuntimeError):
+    """The model stopped for a reason other than a normal finish (content
+    filter, provider error, missing reason) or returned no text. What it
+    returned may be a partial document, so it is never written as a
+    translation. Not retried: a repeat call spends budget without removing
+    the cause (WP-620 Ф8)."""
+
+
+# The only finish_reason of a completed answer in OpenRouter's chat-completions
+# format. Anything else (including None) is rejected: a new stop reason a
+# provider invents must fail loudly, not pass as a translation.
+FINISH_REASON_COMPLETE = "stop"
+
+
 def translate_with_retry(
     client: OpenRouterClient,
     system_prompt: str,
@@ -225,6 +237,10 @@ def translate_with_retry(
                     f"model output hit the {MAX_OUTPUT_TOKENS}-token cap before "
                     "finishing — source is too long for a single translation call"
                 )
+            if finish_reason != FINISH_REASON_COMPLETE:
+                raise TranslationRejected(f"finish_reason={finish_reason!r}, not a complete answer")
+            if not content.strip():
+                raise TranslationRejected("the model returned an empty translation")
             return content
         except RateLimitError:
             if attempt == max_retries - 1:
@@ -351,6 +367,8 @@ def translate_file(
         raw = translate_with_retry(client, system_prompt, user_content, model)
     except TranslationTruncated as e:
         return "", [f"translation_truncated: {e}"]
+    except TranslationRejected as e:
+        return "", [f"translation_rejected: {e}"]
     if unlisted is not None:
         unlisted.extend(parse_unlisted_terms(raw))
     fm_translated, en_body = _parse_translation_response(raw, fm_values, translate_keys)
@@ -689,7 +707,9 @@ def run_translate(
             file_path, system_prompt, translate_keys, client, model, unlisted=unlisted
         )
 
-        if violations and violations[0].startswith(("file_too_large", "translation_truncated")):
+        if violations and violations[0].startswith(
+            ("file_too_large", "translation_truncated", "translation_rejected")
+        ):
             print(f"  SKIP {violations[0]}", file=sys.stderr)
             # Write a marker file so CI can detect skipped files
             out_path.write_text(
@@ -851,7 +871,7 @@ def main() -> int:
         "--mode",
         choices=["translate", "discover", "delta"],
         default="translate",
-        help="translate: call Claude API and write output; "
+        help="translate: call the model API and write output; "
              "discover: find untranslated terms (CSV to stdout); "
              "delta: translate only category-D files changed since last sync",
     )

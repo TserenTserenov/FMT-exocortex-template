@@ -116,7 +116,9 @@ chmod +x "$template/scripts/pre-commit-secret-scan.sh"
 # доставляет его, как это делает настоящий манифест, и держит в установке.
 mkdir -p "$upstream/setup/lib" "$template/setup/lib"
 cp "$repo_root/setup/lib/apply-op.sh" "$upstream/setup/lib/apply-op.sh"
+cp "$repo_root/setup/lib/codex-hooks-report.sh" "$upstream/setup/lib/codex-hooks-report.sh"
 cp "$repo_root/setup/lib/apply-op.sh" "$template/setup/lib/apply-op.sh"
+cp "$repo_root/setup/lib/codex-hooks-report.sh" "$template/setup/lib/codex-hooks-report.sh"
 
 python3 - "$upstream" "$template" <<'PY'
 import hashlib
@@ -125,7 +127,7 @@ import sys
 from pathlib import Path
 
 upstream, template = map(Path, sys.argv[1:])
-base = ("CLAUDE.md", ".claude/lib/frontmatter.sh", "setup/lib/apply-op.sh")
+base = ("CLAUDE.md", ".claude/lib/frontmatter.sh", "setup/lib/apply-op.sh", "setup/lib/codex-hooks-report.sh")
 new = ("scripts/new-tool.sh", ".claude/bin/guarded-rm")
 for root, paths in ((upstream, base + new), (template, base)):
     manifest = {

@@ -98,10 +98,10 @@ _EXCLUDED_EXACT_PATHS = frozenset({
     "setup/optional/setup-agent-workspace.sh",
     "setup/optional/setup-calendar.sh",
     "setup/release-audit-prompt.md",
-    "setup/smoke-test-fresh-install.sh",
-    "setup/test-detectors.sh",
-    "setup/test-update-edge-cases.sh",
-    "setup/test-update-issue-226.sh",
+    "scripts/tests/smoke-test-fresh-install.sh",
+    "scripts/tests/test-detectors.sh",
+    "scripts/tests/test-update-edge-cases.sh",
+    "scripts/tests/test-update-issue-226.sh",
     "setup/ux-walkthrough-prompt.md",
 })
 

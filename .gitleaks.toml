@@ -12,7 +12,7 @@ useDefault = true
 [allowlist]
 paths = [
   '''guide-kit/structurer/test_quarantine\.py''',
-  '''setup/test-update-release-channel\.sh''',
+  '''scripts/tests/test-update-release-channel\.sh''',
 ]
 # The one-file secret-path override in .claude/hooks/secret-bypass-lib.sh
 # initialises its state variables as SECRET_BYPASS_<NAME>=<literal>. The

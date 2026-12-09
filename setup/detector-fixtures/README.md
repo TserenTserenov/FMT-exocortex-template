@@ -12,7 +12,7 @@
 ## Расширение
 
 При добавлении нового detector'а или фиксе regex'а — положить sample в эту папку.
-Test runner (`setup/test-detectors.sh`) автоматически прогонит на каждый коммит.
+Test runner (`scripts/tests/test-detectors.sh`) автоматически прогонит на каждый коммит.
 
 ## История
 

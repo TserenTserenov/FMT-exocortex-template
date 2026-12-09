@@ -29,19 +29,28 @@ jobs:
     if: github.repository == 'TserenTserenov/FMT-exocortex-template'
     env:
       GH_TOKEN: ${{ github.token }}
+      # 0.43.1: the job has no checkout, so gh cannot read the repository from .git; without GH_REPO
+      # every gh call failed («not a git repository») and the job still reported success.
+      GH_REPO: ${{ github.repository }}
       STALE_HOURS: "12"
+    defaults:
+      run:
+        # bash -eo pipefail: a failing gh call fails the step instead of an empty loop.
+        shell: bash
     steps:
       - name: Close notices for PRs that are no longer open
         run: |
-          gh issue list --label release-pr-waiting --state open --json number,title \
-            --jq '.[] | "\(.number)\t\(.title)"' | while IFS=$'\t' read -r ISSUE TITLE; do
+          NOTICES=$(gh issue list --label release-pr-waiting --state open --json number,title \
+            --jq '.[] | "\(.number)\t\(.title)"')
+          while IFS=$'\t' read -r ISSUE TITLE; do
+            [ -n "$ISSUE" ] || continue
             PR=$(printf '%s' "$TITLE" | sed -n 's/.*PR #\([0-9][0-9]*\).*/\1/p')
             [ -n "$PR" ] || continue
             STATE=$(gh pr view "$PR" --json state --jq .state 2>/dev/null || echo UNKNOWN)
             if [ "$STATE" = "MERGED" ] || [ "$STATE" = "CLOSED" ]; then
               gh issue close "$ISSUE" --comment "PR #$PR: $STATE - обращение закрыто автоматически."
             fi
-          done
+          done <<< "$NOTICES"
 
       - name: Notify about stale release PRs
         id: notify
@@ -49,7 +58,10 @@ jobs:
           gh label create release-pr-waiting --description "Release PR is waiting for the pilot" --color FBCA04 2>/dev/null || true
           NOW=$(date -u +%s)
           FOUND=""
+          RELEASE_PRS=$(gh pr list --state open --json number,headRefName,headRefOid,createdAt,url \
+            --jq '.[] | select(.headRefName | startswith("release/")) | "\(.number)\t\(.headRefOid)\t\(.createdAt)\t\(.url)"')
           while IFS=$'\t' read -r PR SHA CREATED URL; do
+            [ -n "$PR" ] || continue
             AGE_H=$(( (NOW - $(date -u -d "$CREATED" +%s)) / 3600 ))
             [ "$AGE_H" -ge "$STALE_HOURS" ] || continue
             KEY="PR #$PR @${SHA:0:7}"
@@ -61,8 +73,7 @@ jobs:
                 --body "Открытый релизный PR: $URL (коммит ${SHA:0:7}, возраст ${AGE_H} ч). Проверьте статус release-receipt и сливайте, если он зелёный. Обращение закроется само после слияния или закрытия PR."
             fi
             FOUND="${FOUND}${PR} "
-          done < <(gh pr list --state open --json number,headRefName,headRefOid,createdAt,url \
-            --jq '.[] | select(.headRefName | startswith("release/")) | "\(.number)\t\(.headRefOid)\t\(.createdAt)\t\(.url)"')
+          done <<< "$RELEASE_PRS"
           echo "found=${FOUND}" >> "$GITHUB_OUTPUT"
 
       - name: Send notice to the pilot channel (optional, fail-open)

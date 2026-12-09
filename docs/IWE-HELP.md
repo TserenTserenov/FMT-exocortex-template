@@ -25,7 +25,7 @@ IWE (Intellectual Work Environment) — интеллектуальная раб�
 | **Методы** | Процедуры «как делать» | Протокол ОРЗ, Capture-to-Pack, ArchGate, KE, Note-Review |
 | **Рабочие продукты** | Что производится | DS-strategy, Pack-документы, DS-проекты, события ЦД |
 
-Полная архитектурная модель: [LEARNING-PATH.md § 1.2](LEARNING-PATH.md). Source-of-truth: `DP.IWE.001` (через Gateway: `knowledge_search("IWE архитектура")`).
+Полная архитектурная модель: [путь изучения, глава 1, § 1.2](learning-path/01-what-is-iwe.md). Source-of-truth: `DP.IWE.001` (через Gateway: `knowledge_search("IWE архитектура")`).
 
 ---
 

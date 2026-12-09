@@ -61,17 +61,24 @@ expect "no semaphore: bare commit"    2 'git commit -m x'
 expect "no semaphore: -C commit"      2 'git -C DS-strategy commit -m x'
 expect "no semaphore: push"           2 'git push'
 expect "no semaphore: push after ;"   2 'git add x; git push'
+# The command word is case-insensitive: on macOS and Windows `GIT commit` runs the same git.
+expect "no semaphore: GIT commit"     2 'GIT commit -m x'
+expect "no semaphore: Git commit"     2 'Git commit -m x'
+expect "no semaphore: Git -C push"    2 'Git -C repo push'
 
 # === No semaphore, but the command is not commit/push → pass (the gate is not about this) ===
 expect "no semaphore: status"         0 'git -C repo status --short'
 expect "no semaphore: commit-tree"    0 'git commit-tree -m x'
 expect "no semaphore: non-git"        0 'ls -la'
 expect "no semaphore: echo mentions"  0 'echo "git commit"'
+expect "no semaphore: GIT status"     0 'GIT status --short'
+expect "no semaphore: echo mentions GIT" 0 'echo "GIT commit"'
 
 # === This session's semaphore is open (--wp) → pass ===
 open_semaphore
 expect "wp semaphore open: commit"    0 'git commit -m x'
 expect "wp semaphore open: -C push"   0 'git -C repo push'
+expect "wp semaphore open: GIT commit" 0 'GIT commit -m x'
 
 # === This session's semaphore is open, but without wp: and with an arbitrary housekeeping reason → still blocked (S-68) ===
 close_semaphore
@@ -80,7 +87,7 @@ expect "arbitrary housekeeping semaphore: commit" 2 'git commit -m x'
 close_semaphore
 
 # === Semaphore with one of the 4 allowed housekeeping reasons (day-open/day-close/week-close/month-close) → pass ===
-for reason in day-open day-close week-close month-close; do
+for reason in day-open day-close week-close month-close strategy-session; do
   open_allowed_housekeeping_semaphore "$reason"
   expect "allowed housekeeping ($reason): commit" 0 'git commit -m x'
   close_semaphore
@@ -89,6 +96,9 @@ done
 # === A similar but not exactly allowed reason (substring/prefix) → still blocked ===
 open_allowed_housekeeping_semaphore "day-open-extra"
 expect "near-miss housekeeping reason: commit" 2 'git commit -m x'
+close_semaphore
+open_allowed_housekeeping_semaphore "strategy-session-x"
+expect "near-miss strategy-session reason: commit" 2 'git commit -m x'
 close_semaphore
 
 # === Another session's semaphore (different harness_session_id) → not counted ===
@@ -410,6 +420,72 @@ close_semaphore
 got=$(run_gate_os linux-gnu 'git status')
 if [ "$got" = 0 ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL: skip: git status должен проходить (получено $got)"; fi
 rm -f "$PARAMS"
+
+# === Issue #1658: personal local repository outside IWE_ROOT, no remote -> no WP needed ===
+close_semaphore
+OUTSIDE=$(mktemp -d)
+git -C "$OUTSIDE" init -q
+INSIDE="$TMP_ROOT/DS-inside"
+mkdir -p "$INSIDE" && git -C "$INSIDE" init -q
+expect "outside repo without remote: -C commit passes"        0 "git -C $OUTSIDE commit -m x"
+expect "outside repo without remote: quoted path passes"      0 "git -C \"$OUTSIDE\" commit -m x"
+expect "outside repo without remote: after add passes"        0 "git -C $OUTSIDE add f && git -C $OUTSIDE commit -m x"
+expect "outside repo without remote: push stays blocked"      2 "git -C $OUTSIDE push"
+expect "outside repo: bare commit (no -C) stays blocked"      2 "git commit -m x"
+expect "inside IWE_ROOT repo without remote stays blocked"    2 "git -C $INSIDE commit -m x"
+expect "missing directory stays blocked"                      2 "git -C $OUTSIDE/nope commit -m x"
+expect "not a repository stays blocked"                       2 "git -C /tmp commit -m x"
+expect "outside commit chained with a bare commit blocked"    2 "git -C $OUTSIDE commit -m x; git commit -m y"
+expect "outside commit chained with inside commit blocked"    2 "git -C $OUTSIDE commit -m x && git -C $INSIDE commit -m y"
+expect "outside commit then push blocked"                     2 "git -C $OUTSIDE commit -m x; git -C $OUTSIDE push"
+expect "GIT_DIR retarget stays blocked"                       2 "GIT_DIR=$INSIDE/.git git -C $OUTSIDE commit -m x"
+expect "--git-dir retarget stays blocked"                     2 "git -C $OUTSIDE --git-dir=$INSIDE/.git commit -m x"
+expect "--work-tree retarget stays blocked"                   2 "git -C $OUTSIDE --work-tree=$INSIDE commit -m x"
+expect "two -C flags stay blocked"                            2 "git -C $INSIDE -C $OUTSIDE commit -m x"
+# a retargeting variable in an EARLIER statement of the same command (rc.2 audit finding)
+expect "export GIT_DIR before outside commit stays blocked"   2 "export GIT_DIR=$INSIDE/.git; git -C $OUTSIDE commit -m x"
+expect "export GIT_WORK_TREE before outside commit blocked"   2 "export GIT_DIR=$INSIDE/.git GIT_WORK_TREE=$INSIDE && git -C $OUTSIDE commit -m x"
+expect "GIT_DIR set on its own line stays blocked"            2 "GIT_DIR=$INSIDE/.git; git -C $OUTSIDE commit -m x"
+expect "outside commit with plain message still passes"       0 "git -C $OUTSIDE commit -m 'fix typo'"
+# other statements around the exempt commit (rc.2 red team: the exemption must judge the WHOLE command)
+expect "declare -x GIT_DIR before outside commit blocked"     2 "declare -x GIT_DIR=$INSIDE/.git; git -C $OUTSIDE commit -m x"
+expect "git function defined earlier blocked"                 2 "git() { command git -C $INSIDE \"\$@\"; }; git -C $OUTSIDE commit -m x"
+expect "cd into IWE repo then git -C . blocked"               2 "cd $INSIDE && git -C . commit -m x"
+expect "pushd into IWE repo then git -C . blocked"            2 "pushd $INSIDE; git -C . commit -m x"
+expect "outside commit then env git commit blocked"           2 "git -C $OUTSIDE commit -m x && env git commit -m y"
+expect "outside commit in a subshell blocked"                 2 "(git -C $OUTSIDE commit -m x)"
+expect "outside commit with a redirect blocked"               2 "git -C $OUTSIDE commit -m x > /dev/null"
+expect "outside commit piped blocked"                         2 "git -C $OUTSIDE commit -m x | cat"
+expect "quote inside the path blocked"                        2 "git -C $OUTSIDE\"/\"x commit -m x"
+expect "add then commit chain with && still passes"           0 "git -C $OUTSIDE add f && git -C $OUTSIDE commit -m x"
+expect "outside commit with a semicolon message blocked"      2 "git -C $OUTSIDE commit -m 'a; b'"
+# a quoted tilde is not expanded by the shell: git would receive a literal relative path (rc.3 audit)
+expect "quoted tilde path blocked"                            2 "git -C '~/personal' commit -m x"
+expect "double-quoted tilde path blocked"                     2 "git -C \"~/personal\" commit -m x"
+expect "tilde user path blocked"                              2 "git -C ~other/personal commit -m x"
+expect "variable in path stays blocked"                       2 'git -C $HOME/x commit -m x'
+# a repository with a remote (a clone of a real project) stays guarded
+git -C "$OUTSIDE" remote add origin https://example.invalid/x.git
+expect "outside repo WITH remote stays blocked"               2 "git -C $OUTSIDE commit -m x"
+git -C "$OUTSIDE" remote remove origin
+# a repository that CONTAINS IWE_ROOT is not outside it
+PARENT=$(mktemp -d); mkdir -p "$PARENT/iwe"; git -C "$PARENT" init -q
+got=$(printf '{"tool_name":"Bash","tool_input":{"command":"git -C %s commit -m x"},"session_id":"%s"}' "$PARENT" "$SID" \
+  | IWE_ROOT="$PARENT/iwe" bash "$HOOK" >/dev/null 2>&1; echo $?)
+if [ "$got" = 2 ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL: repo above IWE_ROOT must stay blocked (получено $got)"; fi
+# a worktree placed outside, whose common git dir is inside IWE_ROOT, stays guarded
+git -C "$INSIDE" -c user.email=t@t -c user.name=t commit -q --allow-empty -m init
+WT="$(mktemp -d)/wt"
+git -C "$INSIDE" worktree add -q "$WT" -b wt-test 2>/dev/null
+expect "worktree of an IWE repo placed outside stays blocked" 2 "git -C $WT commit -m x"
+# relative -C resolved against the payload cwd
+got=$(printf '{"tool_name":"Bash","tool_input":{"command":"git -C . commit -m x"},"session_id":"%s","cwd":"%s"}' "$SID" "$OUTSIDE" \
+  | IWE_ROOT="$TMP_ROOT" bash "$HOOK" >/dev/null 2>&1; echo $?)
+if [ "$got" = 0 ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL: relative -C against outside cwd must pass (получено $got)"; fi
+got=$(printf '{"tool_name":"Bash","tool_input":{"command":"git -C . commit -m x"},"session_id":"%s"}' "$SID" \
+  | IWE_ROOT="$TMP_ROOT" bash "$HOOK" >/dev/null 2>&1; echo $?)
+if [ "$got" = 2 ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL: relative -C without cwd must stay blocked (получено $got)"; fi
+rm -rf "$OUTSIDE" "$PARENT" "$(dirname "$WT")"
 
 echo "PASS=$PASS FAIL=$FAIL"
 [ "$FAIL" -eq 0 ]

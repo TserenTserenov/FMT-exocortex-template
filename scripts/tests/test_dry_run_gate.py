@@ -635,6 +635,7 @@ def test_wrapper_options_keywords_and_tampering_blocked(isolated_gate, command):
         "ls # see; ./setup.sh",
         "git status # then (./x.sh)",
         "${IWE_SCRIPTS}/check-dirty-repos.sh",
+        "${IWE_SCRIPTS}/check-repo-residue.sh",
         "x=$(( 1 << 3 ))\ngit status",
     ],
 )
@@ -1267,7 +1268,7 @@ def test_gitbash_orphan_sweep_reads_cygwin_ps(win, tmp_path):
 
 @pytest.mark.skipif(not _production_sentinel_clear(), reason="a live rehearsal on this host owns /tmp/iwe-dry-run.flag")
 def test_begin_refuses_outside_claude_code(win):
-    """#1124: without Claude Code nothing runs dry-run-gate.sh, so begin refuses before any side effect."""
+    """#1124: outside Claude Code the gate is not known to run (Codex only after trusts the script cannot see), so begin refuses before any side effect."""
     # The production dir has an open ACL, so even a begin without the refusal
     # (pre-fix code) stops at the ACL check, before the real sentinel.
     win.dir.mkdir()

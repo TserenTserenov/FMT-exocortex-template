@@ -9,12 +9,12 @@
 #
 # This must exercise the REAL bug, not a synthetic stand-in: it runs an
 # actual full-mode setup.sh (SETUP_CI=1, same invocation as
-# setup/smoke-test-fresh-install.sh's E2E10) into a disposable workspace,
+# scripts/tests/smoke-test-fresh-install.sh's E2E10) into a disposable workspace,
 # then calls day-open-hooks-runner.sh directly against that workspace's
 # extensions/ — no LLM, no network, no day-of-week branching (unlike
 # strategist.sh, rejected as a regression target in peer-session
 # 2026-09-09-10-wp7-f133-day-open-ext: too many unrelated side effects).
-# setup/test-day-open-delivery-closure.sh's own hooks-runner test (5i)
+# scripts/tests/test-day-open-delivery-closure.sh's own hooks-runner test (5i)
 # manually mkdir's extensions/ before running — it validates the runner's
 # contract in isolation but can never catch this install-time gap. This
 # test is red before the setup.sh/update.sh fix and green after.

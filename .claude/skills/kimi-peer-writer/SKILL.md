@@ -22,6 +22,8 @@ interaction: multi-step
 gates_required: []
 gates_enforced: []
 gates_rationale: "операционный скилл; WP Gate применим только при создании нового РП, не для операционных вызовов"
+audience: user
+runs_on: [kimi]
 ---
 
 # Kimi Peer Writer (DP.SC.154)
@@ -762,12 +764,25 @@ SHA=$(git -C "$REPO_ROOT" rev-parse HEAD)
 # явно пометил реализацию как срочную.
 PRIORITY="normal"
 if is_ds_repo_by_origin "$REPO_ROOT"; then
-    publish_commit "$REPO_ROOT" "$SHA" "$PRIORITY" "peer-session <SESSION_ID> (kimi-writer) deploy" \
+    # $SEM_FILE is the semaphore picked in step 0а, the same source step 2 uses.
+    # Its slug is usually WP-N, so a lookup by the peer-session slug would miss.
+    GUARD_SESSION_ID=""
+    if [ -n "$SEM_FILE" ] && [ -f "$SEM_FILE" ]; then
+        GUARD_SESSION_ID=$(sed -n 's/^session_id: //p' "$SEM_FILE")
+    fi
+    [ -n "$GUARD_SESSION_ID" ] \
+        || echo "WARN: семафор Kimi не определён — квитанция публикации не запишется" >&2
+    # No id → no agent either: with the agent alone the guard may bind the
+    # receipt to the only open Kimi semaphore, possibly another conversation's.
+    IWE_AGENT="${GUARD_SESSION_ID:+kimi}" IWE_PUBLICATION_SESSION_ID="$GUARD_SESSION_ID" \
+        publish_commit "$REPO_ROOT" "$SHA" "$PRIORITY" "peer-session <SESSION_ID> (kimi-writer) deploy" \
         || { echo "publish_commit не удался — см. stderr/Telegram-алерт ds-publish.sh" >&2; exit 1; }
 else
     push_branch "$REPO_ROOT"
 fi
 ```
+
+> **`IWE_AGENT` и `IWE_PUBLICATION_SESSION_ID` обязательны** (РП-484 Ф345, 02.12): без них квитанция публикации не записывается, а закрытие сессии остаётся только с косвенным доказательством.
 
 > **Код возврата обязателен, не только текст в stderr** (найдено холодным ревью Ф9): `exit 1` в конце `||`-блока — обязательная часть паттерна, иначе последней командой ветки оказывается всегда-успешный `echo`, и упавшая публикация выглядит завершившейся успешно.
 

@@ -1,0 +1,359 @@
+---
+schema_version: 1
+updated_at: 2026-10-16T11:38:04Z
+---
+# promotion-status.yaml — журнал промоций артефактов из author IWE в FMT
+# see WP-7/PZ-6 (peer-session 2026-05-29-20)
+# Writer: scripts/promote-common.sh::record_promotion()
+# Append-only: новые записи добавляются вниз; редактировать вручную не рекомендуется.
+#
+# Schema:
+#   artifact_path        — относительный путь от FMT root
+#   type                 — skill|script|hook|rule|protocol|catalog
+#   source_sha           — git SHA автора (опционально, "" если не отслеживается)
+#   fmt_sha              — git SHA FMT-коммита
+#   promoted_at          — ISO-8601 UTC
+#   verified_in_clean_env — true|false|na (na для read-only артефактов)
+promotions:
+  - artifact_path: .claude/skills/bottleneck-pick
+    type: skill
+    source_sha: ""
+    fmt_sha: "3b1cd77"
+    promoted_at: 2026-05-29T15:30:00Z
+    verified_in_clean_env: true
+  - artifact_path: .claude/rules/role-prefixes.md
+    type: rule
+    source_sha: ""
+    fmt_sha: "656262a"
+    promoted_at: 2026-05-29T15:35:00Z
+    verified_in_clean_env: na
+  - artifact_path: memory/protocol-month-close.md
+    type: protocol
+    source_sha: ""
+    fmt_sha: "a9ee8ac"
+    promoted_at: 2026-05-29T16:05:00Z
+    verified_in_clean_env: na
+  - artifact_path: scripts/skill-promote.sh
+    type: script
+    source_sha: ""
+    fmt_sha: "c2e96e6"
+    promoted_at: 2026-05-29T16:10:00Z
+    verified_in_clean_env: true
+  - artifact_path: scripts/template-sync.sh
+    type: script
+    source_sha: ""
+    fmt_sha: "d575a6b"
+    promoted_at: 2026-05-29T16:15:00Z
+    verified_in_clean_env: true
+  - artifact_path: scripts/staging-audit.sh
+    type: script
+    source_sha: ""
+    fmt_sha: "ab2f461"
+    promoted_at: 2026-05-29T16:20:00Z
+    verified_in_clean_env: true
+  - artifact_path: scripts/coverage-skills.sh
+    type: script
+    source_sha: ""
+    fmt_sha: "36285bc"
+    promoted_at: 2026-05-29T16:22:00Z
+    verified_in_clean_env: true
+  - artifact_path: docs/developer/SCRIPT-PROMOTION.md
+    type: rule
+    source_sha: ""
+    fmt_sha: "33537d6"
+    promoted_at: 2026-05-29T16:18:00Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/peer-conversation
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-05-30T07:04:32Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/kimi-peer-writer
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-05-30T07:04:39Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/peer-conversation
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-05-30T08:21:58Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/kimi-peer-writer
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-05-30T08:22:03Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/personal-guide-render
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-05-30T14:57:05Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/strategy-session
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-05-31T07:53:36Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/week-close
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-05-31T07:53:42Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/apply-captures
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-05-31T10:56:46Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/peer-conversation
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-04T14:08:18Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/diagnose
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-08T06:52:13Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/styles/s0-core.md
+    type: style
+    source_sha: "8f9bb38"
+    fmt_sha: ""
+    promoted_at: 2026-06-14T07:44:46Z
+    verified_in_clean_env: true
+  - artifact_path: .claude/styles/p05-core.md
+    type: style
+    source_sha: "8f9bb38"
+    fmt_sha: ""
+    promoted_at: 2026-06-14T07:44:47Z
+    verified_in_clean_env: true
+  - artifact_path: .claude/skills/artifactor
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-16T08:31:50Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/skill-creator
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-16T09:16:36Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/bottleneck-pick
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-16T18:42:58Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/agent-fault
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T07:45:20Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/iwe-restore
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T07:55:42Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/vdv
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T13:18:00Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/consent
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T13:18:11Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/w-reflection
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T13:18:23Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/lesson-close
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T13:18:35Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/platform-bottleneck
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T13:18:46Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/fpf
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T13:19:09Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/day-close
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T15:10:55Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/verify
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T15:11:28Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/wp-new
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T15:11:39Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/archgate
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-17T15:12:02Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/iwe-bug-report
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-19T13:27:02Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/month-close
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-20T16:51:10Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/local-llm
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-06-23T05:11:01Z
+    verified_in_clean_env: na
+  - artifact_path: CLAUDE.md (§1 Лестница принципов)
+    type: rule
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-07-04T05:29:49Z
+    verified_in_clean_env: na
+  - artifact_path: memory/repo-type-rules.md (Лестница принципов секция)
+    type: rule
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-07-04T05:29:49Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/process-pattern-catalog.yaml
+    type: catalog
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-07-04T05:29:49Z
+    verified_in_clean_env: true
+  - artifact_path: memory/protocol-work.md (§1a Микрошаговая собранность)
+    type: protocol
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-07-04T05:29:49Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/archgate (Шаг 4.6 DRR Adequacy Pass)
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-07-04T05:29:49Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/templates/drr-template.md
+    type: rule
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-07-04T05:29:49Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/rules/distinctions.md (TPF ≠ DS)
+    type: rule
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-07-04T05:29:49Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/rules-lazy/drift-guard.md
+    type: rule
+    source_sha: eb41d3d
+    fmt_sha: ""
+    promoted_at: 2026-07-11T14:45:00Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/rules-lazy/new-files-guard.md
+    type: rule
+    source_sha: eb41d3d
+    fmt_sha: ""
+    promoted_at: 2026-07-11T14:45:00Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/rules-lazy/wp-stop-list.md
+    type: rule
+    source_sha: eb41d3d
+    fmt_sha: ""
+    promoted_at: 2026-07-11T14:45:00Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/rules-lazy/hooks-bypass-gate.md
+    type: rule
+    source_sha: 0d1ddf3
+    fmt_sha: ""
+    promoted_at: 2026-07-11T15:10:00Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/rules-lazy/integration-gate.md
+    type: rule
+    source_sha: eb41d3d
+    fmt_sha: ""
+    promoted_at: 2026-07-11T15:10:00Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/test-skill
+    type: skill
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-07-19T06:32:43Z
+    verified_in_clean_env: na
+  - artifact_path: scripts/add-secret.sh
+    type: script
+    source_sha: "58a429c99"
+    fmt_sha: "1af1c2a"
+    promoted_at: 2026-08-06T15:31:57Z
+    verified_in_clean_env: true
+  - artifact_path: .claude/skills/artifactor
+    type: skill
+    source_sha: "aefdaffc688d77a0fe7bb590b74916f15d3c2840"
+    fmt_sha: ""
+    promoted_at: 2026-09-25T20:00:17Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/skills/wp-new
+    type: skill
+    source_sha: "aefdaffc688d77a0fe7bb590b74916f15d3c2840"
+    fmt_sha: ""
+    promoted_at: 2026-09-25T20:00:17Z
+    verified_in_clean_env: na
+  - artifact_path: .claude/styles/genre-template/guide.md
+    type: style
+    source_sha: "dd813be"
+    fmt_sha: ""
+    promoted_at: 2026-10-16T11:38:04Z
+    verified_in_clean_env: true
+  - artifact_path: .claude/styles/genre-template/post.md
+    type: style
+    source_sha: "dd813be"
+    fmt_sha: ""
+    promoted_at: 2026-10-16T11:38:04Z
+    verified_in_clean_env: true
+  - artifact_path: docs/response-clarity-catalog.md
+    type: catalog
+    source_sha: ""
+    fmt_sha: ""
+    promoted_at: 2026-10-16T11:38:04Z
+    verified_in_clean_env: true

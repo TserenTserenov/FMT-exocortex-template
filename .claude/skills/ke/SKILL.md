@@ -6,6 +6,8 @@ browser_safe: true
 routing:
   executor: sonnet
   deterministic: false
+audience: user
+runs_on: [claude, kimi, codex]
 ---
 
 # Knowledge Extraction (Capture-to-Pack)
@@ -33,6 +35,8 @@ routing:
 | `/apply-captures` | R15 Валидатор | Close при N>0 pending-review | Pack-сущности + коммит + обновление status |
 
 Детальная ВДВ-карта цикла: `<governance-repo>/inbox/WP-247-ke-pipeline-vdv.md`
+
+**Формат ответа:** покажи шаги 1–4 под отдельными заголовками с номером и названием, в их порядке (1. Тип знания, 2. Маршрутизация, 3. Запись, 4. Анонс); у каждого шага — его результат: 1 — тип знания и когда записывать («Сразу» или «Close»); 2 — место из таблицы и ответ на тест (тест нужен только для выбора между Pack и DS, иначе «не нужен»); 3 — что и куда записано (для «Close» — запись в `inbox/captures/<YYYY-MM>.md`, не перенос на потом); 4 — строка анонса. На каждое знание — свой проход шагов 1–4.
 
 ## Шаг 1. Определи тип знания
 

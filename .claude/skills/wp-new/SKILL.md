@@ -17,6 +17,8 @@ interaction: multi-step
 gates_required: []
 gates_enforced: []
 gates_rationale: "операционный скилл; WP Gate применим только при создании нового РП, не для операционных вызовов"
+audience: user
+runs_on: [claude, kimi, codex]
 ---
 
 # Создание нового РП
@@ -100,7 +102,7 @@ gates_rationale: "операционный скилл; WP Gate применим 
 
 Все шаги ниже автоматизированы скриптом `create-wp.sh` (путь в команде ниже — с запасным вариантом). Скрипт пишет в 4 места:
 
-1. **`inbox/WP-{N}/WP-{N}.md`** → context file (всегда папка — WP-434, см. INBOX-CONVENTION)
+1. **`inbox/WP-{N}/WP-{N}.md`** → context file (всегда папка — WP-434, см. INBOX-CONVENTION) и рядом пустой почтовый ящик `INBOX.md`, в который другие сессии пишут через `wp-inbox.sh add`
 2. **`docs/WP-REGISTRY.md`** → новая строка таблицы
 3. **`current/WeekPlan W{N}…md`** → новая строка в таблице РП — если добавление в план не отключено (issue #1503). Порядок: флаг `--no-weekplan` или `--weekplan` > параметр `wp_new_add_to_weekplan: false` в `params.yaml` > по умолчанию строка добавляется. Пользователь, отключивший параметр, получает РП только в карточке и реестре, а в план недели РП попадает по его отдельному слову. Стратегическая сессия, утверждающая РП в план недели, передаёт `--weekplan`.
 4. **`current/active-wp.md`** → пересобирается автоматически (`build-active-wp.py`)
@@ -158,7 +160,12 @@ priority: {P1-P5}
 budget: {Nh}
 created: {YYYY-MM-DD}
 last_session: {YYYY-MM-DD}
+budget_spent: 0h
 related: []
+audience: []
+artifact_kind: ""
+artifact_home: ""
+inbox: INBOX.md
 verification_class: {trivial|closed-loop|open-loop|problem-framing}
 state_transition: "{ось (Русское имя): из → в}"
 hypothesis: "{H-NNN или —}"
@@ -170,10 +177,13 @@ result_type: {system|episteme}
 
 # WP-{N}: {название}
 
+## Суть в трёх строках
 ## Проблема
 ## Артефакт
 ## Связки с РП
 ## Фазы реализации
+## Входящие
+## Что узнали
 ## Осталось
 ```
 

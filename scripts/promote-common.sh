@@ -43,11 +43,12 @@ record_promotion() {
     local verified="${5:-na}"
 
     local fmt_dir="${IWE_TEMPLATE:-${IWE_WORKSPACE:-$HOME/IWE}/FMT-exocortex-template}"
-    local status_file="$fmt_dir/promotion-status.yaml"
+    local status_file="$fmt_dir/.github/promotion-status.yaml"
     local now
     now=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
-    # Initialize the file on the first call
+    # Initialize the file on the first call (a template copy may have no .github/ yet)
+    mkdir -p "$(dirname "$status_file")"
     if [[ ! -f "$status_file" ]]; then
         cat > "$status_file" <<EOF
 ---

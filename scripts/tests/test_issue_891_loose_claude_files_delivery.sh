@@ -73,7 +73,8 @@ rm -rf "$E2E_WS" "$E2E_HOME" 2>/dev/null || true
 # manifest, not just subdirectories -- a stale/missing loose file needs the
 # same repair arm or it is silently skipped there too).
 UPDATE_SH="$TEMPLATE_DIR/update.sh"
-LOOSE_ARM_COUNT=$(grep -cE '\.claude/\*\.yaml\|\.claude/\*\.yml\|\.claude/\*\.example\)' "$UPDATE_SH")
+# Later arms may follow the loose-file ones in the same label (.codex/*, WP-592 F6).
+LOOSE_ARM_COUNT=$(grep -cE '\.claude/\*\.yaml\|\.claude/\*\.yml\|\.claude/\*\.example(\|[^)]*)?\)' "$UPDATE_SH")
 if [ "$LOOSE_ARM_COUNT" -eq 2 ]; then
     pass "update.sh has the loose .claude/*.yaml|*.yml|*.example arm in both case statements"
 else
@@ -82,7 +83,7 @@ fi
 # Each such arm must sit in the SAME case statement as the subdir arms (not
 # a separate, later-in-the-list arm that never gets to run the same body) --
 # checked by requiring the two patterns share one `|`-joined case label line.
-SAME_LINE_COUNT=$(grep -cE '\.claude/skills/\*\|.*\.claude/\*\.yaml\|\.claude/\*\.yml\|\.claude/\*\.example\)' "$UPDATE_SH")
+SAME_LINE_COUNT=$(grep -cE '\.claude/skills/\*\|.*\.claude/\*\.yaml\|\.claude/\*\.yml\|\.claude/\*\.example(\|[^)]*)?\)' "$UPDATE_SH")
 if [ "$SAME_LINE_COUNT" -eq 2 ]; then
     pass "the loose-file arm shares one case label (and so one body) with the subdir arms, in both statements"
 else

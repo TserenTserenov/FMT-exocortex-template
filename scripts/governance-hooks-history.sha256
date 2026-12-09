@@ -1,0 +1,14 @@
+# Every version of seed/strategy/.githooks/{pre-commit,pre-push} the template has shipped, the current one
+# included: "<sha256 of the file>  <hook name>". install-hooks.sh brings a governance hook equal to one of
+# them to the current version (the user never edited it); any other content is the user's and stays.
+# Changing a hook in seed/strategy/.githooks/: add the new version's line here (scripts/tests/test_install_hooks.py
+# fails while the current one is missing). Lines are listed by `python3 -m pytest scripts/tests/test_install_hooks.py -k history -s`.
+6bb072687ea8a23171de1630b1e51e18b87799232932c3628e8ca713c627cd0f  pre-commit
+b52c3095b14d589223b1651cb5d573242cea22aa9fb7a2df0f2b010a950be8f4  pre-commit
+6c54749ea157afa4f041e6ae0d726fbfc74e7040ee2e1657e0f1ab64fb727d62  pre-commit
+298bf47a24542de9655f84ee5f2d23886670819f711376171ab582e31ee081e3  pre-commit
+8588fd4668cee6d9808e852bb57f575b87b80103bd5ea654cc64c5de64e01a0b  pre-commit
+ad0d8f6d6c92d4113a0d1c69040d8ecde0924bd0f938c146218f0c0826548ffe  pre-commit
+d2fc416595518b4bf1d3989308a66090f9c2a984530388114244e5d3b6ca7c5f  pre-push
+3323f5971c920c13b03ffed8484b06b96c0be196139a22d8c5098fc472ac4367  pre-push
+27c4214284756f40e693b0476cafd86474e11c67650f8a18322d5624309baf59  pre-push

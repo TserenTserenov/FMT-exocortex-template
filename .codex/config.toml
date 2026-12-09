@@ -1,0 +1,11 @@
+# IWE project settings for Codex (WP-592 F6).
+#
+# Names the agent for the scripts Codex runs in this workspace: session marks, notes, locks and
+# commit gates read IWE_AGENT. Without it a Codex started from a terminal of another agent
+# inherits that agent's IWE_AGENT and writes its marks under the wrong name. Codex reads this file
+# only in a trusted project, and only for shell commands: Codex does not apply it to the guard
+# processes of .codex/hooks.json, so the one guard that needs the name (session-open-gate.sh) gets
+# it from its command line there. An update replaces this file only while it is the template's
+# own version: a file you have changed stays as it is, and the update names a missing label.
+[shell_environment_policy]
+set = { IWE_AGENT = "codex" }
