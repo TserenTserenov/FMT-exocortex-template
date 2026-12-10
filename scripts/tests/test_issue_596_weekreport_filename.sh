@@ -50,8 +50,10 @@ check_grep "pipeline строит корректное имя файла" \
     'WEEK_REPORT_REL="current/WeekReport ${TARGET_WEEK}.md"' "$PIPELINE"
 check_grep_absent "pipeline больше не использует ISO-год-неделю в имени файла" \
     'TARGET_WEEK=$(portable_date_field "$DATE" "+%Y-W%V")' "$PIPELINE"
+# issue #1820: the number now comes from lib/week-label.sh (WeekPlan, else ISO);
+# the name still drops a leading zero.
 check_grep "pipeline вычисляет номер недели без ведущего нуля" \
-    'TARGET_WEEK_NUM=$((10#$(portable_date_field "$DATE" "+%V")))' "$PIPELINE"
+    'TARGET_WEEK="W$((10#${TARGET_WEEK_NUM:-0})) ${TARGET_WEEK_START}"' "$PIPELINE"
 
 if [ "$fail" -eq 0 ]; then
     echo "issue #596 weekreport filename: все проверки пройдены"

@@ -147,38 +147,12 @@ else
   YDAY_MNUM=$(date -d "$DATE - 1 day" "+%-m" 2>/dev/null)
 fi
 
-# issue #1820: the week label used to be the ISO number only (`%V`), so an
-# installation with its own week numbering (`current/WeekPlan W11 2026-12-07.md`
-# while ISO says W50) got silently empty week sections and no yesterday summary.
-# The label now comes from the WeekPlan whose week contains the day: the date in
-# its name is the first day, the week covers that date and the next six. Only
-# when no such plan exists does the ISO number stand in, and the scaffold says so.
-_iwe_add_days() {
-  date -j -v"$2"d -f "%Y-%m-%d" "$1" "+%Y-%m-%d" 2>/dev/null \
-    || date -d "$1 $2 days" "+%Y-%m-%d" 2>/dev/null
-}
-
-# Prints "<number> <first day> <plan|iso>" for the week containing $1.
-resolve_week_label() {
-  local day="$1" gov f base start end num dow
-  local re='^WeekPlan W([0-9]+) ([0-9]{4}-[0-9]{2}-[0-9]{2})'
-  gov="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}"
-  for f in "$gov/current"/WeekPlan\ W*.md "$gov/archive/week-plans"/WeekPlan\ W*.md; do
-    [ -f "$f" ] || continue
-    base="${f##*/}"
-    [[ "$base" =~ $re ]] || continue
-    num="${BASH_REMATCH[1]}"
-    start="${BASH_REMATCH[2]}"
-    [[ "$start" > "$day" ]] && continue
-    end=$(_iwe_add_days "$start" +6) || continue
-    [[ "$end" < "$day" ]] && continue
-    printf '%s %s plan\n' "$num" "$start"
-    return 0
-  done
-  num=$(date -j -f "%Y-%m-%d" "$day" "+%V" 2>/dev/null || date -d "$day" "+%V" 2>/dev/null) || return 1
-  dow=$(date -j -f "%Y-%m-%d" "$day" "+%u" 2>/dev/null || date -d "$day" "+%u" 2>/dev/null) || return 1
-  start=$(_iwe_add_days "$day" "-$((dow - 1))") || return 1
-  printf '%s %s iso\n' "$num" "$start"
+# issue #1820: the week label comes from the WeekPlan whose week contains the day,
+# the ISO number only when no such plan exists (and the scaffold says so). The rule
+# lives in lib/week-label.sh, shared with day-open-pipeline.sh's week-closed guard.
+source "$TEMPLATE_SCRIPTS_DIR/lib/week-label.sh" || {
+    echo "FATAL: lib/week-label.sh not found next to $0 — промотированная копия устарела, обновите её вместе с шаблоном" >&2
+    exit 1
 }
 
 read -r WEEK_NUM WEEK_START WEEK_SOURCE <<< "$(resolve_week_label "$DATE")"
