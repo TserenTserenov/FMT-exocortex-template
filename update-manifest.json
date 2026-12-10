@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "96fde245db953c813a53c17c7298020208ed2dd80bd860e5f73627a75683532e"
+      "sha256": "792afcb1163a0bb7bdaf75dee7bd09e03b54d1b06b2cc5966f3b95cdadca7150"
     },
     {
       "path": "CLAUDE.md",
@@ -2665,7 +2665,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "498029173a41cdebcc692e18688f3fcead485ec0ca5bf24b62cdbc46a55e8469"
+      "sha256": "b77b1212e2c20bd2786d9cf25c7ca36da6231acaf5ba5b6bcfd14cc2a9daa701"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3597,7 +3597,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "498029173a41cdebcc692e18688f3fcead485ec0ca5bf24b62cdbc46a55e8469"
+      "sha256": "b77b1212e2c20bd2786d9cf25c7ca36da6231acaf5ba5b6bcfd14cc2a9daa701"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -4072,6 +4072,7 @@
     "scripts/tests/test_issue_1787_cp1251.sh",
     "scripts/tests/test_issue_1797.sh",
     "scripts/tests/test_issue_1799_10c.sh",
+    "scripts/tests/test_issue_1820_week_label.sh",
     "scripts/tests/test_issue_1821_update_check_timeout.sh",
     "scripts/tests/test_issue_1823_week_pool_budget.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
