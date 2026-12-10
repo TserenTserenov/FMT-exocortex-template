@@ -37,14 +37,16 @@ DRY_RUN=false
 QUIET=false
 OLD_BRIDGE_MARKER="IWE skills bridge"
 
-need_value() {
-    [ "$2" -ge 2 ] || { echo "ERROR: $1 требует значение" >&2; exit 1; }
+need_value() {  # <flag> <next argument, if any>: "--workspace --quiet" is a missing value
+    case "${2:---}" in
+        --*) echo "ERROR: $1 требует значение" >&2; exit 1 ;;
+    esac
 }
 
 while [ $# -gt 0 ]; do
     case "$1" in
-        --workspace) need_value "$1" $#; WORKSPACE_DIR="$2"; shift 2 ;;
-        --dsh-home)  need_value "$1" $#; DSH_HOME_ARG="$2"; shift 2 ;;
+        --workspace) need_value "$1" "${2:-}"; WORKSPACE_DIR="$2"; shift 2 ;;
+        --dsh-home)  need_value "$1" "${2:-}"; DSH_HOME_ARG="$2"; shift 2 ;;
         --dry-run)   DRY_RUN=true; shift ;;
         --quiet|-q)  QUIET=true; shift ;;
         --help|-h)
@@ -75,7 +77,8 @@ SKILLS_DIR="$WORKSPACE_DIR/.claude/skills"
 # can tell whether the file holds their own settings next to ours.
 report_old_bridge_entry() {
     local patch_file="$DSH_HOME_DIR/cordis.patch.yml"
-    if [ -f "$patch_file" ] && grep -qF "$OLD_BRIDGE_MARKER" "$patch_file" 2>/dev/null; then
+    if [ -f "$patch_file" ] && grep -qF "# $OLD_BRIDGE_MARKER" "$patch_file" 2>/dev/null \
+        && grep -q 'customSkillDirs' "$patch_file" 2>/dev/null; then
         echo "  ⚠ DSH: в ${patch_file} осталась прежняя запись моста (комментарий «# ${OLD_BRIDGE_MARKER}» и запись skill-filesystem под ним)."
         echo "    Она больше не нужна, а в командной строке DSH показывает все навыки, включая авторские — удалите этот блок."
     fi
@@ -92,6 +95,8 @@ if [ ! -d "$DSH_HOME_DIR/profiles" ]; then
     say "  ○ DSH не установлен ($DSH_HOME_DIR/profiles) — подключать нечего."
     exit 0
 fi
+
+report_old_bridge_entry
 
 if ! PYTHON=$("$TEMPLATE_DIR/scripts/lib/find-python3.sh" 2>/dev/null); then
     echo "ERROR: DSH: нет python3 с PyYAML — навыки не подключены." >&2
@@ -111,4 +116,3 @@ else
     printf '%s\n' "$LINK_OUTPUT" | sed 's/^/  DSH: /'
     $DRY_RUN || say "  Навыки — в $WORKSPACE_DIR/.dsh/skills; перезапустите DSH, чтобы они появились в новой сессии."
 fi
-report_old_bridge_entry

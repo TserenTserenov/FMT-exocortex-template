@@ -85,6 +85,7 @@ esac
 WS="$WORK/ws4"; DSH="$WORK/dsh4"
 mk_workspace "$WS"; mk_dsh "$DSH"
 out=$(bash "$SCRIPT" --workspace "$WS" --dsh-home "$DSH" --dry-run 2>&1); status=$?
+[ "$status" -eq 0 ] && ok "--dry-run: код 0" || bad "--dry-run: код $status" "$out"
 check "--dry-run: .dsh не создан" test ! -e "$WS/.dsh"
 case "$out" in *"would link: think"*) ok "--dry-run называет ссылки" ;; *) bad "--dry-run вывод" "$out" ;; esac
 
@@ -100,6 +101,8 @@ bash "$SCRIPT" --dsh-home "$DSH" >/dev/null 2>&1; status=$?
 [ "$status" -eq 1 ] && ok "без --workspace: код 1" || bad "без --workspace: код $status"
 bash "$SCRIPT" --workspace >/dev/null 2>&1; status=$?
 [ "$status" -eq 1 ] && ok "--workspace без значения: код 1" || bad "--workspace без значения: код $status"
+bash "$SCRIPT" --workspace --quiet >/dev/null 2>&1; status=$?
+[ "$status" -eq 1 ] && ok "--workspace, за которым флаг: код 1" || bad "--workspace --quiet: код $status"
 
 # --- 7. The old patch entry is reported, not edited --------------------------
 WS="$WORK/ws7"; DSH="$WORK/dsh7"
@@ -120,6 +123,27 @@ out=$(bash "$SCRIPT" --workspace "$WS" --dsh-home "$DSH" 2>&1); status=$?
 [ "$(cat "$WS/.dsh/skills/think/SKILL.md")" = "own" ] && ok "чужая папка не тронута" || bad "чужая папка изменена"
 case "$out" in *"CONFLICT: think:"*) ok "чужая папка названа" ;; *) bad "чужая папка не названа" "$out" ;; esac
 [ "$(linked "$WS")" = "wp-new " ] && ok "остальные ссылки созданы" || bad "ссылки рядом с чужой папкой" "$(linked "$WS")"
+out=$(bash "$SCRIPT" --workspace "$WS" --dsh-home "$DSH" --quiet 2>&1); status=$?
+case "$out" in *"CONFLICT: think:"*) [ "$status" -eq 0 ] && ok "--quiet: чужая папка названа, код 0" || bad "--quiet конфликт: код $status" ;; *) bad "--quiet: чужая папка не названа" "$out" ;; esac
+
+# --- 9. Links not made: exit 2 -----------------------------------------------
+# An unreadable skills folder makes the link program fail; the run must say so.
+if [ "$(id -u)" -ne 0 ]; then
+    WS="$WORK/ws9"; DSH="$WORK/dsh9"
+    mk_workspace "$WS"; mk_dsh "$DSH"
+    chmod 000 "$WS/.claude/skills"
+    out=$(bash "$SCRIPT" --workspace "$WS" --dsh-home "$DSH" 2>&1); status=$?
+    chmod 755 "$WS/.claude/skills"
+    [ "$status" -eq 2 ] && ok "сбой программы ссылок: код 2" || bad "сбой программы ссылок: код $status" "$out"
+    case "$out" in *ERROR*) ok "сбой назван" ;; *) bad "сбой не назван" "$out" ;; esac
+fi
+
+# --- 10. A user comment repeating the phrase is not the old entry ------------
+WS="$WORK/ws10"; DSH="$WORK/dsh10"
+mk_workspace "$WS"; mk_dsh "$DSH"
+printf '%s\n' '# my notes about the IWE skills bridge' '[]' > "$DSH/cordis.patch.yml"
+out=$(bash "$SCRIPT" --workspace "$WS" --dsh-home "$DSH" --quiet 2>&1)
+case "$out" in *"прежняя запись"*) bad "комментарий принят за старую запись" "$out" ;; *) ok "комментарий не принят за старую запись" ;; esac
 
 echo ""
 echo "  Итог: $PASS прошло, $FAIL упало"

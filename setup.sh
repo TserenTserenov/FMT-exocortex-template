@@ -1302,7 +1302,7 @@ fi
 # this step a DSH agent sees none of the template's skills and every protocol that
 # starts with a skill (day-open, wp-new, artifactor) degrades to reading files.
 # Source-of-truth: setup/install-dsh-skills.sh. Idempotent, and a no-op when DSH
-# is not installed — an installation without DSH must not grow a ~/.dsh.
+# is not installed — an installation without DSH gets no .dsh folder.
 if $DRY_RUN; then
     bash "$TEMPLATE_DIR/setup/install-dsh-skills.sh" \
         --workspace "$WORKSPACE_DIR" --dry-run 2>&1 | sed 's/^/  /'

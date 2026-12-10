@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "788f9ab255377529682c085a0f6f5cadd3b0edee464b3fe126b02f91586d1ca0"
+      "sha256": "895a500fee80763c3d71fd8d46210818511dbfd8dd2736d3e822de349c061055"
     },
     {
       "path": "CLAUDE.md",
@@ -1105,7 +1105,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "e439f4d83cecd00f9283a228a9f03b6b5ab00961e6b0cf0062373084c8ec4d3b"
+      "sha256": "700e384385f983f7a399b78a8891e35924db5282bd17390e84c5b45f0c536f49"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1477,7 +1477,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "4d5d425fb7e4fe5e65280ee1af3f8c75bd1bda159cf044b04f9226034fdcd125"
+      "sha256": "3d98924ddb096843fa072013cca80b8af54df1be0cf8644022af2dbc48259a0f"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3733,7 +3733,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "c83a2d02b4d3e35fe0ae7ce9af882d4ed7cc1611f882239f8a77a74013f0c728"
+      "sha256": "949d7e0596b7aece26306f91e3be19318556423b7ffe67c725b8a64d98baa372"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3745,7 +3745,7 @@
     },
     {
       "path": "setup/install-dsh-skills.sh",
-      "sha256": "8c17a75d8bb24bd689278c015ad81f191b846eeb1c7ac957713bc526686c20da"
+      "sha256": "0bb5ea20840787503c70721f0d1ef70604b3e914218a2c8108f862c99c261622"
     },
     {
       "path": "setup/install-iwe-paths.sh",
