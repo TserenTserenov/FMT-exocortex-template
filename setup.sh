@@ -134,9 +134,14 @@ if $VALIDATE_ONLY; then
     if [ -x "$SCRIPT_DIR/setup/validate-template.sh" ] || [ -f "$SCRIPT_DIR/setup/validate-template.sh" ]; then
         echo ""
         echo "[5/5] Структурные инварианты (delegate → validate-template.sh --mode=installed)..."
-        if bash "$SCRIPT_DIR/setup/validate-template.sh" --mode=installed "$SCRIPT_DIR" 2>&1 | sed 's/^/  /'; then
-            :
-        else
+        # The exit status of a pipeline is that of its last command (sed), so a
+        # failed validator used to count as success. Take the validator's own
+        # status from PIPESTATUS (bash 3.2 has it). No pipefail here, so set -e
+        # sees only sed's status and does not stop on a failed validator.
+        bash "$SCRIPT_DIR/setup/validate-template.sh" --mode=installed "$SCRIPT_DIR" 2>&1 | sed 's/^/  /'
+        _template_validate_rc=${PIPESTATUS[0]}
+        if [ "${_template_validate_rc}" -ne 0 ]; then
+            echo "  ✗ validate-template.sh завершился с ошибкой (код ${_template_validate_rc})"
             ERRORS=$((ERRORS + 1))
         fi
     fi
