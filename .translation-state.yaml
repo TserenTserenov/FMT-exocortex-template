@@ -1,5 +1,22 @@
-files_translated: []
-last_run_utc: '2026-12-10T10:34:30Z'
-last_synced_sha: dad3f74b4429e14b97e0ed6c28c758473e28ce9b
+files_translated:
+- docs/developer/PEER-FANOUT-LIVE-CHECK.md
+last_run_utc: '2026-12-10T11:26:32Z'
+last_synced_sha: ab69f8170b445160cca8adffe369633ab7ce2e9f
 schema_version: 1
-unapproved_terms: []
+unapproved_terms:
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Навык
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/developer/PEER-FANOUT-LIVE-CHECK.md
+  source: model
+  term_en: not
+  term_ru: не
