@@ -9,6 +9,8 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+## [0.43.2] — 2026-12-10
+
 ### Added
 
 - [optional] (#1827) Модель для фоновых сценариев Экстрактора теперь задаётся в `params.yaml`, как у Стратега (обращение #1746). Ключ `scheduler_model_extractor` задаёт модель всей роли, ключ сценария (`scheduler_model_inbox_check`, `scheduler_model_git_diff_feed` и другие, перечень в `params.yaml.example`) важнее него. Без ключей Экстрактор, как раньше, берёт модель Claude Code по умолчанию: если в обычной работе выбран Opus, ночная рутина тоже идёт на нём. `--model`, уже заданный в `AI_CLI_EXTRA_FLAGS` / `IWE_EXTRACTOR_INBOX_AI_FLAGS`, важнее ключей и не дублируется. Пустое значение ключа — ошибка настройки: сценарий не запускается и пишет это в журнал.

@@ -1,6 +1,6 @@
 {
   "schema_version": 2,
-  "version": "0.43.1",
+  "version": "0.43.2",
   "description": "Манифест платформенных файлов FMT-exocortex-template. Используется update.sh для доставки обновлений.",
   "files": [
     {
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "b077e28647189757efea239cb24868e8f316ca720b545cc80d27743a27cee1ba"
+      "sha256": "fb6b9981ac5ef1d185186009f45749b509315c8abf59211db7771dc911b8d4dd"
     },
     {
       "path": "CLAUDE.md",
