@@ -235,7 +235,7 @@ PLATFORM_HOOKS_EXPLICIT_INCLUDE=(
     "seed/strategy/scripts/lib/plan_hours.py"
     "seed/strategy/scripts/lib/plan_table.py"
     "seed/strategy/scripts/lib/week_pool.py"
-    # #1831: day-open-scaffold.sh and day-open-pipeline.sh source this week-label rule.
+    # #1831: week-label rule sourced by day-open-scaffold.sh and day-open-pipeline.sh.
     "seed/strategy/scripts/lib/week-label.sh"
     "seed/strategy/scripts/lib/find-python3.sh"
     "seed/strategy/scripts/lib/ledger-path.sh"
