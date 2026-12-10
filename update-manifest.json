@@ -1477,7 +1477,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "4d5d425fb7e4fe5e65280ee1af3f8c75bd1bda159cf044b04f9226034fdcd125"
+      "sha256": "194ae51ddf2ea4854bc589e820e0b83570a124b02c0f253a18720c0e54ce262f"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3548,6 +3548,10 @@
       "sha256": "27c4214284756f40e693b0476cafd86474e11c67650f8a18322d5624309baf59"
     },
     {
+      "path": "seed/strategy/docs/INBOX-CONVENTION.md",
+      "sha256": "7ef9f32c5869531b8a253efd2fe831f8a79fe39ad34d9e5c90f15de99c634531"
+    },
+    {
       "path": "seed/strategy/exocortex/agent-fault-profile/.gitignore",
       "sha256": "68d61a50891b837e5d1385dc78187c0c027e188944e4a37fdeed18849d37dcfb"
     },
@@ -3785,7 +3789,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "4e9bdc8f7ab06af5b4cdfd7fae9ae8b6eb76fc0c3184da6e975c93cf9a5c2706"
+      "sha256": "fe86afd4da0ef48ed548dbb82b6057a8c43751d6315d6f19bc07e1d4bc38c712"
     }
   ],
   "excluded_paths": [
