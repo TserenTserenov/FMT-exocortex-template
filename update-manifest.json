@@ -817,7 +817,7 @@
     },
     {
       "path": ".claude/skills/peer-fanout/SKILL.md",
-      "sha256": "b84a68e7f6d5c2a16497d8bc870621e272cc8025907f714e5d08f4a419b76b7d"
+      "sha256": "9a1ef5333720379bb6f174de9c5294016d923d0785ec454db290f4472daed6d0"
     },
     {
       "path": ".claude/skills/personal-guide-render/SKILL.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "548b5e8b38fb01c96431296869a17c5f4bdb3218dadb2c793476f88f2599c280"
+      "sha256": "ed8448c7c00b185bdac3b66a0630925aff6287fb84c7090d448c861cf4ca90ac"
     },
     {
       "path": "CLAUDE.md",
@@ -3073,7 +3073,7 @@
     },
     {
       "path": "scripts/peer-fanout.sh",
-      "sha256": "f6860cd9d36f9482c15d5efca2ac1ce78a09cbeeaa46658e635ecf2e67ddd1ca"
+      "sha256": "09a6c460ba0e26fae17cedf01035753603ca7d03ab88689deace92c40c0fe27a"
     },
     {
       "path": "scripts/peer-session-finalize.sh",
@@ -3249,7 +3249,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "d350250a8d3098dd864f43aa9da89eabe92b6ef84266ada60acc4f1b1bdff32b"
+      "sha256": "a49985631281cc72211923e324a8ba106480d310e4572770c11e006049ebecb5"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3725,7 +3725,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "c83a2d02b4d3e35fe0ae7ce9af882d4ed7cc1611f882239f8a77a74013f0c728"
+      "sha256": "8b5f5859f65d69479b60b50faf6b503870b44aaaea875a876857df1bad8a3285"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -4190,7 +4190,6 @@
     "scripts/tests/test_session_guard_open_log_path.sh",
     "scripts/tests/test_session_guard_unknown_flag.sh",
     "scripts/tests/test_setup_runtime_isolation.sh",
-    "scripts/tests/test_setup_validate_exit_code.sh",
     "scripts/tests/test_skill_agents.py",
     "scripts/tests/test_skill_links.py",
     "scripts/tests/test_skill_promote.py",
