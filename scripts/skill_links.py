@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """Per-skill links that let another agent see the workspace skills (WP-592 Ф7).
 
-Codex reads skills only from <workspace>/.agents/skills, not from .claude/skills.
+Codex reads skills only from <workspace>/.agents/skills, not from .claude/skills;
+DeepSeek Harness (dsh) finds them in <workspace>/.dsh/skills — the only place its
+desktop application looks, since there every agent preset owns its own skill
+scanner and a profile-level customSkillDirs never reaches it (issue #1742).
 Instead of copies (a second editable version that drifts), this program puts one
 relative symlink per skill into the agent's folder, pointing at the skill in
 .claude/skills. Which skills: skill_agents.select_for(agent) — user skills that
@@ -18,7 +21,7 @@ Link contract:
     and the agent setup guide explains the manual step.
 
 Usage:
-  python3 skill_links.py --workspace DIR [--agent codex] [--dry-run]
+  python3 skill_links.py --workspace DIR [--agent codex|dsh] [--dry-run]
 Exit 0 after a completed pass (conflicts and refused links are reported on
 stdout, they do not fail an install); 2 on bad arguments or unreadable skills.
 """
@@ -33,7 +36,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import skill_agents  # noqa: E402  (sibling module, path set above)
 
-AGENT_FOLDERS = {"codex": Path(".agents") / "skills"}
+AGENT_FOLDERS = {"codex": Path(".agents") / "skills", "dsh": Path(".dsh") / "skills"}
+# Whose runs_on decides the selection. DSH has no inventory of its own yet: it
+# gets the skills Codex runs — no Claude-only helper, hook or memory path
+# (pilot decision 2026-12-10, issue #1742) — until skills list dsh in runs_on.
+SELECTION_AGENT = {"codex": "codex", "dsh": "codex"}
 
 
 @dataclass
@@ -117,7 +124,7 @@ def create_link(name: str, folder: Path, skills_root: Path, report: Report, dry_
 def sync(workspace: Path, agent: str, dry_run: bool = False) -> Report:
     skills_root = Path(os.path.realpath(workspace / ".claude" / "skills"))
     folder = workspace / AGENT_FOLDERS[agent]
-    wanted = set(skill_agents.select_for(agent, skills_root))
+    wanted = set(skill_agents.select_for(SELECTION_AGENT[agent], skills_root))
     report = Report()
     problem = folder_problem(folder)
     if problem:
