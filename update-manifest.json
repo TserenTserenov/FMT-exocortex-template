@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "b077e28647189757efea239cb24868e8f316ca720b545cc80d27743a27cee1ba"
+      "sha256": "788f9ab255377529682c085a0f6f5cadd3b0edee464b3fe126b02f91586d1ca0"
     },
     {
       "path": "CLAUDE.md",
@@ -3177,7 +3177,7 @@
     },
     {
       "path": "scripts/skill_links.py",
-      "sha256": "4a3f9147930774046e74f9588a7acaebe28d600f18194cee12a7eef80a60b9a0"
+      "sha256": "e8d229522fb8da791ac119658c3ca8378f99f598d92da2afdaf3f7f3192eef1d"
     },
     {
       "path": "scripts/skills-pull.sh",
@@ -3745,7 +3745,7 @@
     },
     {
       "path": "setup/install-dsh-skills.sh",
-      "sha256": "fa5256a1e0b3ace438e9c088f495403315d411c8cdca6392ef76cd6d82caa138"
+      "sha256": "8c17a75d8bb24bd689278c015ad81f191b846eeb1c7ac957713bc526686c20da"
     },
     {
       "path": "setup/install-iwe-paths.sh",
@@ -3785,7 +3785,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "4e9bdc8f7ab06af5b4cdfd7fae9ae8b6eb76fc0c3184da6e975c93cf9a5c2706"
+      "sha256": "92c3345a1052b141a6ada2f388b152e4d652b82530eb2bf4eebd3dc64ee11da1"
     }
   ],
   "excluded_paths": [
