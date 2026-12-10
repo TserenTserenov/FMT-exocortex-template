@@ -21,9 +21,21 @@ set -uo pipefail
 # ...) lives in the governance repository, $DS_STRATEGY.
 SCRIPT_HOME="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
+# issue #1705: the governance repo's main branch is the remote default
+# (origin/HEAD), "main" only when that is unknown -- the same rule as the
+# week-close branch check (#1713). A hard-coded `main` broke every step below
+# for a governance repo on `master`.
+day_open_default_branch() {
+  local branch
+  branch="$(git -C "$1" symbolic-ref refs/remotes/origin/HEAD 2>/dev/null | sed 's#^refs/remotes/origin/##' || true)"
+  printf '%s\n' "${branch:-main}"
+}
+
 day_open_fast_forward() {
-  local repo="$1" remote="${2:-origin}" source_ref="${3:-refs/heads/main}"
-  local upstream="${4:-refs/remotes/origin/main}" head branch tree target target_ref
+  local repo="$1" remote="${2:-origin}" default_branch
+  default_branch="$(day_open_default_branch "$repo")"
+  local source_ref="${3:-refs/heads/${default_branch}}"
+  local upstream="${4:-refs/remotes/origin/${default_branch}}" head branch tree target target_ref
   DAY_OPEN_SYNC_REPORTED=0
   head=$(git -C "$repo" rev-parse HEAD) || return 1
   branch=$(git -C "$repo" symbolic-ref --quiet HEAD) || return 1
@@ -957,6 +969,11 @@ iwe_day_window() {
 
 # shellcheck source=lib/ledger-path.sh
 . "$SCRIPT_HOME/lib/ledger-path.sh"
+# shellcheck source=lib/week-label.sh
+. "$SCRIPT_HOME/lib/week-label.sh"
+
+# issue #1705: every origin/<branch> read below uses the remote default branch.
+GOV_BRANCH="$(day_open_default_branch "$DS_STRATEGY")"
 
 # Quarantine only provably orphaned semaphores (dead recorded pid). Old
 # semaphores without pid proof are reported and kept for manual review.
@@ -1013,7 +1030,7 @@ ledger_ref_has_digest_for_date() {
   _resolved_python3=$("$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/find-python3.sh" 2>/dev/null) || _resolved_python3=""
   [ -n "$_resolved_python3" ] || return 1
 
-  for ref in HEAD origin/main; do
+  for ref in HEAD "origin/${GOV_BRANCH}"; do
     content=$(cd "$DS_STRATEGY" && git show "$ref:$ledger_rel" 2>/dev/null) || content=""
     [ -n "$content" ] || continue
     if printf '%s' "$content" | "$_resolved_python3" -c '
@@ -1059,8 +1076,8 @@ if [ "$FORCE" != "true" ]; then
   cd "$DS_STRATEGY" || exit 1
   DAYPLAN_FILE="current/DayPlan $DATE.md"
   OTHER_COMMIT=""
-  if git fetch --quiet --refmap= origin '+refs/heads/main:refs/remotes/origin/main' 2>/dev/null; then
-    OTHER_COMMIT=$(git log -1 --format=%H refs/remotes/origin/main --since="$DATE 00:00:00" --until="$DATE 23:59:59" -- "$DAYPLAN_FILE" 2>/dev/null) || OTHER_COMMIT=""
+  if git fetch --quiet --refmap= origin "+refs/heads/${GOV_BRANCH}:refs/remotes/origin/${GOV_BRANCH}" 2>/dev/null; then
+    OTHER_COMMIT=$(git log -1 --format=%H "refs/remotes/origin/${GOV_BRANCH}" --since="$DATE 00:00:00" --until="$DATE 23:59:59" -- "$DAYPLAN_FILE" 2>/dev/null) || OTHER_COMMIT=""
   fi
   if [ -n "$OTHER_COMMIT" ]; then
     echo "  DayPlan already published today ($DATE, this machine or the other) — nothing to do."
@@ -1359,7 +1376,7 @@ if [ "$FORCE" != "true" ]; then
   YDAY=$(date -j -v-1d -f "%Y-%m-%d" "$DATE" "+%Y-%m-%d" 2>/dev/null \
     || date -d "$DATE - 1 day" "+%Y-%m-%d" 2>/dev/null)
   if [ -n "$YDAY" ]; then
-    (cd "$DS_STRATEGY" && git fetch origin main --quiet 2>/dev/null || true)
+    (cd "$DS_STRATEGY" && git fetch origin "$GOV_BRANCH" --quiet 2>/dev/null || true)
 
     YDAY_DOW=$(portable_date_field "$YDAY" "+%u")
     # Scoped to the day_open: block (not a flat grep) so a same-named key
@@ -1379,7 +1396,7 @@ if [ "$FORCE" != "true" ]; then
     # in the governance repo, there is nothing to close and deferring would stall the
     # plan forever on a genuinely quiet day.
     YDAY_WINDOW=$(iwe_day_window "$YDAY" "$DATE" "$DAY_BOUNDARY")
-    YDAY_COMMITS=$(cd "$DS_STRATEGY" && git log HEAD origin/main --since="${YDAY_WINDOW%%|*}" --until="${YDAY_WINDOW##*|}" --format=%H 2>/dev/null | head -1)
+    YDAY_COMMITS=$(cd "$DS_STRATEGY" && git log HEAD "origin/${GOV_BRANCH}" --since="${YDAY_WINDOW%%|*}" --until="${YDAY_WINDOW##*|}" --format=%H 2>/dev/null | head -1)
 
     if [ "${YDAY_DOW:-0}" = "$STRATEGY_DOW" ]; then
       YDAY_LEDGER="machine/ledger/$(ledger_path_rel day "$YDAY")"  # git-relative, see comment below
@@ -1426,7 +1443,7 @@ if [ "$FORCE" != "true" ]; then
       fi
     else
       YDAY_DAYPLAN="archive/day-plans/DayPlan $YDAY.md"
-      DC_DONE=$(cd "$DS_STRATEGY" && git log HEAD origin/main --format="" --name-only -- "$YDAY_DAYPLAN" 2>/dev/null | head -1)
+      DC_DONE=$(cd "$DS_STRATEGY" && git log HEAD "origin/${GOV_BRANCH}" --format="" --name-only -- "$YDAY_DAYPLAN" 2>/dev/null | head -1)
       if [ -z "$DC_DONE" ] && [ -n "$YDAY_COMMITS" ]; then
         echo "  Day Close for $YDAY not done yet (no archived DayPlan) — deferring Day Open (will regenerate after close)."
         tg_notify "⏸ Day Open $DATE отложен: закрытие $YDAY ещё не долетело до сервера (гонка расписаний, не поломка). Пересоберётся автоматически после закрытия (или запусти с --force)." terminal
@@ -1482,17 +1499,22 @@ else
   CURRENT_HOUR=$(date +%H)
 fi
 if [ "$FORCE" != "true" ] && [ "${TARGET_DOW:-0}" = "7" ] && [ "$((10#$CURRENT_HOUR))" -ge 23 ]; then
-  TARGET_WEEK_NUM=$((10#$(portable_date_field "$DATE" "+%V")))
-  TARGET_WEEK_MONDAY=$(date -j -v-6d -f "%Y-%m-%d" "$DATE" "+%Y-%m-%d" 2>/dev/null \
-    || date -d "$DATE - 6 day" "+%Y-%m-%d" 2>/dev/null)
-  TARGET_WEEK="W${TARGET_WEEK_NUM} ${TARGET_WEEK_MONDAY}"
-  if ! (cd "$DS_STRATEGY" && git fetch origin main --quiet 2>/dev/null); then
-    echo "  Week Close guard: cannot refresh origin/main for week $TARGET_WEEK -- failing closed"
-    tg_notify "🚨 Day Open $DATE заблокирован: не смог обновить origin/main, чтобы проверить закрытие недели $TARGET_WEEK. Нужна ручная проверка сети/репозитория."
+  # issue #1820: the week label follows the same rule as the DayPlan's
+  # (lib/week-label.sh): the WeekPlan whose 7-day window covers $DATE, else ISO.
+  read -r TARGET_WEEK_NUM TARGET_WEEK_START _ <<< "$(resolve_week_label "$DATE" "$DS_STRATEGY")"
+  TARGET_WEEK="W$((10#${TARGET_WEEK_NUM:-0})) ${TARGET_WEEK_START}"
+  if ! (cd "$DS_STRATEGY" && git fetch origin "$GOV_BRANCH" --quiet 2>/dev/null); then
+    echo "  Week Close guard: cannot refresh origin/${GOV_BRANCH} for week $TARGET_WEEK -- failing closed"
+    tg_notify "🚨 Day Open $DATE заблокирован: не смог обновить origin/${GOV_BRANCH}, чтобы проверить закрытие недели ${TARGET_WEEK}. Нужна ручная проверка сети/репозитория."
     exit 8
   fi
+  # Both spellings of the number, as the scaffold reads them (W07 and W7).
   WEEK_REPORT_REL="current/WeekReport ${TARGET_WEEK}.md"
-  WEEK_CLOSED=$(cd "$DS_STRATEGY" && git log HEAD origin/main --format="" --name-only -- "$WEEK_REPORT_REL" 2>/dev/null | head -1)
+  WEEK_CLOSED=""
+  for _wr_rel in "current/WeekReport W${TARGET_WEEK_NUM} ${TARGET_WEEK_START}.md" "$WEEK_REPORT_REL"; do
+    WEEK_CLOSED=$(cd "$DS_STRATEGY" && git log HEAD "origin/${GOV_BRANCH}" --format="" --name-only -- "$_wr_rel" 2>/dev/null | head -1)
+    if [ -n "$WEEK_CLOSED" ]; then WEEK_REPORT_REL="$_wr_rel"; break; fi
+  done
   if [ -z "$WEEK_CLOSED" ]; then
     echo "  Week $TARGET_WEEK not closed yet (no '$WEEK_REPORT_REL' in HEAD/origin) -- deferring Day Open"
     tg_notify "⏸ Day Open $DATE отложен: неделя $TARGET_WEEK ещё закрывается (после 23:00 вс). Пересоберётся автоматически после завершения цикла." terminal
@@ -1554,14 +1576,14 @@ fi
 echo "=== 1.3. Input freshness self-heal ==="
 for _f_rel in current/priorities.yaml docs/WP-REGISTRY.md; do
   _f_abs="$DS_STRATEGY/$_f_rel"
-  _f_origin=$(cd "$DS_STRATEGY" && git show "origin/main:$_f_rel" 2>/dev/null || true)
+  _f_origin=$(cd "$DS_STRATEGY" && git show "origin/${GOV_BRANCH}:$_f_rel" 2>/dev/null || true)
   if [ -z "$_f_origin" ]; then
-    echo "  skipped (origin/main unreadable, e.g. offline): $_f_rel"
+    echo "  skipped (origin/${GOV_BRANCH} unreadable, e.g. offline): $_f_rel"
   elif diff -q <(printf '%s' "$_f_origin") "$_f_abs" >/dev/null 2>&1; then
     echo "  already fresh: $_f_rel"
   else
     printf '%s' "$_f_origin" > "$_f_abs"
-    echo "  refreshed from origin/main (local was stale): $_f_rel"
+    echo "  refreshed from origin/${GOV_BRANCH} (local was stale): $_f_rel"
   fi
 done
 
@@ -1963,12 +1985,13 @@ echo "=== 4.56. Close-error patch ==="
 # ============================================
 echo "=== 4.57. Version-check patch ==="
 if git -C "$DS_STRATEGY" remote get-url origin >/dev/null 2>&1 \
-   && git -C "$DS_STRATEGY" rev-parse --verify --quiet origin/main >/dev/null 2>&1; then
+   && git -C "$DS_STRATEGY" rev-parse --verify --quiet "origin/${GOV_BRANCH}" >/dev/null 2>&1; then
   "$_PATCH_PY" "$SCRIPT_HOME/day-open-version-check-patch.py" \
     --dayplan "$DAYPLAN_PATH" \
-    --repo "$DS_STRATEGY" 2>&1 || true
+    --repo "$DS_STRATEGY" \
+    --upstream "origin/${GOV_BRANCH}" 2>&1 || true
 else
-  echo "version-check: no origin/main to compare against — skipped (comparison context unavailable, normal for template/offline installs)" >&2
+  echo "version-check: no origin/${GOV_BRANCH} to compare against — skipped (comparison context unavailable, normal for template/offline installs)" >&2
 fi
 
 # ============================================

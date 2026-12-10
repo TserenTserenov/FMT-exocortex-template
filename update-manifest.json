@@ -2653,7 +2653,7 @@
     },
     {
       "path": "scripts/day-open-pipeline.sh",
-      "sha256": "a79b573b621e210fdcae7f542ed447fd8f892b181580254aef680981d59fdc6f"
+      "sha256": "d3983d7a4f02ffafd7487dda0a32062050195e2b8bd149fd094b71797685bb0b"
     },
     {
       "path": "scripts/day-open-preflight.sh",
@@ -2665,7 +2665,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "b77b1212e2c20bd2786d9cf25c7ca36da6231acaf5ba5b6bcfd14cc2a9daa701"
+      "sha256": "fa8b63263aff277163c904465d9f35e0b4a1d284fb28b1e3d1fe978dc5b4f01d"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -2681,7 +2681,7 @@
     },
     {
       "path": "scripts/day-open-version-check-patch.py",
-      "sha256": "4324e682ec690e2ef565f7c99ba580e5d80556bccb73d36ca39b8ee096a2decf"
+      "sha256": "458f80612241adbb01d891bf0d7480735935d50aad442f4b4ef0869ceb8d057d"
     },
     {
       "path": "scripts/day-open-week-sync-patch.py",
@@ -2998,6 +2998,10 @@
     {
       "path": "scripts/lib/telegram.sh",
       "sha256": "1523d49deb3dd027e3838f6d3bd012cf2ca14a3adfc8c8212522d91022e34ff3"
+    },
+    {
+      "path": "scripts/lib/week-label.sh",
+      "sha256": "0f5f7048756f07b500b0851ab485ce5843da4f375467f40e0a71d33fb7f0903f"
     },
     {
       "path": "scripts/lib/week_pool.py",
@@ -3589,7 +3593,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
-      "sha256": "2a99e3953b6ed708d2ee1cc4a94b3b2c280d8c8025c694f5b5b132823df36ef6"
+      "sha256": "0651d4fe3a0fb6233c35fb44b2362524d2d41eba4b1d4a544265bcde9bbb428c"
     },
     {
       "path": "seed/strategy/scripts/day-open-priorities-patch.py",
@@ -3597,7 +3601,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "b77b1212e2c20bd2786d9cf25c7ca36da6231acaf5ba5b6bcfd14cc2a9daa701"
+      "sha256": "fa8b63263aff277163c904465d9f35e0b4a1d284fb28b1e3d1fe978dc5b4f01d"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -3605,7 +3609,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-version-check-patch.py",
-      "sha256": "bc380db1c7cc5c9c44840bfd1815320dec1f850a4f47264e0510a87cb024f6ef"
+      "sha256": "3aded2c7f9fd0f0e1e1bc23c270afc8b02e796a6967ce2a7188ab525e4a93746"
     },
     {
       "path": "seed/strategy/scripts/day-open-week-sync-patch.py",
@@ -4063,6 +4067,7 @@
     "scripts/tests/test_issue_1688_hooks_path_kept.sh",
     "scripts/tests/test_issue_1691_guide_switch.sh",
     "scripts/tests/test_issue_1692_bug_report_commit.sh",
+    "scripts/tests/test_issue_1705_pipeline_master_branch.sh",
     "scripts/tests/test_issue_1706_sweep_path.sh",
     "scripts/tests/test_issue_1707_sched_light.sh",
     "scripts/tests/test_issue_1709_arch_refs.sh",
@@ -4072,6 +4077,7 @@
     "scripts/tests/test_issue_1787_cp1251.sh",
     "scripts/tests/test_issue_1797.sh",
     "scripts/tests/test_issue_1799_10c.sh",
+    "scripts/tests/test_issue_1820_pipeline_week_closed.sh",
     "scripts/tests/test_issue_1820_week_label.sh",
     "scripts/tests/test_issue_1821_update_check_timeout.sh",
     "scripts/tests/test_issue_1823_week_pool_budget.sh",

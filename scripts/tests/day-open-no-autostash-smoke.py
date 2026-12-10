@@ -1086,9 +1086,12 @@ class DayOpenGitTests(unittest.TestCase):
         block = source[start:source.index("# Notify pilot that pipeline has started", start)]
         # Redirect only the receipt directory; run the production guard and Git.
         block = block.replace("$HOME/.claude/state", "$TEST_STATE")
+        # issue #1705: the guard reads the default branch the pipeline resolves once.
+        branch_line = re.search(r"^GOV_BRANCH=.*$", source, re.MULTILINE).group()
         script = self.root / "dedup.sh"
         script.write_text(self.helpers.read_text().replace('\n"$@"\n', "\n")
                           + 'FORCE=false\nDS_STRATEGY="$1"\n'
+                          + branch_line + '\n'
                           'DATE="$2"\nTEST_STATE="$3"\n'
                           'tg_notify() { echo "$1"; }\n'
                           + block + '\necho generation-next\n')
