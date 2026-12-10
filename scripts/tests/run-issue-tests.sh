@@ -27,6 +27,7 @@ fail=0
 ran=0
 ADDITIONAL_ISSUE_TESTS=(
     "scripts/tests/test-wp262-setup-mcp-signin.sh"
+    "scripts/tests/test_check_wp_card_schema.sh"
     "scripts/tests/test_create_wp_artifactor_gate.sh"
     "scripts/tests/test_create_wp_card_template.sh"
     "scripts/tests/test_create_wp_contract.sh"
