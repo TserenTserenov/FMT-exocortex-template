@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "ed8448c7c00b185bdac3b66a0630925aff6287fb84c7090d448c861cf4ca90ac"
+      "sha256": "3a23ae379b590f8ef09dfd26eaef5fa11ee1bca3afbeecc7fd3070151d4c4037"
     },
     {
       "path": "CLAUDE.md",
@@ -3249,7 +3249,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "a49985631281cc72211923e324a8ba106480d310e4572770c11e006049ebecb5"
+      "sha256": "d350250a8d3098dd864f43aa9da89eabe92b6ef84266ada60acc4f1b1bdff32b"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3725,7 +3725,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "8b5f5859f65d69479b60b50faf6b503870b44aaaea875a876857df1bad8a3285"
+      "sha256": "c83a2d02b4d3e35fe0ae7ce9af882d4ed7cc1611f882239f8a77a74013f0c728"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -4190,6 +4190,7 @@
     "scripts/tests/test_session_guard_open_log_path.sh",
     "scripts/tests/test_session_guard_unknown_flag.sh",
     "scripts/tests/test_setup_runtime_isolation.sh",
+    "scripts/tests/test_setup_validate_exit_code.sh",
     "scripts/tests/test_skill_agents.py",
     "scripts/tests/test_skill_links.py",
     "scripts/tests/test_skill_promote.py",
