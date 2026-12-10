@@ -817,7 +817,7 @@
     },
     {
       "path": ".claude/skills/peer-fanout/SKILL.md",
-      "sha256": "b84a68e7f6d5c2a16497d8bc870621e272cc8025907f714e5d08f4a419b76b7d"
+      "sha256": "9a1ef5333720379bb6f174de9c5294016d923d0785ec454db290f4472daed6d0"
     },
     {
       "path": ".claude/skills/personal-guide-render/SKILL.md",
@@ -3073,7 +3073,7 @@
     },
     {
       "path": "scripts/peer-fanout.sh",
-      "sha256": "f6860cd9d36f9482c15d5efca2ac1ce78a09cbeeaa46658e635ecf2e67ddd1ca"
+      "sha256": "09a6c460ba0e26fae17cedf01035753603ca7d03ab88689deace92c40c0fe27a"
     },
     {
       "path": "scripts/peer-session-finalize.sh",

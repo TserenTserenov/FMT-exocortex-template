@@ -186,6 +186,29 @@ on_interrupt() {
   exit 2
 }
 
+# The reason of a failed task for the summary: the last three non-blank lines of
+# its stderr on one line, cut to 300 characters (UTF-8 safe, invalid bytes replaced).
+# shellcheck disable=SC2016  # perl code, not shell
+FAILURE_REASON_PL='
+use Encode qw(decode);
+binmode STDOUT, ":encoding(UTF-8)";
+my $text = decode("UTF-8", do { local $/; <STDIN> } // "");
+my @lines = grep { /\S/ } split /\r?\n/, $text;
+@lines = @lines[-3 .. -1] if @lines > 3;
+s/\s+/ /g, s/^ | $//g for @lines;
+my $reason = join(" / ", @lines);
+$reason = substr($reason, 0, 297) . "..." if length($reason) > 300;
+print length($reason) ? $reason : "(no stderr output)";
+'
+failure_reason() {
+  local err_file="$1"
+  if [ -s "$err_file" ]; then
+    perl -e "$FAILURE_REASON_PL" < "$err_file" 2>/dev/null || echo "(stderr unreadable: $err_file)"
+  else
+    echo "(no stderr output)"
+  fi
+}
+
 summarize() {
   local final_state="$1"
   echo ""
@@ -209,6 +232,10 @@ summarize() {
     local elapsed="-"
     [ "$started" != "0" ] && [ "$ended" != "0" ] && elapsed=$((ended - started))
     printf '%-20s | %-8s | %-12s | %-8s | %s\n' "$id" "$vendor" "$status" "$bytes" "$elapsed"
+    case "$status" in
+      ok|not_started) ;;
+      *) printf '%-20s   reason: %s\n' "" "$(failure_reason "$OUT_DIR/$id.err")" ;;
+    esac
     total=$((total + 1))
     [ "$status" = "ok" ] && ok=$((ok + 1))
   done < "$TASKS_FILE"
