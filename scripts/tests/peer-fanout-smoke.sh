@@ -82,6 +82,8 @@ printf 't3-ok\tcodex\tRegular task\nt3-bad\tclaude\tMOCK:fail break\n' > "$WORK/
 out=$(bash "$FANOUT" --tasks "$WORK/t3.tsv" --out-dir "$WORK/r3" 2>/dev/null); rc=$?
 [ "$rc" -eq 2 ]; check "failing stub -> exit 2" "$?"
 echo "$out" | grep -q "error:1"; check "summary contains error:1" "$?"
+echo "$out" | grep -A1 "^t3-bad " | grep -q "reason: .*mock failure"; check "summary shows the failure reason from stderr" "$?"
+echo "$out" | grep -A1 "^t3-ok " | grep -q "reason:"; [ $? -ne 0 ]; check "no reason line under a successful task" "$?"
 [ -s "$WORK/r3/t3-ok.md" ]; check "neighbour result intact" "$?"
 
 # 4. timeout: hanging stub with a 1 s timeout -> status timeout, exit 2
@@ -170,6 +172,33 @@ out=$(bash "$FANOUT" --tasks "$WORK/t10.tsv" --out-dir "$WORK/r10" 2>/dev/null);
 check "ids axb and a.b are distinct, exit 0" "$rc"
 [ -s "$WORK/r10/axb.md" ] && [ -s "$WORK/r10/a.b.md" ] && echo "$out" | grep -q "^ok=2 total=2 "
 check "both axb and a.b produced results" "$?"
+
+# 11. the step-1 example of the skill (writing the task file) passes the template's
+# destructive-guard without a manual confirmation: no block (exit 2) and no "ask".
+# The command text is fed as JSON tool_input.command, the way the guard's own tests do.
+ROOT=$(cd "$SCRIPT_DIR/../.." && pwd)
+SKILL_MD="$ROOT/.claude/skills/peer-fanout/SKILL.md"
+GUARD="$ROOT/.claude/hooks/destructive-guard.sh"
+PY=$(bash "$ROOT/scripts/lib/find-python3.sh" 2>/dev/null)
+step1=$(awk '/^## Шаг 1/{s=1} s&&/^```bash$/{b=1; next} b&&/^```$/{exit} b{print}' "$SKILL_MD")
+if [ -z "$PY" ] || ! command -v jq >/dev/null 2>&1; then
+  check "step-1 example passes destructive-guard (skipped: no python3 or jq)" 0
+elif [ -z "$step1" ]; then
+  check "step-1 example found in SKILL.md" 1
+else
+  input=$("$PY" -c 'import json,sys; print(json.dumps({"tool_input":{"command":sys.argv[1]},"cwd":sys.argv[2]}))' "$step1" "$ROOT")
+  gout=$(printf '%s' "$input" | bash "$GUARD" 2>"$WORK/guard.err"); grc=$?
+  if [ "$grc" -eq 0 ] && ! printf '%s' "$gout" | grep -q '"permissionDecision"'; then
+    check "step-1 example passes destructive-guard without confirmation" 0
+  else
+    check "step-1 example passes destructive-guard without confirmation (rc=$grc out=$gout err=$(cat "$WORK/guard.err"))" 1
+  fi
+  # and the example really writes a tab-separated task file the script accepts
+  ( cd "$WORK" && TMPDIR="$WORK" bash -c "$step1" ) > "$WORK/step1.out" 2>&1
+  made=$(tail -n 1 "$WORK/step1.out")
+  [ -n "$made" ] && [ "$(awk -F'\t' 'NF==3' "$made/tasks.tsv" 2>/dev/null | wc -l | tr -d ' ')" -eq 2 ]
+  check "step-1 example writes two tab-separated tasks and prints the folder" "$?"
+fi
 
 echo ""
 echo "=== peer-fanout smoke: PASS=$PASS FAIL=$FAIL ==="
