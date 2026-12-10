@@ -17,6 +17,7 @@ import pytest
 import yaml
 
 SCRIPTS = Path(__file__).parent.parent
+ROOT = SCRIPTS.parent
 sys.path.insert(0, str(SCRIPTS))
 import translate
 from glossary_source import load_glossary
@@ -129,6 +130,173 @@ def test_local_candidates_match_whole_terms(source, expected):
         "План задач": "Task plan",
     }
     assert translate.local_terms_used(source, candidates) == expected
+
+
+INFLECTION_CANDIDATES = {
+    "Мастерство": "Mastery",
+    "Синк": "sync",
+    "Синк команды": "team sync",
+    "Среда": "Environment",
+    "Шаг": "Step",
+    "Система": "System",
+    "Работа": "Work",
+    "Изменение": "Change",
+    "Созидатель": "Creator",
+}
+
+
+@pytest.mark.parametrize(
+    ("source", "translated", "expected"),
+    [
+        # WP-620 Ф4 acceptance pairs: a case form in a plain sentence.
+        (
+            "Сдвиг: от фокуса на проблемах к фокусу на мастерстве и методах.",
+            "The shift: from focusing on problems to focusing on mastery and methods.",
+            [("Мастерство", "Mastery", "мастерстве")],
+        ),
+        (
+            "Команда ратифицирует изменения на первом синке.",
+            "The team ratifies the changes at the first sync.",
+            [("Синк", "sync", "синке")],
+        ),
+        ("На первом шаге проверь план.", "At the first step, check the plan.", [("Шаг", "Step", "шаге")]),
+        ("Нет работ на неделе.", "There is no work this week.", [("Работа", "Work", "работ")]),
+        (
+            "Учёт изменений и роль созидателя.",
+            "Change accounting and the creator's role.",
+            [("Изменение", "Change", "изменений"), ("Созидатель", "Creator", "созидателя")],
+        ),
+        # A lookalike word: the candidate's English name is not in the translation.
+        ("Среди задач есть срочные.", "Some of the tasks are urgent.", []),
+        # Not a case form at all: other suffixes stay unmatched (#1645).
+        ("Можно работать в системном режиме.", "You can work in a systemic mode with the Environment.", []),
+        ("Работающий системный подход.", "A working systemic approach.", []),
+        # The exact form belongs to local_terms_used and is not repeated here.
+        ("Работа завершена.", "The work is done.", []),
+    ],
+)
+def test_case_forms(source, translated, expected):
+    assert translate.local_case_forms_used(source, INFLECTION_CANDIDATES, translated) == expected
+
+
+def test_case_form_needs_paired_english():
+    """«среди» looks like «Среда»; Environment in another paragraph does not make it a use."""
+    source = "Среди задач есть срочные.\n\nНастройте рабочее место."
+    translated = "Some of the tasks are urgent.\n\nSet up the Environment."
+    assert translate.local_case_forms_used(source, {"Среда": "Environment"}, translated) == []
+
+
+def test_case_form_unpaired_paragraphs():
+    """Paragraph counts differ: the whole translation is searched."""
+    source = "Фокус на мастерстве.\n\nВторой абзац."
+    translated = "Focus on mastery and the second paragraph merged into one."
+    assert translate.local_case_forms_used(source, {"Мастерство": "Mastery"}, translated) == [
+        ("Мастерство", "Mastery", "мастерстве")
+    ]
+
+
+@pytest.mark.parametrize(
+    ("term", "english", "source", "translated", "form"),
+    [
+        # Adjective in «-ий» (cold review 10.12).
+        ("Ведущий разработчик", "Lead Developer", "Спросите ведущего разработчика.", "Ask the Lead Developer.",
+         "ведущего разработчика"),
+        # Noun in «-ий».
+        ("Репозиторий", "Repository", "Клон репозитория готов.", "The repository clone is ready.", "репозитория"),
+        # Short stem.
+        ("Фаза", "Phase", "На фазе проверки.", "At the checking phase.", "фазе"),
+    ],
+)
+def test_case_form_word_kinds(term, english, source, translated, form):
+    assert translate.local_case_forms_used(source, {term: english}, translated) == [(term, english, form)]
+
+
+def test_case_form_pairs_paragraphs_of_a_file_with_frontmatter():
+    """The source is frontmatter values plus body; the translated file keeps its frontmatter block.
+
+    Without laying the translation out the same way, the paragraph counts differ
+    and the lookalike check falls back to the whole document.
+    """
+    source_file = "---\nid: x\n---\n\nСреди задач есть срочные.\n\nНастройте рабочее место.\n"
+    translated_file = "---\nid: x\n---\n\nSome of the tasks are urgent.\n\nSet up the Environment.\n"
+    candidates = {"Среда": "Environment"}
+    source = translate._translatable(source_file, [])
+    # The raw file has one more paragraph (the frontmatter block), so the check falls back to the whole file.
+    assert translate.local_case_forms_used(source, candidates, translated_file) == [
+        ("Среда", "Environment", "среди")
+    ]
+    assert translate.local_case_forms_used(source, candidates, translate._translatable(translated_file, [])) == []
+
+
+def test_case_form_row_names_the_word():
+    """Known limit: paragraphs pair, words do not. «среди» next to Environment matches,
+    and the report row shows the word found, so the reader sees the lookalike."""
+    items = translate.unapproved_report_items(
+        "a.md",
+        "Среди задач настройте рабочее место.\n",
+        glossary={"Среда": "Environment"},
+        unapproved={"Среда": "Environment"},
+        unlisted=[],
+        translated="Among the tasks, set up the Environment.\n",
+    )
+    assert items == [{
+        "file": "a.md",
+        "term_ru": "Среда",
+        "term_en": "Environment",
+        "source": "local-glossary",
+        "found_as": "среди",
+    }]
+
+
+def test_case_form_needs_translation():
+    """discover and pre-translation runs see only the exact form."""
+    items = translate.unapproved_report_items(
+        "a.md", "Фокус на мастерстве.\n", glossary={}, unapproved={"Мастерство": "Mastery"}, unlisted=[]
+    )
+    assert items == []
+
+
+def test_marathon_mastery_row():
+    """Day 2 of the marathon programme: «на мастерстве» was missing from the report."""
+    items = translate.unapproved_report_items(
+        "docs/marathon-curriculum.md",
+        "**Урок:** от фокуса на проблемах к фокусу на мастерстве.\n",
+        glossary={"Мастерство": "Mastery"},
+        unapproved={"Мастерство": "Mastery"},
+        unlisted=[],
+        translated="**Lesson:** from focusing on problems to focusing on mastery.\n",
+    )
+    assert {"file": "docs/marathon-curriculum.md", "term_ru": "Мастерство", "term_en": "Mastery",
+            "source": "local-glossary", "found_as": "мастерстве"} in items
+
+
+def test_contributing_sync_row():
+    """iwesys/iwe-dev CONTRIBUTING.md: «на первом синке» → at the first sync was missing.
+
+    Reads the template's own glossary, so the pilot's candidate «Синк» → sync (10.12) is covered.
+    """
+    manifest = yaml.safe_load((ROOT / "translation-manifest.yaml").read_text(encoding="utf-8"))
+    loaded = load_glossary(manifest, ROOT)
+    items = translate.unapproved_report_items(
+        "CONTRIBUTING.md",
+        "Команда ратифицирует изменения и дополнения на первом синке.\n",
+        glossary=loaded.as_mapping(),
+        unapproved=loaded.unapproved_mapping(),
+        unlisted=[],
+        translated="The team ratifies changes and additions at the first sync.\n",
+    )
+    assert {"file": "CONTRIBUTING.md", "term_ru": "Синк", "term_en": "sync",
+            "source": "local-glossary", "found_as": "синке"} in items
+
+
+def test_report_shows_found_form(monkeypatch, tmp_path, capsys):
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    translate.print_unapproved_report([{
+        "file": "a.md", "term_ru": "Синк", "term_en": "sync", "source": "local-glossary", "found_as": "синке",
+    }])
+    assert "Синк → sync [local-glossary, in the text: «синке»] — a.md" in capsys.readouterr().err
+    assert "| Синк | sync | local-glossary, in the text: «синке» | a.md |" in summary.read_text(encoding="utf-8")
 
 
 def test_bold_role_omitted_by_the_model_is_still_reported():
