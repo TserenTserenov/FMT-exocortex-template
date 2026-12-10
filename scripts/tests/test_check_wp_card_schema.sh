@@ -123,6 +123,17 @@ else
   FAILURES=$((FAILURES + 1))
 fi
 
+echo "an updated installation receives the template copy of the convention"
+# 0.43.2-rc.1 red team finding 3: the fallback copy existed only in fresh installations.
+if "$PY" -c 'import json, sys
+paths = {e["path"] for e in json.load(open(sys.argv[1], encoding="utf-8"))["files"]}
+sys.exit(0 if "seed/strategy/docs/INBOX-CONVENTION.md" in paths else 1)' "$ROOT/update-manifest.json"; then
+  echo "  ok: копия перечней входит в сводку обновления"
+else
+  echo "  FAIL: seed/strategy/docs/INBOX-CONVENTION.md нет в update-manifest.json — обновление её не доставит"
+  FAILURES=$((FAILURES + 1))
+fi
+
 if [ "$FAILURES" -eq 0 ]; then
   echo "PASS: test_check_wp_card_schema.sh"
   exit 0

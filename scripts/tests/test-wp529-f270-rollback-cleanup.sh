@@ -26,16 +26,19 @@ done
 
 # Installed 0.42: a.sh (untouched, 0.42 only), b.sh (edited by the user, 0.42 only),
 # keep.sh (in both releases), sessions/own.md (protected user file, 0.42 only),
-# tracked.sh (0.42 only, tracked by git of the template folder).
+# tracked.sh (0.42 only, tracked by git of the template folder),
+# setup/lib/updater-lib.sh (0.42 only, sourced by the running newer update.sh: 0.43.2-rc.1 red
+# team finding 1 — moving it away stranded an interrupted rollback).
 TPL="$TMP/tpl"
-mkdir -p "$TPL/scripts" "$TPL/sessions"
-for f in scripts/a.sh scripts/b.sh scripts/keep.sh sessions/own.md scripts/tracked.sh; do
+mkdir -p "$TPL/scripts" "$TPL/sessions" "$TPL/setup/lib"
+for f in scripts/a.sh scripts/b.sh scripts/keep.sh sessions/own.md scripts/tracked.sh setup/lib/updater-lib.sh; do
   echo "0.42 $f" > "$TPL/$f"
 done
 python3 - "$TPL" <<'PY'
 import hashlib, json, sys
 root = sys.argv[1]
-paths = ["scripts/a.sh", "scripts/b.sh", "scripts/keep.sh", "sessions/own.md", "scripts/tracked.sh"]
+paths = ["scripts/a.sh", "scripts/b.sh", "scripts/keep.sh", "sessions/own.md", "scripts/tracked.sh",
+         "setup/lib/updater-lib.sh"]
 files = [{"path": p, "sha256": hashlib.sha256(open(f"{root}/{p}", "rb").read()).hexdigest()} for p in paths]
 json.dump({"version": "0.42.0", "files": files}, open(f"{root}/update-manifest.json", "w"))
 json.dump({"version": "0.41.11", "files": [{"path": "scripts/keep.sh", "sha256": "x"}]},
@@ -72,6 +75,8 @@ grep -qx 'TRACKED=scripts/tracked.sh' <<<"$out" && ok "git-tracked file kept by 
   || fail "tracked file: $(grep '^TRACKED=' <<<"$out")"
 grep -q 'REASON=.*откат' <<<"$out" && ok "reason names the rollback" || fail "reason: $(grep '^REASON=' <<<"$out")"
 grep '^FOUND=' <<<"$out" | grep -q 'own.md' && fail "protected file queued" || ok "protected user file not queued"
+grep '^FOUND=' <<<"$out" | grep -q 'setup/lib/' && fail "updater library queued: an interrupted rollback could not restart" \
+  || ok "library of the running updater not queued"
 
 echo "== updater after a confirmed rollback =="
 echo '#!/bin/bash
