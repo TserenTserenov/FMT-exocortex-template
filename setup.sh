@@ -1299,8 +1299,8 @@ fi
 # === 4g. Skills for DeepSeek Harness (DSH) ===
 # Skills live in <workspace>/.claude/skills. Claude Code reads that directory by
 # itself; DSH discovers skills only in .dsh/skills and .agents/skills, so without
-# this step a DSH agent sees none of the template's skills and every protocol that
-# starts with a skill (day-open, wp-new, artifactor) degrades to reading files.
+# this step a DSH agent sees at most the Codex links of step 4h, and only while
+# they are there (#1742).
 # Source-of-truth: setup/install-dsh-skills.sh. Idempotent, and a no-op when DSH
 # is not installed — an installation without DSH gets no .dsh folder.
 if $DRY_RUN; then

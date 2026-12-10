@@ -2,8 +2,8 @@
 """Per-skill links that let another agent see the workspace skills (WP-592 Ф7).
 
 Codex reads skills only from <workspace>/.agents/skills, not from .claude/skills;
-DeepSeek Harness (dsh) finds them in <workspace>/.dsh/skills — the only place its
-desktop application looks, since there every agent preset owns its own skill
+DeepSeek Harness (dsh) gets its own <workspace>/.dsh/skills, which its desktop
+application does read, since there every agent preset owns its own skill
 scanner and a profile-level customSkillDirs never reaches it (issue #1742).
 Instead of copies (a second editable version that drifts), this program puts one
 relative symlink per skill into the agent's folder, pointing at the skill in

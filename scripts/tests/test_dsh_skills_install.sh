@@ -135,6 +135,11 @@ if [ "$(id -u)" -ne 0 ]; then
     out=$(bash "$SCRIPT" --workspace "$WS" --dsh-home "$DSH" 2>&1); status=$?
     chmod 755 "$WS/.claude/skills"
     [ "$status" -eq 2 ] && ok "сбой программы ссылок: код 2" || bad "сбой программы ссылок: код $status" "$out"
+    printf '%s\n' '# IWE skills bridge: old entry' '- id: skill-filesystem' '  config:' '    customSkillDirs: []' > "$DSH/cordis.patch.yml"
+    chmod 000 "$WS/.claude/skills"
+    out_warn=$(bash "$SCRIPT" --workspace "$WS" --dsh-home "$DSH" 2>&1)
+    chmod 755 "$WS/.claude/skills"
+    case "$out_warn" in *"прежняя запись"*) ok "старая запись названа и при сбое" ;; *) bad "старая запись не названа при сбое" "$out_warn" ;; esac
     case "$out" in *ERROR*) ok "сбой назван" ;; *) bad "сбой не назван" "$out" ;; esac
 fi
 
@@ -144,6 +149,11 @@ mk_workspace "$WS"; mk_dsh "$DSH"
 printf '%s\n' '# my notes about the IWE skills bridge' '[]' > "$DSH/cordis.patch.yml"
 out=$(bash "$SCRIPT" --workspace "$WS" --dsh-home "$DSH" --quiet 2>&1)
 case "$out" in *"прежняя запись"*) bad "комментарий принят за старую запись" "$out" ;; *) ok "комментарий не принят за старую запись" ;; esac
+printf '%s\n' '# IWE skills bridge: kept as a note, entry removed by hand' '[]' > "$DSH/cordis.patch.yml"
+out=$(bash "$SCRIPT" --workspace "$WS" --dsh-home "$DSH" --quiet 2>&1)
+case "$out" in *"прежняя запись"*) bad "метка без customSkillDirs принята за старую запись" "$out" ;; *) ok "метка без customSkillDirs не принята за старую запись" ;; esac
+bash "$SCRIPT" --workspace -q >/dev/null 2>&1; status=$?
+[ "$status" -eq 1 ] && ok "--workspace, за которым короткий флаг: код 1" || bad "--workspace -q: код $status"
 
 echo ""
 echo "  Итог: $PASS прошло, $FAIL упало"

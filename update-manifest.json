@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "895a500fee80763c3d71fd8d46210818511dbfd8dd2736d3e822de349c061055"
+      "sha256": "a532232d8c7dd20d19219f226d9a2bfaadec691f1f328637865a2d2a8b762560"
     },
     {
       "path": "CLAUDE.md",
@@ -1105,7 +1105,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "700e384385f983f7a399b78a8891e35924db5282bd17390e84c5b45f0c536f49"
+      "sha256": "f8f88d732db5446f70ee90913d0ea7b0c1edf0bd980182e5c97a3c6da3b56bc2"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -3177,7 +3177,7 @@
     },
     {
       "path": "scripts/skill_links.py",
-      "sha256": "e8d229522fb8da791ac119658c3ca8378f99f598d92da2afdaf3f7f3192eef1d"
+      "sha256": "d640cc79c9a74f623acbe22331c2b9db0894b09a12210d6b1a04183a6a5c85d2"
     },
     {
       "path": "scripts/skills-pull.sh",
@@ -3733,7 +3733,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "949d7e0596b7aece26306f91e3be19318556423b7ffe67c725b8a64d98baa372"
+      "sha256": "0a36f6c1ec63131339aa0e735d7583e214a865b945b6107322f9bd929ca6b585"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3745,7 +3745,7 @@
     },
     {
       "path": "setup/install-dsh-skills.sh",
-      "sha256": "0bb5ea20840787503c70721f0d1ef70604b3e914218a2c8108f862c99c261622"
+      "sha256": "875d0c73d3dd8c2e2d5974d25701faa8e89296d66fef04748aabc0aca9d6b16a"
     },
     {
       "path": "setup/install-iwe-paths.sh",

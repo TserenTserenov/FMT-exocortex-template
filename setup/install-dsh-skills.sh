@@ -37,9 +37,9 @@ DRY_RUN=false
 QUIET=false
 OLD_BRIDGE_MARKER="IWE skills bridge"
 
-need_value() {  # <flag> <next argument, if any>: "--workspace --quiet" is a missing value
+need_value() {  # <flag> <next argument, if any>: "--workspace -q" is a missing value
     case "${2:---}" in
-        --*) echo "ERROR: $1 требует значение" >&2; exit 1 ;;
+        -*) echo "ERROR: $1 требует значение" >&2; exit 1 ;;
     esac
 }
 
