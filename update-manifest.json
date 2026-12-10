@@ -2665,7 +2665,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "3739bb86c192672568afdfdd4aaf8102593bbeba816700d0de74a147aeed52c2"
+      "sha256": "53e8936b19be1c63811611bbe17d146557dfc00c672335926266e936597b8adc"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3597,7 +3597,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "3739bb86c192672568afdfdd4aaf8102593bbeba816700d0de74a147aeed52c2"
+      "sha256": "53e8936b19be1c63811611bbe17d146557dfc00c672335926266e936597b8adc"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -4072,6 +4072,7 @@
     "scripts/tests/test_issue_1787_cp1251.sh",
     "scripts/tests/test_issue_1797.sh",
     "scripts/tests/test_issue_1799_10c.sh",
+    "scripts/tests/test_issue_1820_week_label.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",
