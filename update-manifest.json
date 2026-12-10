@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "50600587350b91208a57024839983044cb653339805fb32b137a17bcd59604ba"
+      "sha256": "96fde245db953c813a53c17c7298020208ed2dd80bd860e5f73627a75683532e"
     },
     {
       "path": "CLAUDE.md",
@@ -2665,7 +2665,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "53e8936b19be1c63811611bbe17d146557dfc00c672335926266e936597b8adc"
+      "sha256": "498029173a41cdebcc692e18688f3fcead485ec0ca5bf24b62cdbc46a55e8469"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3001,7 +3001,7 @@
     },
     {
       "path": "scripts/lib/week_pool.py",
-      "sha256": "571184ab574fb62143eda1df403fb3191744da438ea81e154d481c5742692d68"
+      "sha256": "0c7db55c7f11da85ee82d568f21d296ddd1c9f204d00818fa8b4ecb4ee44a971"
     },
     {
       "path": "scripts/lib/wp-num.sh",
@@ -3597,7 +3597,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "53e8936b19be1c63811611bbe17d146557dfc00c672335926266e936597b8adc"
+      "sha256": "498029173a41cdebcc692e18688f3fcead485ec0ca5bf24b62cdbc46a55e8469"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -3697,7 +3697,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/week_pool.py",
-      "sha256": "bce877130fb5343f33265feeacc2d6a7d575af798fa9ac7a6f711714f8848779"
+      "sha256": "643c122898dac41b385793f3c539a41f0a0280075a6d9402ef3185a781b9d2de"
     },
     {
       "path": "seed/strategy/scripts/lib/wp_inbox.py",
@@ -4072,7 +4072,8 @@
     "scripts/tests/test_issue_1787_cp1251.sh",
     "scripts/tests/test_issue_1797.sh",
     "scripts/tests/test_issue_1799_10c.sh",
-    "scripts/tests/test_issue_1820_week_label.sh",
+    "scripts/tests/test_issue_1821_update_check_timeout.sh",
+    "scripts/tests/test_issue_1823_week_pool_budget.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",

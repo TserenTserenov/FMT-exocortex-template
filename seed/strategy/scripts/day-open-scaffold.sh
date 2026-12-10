@@ -1424,16 +1424,33 @@ INCEOF
     # become non-green, an available update never got there. The emoji
     # is now read from the first character of the actual output (✓ → 🟢, ⚠ → 🟡),
     # not guessed in advance.
-    local upd_output upd_emoji upd_status
-    upd_output=$(run_bounded "${ISSUE_SWEEP_TIMEOUT:-10}" bash -c \
-      "cd '$IWE/FMT-exocortex-template' && bash update.sh --check --fast 2>&1")
+    #
+    # issue #1821: the check has its own time box, UPDATE_CHECK_TIMEOUT seconds
+    # (default 60), instead of reusing ISSUE_SWEEP_TIMEOUT (10 s): on slow networks
+    # (WSL2) `update.sh --check --fast` takes 20-44 s, and the row was always
+    # "cannot determine". run_bounded does not report a timeout, so the command
+    # appends a marker after update.sh finishes; no marker means the time box was hit.
+    local upd_output upd_emoji upd_status upd_timeout upd_timed_out=""
+    upd_timeout="${UPDATE_CHECK_TIMEOUT:-60}"
+    case "$upd_timeout" in ''|*[!0-9]*|0) upd_timeout=60 ;; esac
+    upd_output=$(run_bounded "$upd_timeout" bash -c \
+      "cd '$IWE/FMT-exocortex-template' && bash update.sh --check --fast 2>&1; echo __IWE_UPDATE_CHECK_DONE__")
+    case "$upd_output" in
+        *__IWE_UPDATE_CHECK_DONE__*) ;;
+        *) upd_timed_out=1 ;;
+    esac
     # issue #1575: alternation, not a bracket expression -- under cron/launchd
     # (C locale) [✓⚠] is a set of bytes and also matches the "ℹ" info line.
     upd_status=$(printf '%s\n' "$upd_output" | grep -E '^(✓|⚠)' | head -1)
     case "$upd_status" in
         ✓*) upd_emoji="🟢" ;;
         ⚠*) upd_emoji="🟡" ;;
-        *) upd_emoji="🟡"; upd_status="${upd_status:-не удалось определить статус (тайм-аут или пустой вывод update.sh --check --fast)}" ;;
+        *) upd_emoji="🟡"
+           if [ -n "${upd_timed_out:-}" ]; then
+               upd_status="проверка обновления не уложилась в предел ${upd_timeout} с (update.sh --check --fast); чтобы ждать дольше, задайте UPDATE_CHECK_TIMEOUT=<секунды>"
+           else
+               upd_status="не удалось определить статус (пустой вывод или ошибка update.sh --check --fast)"
+           fi ;;
     esac
     echo "| Update IWE | $upd_emoji | ${upd_status} |"
   fi
