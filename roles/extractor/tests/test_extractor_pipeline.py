@@ -337,6 +337,58 @@ reports.mkdir()
         self.assertEqual(result.returncode, 1)
         self.assertIn("несовместим с --dangerously-skip-permissions", result.stderr)
 
+    # issue #1746: model of a background scenario from params.yaml.
+    def run_scenario_with_params(self, params, *, extra_flags="", claude=True):
+        args_file = self.base / "cli-args.txt"
+        cli = self.write(self.base / "bin/claude", f'#!/bin/sh\nprintf "%s\\n" "$@" > {shlex.quote(str(args_file))}\n')
+        cli.chmod(0o700)
+        params_file = self.write(self.base / "params.yaml", params)
+        result = self.shell('run_claude "git-diff-feed" ""', variables={
+            "AI_CLI": str(cli),
+            "CLAUDE_PATH": str(cli) if claude else "/nonexistent/claude",
+            "AI_CLI_PROMPT_FLAG": "-p",
+            "AI_CLI_EXTRA_FLAGS": extra_flags,
+            "EXTRACTOR_PARAMS_FILE": str(params_file),
+        }, check=False)
+        args = args_file.read_text().splitlines() if args_file.exists() else None
+        return result, args
+
+    def model_values(self, args):
+        return [args[i + 1] for i, arg in enumerate(args) if arg == "--model"]
+
+    def test_scenario_model_key_wins_over_role_key(self):
+        result, args = self.run_scenario_with_params(
+            "scheduler_model_extractor: claude-haiku-4-5\nscheduler_model_git_diff_feed: claude-sonnet-4-6\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.model_values(args), ["claude-sonnet-4-6"])
+
+    def test_role_model_key_applies_without_scenario_key(self):
+        result, args = self.run_scenario_with_params("scheduler_model_extractor: claude-haiku-4-5\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.model_values(args), ["claude-haiku-4-5"])
+
+    def test_no_model_key_keeps_cli_default(self):
+        result, args = self.run_scenario_with_params("calendar_source: none\n")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.model_values(args), [])
+
+    def test_explicit_model_flag_is_not_duplicated(self):
+        result, args = self.run_scenario_with_params(
+            "scheduler_model_extractor: claude-haiku-4-5\n", extra_flags="--model claude-opus-4-7")
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.model_values(args), ["claude-opus-4-7"])
+
+    def test_empty_model_value_fails_before_cli(self):
+        result, args = self.run_scenario_with_params("scheduler_model_extractor:\n")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIsNone(args)
+        self.assertIn("scheduler_model_extractor задан пустым значением", result.stderr)
+
+    def test_non_claude_cli_gets_no_model(self):
+        result, args = self.run_scenario_with_params("scheduler_model_extractor: claude-haiku-4-5\n", claude=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertEqual(self.model_values(args), [])
+
     # issue #928 cold-review follow-up (WP-545 Phase 15): resolve_tool_path had no
     # direct test for its three-step fallback chain.
     def test_resolve_tool_path_finds_iwe_scripts_first(self):

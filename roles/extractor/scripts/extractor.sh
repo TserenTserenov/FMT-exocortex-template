@@ -31,6 +31,9 @@ esac
 
 # WP-273 0.29.4 R6.1 fix (issue #271): runtime resolve instead of build-time {{WORKSPACE_DIR}} — as in strategist.sh.
 WORKSPACE="${IWE_WORKSPACE:-$HOME/IWE}"
+# Issue #1746: the user's params.yaml, fixed here because isolated runs later
+# point IWE_WORKSPACE/WORKSPACE at a disposable copy without it.
+EXTRACTOR_PARAMS_FILE="${EXTRACTOR_PARAMS_FILE:-$WORKSPACE/params.yaml}"
 
 # PROMPTS_DIR resolve: $IWE_TEMPLATE -> standard FMT -> relative (legacy)
 if [ -n "${IWE_TEMPLATE:-}" ] && [ -d "$IWE_TEMPLATE/roles/extractor/prompts" ]; then
@@ -306,6 +309,36 @@ check_auth() {
     return 1
 }
 
+# Issue #1746: model alias for one background scenario, read with the same
+# params.yaml reader the strategist uses (iwe_scheduler_model, issue #1092).
+# Order: scheduler_model_<scenario> > scheduler_model_extractor > nothing, i.e.
+# the CLI's own default model, as before this was added. Prints the alias or
+# nothing. An explicit --model in the flags wins and is not duplicated; a
+# non-Claude AI_CLI gets nothing (--model and these aliases are Claude Code's).
+extractor_scenario_model() {  # <command_file> <flags>
+    local command_file="$1" flags="$2" common_sh="" base model
+    case " $flags " in *" --model "*|*" --model="*) return 0 ;; esac
+    ai_cli_is_claude || return 0
+    [ -f "$EXTRACTOR_PARAMS_FILE" ] || return 0
+    for base in "${IWE_TEMPLATE:-}" "$(dirname "$EXTRACTOR_PARAMS_FILE")/FMT-exocortex-template"; do
+        if [ -n "$base" ] && [ -f "$base/scripts/lib/common.sh" ]; then
+            common_sh="$base/scripts/lib/common.sh"
+            break
+        fi
+    done
+    # stdout of this function is the alias, so log lines go to stderr.
+    if [ -z "$common_sh" ]; then
+        log "WARN: scripts/lib/common.sh не найден — модель из params.yaml не читается, у $command_file модель CLI по умолчанию" >&2
+        return 0
+    fi
+    # shellcheck source=/dev/null
+    . "$common_sh" || { log "ERROR: не удалось загрузить $common_sh" >&2; return 1; }
+    type iwe_scheduler_model >/dev/null 2>&1 || return 0
+    model=$(iwe_scheduler_model "scheduler_model_${command_file//-/_}" "" "$EXTRACTOR_PARAMS_FILE") || return 1
+    [ -n "$model" ] || model=$(iwe_scheduler_model "scheduler_model_extractor" "" "$EXTRACTOR_PARAMS_FILE") || return 1
+    printf '%s\n' "$model"
+}
+
 run_claude() {
     local command_file="$1"
     local extra_args="${2:-}"
@@ -343,10 +376,18 @@ $extra_args"
     log "Starting process: $command_file"
     log "Command file: $command_path"
 
+    local model model_args=()
+    model=$(extractor_scenario_model "$command_file" "$AI_CLI_EXTRA_FLAGS") \
+        || { log "ERROR: модель для $command_file из params.yaml не прочитана"; return 1; }
+    if [ -n "$model" ]; then
+        model_args=(--model "$model")
+        log "Model: $model (params.yaml)"
+    fi
+
     cd "$WORKSPACE"
 
     # Run the AI CLI with the prompt
-    if ! "$AI_CLI" $AI_CLI_EXTRA_FLAGS \
+    if ! "$AI_CLI" $AI_CLI_EXTRA_FLAGS ${model_args[@]+"${model_args[@]}"} \
         $AI_CLI_PROMPT_FLAG "$prompt" \
         >> "$LOG_FILE" 2>&1; then
         log "ERROR: AI CLI failed for $command_file"

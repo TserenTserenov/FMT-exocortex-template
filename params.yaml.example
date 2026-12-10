@@ -146,6 +146,19 @@ scheduler_model_day_plan: claude-sonnet-4-6
 scheduler_model_day_close: claude-sonnet-4-6
 scheduler_model_note_review: claude-haiku-4-5-20251001
 
+# === Экстрактор: модели фоновых сценариев (issue #1746) ===
+
+# Алиас модели для сценариев roles/extractor/scripts/extractor.sh. По умолчанию
+# ключей нет: Экстрактор берёт модель Claude Code по умолчанию, как раньше.
+# Порядок: ключ сценария > scheduler_model_extractor > модель CLI по умолчанию.
+# Ключи сценариев: scheduler_model_inbox_check, scheduler_model_git_diff_feed,
+# scheduler_model_session_close_feed, scheduler_model_knowledge_audit (audit),
+# scheduler_model_session_close, scheduler_model_on_demand.
+# --model, уже заданный в AI_CLI_EXTRA_FLAGS / IWE_EXTRACTOR_INBOX_AI_FLAGS, важнее.
+# Пустое значение — ошибка конфигурации, сценарий не запускается.
+# scheduler_model_extractor: claude-sonnet-4-6
+# scheduler_model_inbox_check: claude-haiku-4-5-20251001
+
 # === Расширения ===
 
 # Директория с пользовательскими расширениями протоколов
