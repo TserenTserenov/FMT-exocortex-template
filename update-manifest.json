@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "b077e28647189757efea239cb24868e8f316ca720b545cc80d27743a27cee1ba"
+      "sha256": "a532232d8c7dd20d19219f226d9a2bfaadec691f1f328637865a2d2a8b762560"
     },
     {
       "path": "CLAUDE.md",
@@ -1105,7 +1105,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "e439f4d83cecd00f9283a228a9f03b6b5ab00961e6b0cf0062373084c8ec4d3b"
+      "sha256": "f8f88d732db5446f70ee90913d0ea7b0c1edf0bd980182e5c97a3c6da3b56bc2"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1477,7 +1477,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "4d5d425fb7e4fe5e65280ee1af3f8c75bd1bda159cf044b04f9226034fdcd125"
+      "sha256": "3d98924ddb096843fa072013cca80b8af54df1be0cf8644022af2dbc48259a0f"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3177,7 +3177,7 @@
     },
     {
       "path": "scripts/skill_links.py",
-      "sha256": "4a3f9147930774046e74f9588a7acaebe28d600f18194cee12a7eef80a60b9a0"
+      "sha256": "d640cc79c9a74f623acbe22331c2b9db0894b09a12210d6b1a04183a6a5c85d2"
     },
     {
       "path": "scripts/skills-pull.sh",
@@ -3733,7 +3733,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "c83a2d02b4d3e35fe0ae7ce9af882d4ed7cc1611f882239f8a77a74013f0c728"
+      "sha256": "0a36f6c1ec63131339aa0e735d7583e214a865b945b6107322f9bd929ca6b585"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3745,7 +3745,7 @@
     },
     {
       "path": "setup/install-dsh-skills.sh",
-      "sha256": "fa5256a1e0b3ace438e9c088f495403315d411c8cdca6392ef76cd6d82caa138"
+      "sha256": "875d0c73d3dd8c2e2d5974d25701faa8e89296d66fef04748aabc0aca9d6b16a"
     },
     {
       "path": "setup/install-iwe-paths.sh",
@@ -3785,7 +3785,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "4e9bdc8f7ab06af5b4cdfd7fae9ae8b6eb76fc0c3184da6e975c93cf9a5c2706"
+      "sha256": "92c3345a1052b141a6ada2f388b152e4d652b82530eb2bf4eebd3dc64ee11da1"
     }
   ],
   "excluded_paths": [
