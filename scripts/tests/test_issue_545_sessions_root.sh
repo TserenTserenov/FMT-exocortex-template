@@ -158,7 +158,7 @@ mkdir -p "$WSS/FMT-exocortex-template/scripts/lib" \
          "$WSS/DS-strategy/sessions" \
          "$WSS/MC-sessions/$YMONTH/${YESTERDAY}-demo-day-close"
 cp "$ROOT/scripts/day-open-scaffold.sh" "$WSS/FMT-exocortex-template/scripts/"
-cp "$ROOT/scripts/lib/common.sh" "$ROOT/scripts/lib/find-python3.sh" \
+cp "$ROOT/scripts/lib/common.sh" "$ROOT/scripts/lib/find-python3.sh" "$ROOT/scripts/lib/week-label.sh" \
    "$WSS/FMT-exocortex-template/scripts/lib/"
 cp "$ROOT/.claude/lib/iwe-env-bootstrap.sh" "$WSS/FMT-exocortex-template/.claude/lib/"
 # Language catalogs for month names and headings (WP-610 F9).

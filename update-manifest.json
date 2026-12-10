@@ -1477,7 +1477,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "53f48d1b28f993370c0274c103289acbdd2d4f4b2ed49594421efbac8dc2537c"
+      "sha256": "bafbadac8f56ae77b4282f8eb6e3ef96de6aa5ba6f867a16e7072c20a8352bcf"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3698,6 +3698,10 @@
     {
       "path": "seed/strategy/scripts/lib/telegram.sh",
       "sha256": "7f0bd85eb1950426d59e8580f86745813fe9fd4a93de4adf0f0a4dee080c5aed"
+    },
+    {
+      "path": "seed/strategy/scripts/lib/week-label.sh",
+      "sha256": "ffdbd128ed6a5d00d6f2af9e71255d7dac150711d738e733c035641b28276660"
     },
     {
       "path": "seed/strategy/scripts/lib/week_pool.py",
