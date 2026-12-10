@@ -641,7 +641,7 @@
     },
     {
       "path": ".claude/skills/integration-gate/SKILL.md",
-      "sha256": "a29e84b72f77b9abddc8d9cc156b68c4fcfb52c67acd9c932fa1356fc7a5ce6a"
+      "sha256": "aa57ec8a62b458642a7a0ae8b7ed620021337e51e593f3ec9d0ce7f59aedfc27"
     },
     {
       "path": ".claude/skills/iwe-bug-report/SKILL.md",
@@ -949,7 +949,7 @@
     },
     {
       "path": ".claude/skills/vdv/SKILL.md",
-      "sha256": "941c7b3993d6a885cb44f8fe319c9b2eb1ddf73cd38338032cd2231fc406677f"
+      "sha256": "294f3d126e0916307722eb43c819a3e37198d3d844790de19295a565c14451a3"
     },
     {
       "path": ".claude/skills/vdv/test_cases.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "63efa51a60685683716d7358cba8a934452ed7a619f0fbce9824af7da47013d1"
+      "sha256": "81ea4843a46e7e46e239d54373f5e86e9e4ce955bf48cae3630b158257197d7f"
     },
     {
       "path": "CLAUDE.md",
