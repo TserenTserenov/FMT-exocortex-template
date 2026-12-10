@@ -77,6 +77,24 @@ REPORT_SOURCE_MODEL = "model"
 # A bold Russian name was translated, and neither the model nor the glossaries named the English.
 REPORT_EN_UNNAMED = "не названо"
 BOLD_SPAN_RE = re.compile(r"\*\*(.+?)\*\*", re.DOTALL)
+# Case forms of a local-glossary candidate (WP-620 Ф4): a word is its stem plus one
+# Russian noun or adjective ending from this closed list, or no ending at all.
+RU_ENDINGS = (
+    "ами|ями|ого|его|ому|ему|ыми|ими"
+    "|иями|ием|иев|иям|иях|ия|ию|ии"
+    "|ом|ем|ём|ой|ей|ою|ею|ам|ям|ах|ях|ов|ев|ий|ый|ая|яя|ое|ее|ым|им|ую|юю|ые|ие|ых|их|ью"
+    "|а|я|о|е|ё|у|ю|ы|и|ь|й"
+)
+# The stem of a dictionary form: an adjective loses its two-letter ending
+# («системное» → «системн», «ведущий» → «ведущ»), any other word loses one final
+# vowel, «й» or «ь» («изменение» → «изменени», «мастерство» → «мастерств», «шаг»
+# stays «шаг»). A noun in «-ий» («репозиторий» → «репозитор») takes the «и-» endings.
+RU_ADJECTIVE_ENDING_RE = re.compile(r"(?:ый|ий|ой|ая|яя|ое|ее)$")
+RU_FINAL_LETTER_RE = re.compile(r"[аяоеёуюыиьй]$")
+# Shortest stem that still gets case forms («фаза» → «фаз», «шаг»); the English
+# name check keeps a short stem from reporting unrelated words.
+MIN_STEM = 3
+PARAGRAPH_SPLIT_RE = re.compile(r"\n\s*\n")
 
 
 # ---------------------------------------------------------------------------
@@ -523,27 +541,96 @@ def run_discover(args: argparse.Namespace, manifest: dict, glossary: dict) -> in
 # ---------------------------------------------------------------------------
 
 
-def _translatable_text(file_path: Path, translate_keys: list[str]) -> str:
+def _translatable(text: str, translate_keys: list[str]) -> str:
     """Body plus the translated frontmatter values: other keys (aliases, ids) are not translated."""
-    meta, body = parse_frontmatter(file_path.read_text(encoding="utf-8"))
+    meta, body = parse_frontmatter(text)
     values = [meta[k] for k in translate_keys if isinstance(meta.get(k), str)]
     return "\n".join([*values, body])
+
+
+def _translatable_text(file_path: Path, translate_keys: list[str]) -> str:
+    return _translatable(file_path.read_text(encoding="utf-8"), translate_keys)
+
+
+def _emphasis_bounded(body: str) -> str:
+    """Whole-term pattern: Markdown emphasis allowed at a word boundary, including in multiword spans."""
+    return rf"(?<!\w)_{{0,3}}{body}_{{0,3}}(?!\w)"
+
+
+def _inflected_word(word: str) -> str:
+    """One word of a term in any case form: its stem plus an optional Russian ending.
+
+    «мастерство» → «мастерств»; a word ending in a consonant is its own stem
+    («шаг», «синк»). A stem shorter than MIN_STEM, or a word without Cyrillic,
+    is matched exactly.
+    """
+    if not CYRILLIC_RE.search(word):
+        return re.escape(word)
+    stem = RU_ADJECTIVE_ENDING_RE.sub("", word)
+    if stem == word:
+        stem = RU_FINAL_LETTER_RE.sub("", word)
+    if len(stem) < MIN_STEM:
+        return re.escape(word)
+    return rf"{re.escape(stem)}(?:{RU_ENDINGS})?"
+
+
+def _paragraphs(text: str) -> list[str]:
+    """Blank-line separated paragraphs, empty ones dropped."""
+    return [p for p in PARAGRAPH_SPLIT_RE.split(text) if p.strip()]
+
+
+def _english_in(english: str, text: str) -> bool:
+    """The English name occurs in the text as whole words, ignoring case."""
+    words = english.casefold().split()
+    if not words:
+        return False
+    body = r"\s+".join(re.escape(w) for w in words)
+    return re.search(rf"(?<!\w){body}(?!\w)", text.casefold()) is not None
 
 
 def local_terms_used(text: str, unapproved: dict[str, str]) -> list[tuple[str, str]]:
     """Local-glossary candidates whose Russian form occurs in the source text.
 
     Match whole terms outside code, ignoring case and allowing Markdown emphasis.
-    The model is also asked to report names it chose for inflected forms.
+    Case forms are found separately by local_case_forms_used.
     """
     haystack = strip_code_for_guard(text).casefold()
-    used = []
+    return [
+        (ru, en)
+        for ru, en in unapproved.items()
+        if re.search(_emphasis_bounded(re.escape(ru.casefold())), haystack)
+    ]
+
+
+def local_case_forms_used(
+    text: str, unapproved: dict[str, str], translated: str
+) -> list[tuple[str, str, str]]:
+    """Candidates met only in a case form: (term, English name, the form in the text).
+
+    «на мастерстве» counts for «Мастерство» only when the candidate's English
+    name stands in the paired paragraph of the translation. Paragraphs pair in
+    order when both texts have the same number of them; otherwise the whole
+    translation is searched. A lookalike word with the English name nearby
+    («среди» and Environment) still matches, so the report shows the form.
+    Both texts must have the same layout (_translatable) for paragraphs to pair.
+    """
+    source = strip_code_for_guard(text).casefold()
+    exact = {ru for ru, _ in local_terms_used(text, unapproved)}
+    src_pars = _paragraphs(source)
+    out = strip_code_for_guard(translated)
+    out_pars = _paragraphs(out)
+    paired = len(src_pars) == len(out_pars)
+    found = []
     for ru, en in unapproved.items():
-        # Allow Markdown emphasis at a word boundary, including in multiword spans.
-        pattern = rf"(?<!\w)_{{0,3}}{re.escape(ru.casefold())}_{{0,3}}(?!\w)"
-        if re.search(pattern, haystack):
-            used.append((ru, en))
-    return used
+        if ru in exact:
+            continue
+        pattern = _emphasis_bounded(r"\s+".join(_inflected_word(w) for w in ru.casefold().split()))
+        for i, par in enumerate(src_pars):
+            m = re.search(pattern, par)
+            if m and _english_in(en, out_pars[i] if paired else out):
+                found.append((ru, en, m.group(0).strip("_")))
+                break
+    return found
 
 
 def bold_spans(text: str) -> list[str]:
@@ -624,6 +711,11 @@ def unapproved_report_items(
         {"file": rel, "term_ru": ru, "term_en": en, "source": REPORT_SOURCE_LOCAL}
         for ru, en in local_terms_used(source_text, unapproved)
     ]
+    if translated is not None:
+        items += [
+            {"file": rel, "term_ru": ru, "term_en": en, "source": REPORT_SOURCE_LOCAL, "found_as": form}
+            for ru, en, form in local_case_forms_used(source_text, unapproved, translated)
+        ]
     known = {ru.casefold() for ru in glossary}
     seen: set[str] = set()
     for ru, en in unlisted:
@@ -639,6 +731,12 @@ def unapproved_report_items(
     return items
 
 
+def _source_note(item: dict[str, str]) -> str:
+    """Source of a report row; a case-form match also names the word found in the text."""
+    form = item.get("found_as")
+    return f"{item['source']}, in the text: «{form}»" if form else item["source"]
+
+
 def print_unapproved_report(items: list[dict[str, str]]) -> None:
     """Show the report in the run log and, on GitHub Actions, in the job summary."""
     if not items:
@@ -646,7 +744,7 @@ def print_unapproved_report(items: list[dict[str, str]]) -> None:
         return
     print(f"Unapproved terms ({len(items)}): Russian term → name used [source] — file", file=sys.stderr)
     for it in items:
-        print(f"  {it['term_ru']} → {it['term_en']} [{it['source']}] — {it['file']}", file=sys.stderr)
+        print(f"  {it['term_ru']} → {it['term_en']} [{_source_note(it)}] — {it['file']}", file=sys.stderr)
     summary = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary:
         lines = [
@@ -655,7 +753,7 @@ def print_unapproved_report(items: list[dict[str, str]]) -> None:
             "| Russian term | Name used | Source | File |",
             "|---|---|---|---|",
         ]
-        lines += [f"| {it['term_ru']} | {it['term_en']} | {it['source']} | {it['file']} |" for it in items]
+        lines += [f"| {it['term_ru']} | {it['term_en']} | {_source_note(it)} | {it['file']} |" for it in items]
         with open(summary, "a", encoding="utf-8") as f:
             f.write("\n".join(lines) + "\n")
 
@@ -724,7 +822,8 @@ def run_translate(
         out_path.write_text(translated, encoding="utf-8")
         file_items = unapproved_report_items(
             str(rel), _translatable_text(file_path, translate_keys), glossary, unapproved or {},
-            unlisted, translated,
+            # Same layout on both sides, so paragraphs pair (WP-620 Ф4).
+            unlisted, _translatable(translated, translate_keys),
         )
         if any(it["term_en"] == REPORT_EN_UNNAMED for it in file_items):
             print(f"  WARN bold Russian name missing from the report in {rel}", file=sys.stderr)
