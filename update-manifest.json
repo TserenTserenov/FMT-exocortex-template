@@ -2057,7 +2057,7 @@
     },
     {
       "path": "roles/extractor/scripts/extractor.sh",
-      "sha256": "84337d75e2018ce41536eee88cedd0b3bdb916ac139f4f3e77e95502d478b7c2"
+      "sha256": "ed283d8106cbfdbf44f3ffe3a2a759172528f303b9a878cc402a6eebc525ec53"
     },
     {
       "path": "roles/extractor/scripts/launchd/com.extractor.inbox-check.plist",
@@ -2081,7 +2081,7 @@
     },
     {
       "path": "roles/extractor/tests/test_extractor_pipeline.py",
-      "sha256": "822fdd2d8ffb37fe3183ee4fadba4d7b00a11e8c395a7d4b637235b1494db620"
+      "sha256": "f962491f5f84d1872840e33834fede81d4db1484d23403f26edc5c382813be7e"
     },
     {
       "path": "roles/lib/scheduler-cron.sh",
