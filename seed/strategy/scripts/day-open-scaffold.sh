@@ -125,7 +125,6 @@ MEMORY_PF=$(echo "$PREFLIGHT_JSON" | jq -r '.memory // "unknown"')
 
 # --- Date helpers (cross-platform: macOS BSD date / Linux GNU date) ---
 if [[ "$(uname -s)" == "Darwin" ]]; then
-  WEEK_NUM=$(date -j -f "%Y-%m-%d" "$DATE" "+%V" 2>/dev/null)
   DOW_NUM=$(date -j -f "%Y-%m-%d" "$DATE" "+%u" 2>/dev/null)
   DAY_NUM=$(date -j -f "%Y-%m-%d" "$DATE" "+%-d" 2>/dev/null)
   MONTH_NUM=$(date -j -f "%Y-%m-%d" "$DATE" "+%-m" 2>/dev/null)
@@ -137,7 +136,6 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
   YDAY_MNUM=$(date -j -v-1d -f "%Y-%m-%d" "$DATE" "+%-m" 2>/dev/null)
 else
   # GNU date (Linux / NixOS)
-  WEEK_NUM=$(date -d "$DATE" "+%V" 2>/dev/null)
   DOW_NUM=$(date -d "$DATE" "+%u" 2>/dev/null)
   DAY_NUM=$(date -d "$DATE" "+%-d" 2>/dev/null)
   MONTH_NUM=$(date -d "$DATE" "+%-m" 2>/dev/null)
@@ -147,6 +145,47 @@ else
   YDAY=$(date -d "$DATE - 1 day" "+%Y-%m-%d" 2>/dev/null)
   YDAY_NUM=$(date -d "$DATE - 1 day" "+%-d" 2>/dev/null)
   YDAY_MNUM=$(date -d "$DATE - 1 day" "+%-m" 2>/dev/null)
+fi
+
+# issue #1820: the week label used to be the ISO number only (`%V`), so an
+# installation with its own week numbering (`current/WeekPlan W11 2026-12-07.md`
+# while ISO says W50) got silently empty week sections and no yesterday summary.
+# The label now comes from the WeekPlan whose week contains the day: the date in
+# its name is the first day, the week covers that date and the next six. Only
+# when no such plan exists does the ISO number stand in, and the scaffold says so.
+_iwe_add_days() {
+  date -j -v"$2"d -f "%Y-%m-%d" "$1" "+%Y-%m-%d" 2>/dev/null \
+    || date -d "$1 $2 days" "+%Y-%m-%d" 2>/dev/null
+}
+
+# Prints "<number> <first day> <plan|iso>" for the week containing $1.
+resolve_week_label() {
+  local day="$1" gov f base start end num dow
+  local re='^WeekPlan W([0-9]+) ([0-9]{4}-[0-9]{2}-[0-9]{2})'
+  gov="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}"
+  for f in "$gov/current"/WeekPlan\ W*.md "$gov/archive/week-plans"/WeekPlan\ W*.md; do
+    [ -f "$f" ] || continue
+    base="${f##*/}"
+    [[ "$base" =~ $re ]] || continue
+    num="${BASH_REMATCH[1]}"
+    start="${BASH_REMATCH[2]}"
+    [[ "$start" > "$day" ]] && continue
+    end=$(_iwe_add_days "$start" +6) || continue
+    [[ "$end" < "$day" ]] && continue
+    printf '%s %s plan\n' "$num" "$start"
+    return 0
+  done
+  num=$(date -j -f "%Y-%m-%d" "$day" "+%V" 2>/dev/null || date -d "$day" "+%V" 2>/dev/null) || return 1
+  dow=$(date -j -f "%Y-%m-%d" "$day" "+%u" 2>/dev/null || date -d "$day" "+%u" 2>/dev/null) || return 1
+  start=$(_iwe_add_days "$day" "-$((dow - 1))") || return 1
+  printf '%s %s iso\n' "$num" "$start"
+}
+
+read -r WEEK_NUM WEEK_START WEEK_SOURCE <<< "$(resolve_week_label "$DATE")"
+WEEK_LABEL_NOTE=""
+if [ "$WEEK_SOURCE" = "iso" ] \
+  && ! ls "$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/current"/WeekPlan\ W"${WEEK_NUM}"*.md >/dev/null 2>&1; then
+  WEEK_LABEL_NOTE="**Номер недели:** W${WEEK_NUM} по календарю ISO — план недели, в которую входит ${DATE}, не найден (ожидался файл \`current/WeekPlan W<номер> <дата первого дня недели>.md\`), поэтому разделы недели пусты."
 fi
 
 DOW_NAMES=("" "Понедельник" "Вторник" "Среда" "Четверг" "Пятница" "Суббота" "Воскресенье")
@@ -250,26 +289,20 @@ fi
 
 # --- Deterministic context extractors (WP-7 DAP: strategy + day-close) ---
 weekreport_day_close_section() {
-  local yday="$1" week_start week_num report gov
+  local yday="$1" week_start week_num week_source report="" gov name
   # Day Close writes the strategy day's summary to the paired WeekReport, not
   # to a DayPlan. Resolve its exact week so an older report cannot supply a
-  # same-looking day/month heading in a different year.
-  if [[ "$(uname -s)" == "Darwin" ]]; then
-    week_start=$(date -j -v-mon -f '%Y-%m-%d' "$yday" '+%Y-%m-%d' 2>/dev/null)
-    week_num=$(date -j -f '%Y-%m-%d' "$yday" '+%V' 2>/dev/null)
-  else
-    local weekday
-    weekday=$(date -d "$yday" '+%u' 2>/dev/null) || return 1
-    week_start=$(date -d "$yday -$((weekday - 1)) days" '+%Y-%m-%d' 2>/dev/null)
-    week_num=$(date -d "$yday" '+%V' 2>/dev/null)
-  fi
-  [[ "$week_start" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$week_num" =~ ^[0-9]{2}$ ]] || return 1
+  # same-looking day/month heading in a different year. The label is the one
+  # the DayPlan uses (issue #1820): the paired WeekPlan's, else ISO.
+  read -r week_num week_start week_source <<< "$(resolve_week_label "$yday")"
+  [[ "$week_start" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$week_num" =~ ^[0-9]+$ ]] || return 1
 
   gov="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}"
-  local filename="WeekReport W$((10#$week_num)) $week_start.md"
-  report="$gov/current/$filename"
-  [ -f "$report" ] || report="$gov/archive/week-reports/$filename"
-  [ -f "$report" ] || return 1
+  for name in "WeekReport W${week_num} ${week_start}.md" "WeekReport W$((10#$week_num)) ${week_start}.md"; do
+    if [ -f "$gov/current/$name" ]; then report="$gov/current/$name"; break; fi
+    if [ -f "$gov/archive/week-reports/$name" ]; then report="$gov/archive/week-reports/$name"; break; fi
+  done
+  [ -n "$report" ] || return 1
 
   local short="${yday:8:2}.${yday:5:2}"
   local long="$((10#${yday:8:2})) ${MONTH_NAMES[$((10#${yday:5:2}))]} ${yday:0:4}"
@@ -1391,16 +1424,33 @@ INCEOF
     # become non-green, an available update never got there. The emoji
     # is now read from the first character of the actual output (✓ → 🟢, ⚠ → 🟡),
     # not guessed in advance.
-    local upd_output upd_emoji upd_status
-    upd_output=$(run_bounded "${ISSUE_SWEEP_TIMEOUT:-10}" bash -c \
-      "cd '$IWE/FMT-exocortex-template' && bash update.sh --check --fast 2>&1")
+    #
+    # issue #1821: the check has its own time box, UPDATE_CHECK_TIMEOUT seconds
+    # (default 60), instead of reusing ISSUE_SWEEP_TIMEOUT (10 s): on slow networks
+    # (WSL2) `update.sh --check --fast` takes 20-44 s, and the row was always
+    # "cannot determine". run_bounded does not report a timeout, so the command
+    # appends a marker after update.sh finishes; no marker means the time box was hit.
+    local upd_output upd_emoji upd_status upd_timeout upd_timed_out=""
+    upd_timeout="${UPDATE_CHECK_TIMEOUT:-60}"
+    case "$upd_timeout" in ''|*[!0-9]*|0) upd_timeout=60 ;; esac
+    upd_output=$(run_bounded "$upd_timeout" bash -c \
+      "cd '$IWE/FMT-exocortex-template' && bash update.sh --check --fast 2>&1; echo __IWE_UPDATE_CHECK_DONE__")
+    case "$upd_output" in
+        *__IWE_UPDATE_CHECK_DONE__*) ;;
+        *) upd_timed_out=1 ;;
+    esac
     # issue #1575: alternation, not a bracket expression -- under cron/launchd
     # (C locale) [✓⚠] is a set of bytes and also matches the "ℹ" info line.
     upd_status=$(printf '%s\n' "$upd_output" | grep -E '^(✓|⚠)' | head -1)
     case "$upd_status" in
         ✓*) upd_emoji="🟢" ;;
         ⚠*) upd_emoji="🟡" ;;
-        *) upd_emoji="🟡"; upd_status="${upd_status:-не удалось определить статус (тайм-аут или пустой вывод update.sh --check --fast)}" ;;
+        *) upd_emoji="🟡"
+           if [ -n "${upd_timed_out:-}" ]; then
+               upd_status="проверка обновления не уложилась в предел ${upd_timeout} с (update.sh --check --fast); чтобы ждать дольше, задайте UPDATE_CHECK_TIMEOUT=<секунды>"
+           else
+               upd_status="не удалось определить статус (пустой вывод или ошибка update.sh --check --fast)"
+           fi ;;
     esac
     echo "| Update IWE | $upd_emoji | ${upd_status} |"
   fi
@@ -1957,7 +2007,9 @@ Active WPs to include (из sweep + WeekPlan union): $SWEEP_WP_LIST
 **Утренние приоритеты (priorities.yaml):**
 ${MORNING_PRIORITIES:-  (не задано — обнови current/priorities.yaml)}
 
-**Стратегические приоритеты (из Strategy Session W${WEEK_NUM}):**
+${WEEK_LABEL_NOTE:+${WEEK_LABEL_NOTE}
+
+}**Стратегические приоритеты (из Strategy Session W${WEEK_NUM}):**
 ${STRATEGY_CONTEXT:-не найдены}
 
 **Обязательные ежедневные РП (mandatory_daily_wps):**
@@ -2053,7 +2105,9 @@ $WORLD_SECTION
 
 <details>
 <summary><b>Контекст недели (W$WEEK_NUM)</b></summary>
-
+${WEEK_LABEL_NOTE:+
+${WEEK_LABEL_NOTE}
+}
 <!-- PENDING: bottleneck-week — запустить /bottleneck-pick --target weekplan --layer intra --horizon week --depth 1 и вставить 4-6 строк ПЕРВОЙ подсекцией: SC-failing, Bottleneck, Class (Policy/Resource/Cognitive), Этап 1, Сигнал. Source: extensions/day-open.after.md:158-191 -->
 
 **Горлышко недели (SC-first, $DATE):** <!-- PENDING -->

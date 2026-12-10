@@ -65,8 +65,14 @@ class ExtractPoolRowsTest(unittest.TestCase):
         self.assertEqual(extract_pool_rows("# пусто\n| # | h |\n|---|---|\n| 1 | 2 |\n"), [])
 
     def test_table_without_hours_column_gives_no_rows(self):
-        text = "## План на неделю W1\n\n| # | РП | Бюджет | Статус |\n|---|---|---|---|\n| 5 | **X** | 3h | pending |\n"
+        # «Бюджет» is an accepted hours column since issue #1823; a table with
+        # neither «h» nor «Бюджет» stays "no pool table" (hours never guessed).
+        text = "## План на неделю W1\n\n| # | РП | Оценка | Статус |\n|---|---|---|---|\n| 5 | **X** | 3h | pending |\n"
         self.assertEqual(extract_pool_rows(text), [])
+
+    def test_budget_column_is_read_as_hours(self):
+        text = "## План на неделю W1\n\n| # | РП | Бюджет | Статус |\n|---|---|---|---|\n| 5 | **X** | 3h | pending |\n"
+        self.assertEqual([(r.wp, r.hours) for r in extract_pool_rows(text)], [("WP-5", 3.0)])
 
     def test_markdown_heading_section_without_source_column(self):
         text = ("## План на неделю W2\n\n| 🚦 | # | РП | h | Статус |\n|---|---|---|---|---|\n"

@@ -501,7 +501,9 @@ class TemplateWeekPlanFormatsTest(PatchCase):
         rows = plan_rows(self.run_patch(weekplan, DAYPLAN + ATTENTION))
         self.assertEqual(rows["561"][:5], ["🟡", "С", "561", "**Конвейер закрытия**", "10"])
 
-    def test_session_prep_draft_without_hours_column_keeps_model_table(self):
+    def test_session_prep_placeholder_draft_keeps_model_table(self):
+        # «Бюджет» is read as the hours column since issue #1823; the prompt's
+        # sample still yields no pool rows because its rows are «...» placeholders.
         sample = code_block_after(ROOT / "roles/strategist/prompts/session-prep.md", "**Формат WeekPlan:**")
         self.assertIn("| # | РП | Бюджет | Статус |", sample)
         out = self.run_patch(sample, DAYPLAN + ATTENTION)
