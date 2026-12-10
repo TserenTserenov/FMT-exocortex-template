@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "d9ad92fe6f5fe96f3c35514b4cde8b20c245274317c3471473b9a49296d33bfb"
+      "sha256": "63efa51a60685683716d7358cba8a934452ed7a619f0fbce9824af7da47013d1"
     },
     {
       "path": "CLAUDE.md",
@@ -1321,7 +1321,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "9c5ac380e10afb73208cab3f628dc5a3f418e8789412b43db58f1b5300f99366"
+      "sha256": "432b9acd6ac08ac57b80d6bac7282a0850af7f14886faac432e34c6e514913fe"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -2548,6 +2548,10 @@
       "sha256": "92fcf7a5373e00be7178c2a6b186879d1a9ee8b839aa8995891417923c906070"
     },
     {
+      "path": "scripts/check-wp-card-schema.py",
+      "sha256": "6becbb405ec3285dc213e66d371368eec8245b3884daf09ff2f801c8a9b45f8b"
+    },
+    {
       "path": "scripts/check-wp-format.py",
       "sha256": "4bf136003241df73f7af6a2e81973efb4fb07041e79a374c0f6bc2787b647b59"
     },
@@ -3245,7 +3249,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "641e38b91eda306a27f4eb5806a6c11f85b135eddee604e5c8c96636e7208f0e"
+      "sha256": "a49985631281cc72211923e324a8ba106480d310e4572770c11e006049ebecb5"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3946,6 +3950,7 @@
     "scripts/tests/test_changelog_append_blank_lines.sh",
     "scripts/tests/test_check_card_terms.py",
     "scripts/tests/test_check_changelog_fields.py",
+    "scripts/tests/test_check_wp_card_schema.sh",
     "scripts/tests/test_close_verify_fallback.py",
     "scripts/tests/test_codex_hooks_delivered.sh",
     "scripts/tests/test_codex_hooks_update_merge.sh",

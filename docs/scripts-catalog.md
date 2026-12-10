@@ -26,6 +26,7 @@
 | `archive-done-wp.sh` | `scripts/archive-done-wp.sh` | atomic archiving of a completed WP |
 | `artifactor.py` | `scripts/artifactor.py` | Keyword-based task classifier for IWE Artifactor skill. |
 | `build-active-wp.py` | `scripts/build-active-wp.py` | build-active-wp.py — пересборка current/active-wp.md из docs/WP-REGISTRY.md. |
+| `check-wp-card-schema.py` | `scripts/check-wp-card-schema.py` | WP card schema check (report only, never blocks). |
 | `check-wp-format.py` | `scripts/check-wp-format.py` | check-wp-format.py — линтер WP-REGISTRY.md (WP-7 T2 + name contamination guard) |
 | `check-wp-registered.sh` | `scripts/check-wp-registered.sh` | blocking check: a WP is registered consistently (issue #1257). |
 | `check-wp-transfer-completeness.sh` | `scripts/check-wp-transfer-completeness.sh` | check before archiving inbox/WP-N/: |
