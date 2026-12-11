@@ -199,6 +199,10 @@ PLATFORM_HOOKS_EXPLICIT_INCLUDE=(
     # $governance/scripts/wp-inbox-decision.py confirms it (fail closed without the helper),
     # so existing installations need the helper, not only new ones.
     "seed/strategy/scripts/wp-inbox-decision.py"
+    # #1822: scripts/check-wp-card-schema.py falls back to this template copy when the
+    # governance repository has no docs/INBOX-CONVENTION.md. Delivered to the template folder
+    # only; the user's own docs/ copy is never written.
+    "seed/strategy/docs/INBOX-CONVENTION.md"
     # #533: existing installations need the subject-scoped Day Open reader.
     "seed/strategy/scripts/day-open-llm-fill.py"
     "seed/strategy/scripts/update-derived-snapshot.py"

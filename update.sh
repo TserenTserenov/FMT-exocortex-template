@@ -3768,6 +3768,7 @@ load_codex_hooks_report_lib() {
     if [ -z "$problems" ]; then
         echo "ОШИБКА: библиотека setup/lib/codex-hooks-report.sh не найдена ни среди скачанных файлов обновления, ни в установке." >&2
         echo "  Обновление остановлено до применения файлов. Перезапустите update.sh: библиотека скачивается вместе с обновлением." >&2
+        echo "  Если перед этим прервался возврат к прежнему выпуску, в нём библиотеки нет: верните её из .backups/deprecated/<метка времени>/template/setup/lib/ в setup/lib/ и запустите снова." >&2
     else
         printf '%s' "$problems" >&2
         echo "  Обновление остановлено до применения файлов." >&2
@@ -6190,6 +6191,12 @@ for path in sorted(set(installed) - set(target)):
     is_upstream_git_mirror && return 0
     py_available && [ -f "$installed" ] || return 0
     while IFS='|' read -r fpath state; do
+        # The running update.sh is the newer release's until replace_updater_after_rollback swaps
+        # it at the very end, and it sources setup/lib/* at start. Moving such a library away
+        # before that strands an interrupted rollback: the rerun cannot start, and the target
+        # release has nothing to download it from (0.43.2-rc.1 red team, finding 1). The older
+        # updater never reads the extra library, so leaving it behind is harmless.
+        case "$fpath" in setup/lib/*) continue ;; esac
         case "$state" in
             same) queue_deprecated "$fpath" "есть только в установленном выпуске, откат" ;;
             edited) kept+=("$fpath") ;;
