@@ -3289,8 +3289,8 @@ run_post_apply_backfills_or_die() {
     fi
 
     # Skills for DeepSeek Harness: they live in $WORKSPACE_DIR/.claude/skills and
-    # DSH scans .dsh/skills and .agents/skills only, so an upgrade re-asserts the
-    # home-level patch entry (idempotent; stays silent without DSH).
+    # DSH scans .dsh/skills and .agents/skills only, so an upgrade re-syncs the
+    # per-skill links in .dsh/skills (#1742; idempotent; silent without DSH).
     local dsh_skills_output
     if dsh_skills_output=$(bash "$SCRIPT_DIR/setup/install-dsh-skills.sh" --workspace "$WORKSPACE_DIR" --quiet 2>&1); then
         [ -n "$dsh_skills_output" ] && printf '%s\n' "$dsh_skills_output" | sed 's/^/  /'

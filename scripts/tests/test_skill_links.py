@@ -47,6 +47,24 @@ def test_links_only_skills_codex_can_run_with_relative_targets(ws: Path) -> None
     assert (ws / ".agents" / "skills" / "think" / "ref.txt").read_text() == "resource"
 
 
+def test_dsh_gets_the_codex_selection_in_its_own_folder(ws: Path) -> None:
+    # issue #1742: the DSH desktop app scans <project>/.dsh/skills; pilot decision
+    # 2026-12-10 gives DSH the skills Codex runs.
+    report = skill_links.sync(ws, "dsh")
+    assert report.created == ["think", "wp-new"]
+    folder = ws / ".dsh" / "skills"
+    assert {p.name: os.readlink(p) for p in folder.iterdir()} == {
+        "think": "../../.claude/skills/think", "wp-new": "../../.claude/skills/wp-new"}
+    assert not (ws / ".agents").exists()
+
+
+def test_cli_agent_dsh(ws: Path) -> None:
+    out = subprocess.run([sys.executable, str(SCRIPT), "--workspace", str(ws), "--agent", "dsh"],
+                         capture_output=True, text=True)
+    assert out.returncode == 0 and "skill links: 2 new" in out.stdout
+    assert (ws / ".dsh" / "skills" / "think" / "ref.txt").read_text() == "resource"
+
+
 def test_second_run_changes_nothing(ws: Path) -> None:
     skill_links.sync(ws, "codex")
     report = skill_links.sync(ws, "codex")

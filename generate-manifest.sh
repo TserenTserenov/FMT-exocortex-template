@@ -170,7 +170,7 @@ GITHUB_CI_ONLY_EXCLUDE=(
 SETUP_EXPLICIT_INCLUDE=(
     "setup/build-runtime.sh"
     "setup/install-iwe-paths.sh"
-    "setup/install-dsh-skills.sh"                # update.sh re-asserts the DSH skills entry on every upgrade — without delivery the call has no target
+    "setup/install-dsh-skills.sh"                # update.sh re-syncs the DSH skill links (.dsh/skills) on every upgrade — without delivery the call has no target
     "setup/install-codex-memory.sh"             # run by the person (docs/AGENT-VENDOR-SETUP.md); Codex writes into the shared memory only after it
     "setup/install-kimi-guards.py"              # run by the person (docs/KIMI-SETUP.md); the guards reach Kimi only through it
     "setup/validate-template.sh"
