@@ -9,6 +9,8 @@ DP.ARCH.004,Архитектура данных Neon (Database-per-BoundedContex
 DP.ARCH.005,Персона (декларативная модель созидателя),Persona (Creator Declarative Model),pack,DP,ok,name-en-publishable/1
 DP.ARCH.006,Память (Observed события + Derived агрегаты),Memory (Observed Events + Derived Aggregates),pack,DP,ok,name-en-publishable/1
 DP.ARCH.007,Проекция (runtime-компиляция под потребителя),Projection (Runtime Compilation for Consumer),pack,DP,ok,name-en-publishable/1
+DP.ARCH.014,Архитектура календаря платформы,Platform Calendar Architecture,pack,DP,ok,name-en-publishable/1
+DP.ARCH.015,Архитектура модуля памяти платформы,Platform Memory Module Architecture,pack,DP,ok,name-en-publishable/1
 DP.ASSIST.001,ИИ-ассистенты (superseded),AI Assistants (superseded),pack,DP,ok,name-en-publishable/1
 DP.CONCEPT.001,Концепция платформы,Platform Concept,pack,DP,ok,name-en-publishable/1
 DP.CONCEPT.003,Адаптивная персонализация,Adaptive Personalization,pack,DP,ok,name-en-publishable/1
@@ -119,6 +121,8 @@ DP.METHOD.053,Метод извлечения НЭП (Неудовлетворё
 DP.METHOD.263,Разбор завершённой сессии по отношениям сведений к работе,Reviewing a completed session by information-to-work relations,pack,DP,ok,name-en-publishable/1
 DP.METHOD.264,Проверка готовности агента перед работой,Agent work-entry readiness check,pack,DP,ok,name-en-publishable/1
 DP.METHOD.265,Принципы формирования структуры репозитория,Repository structure principles,pack,DP,ok,name-en-publishable/1
+DP.METHOD.267,Подключение своего Google-календаря к IWE,Connecting your own Google Calendar to IWE,pack,DP,ok,name-en-publishable/1
+DP.METHOD.268,Метод освоения IWE,Mastering IWE,pack,DP,ok,name-en-publishable/1
 DP.NAV.001,Навигация знаний,Knowledge Navigation,pack,DP,ok,name-en-publishable/1
 DP.ROLE.001,ИИ-системы,AI Systems,pack,DP,ok,name-en-publishable/1
 DP.ROLE.032,Регистратор событий,Event Ingester,pack,DP,ok,name-en-publishable/1
@@ -331,6 +335,7 @@ DP.SYS.001,Детерминированные системы,Deterministic Syste
 DP.TERM.w-рефлексия,W-рефлексия,W-reflection,pack,DP,ok,name-en-publishable/1
 DP.TERM.активный-вывод,Активный вывод,Active Inference,pack,DP,ok,name-en-publishable/1
 DP.TERM.беспокойство,Беспокойство,Worry,pack,DP,ok,name-en-publishable/1
+DP.TERM.библиотека-методов,Библиотека методов,Method Library,pack,DP,ok,name-en-publishable/1
 DP.TERM.возможное-действие,Возможное действие,Possible action,pack,DP,ok,name-en-publishable/1
 DP.TERM.возможность,Возможность,Opportunity,pack,DP,ok,name-en-publishable/1
 DP.TERM.выпускающий,Выпускающий,Release Owner,pack,DP,ok,name-en-publishable/1
