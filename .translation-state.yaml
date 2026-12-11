@@ -1,256 +1,538 @@
 files_translated:
-- docs/AGENT-VENDOR-SETUP.md
-last_run_utc: '2026-12-10T20:08:25Z'
-last_synced_sha: 41e8dd3d5123e6df7774d398360644810b474e8f
+- README.md
+- docs/releases/0.43.2/README.md
+last_run_utc: '2026-12-11T07:43:49Z'
+last_synced_sha: eee707dcf69c239c1057466aae2044dd318e145f
 schema_version: 1
 unapproved_terms:
-- file: docs/AGENT-VENDOR-SETUP.md
+- file: README.md
+  source: local-glossary
+  term_en: Architecture
+  term_ru: Архитектура
+- file: README.md
   source: local-glossary
   term_en: Closing
   term_ru: Закрытие
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Skill
-  term_ru: Навык
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Constraint
-  term_ru: Ограничение
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Opening
-  term_ru: Открытие
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Memory
-  term_ru: Память
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Priority
-  term_ru: Приоритет
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Protocol
-  term_ru: Протокол
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Repository
-  term_ru: Репозиторий
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Session
-  term_ru: Сессия
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Script
-  term_ru: Скрипт
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Template
-  term_ru: Шаблон
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Step
-  term_ru: Шаг
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: System
-  term_ru: Система
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Work
-  term_ru: Работа
-- file: docs/AGENT-VENDOR-SETUP.md
-  source: local-glossary
-  term_en: Verification
-  term_ru: Проверка
-- file: docs/AGENT-VENDOR-SETUP.md
-  found_as: знаний
+- file: README.md
   source: local-glossary
   term_en: Knowledge
   term_ru: Знание
-- file: docs/AGENT-VENDOR-SETUP.md
-  found_as: конфигурацию
+- file: README.md
   source: local-glossary
-  term_en: Configuration
-  term_ru: Конфигурация
-- file: docs/AGENT-VENDOR-SETUP.md
-  found_as: напарника
+  term_en: pipeline
+  term_ru: Конвейер
+- file: README.md
   source: local-glossary
-  term_en: Peer partner
-  term_ru: Напарник
-- file: docs/AGENT-VENDOR-SETUP.md
-  found_as: проекцией
+  term_en: Skill
+  term_ru: Навык
+- file: README.md
   source: local-glossary
-  term_en: Projection
-  term_ru: Проекция
-- file: docs/AGENT-VENDOR-SETUP.md
-  found_as: рабочему продукту
+  term_en: Experience
+  term_ru: Опыт
+- file: README.md
   source: local-glossary
-  term_en: Work Product
-  term_ru: Рабочий продукт
-- file: docs/AGENT-VENDOR-SETUP.md
-  found_as: средой
+  term_en: Opening
+  term_ru: Открытие
+- file: README.md
+  source: local-glossary
+  term_en: Assessment
+  term_ru: Оценка
+- file: README.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: README.md
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: README.md
+  source: local-glossary
+  term_en: Understanding
+  term_ru: Понимание
+- file: README.md
+  source: local-glossary
+  term_en: Progress
+  term_ru: Прогресс
+- file: README.md
+  source: local-glossary
+  term_en: Review
+  term_ru: Ревью
+- file: README.md
+  source: local-glossary
+  term_en: Registry
+  term_ru: Реестр
+- file: README.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: README.md
+  source: local-glossary
+  term_en: Refactoring
+  term_ru: Рефакторинг
+- file: README.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: README.md
   source: local-glossary
   term_en: Environment
   term_ru: Среда
-- file: docs/AGENT-VENDOR-SETUP.md
+- file: README.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: README.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: README.md
+  source: local-glossary
+  term_en: double output
+  term_ru: Двойной выход
+- file: README.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: README.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: README.md
+  source: local-glossary
+  term_en: Seed
+  term_ru: Заготовка
+- file: README.md
+  found_as: манифестов
+  source: local-glossary
+  term_en: Manifest
+  term_ru: Манифест
+- file: README.md
+  found_as: мастерства
+  source: local-glossary
+  term_en: Mastery
+  term_ru: Мастерство
+- file: README.md
+  found_as: предметной области
+  source: local-glossary
+  term_en: Domain
+  term_ru: Предметная область
+- file: README.md
+  found_as: протоколам
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: README.md
+  found_as: рабочих продуктов
+  source: local-glossary
+  term_en: Work Product
+  term_ru: Рабочий продукт
+- file: README.md
+  found_as: ступени мастерства
+  source: local-glossary
+  term_en: Mastery stage
+  term_ru: Ступень мастерства
+- file: README.md
   found_as: изменений
   source: local-glossary
   term_en: Change
   term_ru: Изменение
-- file: docs/AGENT-VENDOR-SETUP.md
+- file: README.md
+  found_as: системы
+  source: local-glossary
+  term_en: System
+  term_ru: Система
+- file: README.md
   source: model
-  term_en: Session Guard
-  term_ru: охранник сессий
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Exocortex
+  term_ru: Экзокортекс
+- file: README.md
   source: model
-  term_en: local lock gateway
-  term_ru: локальный шлюз блокировок
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: ArchGate
+  term_ru: АрхГейт
+- file: README.md
   source: model
-  term_en: Day Close Protocol
-  term_ru: протокол закрытия дня
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Strategist
+  term_ru: Стратег
+- file: README.md
   source: model
-  term_en: any
-  term_ru: любого
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Extractor
+  term_ru: Экстрактор
+- file: README.md
   source: model
-  term_en: you are replacing your primary agent
-  term_ru: основной агент меняется
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Synchronizer
+  term_ru: Синхронизатор
+- file: README.md
   source: model
-  term_en: you are adding an agent alongside one that already works
-  term_ru: агент добавляется рядом
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Auditor
+  term_ru: Аудитор
+- file: README.md
   source: model
-  term_en: The agent itself
-  term_ru: сам агент
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: IWE Operating Rules
+  term_ru: Операционные правила IWE
+- file: README.md
   source: model
-  term_en: Step A. Choose a new agent.
-  term_ru: Шаг А. Выбрать нового агента.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: “Let us run our first strategy session.”
+  term_ru: «Проведём первую стратегическую сессию»
+- file: README.md
   source: model
-  term_en: Step B. Open the IWE folder with the new agent without making changes.
-  term_ru: Шаг Б. Открыть папку IWE новым агентом без правок.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Context is scattered.
+  term_ru: Контекст разбросан.
+- file: README.md
   source: model
-  term_en: Step C. Make it your primary agent.
-  term_ru: Шаг В. Сделать его основным.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Knowledge does not build up.
+  term_ru: Знания не копятся.
+- file: README.md
   source: model
-  term_en: First day with the new agent.
-  term_ru: Первый день с новым агентом.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: AI thinks for you.
+  term_ru: ИИ думает вместо тебя.
+- file: README.md
   source: model
-  term_en: 'Codex: enable safeguards first.'
-  term_ru: 'Codex: сначала включите защитные проверки'
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: There is no system.
+  term_ru: Нет системы.
+- file: README.md
   source: model
-  term_en: Codex reads your Memory, so it sends it to OpenAI.
-  term_ru: Codex читает вашу память, значит она уходит в OpenAI.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: 'Main principle: an Exoskeleton, not a prosthesis.'
+  term_ru: 'Главный принцип: экзоскелет, а не протез.'
+- file: README.md
   source: model
-  term_en: 'Codex: grant write access to Memory.'
-  term_ru: 'Codex: разрешите ему пополнять память.'
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: ORZ
+  term_ru: ОРЗ
+- file: README.md
   source: model
-  term_en: Day Open and Day Close.
-  term_ru: Открытие и закрытие дня.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: 'Entrepreneurs and managers:'
+  term_ru: 'Предприниматели и руководители:'
+- file: README.md
   source: model
-  term_en: 'Kimi: enable safeguards'
-  term_ru: 'Kimi: подключите защитные проверки'
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: 'Engineers and developers:'
+  term_ru: 'Инженеры и разработчики:'
+- file: README.md
   source: model
-  term_en: If safeguards are not available, check changes yourself.
-  term_ru: Где защитных проверок нет (другие агенты, Kimi без этой команды), следите
-    сами.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: 'Researchers and analysts:'
+  term_ru: 'Исследователи и аналитики:'
+- file: README.md
   source: model
-  term_en: If the agent skips a step, add a rule in
-  term_ru: Если агент пропустил шаг, пишите это ему в правила
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Product development
+  term_ru: Разработка продукта
+- file: README.md
   source: model
-  term_en: Step D. Verify Day Open and Day Close independently for the first week.
-  term_ru: Шаг Г. Первую неделю перепроверять открытие и закрытие дня независимо.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Maintaining documentation
+  term_ru: Ведение документации
+- file: README.md
   source: model
-  term_en: 'Check:'
-  term_ru: 'Проверка:'
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Project coordination
+  term_ru: Координация проектов
+- file: README.md
+  source: model
+  term_en: Review and Refactoring
+  term_ru: Ревью и рефакторинг
+- file: README.md
+  source: model
+  term_en: Taking a course
+  term_ru: Прохождение курса
+- file: README.md
+  source: model
+  term_en: Writing articles
+  term_ru: Написание статей
+- file: README.md
+  source: model
+  term_en: Building a knowledge base
+  term_ru: Построение базы знаний
+- file: README.md
+  source: model
+  term_en: Extensions ()
+  term_ru: Расширения ()
+- file: README.md
+  source: model
+  term_en: Parameters ()
+  term_ru: Параметры ()
+- file: README.md
+  source: model
+  term_en: 'Updates:'
+  term_ru: 'Обновления:'
+- file: README.md
+  source: model
+  term_en: '[Beginner’s Guide](docs/onboarding/onboarding-guide.md)'
+  term_ru: '[Гайд для новичков](docs/onboarding/onboarding-guide.md)'
+- file: README.md
+  source: model
+  term_en: '[Quick Start](docs/QUICK-START.md)'
+  term_ru: '[Быстрый старт](docs/QUICK-START.md)'
+- file: README.md
+  source: model
+  term_en: '[Documentation index](docs/README.md)'
+  term_ru: '[оглавление документации](docs/README.md)'
+- file: README.md
+  source: model
+  term_en: 'Q: Do I need an Anthropic subscription?'
+  term_ru: 'Q: Нужна ли подписка Anthropic?'
+- file: README.md
+  source: model
+  term_en: 'Q: Does IWE work with AI agents other than Claude?'
+  term_ru: 'Q: Работает ли с другими ИИ (не Claude)?'
+- file: README.md
+  source: model
+  term_en: 'Q: Does IWE work on Linux and Windows?'
+  term_ru: 'Q: Работает ли на Linux и Windows?'
+- file: README.md
+  source: model
+  term_en: 'Q: The agent sometimes reports . What is wrong?'
+  term_ru: 'Q: Агент периодически пишет . Что сломалось?'
+- file: README.md
+  source: model
+  term_en: 'Q: What if my computer is off or asleep?'
+  term_ru: 'Q: Что если компьютер выключен или спит?'
+- file: README.md
+  source: model
+  term_en: 'Q: Is my data safe?'
+  term_ru: 'Q: Безопасны ли мои данные?'
+- file: README.md
+  source: model
+  term_en: 'Q: How does IWE differ from Obsidian, Notion, or Logseq?'
+  term_ru: 'Q: Чем IWE отличается от Obsidian, Notion или Logseq?'
+- file: README.md
+  source: model
+  term_en: work environment
+  term_ru: рабочую среду
+- file: README.md
+  source: model
+  term_en: 'Q: Do I need to write code?'
+  term_ru: 'Q: Нужно ли программировать?'
+- file: README.md
+  source: model
+  term_en: 'Q: How do I change my strategy day?'
+  term_ru: 'Q: Как настроить день стратегирования?'
+- file: README.md
+  source: model
+  term_en: 'Q: What if I clone the repository into  instead of ?'
+  term_ru: 'Q: Клонирование попало в  вместо ?'
+- file: README.md
+  source: model
+  term_en: 'Private Telegram community for Practitioners:'
+  term_ru: 'Закрытое сообщество практиков в Telegram:'
+- file: README.md
+  source: model
+  term_en: “IWE for Practitioners”
+  term_ru: «IWE для практиков»
+- file: README.md
+  source: model
+  term_en: 'For IWE team developers (T4+):'
+  term_ru: 'Разработчикам команды IWE (уровень T4+):'
+- file: docs/releases/0.43.2/README.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/releases/0.43.2/README.md
+  source: local-glossary
+  term_en: pipeline
+  term_ru: Конвейер
+- file: docs/releases/0.43.2/README.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/releases/0.43.2/README.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/releases/0.43.2/README.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: docs/releases/0.43.2/README.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/releases/0.43.2/README.md
+  source: local-glossary
+  term_en: Fix
+  term_ru: Исправление
+- file: docs/releases/0.43.2/README.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/releases/0.43.2/README.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/releases/0.43.2/README.md
+  found_as: знаний
+  source: local-glossary
+  term_en: Knowledge
+  term_ru: Знание
+- file: docs/releases/0.43.2/README.md
+  found_as: рабочего продукта
+  source: local-glossary
+  term_en: Work Product
+  term_ru: Рабочий продукт
+- file: docs/releases/0.43.2/README.md
+  found_as: реестра
+  source: local-glossary
+  term_en: Registry
+  term_ru: Реестр
+- file: docs/releases/0.43.2/README.md
+  found_as: скриптов
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/releases/0.43.2/README.md
+  found_as: шаблону
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/releases/0.43.2/README.md
+  found_as: шаги
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/releases/0.43.2/README.md
+  found_as: проектирования
+  source: local-glossary
+  term_en: Design
+  term_ru: Проектирование
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: strategy repository
+  term_ru: репозиторий стратегии
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: Work Product Card
+  term_ru: карточка рабочего продукта
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: Knowledge Queue
+  term_ru: очередь знаний
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: Extractor
+  term_ru: Экстрактор
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: Strategist
+  term_ru: Стратег
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: Summary in Three Lines
+  term_ru: Суть в трёх строках
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: Day plan traffic lights
+  term_ru: Светофор плана дня
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: VDV Skill
+  term_ru: Навык ВДВ
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: Tool Design Skill
+  term_ru: Навык проектирования инструмента
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: In brief.
+  term_ru: Коротко.
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: How to update.
+  term_ru: Как обновиться.
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: Memory in Codex.
+  term_ru: Память в Codex.
+- file: docs/releases/0.43.2/README.md
   source: model
   term_en: 'Important:'
   term_ru: 'Важно:'
-- file: docs/AGENT-VENDOR-SETUP.md
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: second and subsequent
-  term_ru: второго и последующих
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: A standard template for Work Product Cards.
+  term_ru: Карточка рабочего продукта по единому шаблону.
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: 'General registration syntax (replace the placeholders for your agent):'
-  term_ru: 'Общий синтаксис регистрации (замените плейсхолдеры под конкретный агент):'
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Card checks.
+  term_ru: Проверка карточек.
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: Three tested examples
-  term_ru: Три реально проверенных примера
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Inbox requests cannot slip through.
+  term_ru: Письма-просьбы в ящике не теряются.
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: does not support MCP as a client
-  term_ru: не поддерживает MCP как клиент
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Model for the Extractor's background jobs.
+  term_ru: Модель фоновой работы Экстрактора.
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: Step 1. Open Terminal.
-  term_ru: Шаг 1. Откройте Терминал.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: The  branch.
+  term_ru: Ветка .
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: Step 2. Create the Skill links.
-  term_ru: Шаг 2. Поставьте ссылки на навыки.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Custom week numbering.
+  term_ru: Своя нумерация недель.
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: Step 3. Check that the links exist.
-  term_ru: Шаг 3. Проверьте, что ссылки стоят.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Check against the week plan.
+  term_ru: Сверка с планом недели.
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: Step 4. Go to the IWE workspace and start Codex.
-  term_ru: Шаг 4. Перейдите в рабочую папку IWE и запустите Codex.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Day plan traffic lights.
+  term_ru: Светофор плана дня.
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: Step 5. Close the Session without Claude.
-  term_ru: Шаг 5. Закрытие сессии без Claude.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Day Close
+  term_ru: Закрытие дня
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: Kimi Code in Terminal (optional).
-  term_ru: Kimi Code в терминале (по желанию).
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Week, day, and month logs
+  term_ru: Журналы недели, дня и месяца
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: 'Not tested in version 2:'
-  term_ru: 'Что не проверено в версии 2:'
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Distributing subtasks to multiple agents
+  term_ru: Раздача подзадач нескольким агентам
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: default browser
-  term_ru: браузер по умолчанию
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: The VDV and Tool Design Skills
+  term_ru: Навыки ВДВ и проектирования инструмента
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: Before connecting the agent, make sure you are signed in to your Aisystant
-    account in the default browser.
-  term_ru: Прежде чем подключать агента — убедитесь, что в браузере по умолчанию вы
-    уже залогинены в свой аккаунт Aisystant.
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Time zone.
+  term_ru: Часовой пояс.
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: 'Make the security decision explicitly:'
-  term_ru: 'Решение по безопасности принимается явно:'
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: The Knowledge Queue row
+  term_ru: Строка очереди знаний
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: The agent sees AGENTS.md
-  term_ru: Агент видит AGENTS.md
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Installation validation
+  term_ru: Проверка установки
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: If you set up gateway coordination
-  term_ru: Если координация через шлюз настроена
-- file: docs/AGENT-VENDOR-SETUP.md
+  term_en: Internal files for the template author
+  term_ru: Служебные файлы автора шаблона
+- file: docs/releases/0.43.2/README.md
   source: model
-  term_en: Make a real file edit with a lock
-  term_ru: Реальная правка файла с блокировкой
+  term_en: An interrupted rollback
+  term_ru: Прерванный возврат
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: Rolling back to an earlier release.
+  term_ru: Возврат на прежний выпуск.
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: Day Open overwrites uncommitted changes to the registry and priorities.
+  term_ru: Открытие дня заменяет несохранённые правки реестра и приоритетов.
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: The  branch without a default branch reference.
+  term_ru: Ветка  без записи о ветке по умолчанию.
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: If the updater reports “Could not verify update.sh.”
+  term_ru: Если обновление пишет «не удалось проверить update.sh».
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: 'Windows: the agent cannot find the template programs'
+  term_ru: 'Windows: агент не находит программы шаблона'
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: The Codex Memory read rule
+  term_ru: Правило чтения памяти Codex
+- file: docs/releases/0.43.2/README.md
+  source: model
+  term_en: All other limitations from 0.43 and 0.43.1
+  term_ru: Остальные ограничения 0.43 и 0.43.1
