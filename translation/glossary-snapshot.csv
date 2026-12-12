@@ -2,6 +2,7 @@ code,term_ru,term_en,level,domain,name_en_status_raw,rules_version
 DP.AISYS.008,ДЗ-чекер,Homework Checker,pack,DP,ok,name-en-publishable/1
 DP.AISYS.014,AIST Bot,AIST Bot,pack,DP,ok,name-en-publishable/1
 DP.AISYS.015,Анализатор проговаривания и письма,Verbalization and Writing Analyzer,pack,DP,ok,name-en-publishable/1
+DP.AISYS.016,Помощник,Assistant,pack,DP,ok,name-en-publishable/1
 DP.ARCH.001,Архитектура платформы и IWE,Platform and IWE Architecture,pack,DP,ok,name-en-publishable/1
 DP.ARCH.002,Тиры платформы,Platform Tiers,pack,DP,ok,name-en-publishable/1
 DP.ARCH.003,Архитектура Digital Twin — единая точка расчёта и чтения,Digital Twin Architecture (3-Layer),pack,DP,ok,name-en-publishable/1
@@ -123,6 +124,7 @@ DP.METHOD.264,Проверка готовности агента перед ра
 DP.METHOD.265,Принципы формирования структуры репозитория,Repository structure principles,pack,DP,ok,name-en-publishable/1
 DP.METHOD.267,Подключение своего Google-календаря к IWE,Connecting your own Google Calendar to IWE,pack,DP,ok,name-en-publishable/1
 DP.METHOD.268,Метод освоения IWE,Mastering IWE,pack,DP,ok,name-en-publishable/1
+DP.METHOD.269,Сборка контекста по договору,Context assembly by contract,pack,DP,ok,name-en-publishable/1
 DP.NAV.001,Навигация знаний,Knowledge Navigation,pack,DP,ok,name-en-publishable/1
 DP.ROLE.001,ИИ-системы,AI Systems,pack,DP,ok,name-en-publishable/1
 DP.ROLE.032,Регистратор событий,Event Ingester,pack,DP,ok,name-en-publishable/1
@@ -191,6 +193,7 @@ DP.ROLE.128,Камердинер,Valet,pack,DP,ok,name-en-publishable/1
 DP.ROLE.129,Переводчик для ИИ-агентов,AI Agent Translator,pack,DP,ok,name-en-publishable/1
 DP.ROLE.130,Часовщик,Clockmaker,pack,DP,ok,name-en-publishable/1
 DP.ROLE.131,Архитектор личной структуры IWE,Personal IWE Structure Architect,pack,DP,ok,name-en-publishable/1
+DP.ROLE.132,Сборщик контекста,Context Assembler,pack,DP,ok,name-en-publishable/1
 DP.RUNBOOK.001,Runbook: Aist Bot Errors,Runbook: Aist Bot Errors,pack,DP,ok,name-en-publishable/1
 DP.SC.001,Планирование дня,Day Planning,pack,DP,ok,name-en-publishable/1
 DP.SC.002,Планирование и ревью недели,Week Planning and Review,pack,DP,ok,name-en-publishable/1
@@ -306,6 +309,7 @@ DP.SC.236,Результаты параллельных сессий собир�
 DP.SC.237,Видно состояние дела,The state of the work item is visible,pack,DP,ok,name-en-publishable/1
 DP.SC.238,После приёмки сохраняется способ со свидетельствами,The method and its evidence are kept after acceptance,pack,DP,ok,name-en-publishable/1
 DP.SC.239,"Публичный материал, суть которого пересказывает холодный читатель",A public material whose point a cold reader retells,pack,DP,ok,name-en-publishable/1
+DP.SC.240,Один Помощник со своим именем во всех окнах,One named Assistant in every window,pack,DP,ok,name-en-publishable/1
 DP.SC.NNN,"{""Название обещания""}",{Service Promise Name},pack,DP,ok,name-en-publishable/1
 DP.SOTA.001,DDD Strategic (Khononov),DDD Strategic (Khononov),pack,DP,ok,name-en-publishable/1
 DP.SOTA.002,Context Engineering,Context Engineering,pack,DP,ok,name-en-publishable/1
@@ -493,6 +497,7 @@ MIM.WP.007,Learning Progression Map (Карта прогресса),Learning Pro
 MIM.WP.008,Diagnostic Assessment (Диагностический тест принципов),Principles Proficiency Diagnostic Assessment,pack,MIM,ok,name-en-publishable/1
 PD.CAT.003,Карточки практик саморазвития,Self-Development Practice Cards,pack,PD,ok,name-en-publishable/1
 PD.CAT.006,PD.CAT.006 — Осваиваемые прикладные мастерства,Applied Mastery Focus,pack,PD,ok,name-en-publishable/1
+PD.CHR.011,Качество мышления,Thinking Quality,pack,PD,ok,name-en-publishable/1
 PD.FAIL.001,Time Accounting Confused with Pomodoro,Time Accounting Confused with Pomodoro,pack,PD,ok,name-en-publishable/1
 PD.FAIL.002,Time Accounting Confused with Discipline,Time Accounting Confused with Discipline,pack,PD,ok,name-en-publishable/1
 PD.FAIL.003,Time Accounting Confused with Control,Time Accounting Confused with Control,pack,PD,ok,name-en-publishable/1
@@ -572,25 +577,28 @@ PD.FORM.138,Физический слой ст. 0 — saneness,Physical Layer St
 PD.M.068,Ритуал входа в роль перед началом рабочего слота,Role-entry ritual before starting a focused work slot,pack,PD,ok,name-en-publishable/1
 PD.MAP.001,Pack Navigation Map,Pack Navigation Map,pack,PD,ok,name-en-publishable/1
 PD.METHOD.001,Time Accounting,Time Accounting,pack,PD,ok,name-en-publishable/1
-PD.METHOD.003,Systematic Slow Reading,Systematic Slow Reading,pack,PD,ok,name-en-publishable/1
-PD.METHOD.004,Thinking in Writing,Thinking in Writing,pack,PD,ok,name-en-publishable/1
-PD.METHOD.005,Thinking by Speaking,Thinking by Speaking,pack,PD,ok,name-en-publishable/1
-PD.METHOD.006,Leisure Organization,Leisure Organization,pack,PD,ok,name-en-publishable/1
-PD.METHOD.007,Environment Formation,Environment Formation,pack,PD,ok,name-en-publishable/1
-PD.METHOD.008,Strategizing,Strategizing,pack,PD,ok,name-en-publishable/1
+PD.METHOD.003,Систематическое медленное чтение,Systematic Slow Reading,pack,PD,ok,name-en-publishable/1
+PD.METHOD.004,Мышление письмом,Thinking in Writing,pack,PD,ok,name-en-publishable/1
+PD.METHOD.005,Мышление проговариванием,Thinking by Speaking,pack,PD,ok,name-en-publishable/1
+PD.METHOD.006,Эшелонирование досуга,Leisure Organization (echeloned leisure),pack,PD,ok,name-en-publishable/1
+PD.METHOD.007,Осознанное формирование окружения,Environment Formation (conscious shaping of one's social surroundings),pack,PD,ok,name-en-publishable/1
+PD.METHOD.008,Стратегирование,Strategizing,pack,PD,ok,name-en-publishable/1
 PD.METHOD.009,Planning,Planning,pack,PD,ok,name-en-publishable/1
 PD.METHOD.010,Daily Reflective Role-Product Review,Daily Reflective Role-Product Review,pack,PD,ok,name-en-publishable/1
-PD.METHOD.012,Day Rhythm (OWC Fractal),Day Rhythm (OWC Fractal),pack,PD,ok,name-en-publishable/1
+PD.METHOD.012,Открытие и закрытие дня и сессии,Day Rhythm (Open-Work-Close at Day and Session scale),pack,PD,ok,name-en-publishable/1
 PD.METHOD.015,Первый слот саморазвития,First Development Slot,pack,PD,ok,name-en-publishable/1
+PD.METHOD.016,Самонаблюдение в моменте,Self-Observation in the Moment,pack,PD,ok,name-en-publishable/1
 PD.METHOD.018,Lifework Pack Composition,Lifework Pack Composition,pack,PD,ok,name-en-publishable/1
 PD.METHOD.019,Творческий конвейер,Creative Pipeline,pack,PD,ok,name-en-publishable/1
 PD.METHOD.020,Гигиенический минимум развития,Hygiene Minimum of Development,pack,PD,ok,name-en-publishable/1
 PD.METHOD.021,Культура ученика как допуск к SoTA,Learner Culture as SoTA Gateway,pack,PD,ok,name-en-publishable/1
-PD.METHOD.022,Работа с состоянием,State Work,pack,PD,ok,name-en-publishable/1
+PD.METHOD.022,Работа с состоянием,"State Management (monitoring, protection, potential)",pack,PD,ok,name-en-publishable/1
 PD.METHOD.023,Управление тремя потоками созидателя,Managing Three Creator Streams,pack,PD,ok,name-en-publishable/1
-PD.METHOD.024,Мастерство взаимодействия с ИИ,AI Interaction Mastery,pack,PD,ok,name-en-publishable/1
-PD.METHOD.025,[PD.METHOD.025] Каскад планирования Ученика,Learner Planning Cascade,pack,PD,ok,name-en-publishable/1
+PD.METHOD.024,Обращение к ИИ,"Addressing AI (context, prompt, request, own evaluation)",pack,PD,ok,name-en-publishable/1
+PD.METHOD.025,Каскадное планирование,Learner Planning Cascade,pack,PD,ok,name-en-publishable/1
+PD.METHOD.027,Stream Defense — верификация программы через защиту,Stream Defense,pack,PD,ok,name-en-publishable/1
 PD.METHOD.028,[PD.METHOD.028] Рефлексия с read-back агентом,Reflection with Read-Back Agent,pack,PD,ok,name-en-publishable/1
+PD.METHOD.029,Адаптивное учётное окно по ступени мастерства,Adaptive Measurement Window,pack,PD,ok,name-en-publishable/1
 PD.METHOD.030,Шкала качества с якорями на каждом делении (Anchored Quality Scale),Anchored Quality Scale,pack,PD,ok,name-en-publishable/1
 PD.METHOD.031,Node Tree + bh/cp views: структура модели развития созидателя,Node Tree and bh/cp Views,pack,PD,ok,name-en-publishable/1
 PD.METHOD.032,Шаблон подраздела руководства v4,Guide Subsection Template v4,pack,PD,ok,name-en-publishable/1
@@ -625,6 +633,8 @@ PD.METHOD.081,Соблюдение режима питания и питья,Mea
 PD.METHOD.082,Контроль внимания,Attention Control,pack,PD,ok,name-en-publishable/1
 PD.METHOD.083,Замена «лёгких» удовольствий «сложными»,Replacing Easy Pleasures with Hard Ones,pack,PD,ok,name-en-publishable/1
 PD.METHOD.084,Очистка цифровой среды,Digital Environment Cleanup,pack,PD,ok,name-en-publishable/1
+PD.METHOD.085,Настройка минималистичного рабочего места,Minimal Workplace Setup,pack,PD,ok,name-en-publishable/1
+PD.METHOD.086,Линза калибра,Caliber Lens,pack,PD,ok,name-en-publishable/1
 PD.ROLE.002,Интеллектуал,Intellectual,pack,PD,ok,name-en-publishable/1
 PD.ROLE.003,Профессионал,Professional,pack,PD,ok,name-en-publishable/1
 PD.ROLE.006,Тело как первая система,Body as First System (Carrier of Personal Development Program),pack,PD,ok,name-en-publishable/1
@@ -634,6 +644,7 @@ PD.SOTA.003,Cognitive Patterns of Multitasking and Parallel Orchestration,Cognit
 PD.SOTA.006,[PD.SOTA.006] Адаптивная персонализация в обучении,Adaptive Personalization in Learning,pack,PD,ok,name-en-publishable/1
 PD.SPEC.001,Контракт контекста Портного (Tailor Context Contract),Tailor Context Contract,pack,PD,ok,name-en-publishable/1
 PD.WP.001,Time Budget,Time Budget,pack,PD,ok,name-en-publishable/1
+PD.WP.002,Работы ученика,Learner Works,pack,PD,ok,name-en-publishable/1
 PD.WP.003,Educational Notes,Educational Notes,pack,PD,ok,name-en-publishable/1
 PD.WP.004,Draft (Заготовка),Draft,pack,PD,ok,name-en-publishable/1
 PD.WP.005,Dissatisfaction List,Dissatisfaction List,pack,PD,ok,name-en-publishable/1
@@ -648,7 +659,7 @@ PD.WP.013,My Leisure Practices,My Leisure Practices,pack,PD,ok,name-en-publishab
 PD.WP.014,Daily Routine,Daily Routine,pack,PD,ok,name-en-publishable/1
 PD.WP.015,Task List,Task List,pack,PD,ok,name-en-publishable/1
 PD.WP.016,Selection Criteria,Selection Criteria,pack,PD,ok,name-en-publishable/1
-PD.WP.017,Learner Diagnostic Map,Learner Diagnostic Map,pack,PD,ok,name-en-publishable/1
+PD.WP.017,Карта диагностики ученика,Learner Diagnostic Map,pack,PD,ok,name-en-publishable/1
 PD.WP.018,Meaning Canvas,Meaning Canvas,pack,PD,ok,name-en-publishable/1
 PD.WP.019.stage-2,Практикующий,Practitioner,pack,PD,ok,name-en-publishable/1
 PD.WP.019.stage-3,Систематический,Systematic,pack,PD,ok,name-en-publishable/1
@@ -656,6 +667,8 @@ PD.WP.019.stage-4,Дисциплинированный,Disciplined,pack,PD,ok,na
 PD.WP.021,Список рабочих продуктов,Work Product List,pack,PD,ok,name-en-publishable/1
 PD.WP.022,Документ о закрытии проекта,Project Closing Document,pack,PD,ok,name-en-publishable/1
 PD.WP.023,Список утечек внимания,Attention Leaks List,pack,PD,ok,name-en-publishable/1
+PD.WP.024,Карта окружения,Environment Map,pack,PD,ok,name-en-publishable/1
+PD.WP.025,Чек-лист среды,Workplace Checklist,pack,PD,ok,name-en-publishable/1
 U.BoundedContext,BoundedContext,BoundedContext,fpf,,ok,name-en-publishable/1
 U.Capability,Capability,Capability,fpf,,ok,name-en-publishable/1
 U.Characteristic,Characteristic,Characteristic,fpf,,ok,name-en-publishable/1
