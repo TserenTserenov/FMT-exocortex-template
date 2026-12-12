@@ -1,22 +1,22 @@
 {
   "allowlist_sha256": "d3e6acb77b5996a809285644ff3785868a13230b121e6ef2e04b9934bf6af4b8",
-  "as_of": "2026-12-11T08:25:29.384Z",
+  "as_of": "2026-12-12T11:14:12.037Z",
   "excluded": {
     "domain": 262,
-    "equals-code": 190,
+    "equals-code": 187,
     "kind": 1353,
-    "level": 3637,
-    "not-publishable": 809,
+    "level": 3645,
+    "not-publishable": 825,
     "too-long": 2
   },
   "graph_stats": {
-    "visible_concepts": 6928,
-    "visible_publishable": 3779
+    "visible_concepts": 6962,
+    "visible_publishable": 3789
   },
-  "included": 675,
-  "input_rows": 6928,
-  "input_sha256": "5ac6058cbbcbc4b0a01139b4bf4cef77ce811a8769ea8e49a146c224b5d18fd1",
-  "output_sha256": "92eec386605ea3b6f2961062cb86a8998219ea5b1d9714140fdd5e31dd3f70dd",
+  "included": 688,
+  "input_rows": 6962,
+  "input_sha256": "e7404d7accefa8f62dabf31ca4327a01e97734cf05b46868de2458bd274e0961",
+  "output_sha256": "c0f22f32c0d6c8f57df9af181bec8e799fb4118d6a4bf096dfeb996f5e711ec6",
   "rules_version": "name-en-publishable/1",
   "schema": "glossary-snapshot/1"
 }
