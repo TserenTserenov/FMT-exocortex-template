@@ -1,5 +1,36 @@
-files_translated: []
-last_run_utc: '2026-12-12T16:31:30Z'
-last_synced_sha: 229dadad3df5b73ddd5093ff74e06a36054d0601
+files_translated:
+- docs/scripts-catalog.md
+last_run_utc: '2026-12-12T18:30:31Z'
+last_synced_sha: d300f283ad1839e9b973099099cde8225e9df758
 schema_version: 1
-unapproved_terms: []
+unapproved_terms:
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Work Product
+  term_ru: Рабочий продукт
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/scripts-catalog.md
+  found_as: знания
+  source: local-glossary
+  term_en: Knowledge
+  term_ru: Знание
+- file: docs/scripts-catalog.md
+  found_as: работы
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
