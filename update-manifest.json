@@ -985,7 +985,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "19ccb43a1476a6c73c1b8a44d3fe3ade0f7f53dd30fde7bc0e119fd9e01c3f5e"
+      "sha256": "ed80f9cd2446a8acdb721bef75cf4c4809fdc7d4a7024665ad5074e1df4cdc49"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "df3af6d3c9d5c17cab955d2e82fc9599598f68bdfb925953aaa8c29d1bac10e2"
+      "sha256": "edacf952eaa939ae9ef63205b30679c7ba1ec9a7dc452fa3806b6352a70cbf1f"
     },
     {
       "path": "CLAUDE.md",
@@ -1325,7 +1325,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "432b9acd6ac08ac57b80d6bac7282a0850af7f14886faac432e34c6e514913fe"
+      "sha256": "06b514cec40a5d06ef941ad6629aad264f9f624b8532b1827dc69c1c6432c85d"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -2856,6 +2856,10 @@
       "sha256": "c652753f4f8dec4ad2c9c1fcac71dfe698ee0150e4864ab44b95780c59be4805"
     },
     {
+      "path": "scripts/iwe-secret-report.sh",
+      "sha256": "ead03d4d0434c078ba07f520e8cfae361c8cc310e2be380cbac68068052be00a"
+    },
+    {
       "path": "scripts/iwe-transcribe.sh",
       "sha256": "c861b9c0b2fae83fbe7762983c0c3ef60eabf5fabc5691d1176fe75c69416dd2"
     },
@@ -3257,7 +3261,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "d350250a8d3098dd864f43aa9da89eabe92b6ef84266ada60acc4f1b1bdff32b"
+      "sha256": "6c3823b730ea7f12094175670bee846905467416feb06c005fe77687e1e33d35"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -4203,6 +4207,7 @@
     "scripts/tests/test_release_receipt.sh",
     "scripts/tests/test_residency_gate_skill_adapter.py",
     "scripts/tests/test_scripts_catalog_check.sh",
+    "scripts/tests/test_secret_report.sh",
     "scripts/tests/test_security_notice_build.py",
     "scripts/tests/test_session_guard_gitbash.sh",
     "scripts/tests/test_session_guard_open_log_path.sh",

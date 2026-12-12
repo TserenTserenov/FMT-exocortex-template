@@ -285,6 +285,17 @@ fi
 - Размер БД: если >100MB → флаг ротации
 - **Whitelist review:** нужно ли добавить новые скиллы в `RECALL_SKILLS` (созданные за неделю)?
 
+#### 7g. Секреты открытыми файлами (WP-529 Ф290, этап 1)
+
+> Только чтение, значения не показываются. Включено по умолчанию (решение пилота 09.12, РП-616 Ф24); `secrets_report_enabled: false` в `params.yaml` выключает шаг. Ключа в файле нет = включено.
+
+```bash
+grep -qE '^secrets_report_enabled:[[:space:]]*false([[:space:]]*(#.*)?)?$' "${WORKSPACE_DIR}/params.yaml" 2>/dev/null && SECRETS_REPORT_DISABLED=1 || SECRETS_REPORT_DISABLED=0
+[ "$SECRETS_REPORT_DISABLED" = 1 ] || bash "${IWE_SCRIPTS}/iwe-secret-report.sh" --signal || true
+```
+
+Команда печатает одну строку только при находках (число файлов с открытыми секретами и сколько из них с правами шире 600), без имён и значений. Строку сказать человеку в чате. В WeekReport и в коммит её не записывать. Строки нет: молчать. Подробности человек запускает сам в терминале: `bash scripts/iwe-secret-report.sh` (имена: `--names`).
+
 ### 8. Запись итогов в WeekReport (split, ОПТ-5)
 
 > **Split (WP-297 ОПТ-5):** факты недели живут в `WeekReport W{N}`, не в WeekPlan. WeekPlan — только намерения.

@@ -82,6 +82,13 @@ backup_dir: ""
 #           week-close.after.*.md — встроенный шаг тогда не нужен и не мешает)
 backup_enabled: true
 
+# Week Close §7g: строка о секретах, лежащих открытыми файлами (WP-529 Ф290, этап 1).
+# Только чтение, значения не показываются, в WeekReport не пишется.
+#   true  — по умолчанию (ключа нет = включено): одна строка в чат при находках
+#   false — шаг пропускается
+# Подробный отчёт человек запускает сам: bash scripts/iwe-secret-report.sh
+secrets_report_enabled: true
+
 # Чем делать бэкап (WP-7 Ф267). Ключ не задан = tar (архивы), переключения на restic само не будет.
 #   tar    — архив всего каталога IWE; куда — backup_dir (либо iCloud на macOS).
 #   restic — зашифрованные снимки источников из scripts/iwe-backup-sources.yaml в защитное
