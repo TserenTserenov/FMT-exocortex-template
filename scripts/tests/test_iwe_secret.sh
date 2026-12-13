@@ -167,6 +167,41 @@ check "the same recipient with sops 3.11 is refused with the version named" '[ "
 check "age1pq1 of 1958 or 1960 characters, or in upper case, is not a key" '[ "$(runR "$FAKE312" add-recipient "${PQ_OK%q}")" = 65 ] && said "не похож" && [ "$(runR "$FAKE312" add-recipient "${PQ_OK}q")" = 65 ] && said "не похож" && [ "$(runR "$FAKE312" add-recipient "$(printf %s "$PQ_OK" | tr a-z A-Z)")" = 65 ] && said "не похож"'
 check "init with a post-quantum recovery recipient and sops 3.11 refuses before creating anything" '[ "$(PATH="$FAKEBIN:$PATH" IWE_SECRETS_DIR="$TMP/pq-store" IWE_SECRET_KEY_BACKEND=file bash "$TOOL" init --recovery-recipient "$PQ_OK" >"$TMP/out" 2>&1; echo $?)" = 65 ] && said "с версии 3.12.0" && [ ! -e "$TMP/pq-store" ]'
 
+echo "== A: recovery-key (fake age-keygen, fake clipboard, rotating fake sops)"
+RKBIN="$TMP/rkbin"; mkdir -p "$RKBIN"; cp "$ROTBIN/sops" "$ROTBIN/age" "$RKBIN/"
+# Fake age-keygen: secret AGE-SECRET-KEY-1<58 hex upper>, public age1<same, lower>.
+cat > "$RKBIN/age-keygen" <<'SH'
+#!/bin/sh
+if [ "$1" = -o ]; then
+  s=$(od -An -N29 -tx1 /dev/urandom | tr -d ' \n' | tr a-f A-F)
+  printf '# created: now\n# public key: age1%s\nAGE-SECRET-KEY-1%s\n' "$(printf %s "$s" | tr A-F a-f)" "$s" > "$2"; exit 0
+fi
+if [ "$1" = -y ]; then
+  if [ -n "$2" ]; then in=$(cat "$2"); else in=$(cat); fi
+  k=$(printf '%s\n' "$in" | grep -o 'AGE-SECRET-KEY-1[0-9A-F]*' | head -1)
+  [ -n "$k" ] || exit 1
+  printf 'age1%s\n' "$(printf %s "${k#AGE-SECRET-KEY-1}" | tr A-F a-f)"; exit 0
+fi
+exit 1
+SH
+# Fake clipboard in a file; FAKE_CLIP_WRONG=1 makes the "password manager" hand back another key.
+cat > "$RKBIN/pbcopy" <<SH
+#!/bin/sh
+cat > "$TMP/clip"
+SH
+cat > "$RKBIN/pbpaste" <<SH
+#!/bin/sh
+if [ -n "\${FAKE_CLIP_WRONG:-}" ]; then echo AGE-SECRET-KEY-1DEADBEEF; else cat "$TMP/clip"; fi
+SH
+chmod +x "$RKBIN/age-keygen" "$RKBIN/pbcopy" "$RKBIN/pbpaste"
+REC_BEFORE=$(grep -c . "$R_STORE/recipients.txt")
+check "recovery-key: a key handed back unchanged is added; clipboard emptied, no temp folder, value never on screen" '[ "$(printf "\n" | PATH="$RKBIN:$PATH" IWE_SECRETS_DIR="$R_STORE" bash "$TOOL" recovery-key >"$TMP/out" 2>&1; echo $?)" = 0 ] && said "совпадает с созданным" && [ "$(grep -c . "$R_STORE/recipients.txt")" = $((REC_BEFORE + 1)) ] && [ ! -s "$TMP/clip" ] && [ -z "$(ls -A "$R_STORE" | grep "^\.recovery")" ] && ! grep -q "AGE-SECRET-KEY" "$TMP/out"'
+check "recovery-key: the added recipient is the public half of the key that went to the clipboard" 'tail -1 "$R_STORE/recipients.txt" | grep -Eq "^age1[0-9a-f]{58}$" && grep -qF "$(tail -1 "$R_STORE/recipients.txt")" "$R_STORE/vault/K1.sops.json"'
+REC_BEFORE=$(grep -c . "$R_STORE/recipients.txt")
+check "recovery-key: a wrong key three times adds nothing, clears the clipboard and the temp folder" '[ "$(printf "\n\n\n" | FAKE_CLIP_WRONG=1 PATH="$RKBIN:$PATH" IWE_SECRETS_DIR="$R_STORE" bash "$TOOL" recovery-key >"$TMP/out" 2>&1; echo $?)" = 65 ] && said "ничего не добавлено" && said "попытка 2 из 3" && [ "$(grep -c . "$R_STORE/recipients.txt")" = "$REC_BEFORE" ] && [ ! -s "$TMP/clip" ] && [ -z "$(ls -A "$R_STORE" | grep "^\.recovery")" ]'
+check "recovery-key: closing the input (no Enter) adds nothing" '[ "$(PATH="$RKBIN:$PATH" IWE_SECRETS_DIR="$R_STORE" bash "$TOOL" recovery-key </dev/null >"$TMP/out" 2>&1; echo $?)" = 65 ] && [ "$(grep -c . "$R_STORE/recipients.txt")" = "$REC_BEFORE" ]'
+check "help shows the recovery-key command and the single-line advice" '[ "$(runA help)" = 0 ] && said "recovery-key" && said "AGE-SECRET-KEY-... - not the whole file"'
+
 echo "== A: params.yaml switch parsed by day-close-prepare.sh"
 eval "$(sed -n '/^iwe_param_secrets_vault()/,/^}/p' "$DAY_CLOSE")"
 param() { mkdir -p "$TMP/p"; printf '%s\n' "$1" > "$TMP/p/params.yaml"; IWE_ROOT="$TMP/p" iwe_param_secrets_vault; }
