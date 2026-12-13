@@ -250,7 +250,7 @@ echo "--- 7. WAKATIME ---"
 # started by the store, so say what to store instead (live check on a Mac, 13.12).
 wakatime_store_hint() {
   case "$1" in
-    *"HTTP 403"*) echo "(WakaTime accepts the stored key only as an editor plugin key, so past days are missing: store the key that works when scripts/wakatime-day-total.py runs directly, or store WAKATIME_OAUTH_TOKEN and allow wakatime-day-total with it; see bash scripts/iwe-secret.sh help)" ;;
+    *"HTTP 403"*) echo "(WakaTime accepts the stored key only as an editor plugin key, so past days are missing: store the key from the file a direct run of scripts/wakatime-day-total.py reads, or WAKATIME_OAUTH_TOKEN under its own name and allow wakatime-day-total with it; see bash scripts/iwe-secret.sh help)" ;;
   esac
 }
 

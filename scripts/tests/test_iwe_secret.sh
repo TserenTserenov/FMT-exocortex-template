@@ -67,11 +67,20 @@ check "script path with a newline refused by allow" '[ "$(runA allow test-consum
 check "allow records the consumer and reads it back" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$CONSUMER")" = 0 ] && grep -q "^test-consumer	TEST_API_KEY	" "$A_STORE/inventory.tsv"'
 mkdir -p "$TMP/venv/bin"; : > "$TMP/venv/pyvenv.cfg"; ln -s "$PY" "$TMP/venv/bin/python3"
 check "allow with a python from a virtual environment warns, still records" '[ "$(runA allow venv-consumer TEST_API_KEY "$TMP/venv/bin/python3" "$CONSUMER")" = 0 ] && said "виртуального окружения" && grep -q "^venv-consumer	" "$A_STORE/inventory.tsv"'
-check "allow with the system python does not warn" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$CONSUMER")" = 0 ] && ! said "виртуального окружения"'
-check "doctor flags the virtual-environment interpreter" 'runA doctor >/dev/null; said "venv/bin/python3 — из виртуального окружения"'
+if [ -f "$(dirname "$(dirname "$PY")")/pyvenv.cfg" ]; then
+  echo "  skipped: system-python check (the tests run inside a virtual environment)"
+else
+  check "allow with the system python does not warn" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$CONSUMER")" = 0 ] && ! said "виртуального окружения"'
+fi
+mkdir -p "$TMP/conda/bin" "$TMP/conda/conda-meta"; ln -s "$PY" "$TMP/conda/bin/python3"
+check "allow with a python from a conda environment warns" '[ "$(runA allow conda-consumer TEST_API_KEY "$TMP/conda/bin/python3" "$CONSUMER")" = 0 ] && said "виртуального окружения"'
+printf 'age1qqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqqq\n' > "$A_STORE/recipients.txt"
+check "doctor flags the virtual-environment interpreter, store otherwise healthy" '[ "$(runA doctor)" = 0 ] && said "venv/bin/python3 — из виртуального окружения"'
 rm "$TMP/venv/bin/python3"
-check "doctor reports a vanished interpreter and fails" '[ "$(runA doctor)" = 65 ] && said "пропал"'
+check "doctor reports a vanished interpreter and fails" '[ "$(runA doctor)" = 65 ] && grep -q "интерпретатор .*venv/bin/python3 пропал" "$TMP/out"'
+rm "$A_STORE/recipients.txt"
 check "help shows how to move a value from a file unseen" '[ "$(runA help)" = 0 ] && said "add NAME --from-fd 3 3< <(sed" && said "Compatible:"'
+check "quoted value refused (quotes would become part of the secret)" '[ "$(PATH="$FAKEBIN:$PATH" IWE_SECRETS_DIR="$A_STORE" bash "$TOOL" add TEST_API_KEY --from-fd 3 3<<<"\"abc\"" >"$TMP/out" 2>&1; echo $?)" = 65 ] && said "в кавычках"'
 check "argument with shell metacharacters refused" '[ "$(runA run test-consumer "a;id")" = 65 ] && said "аргумент вне"'
 LONG_ARG=$(printf 'a%.0s' $(seq 1 257))
 check "argument longer than 256 refused" '[ "$(runA run test-consumer "$LONG_ARG")" = 65 ] && said "аргумент вне"'
@@ -103,7 +112,7 @@ check "CRLF line end and tab before a comment are understood" '[ "$(param "$(pri
 check "unknown value = invalid (not silently off)" '[ "$(param "secrets_vault_enabled: maybe")" = invalid ]'
 
 eval "$(sed -n '/^wakatime_store_hint()/,/^}/p' "$DAY_CLOSE")"
-check "day close explains an HTTP 403 from the stored key" 'wakatime_store_hint "(WakaTime summaries rejected the plugin API key (HTTP 403); past days need X)" | grep -q "store the key that works"'
+check "day close explains an HTTP 403 from the stored key" 'wakatime_store_hint "(WakaTime summaries rejected the plugin API key (HTTP 403); past days need X)" | grep -q "store the key from the file"'
 check "day close adds nothing to other consumer answers" '[ -z "$(wakatime_store_hint "(no WakaTime entry for 2026-12-12)")" ]'
 
 echo "== B: real sops and age"
