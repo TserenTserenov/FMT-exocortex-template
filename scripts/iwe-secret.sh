@@ -20,6 +20,9 @@ set +x  # never trace: values and the age key pass through variables below
 #   iwe-secret.sh add NAME [--from-fd N]                store a value; typed from the
 #                                                        terminal without echo, or read
 #                                                        from file descriptor N (one line)
+#   iwe-secret.sh add-recipient age1...                  add a recovery recipient to an
+#                                                        existing store: every stored file is
+#                                                        re-encrypted (sops rotate) for it too
 #   iwe-secret.sh allow CONSUMER NAME INTERPRETER SCRIPT  allow CONSUMER to get NAME;
 #                                                        records the script's sha256
 #   iwe-secret.sh run CONSUMER [ARG...]                 run the consumer with its secret
@@ -27,6 +30,11 @@ set +x  # never trace: values and the age key pass through variables below
 #   iwe-secret.sh doctor                                tools, key place, permissions, inventory
 #   iwe-secret.sh report [...]                          the stage 1 report (iwe-secret-report.sh)
 #
+# Recovery key: make it away from the agent's reach and keep the secret half
+# off this computer (paper, password manager, USB stick); give the store only
+# the public half, e.g.
+#   age-keygen -o /Volumes/USB/iwe-recovery-key.txt   (prints "Public key: age1...")
+#   bash scripts/iwe-secret.sh add-recipient age1...
 # Move a value from a file without showing it (the file has a line NAME=value,
 # no quotes, no "export"; a quoted value is refused); type each line
 # separately - zsh does not take "#" lines as comments:
@@ -346,6 +354,37 @@ lookup() {
   [ "$n" -eq 1 ] || refuse "потребитель $consumer не вписан в опись (или вписан $n раз)"
 }
 
+# Re-encrypt every stored file for one more age recipient. Copies are rotated in a
+# work folder first; the live files and recipients.txt change only after every copy
+# succeeded and carries the new recipient, so a failure leaves the store as it was.
+cmd_add_recipient() {
+  [ $# -eq 1 ] || refuse "add-recipient age1..."
+  local r="$1" work f base n=0
+  [[ "$r" =~ $RECIPIENT_RE ]] || refuse "получатель не похож на ключ age1..."
+  check_store_dir
+  require_tools
+  grep -qxF "$r" "$RECIPIENTS" && refuse "этот получатель уже есть"
+  work=$(mktemp -d "$VAULT/.rotate.XXXXXX") || die "не удалось создать рабочую папку"
+  for f in "$VAULT"/*.sops.json "$VAULT"/*.sops.json.bak; do
+    [ -f "$f" ] || continue
+    base=$(basename "$f")
+    cp -p "$f" "$work/$base" || { rm -rf -- "$work"; die "не удалось скопировать $base"; }
+    if ! run_sops rotate --in-place --add-age "$r" --input-type json --output-type json "$work/$base" >/dev/null \
+        || ! grep -qF "$r" "$work/$base"; then
+      rm -rf -- "$work"
+      die "перешифровка $base не удалась, хранилище не изменено"
+    fi
+    n=$((n + 1))
+  done
+  for f in "$work"/*; do
+    [ -f "$f" ] || continue
+    mv "$f" "$VAULT/" || die "не удалось заменить $(basename "$f"); проверьте iwe-secret.sh doctor"
+  done
+  rm -rf -- "$work"
+  printf '%s\n' "$r" >> "$RECIPIENTS" || die "не удалось дописать получателя в $RECIPIENTS"
+  echo "Получатель восстановления добавлен, перешифровано файлов: $n. Закрытую половину ключа восстановления храните вне этого компьютера."
+}
+
 cmd_allow() {
   [ $# -eq 4 ] || refuse "allow CONSUMER NAME INTERPRETER SCRIPT"
   local consumer="$1" name="$2" interp="$3" script="$4" sum
@@ -446,8 +485,25 @@ doctor_store() {
   if [ "$(grep -c . "$RECIPIENTS" 2>/dev/null || echo 0)" -ge 2 ]; then
     echo "восстановление: второй получатель есть"
   else
-    echo "восстановление: второго получателя нет — потеря ключа = потеря секретов"
+    echo "восстановление: второго получателя нет — потеря ключа = потеря секретов (iwe-secret.sh add-recipient age1...)"
   fi
+  doctor_vault_recipients || rc=$?
+  return "$rc"
+}
+
+# Every stored file must be encrypted for every recipient in recipients.txt: a file
+# made before add-recipient, or a half-finished add-recipient, would not open with
+# the recovery key. sops writes each age recipient in the file's metadata as is.
+doctor_vault_recipients() {
+  local rc=0 f r
+  [ -f "$RECIPIENTS" ] || return 0
+  for f in "$VAULT"/*.sops.json "$VAULT"/*.sops.json.bak; do
+    [ -f "$f" ] && [ -s "$f" ] || continue
+    while IFS= read -r r; do
+      [ -n "$r" ] || continue
+      grep -qF "$r" "$f" || { echo "  файл $(basename "$f") зашифрован не для всех получателей: выполните add-recipient заново"; rc=65; break; }
+    done < "$RECIPIENTS"
+  done
   return "$rc"
 }
 
@@ -486,6 +542,7 @@ sub="${1:-}"
 case "$sub" in
   init) cmd_init "$@" ;;
   add) cmd_add "$@" ;;
+  add-recipient) cmd_add_recipient "$@" ;;
   allow) cmd_allow "$@" ;;
   run) cmd_run "$@" ;;
   list) cmd_list ;;
