@@ -27,6 +27,18 @@ set +x  # never trace: values and the age key pass through variables below
 #   iwe-secret.sh doctor                                tools, key place, permissions, inventory
 #   iwe-secret.sh report [...]                          the stage 1 report (iwe-secret-report.sh)
 #
+# Move a value from a file without showing it (the file has a line NAME=value,
+# no quotes, no "export"); type each line separately - zsh does not take "#"
+# lines as comments:
+#   bash iwe-secret.sh add NAME --from-fd 3 3< <(sed -n 's/^NAME=//p' FILE)
+# Interpreter for allow: the system python3 (from Homebrew or
+# /usr/bin/python3), not one from a virtual environment - when that environment
+# is deleted or rebuilt, run refuses until allow is done again.
+# WakaTime: store the key that works for past days when
+# scripts/wakatime-day-total.py runs directly; a key that WakaTime accepts only
+# as an editor plugin key (HTTP 403 on summaries) gives today only. Or store
+# WAKATIME_OAUTH_TOKEN and allow the consumer with that name.
+#
 # Boundary (level A, said plainly): the inventory and the sha256 protect against
 # mistakes of an honest agent and an unnoticed change of a consumer. They do NOT
 # protect against an agent under injection running as the same OS user: it can
@@ -70,7 +82,8 @@ RECIPIENT_RE='^age1[0-9a-z]{58}$'
 
 die() { echo "iwe-secret: $1" >&2; exit "${2:-66}"; }
 refuse() { die "$1" 65; }
-usage() { sed -n 3,47p "$0" | sed 's/^# \{0,1\}//'; }
+# Prints the header comment, from line 3 to the first line that is not a comment.
+usage() { awk 'NR < 3 { next } !/^#/ { exit } { sub(/^# ?/, ""); print }' "$0"; }
 
 # POSIX single-quote form: safe for /bin/sh (dash) in any locale, unlike %q.
 shq() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
@@ -290,6 +303,9 @@ cmd_add() {
   echo "Секрет $name сохранён (зашифрован). Значение нигде не показывается."
 }
 
+# A python from a virtual environment has pyvenv.cfg one level above its bin/.
+interp_in_venv() { [ -f "$(dirname "$(dirname "$1")")/pyvenv.cfg" ]; }
+
 interpreter_allowed() {
   case "$(basename "$1")" in
     python3|python3.[0-9]|python3.[0-9][0-9]|bash) return 0 ;;
@@ -329,6 +345,7 @@ cmd_allow() {
   has_control_chars "$interp" && refuse "интерпретатор: в пути управляющие символы"
   [ -x "$interp" ] || refuse "интерпретатор не исполняемый: $interp"
   interpreter_allowed "$interp" || refuse "интерпретатор не из разрешённых (python3, bash): $interp"
+  interp_in_venv "$interp" && echo "iwe-secret: внимание: $interp — из виртуального окружения Python; если его удалить или пересоздать, выдача откажет. Надёжнее системный python3: выполните deactivate и allow заново" >&2
   check_own_file "$script" "скрипт потребителя"
   sum=$(sha256_of "$script") || die "не удалось посчитать sha256"
   local tmp="$INVENTORY.$$.tmp"
@@ -432,6 +449,11 @@ doctor_inventory() {
       echo "потребитель $c ($s): скрипт совпадает с разрешённым"
     else
       echo "потребитель $c ($s): скрипт изменён или пропал — выдача будет отказана"; rc=65
+    fi
+    if [ ! -x "$i" ]; then
+      echo "  интерпретатор $i пропал — выдача будет отказана, выполните allow заново"; rc=65
+    elif interp_in_venv "$i"; then
+      echo "  интерпретатор $i — из виртуального окружения Python: при его удалении выдача откажет"
     fi
     [ -f "$VAULT/$s.sops.json" ] || { echo "  секрета $s в хранилище нет"; rc=65; }
   done < "$INVENTORY"

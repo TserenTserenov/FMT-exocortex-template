@@ -245,6 +245,15 @@ iwe_param_secrets_vault() {
 }
 
 echo "--- 7. WAKATIME ---"
+# The consumer's HTTP 403 answer in store mode: the stored key is a plugin-only key.
+# Its own hint (WAKATIME_OAUTH_TOKEN in the environment) does not reach a consumer
+# started by the store, so say what to store instead (live check on a Mac, 13.12).
+wakatime_store_hint() {
+  case "$1" in
+    *"HTTP 403"*) echo "(WakaTime accepts the stored key only as an editor plugin key, so past days are missing: store the key that works when scripts/wakatime-day-total.py runs directly, or store WAKATIME_OAUTH_TOKEN and allow wakatime-day-total with it; see bash scripts/iwe-secret.sh help)" ;;
+  esac
+}
+
 # Summaries endpoint, not `wakatime-cli --today` (issues #859, #1414):
 # scripts/wakatime-day-total.py prints seconds, or a reason in parentheses.
 if ! WAKA_PY=$(bash "$SCRIPT_DIR/lib/find-python3.sh" --stdlib-only); then
@@ -265,6 +274,7 @@ elif [ "$(iwe_param_secrets_vault)" != off ]; then
       awk -v s="$WAKA_OUT" 'BEGIN { printf "%.2f h (WakaTime summaries, key from the secrets store)\n", s / 3600 }'
     else
       echo "$WAKA_OUT"
+      wakatime_store_hint "$WAKA_OUT"
     fi
   fi
 elif WAKA_OUT=$("$WAKA_PY" "$SCRIPT_DIR/wakatime-day-total.py" "$CLOSE_DATE"); then

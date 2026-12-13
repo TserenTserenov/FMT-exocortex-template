@@ -65,6 +65,13 @@ x.py"
 cp "$CONSUMER" "$NL_SCRIPT"
 check "script path with a newline refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$NL_SCRIPT")" = 65 ] && said "управляющие символы" && ! grep -q "^x.py" "$A_STORE/inventory.tsv"'
 check "allow records the consumer and reads it back" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$CONSUMER")" = 0 ] && grep -q "^test-consumer	TEST_API_KEY	" "$A_STORE/inventory.tsv"'
+mkdir -p "$TMP/venv/bin"; : > "$TMP/venv/pyvenv.cfg"; ln -s "$PY" "$TMP/venv/bin/python3"
+check "allow with a python from a virtual environment warns, still records" '[ "$(runA allow venv-consumer TEST_API_KEY "$TMP/venv/bin/python3" "$CONSUMER")" = 0 ] && said "виртуального окружения" && grep -q "^venv-consumer	" "$A_STORE/inventory.tsv"'
+check "allow with the system python does not warn" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$CONSUMER")" = 0 ] && ! said "виртуального окружения"'
+check "doctor flags the virtual-environment interpreter" 'runA doctor >/dev/null; said "venv/bin/python3 — из виртуального окружения"'
+rm "$TMP/venv/bin/python3"
+check "doctor reports a vanished interpreter and fails" '[ "$(runA doctor)" = 65 ] && said "пропал"'
+check "help shows how to move a value from a file unseen" '[ "$(runA help)" = 0 ] && said "add NAME --from-fd 3 3< <(sed" && said "Compatible:"'
 check "argument with shell metacharacters refused" '[ "$(runA run test-consumer "a;id")" = 65 ] && said "аргумент вне"'
 LONG_ARG=$(printf 'a%.0s' $(seq 1 257))
 check "argument longer than 256 refused" '[ "$(runA run test-consumer "$LONG_ARG")" = 65 ] && said "аргумент вне"'
@@ -94,6 +101,10 @@ check "true, True, \"true\", yes and spaced colon = on" '[ "$(param "secrets_vau
 check "false = off" '[ "$(param "secrets_vault_enabled: false")" = off ]'
 check "CRLF line end and tab before a comment are understood" '[ "$(param "$(printf "secrets_vault_enabled: true\r")")" = on ] && [ "$(param "$(printf "secrets_vault_enabled: true\t# c")")" = on ]'
 check "unknown value = invalid (not silently off)" '[ "$(param "secrets_vault_enabled: maybe")" = invalid ]'
+
+eval "$(sed -n '/^wakatime_store_hint()/,/^}/p' "$DAY_CLOSE")"
+check "day close explains an HTTP 403 from the stored key" 'wakatime_store_hint "(WakaTime summaries rejected the plugin API key (HTTP 403); past days need X)" | grep -q "store the key that works"'
+check "day close adds nothing to other consumer answers" '[ -z "$(wakatime_store_hint "(no WakaTime entry for 2026-12-12)")" ]'
 
 echo "== B: real sops and age"
 SV=$(sops --version --disable-version-check 2>/dev/null | awk '/^sops /{print $2; exit}')
