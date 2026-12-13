@@ -36,8 +36,11 @@ set +x  # never trace: values and the age key pass through variables below
 #
 # Recovery key: the easy way is `bash scripts/iwe-secret.sh recovery-key` - it
 # copies the secret half to the clipboard, waits while you paste it into the
-# Password field of a new password-manager entry and copy it back, checks it, and
+# Password field of a new password-manager entry, clears the clipboard, waits
+# while you copy the saved password back, checks it, and
 # adds the key to the store only when the saved value matches; nothing is shown.
+# The clipboard is cleared between saving and copying back, so the check sees the
+# saved value, not the script's own copy. A clipboard-history app may keep a copy.
 # By hand: keep the secret half off this computer (password manager, USB stick)
 # and store a single line - AGE-SECRET-KEY-... - not the whole file: a password
 # app may reformat a multi-line note. Delete the key file only after checking
@@ -334,6 +337,7 @@ recipients_list() {
 LOCK_DIR=""
 WORK_DIR=""
 cleanup() {
+  [ "${CLIP_DIRTY:-0}" = 1 ] && clip_clear 2>/dev/null
   [ -n "$WORK_DIR" ] && rm -rf -- "$WORK_DIR"
   [ -n "$LOCK_DIR" ] && rmdir -- "$LOCK_DIR" 2>/dev/null
   return 0
@@ -466,8 +470,10 @@ cmd_add_recipient() {
 }
 
 # The clipboard: pbcopy/pbpaste on macOS, wl-copy/wl-paste under Wayland, xclip
-# under X11. CLIP holds which one.
+# under X11. CLIP holds which one; CLIP_DIRTY=1 while it may hold a secret, so the
+# EXIT trap clears it on Ctrl-C too.
 CLIP=""
+CLIP_DIRTY=0
 clip_tool() {
   if command -v pbcopy >/dev/null 2>&1 && command -v pbpaste >/dev/null 2>&1; then echo mac
   elif [ -n "${WAYLAND_DISPLAY:-}" ] && command -v wl-copy >/dev/null 2>&1 && command -v wl-paste >/dev/null 2>&1; then echo wayland
@@ -475,20 +481,32 @@ clip_tool() {
   else return 1
   fi
 }
-clip_copy() { case "$CLIP" in mac) pbcopy ;; wayland) wl-copy ;; x11) xclip -selection clipboard ;; esac; }
+# xclip stays alive as the selection owner: detach its output, or a caller that
+# reads ours (pipe, $(...)) would wait for it.
+clip_copy() { case "$CLIP" in mac) pbcopy ;; wayland) wl-copy ;; x11) xclip -selection clipboard >/dev/null 2>&1 ;; esac; }
 clip_paste() { case "$CLIP" in mac) pbpaste ;; wayland) wl-paste --no-newline ;; x11) xclip -selection clipboard -o ;; esac; }
+clip_clear() { case "$CLIP" in mac) printf '' | pbcopy ;; wayland) wl-copy --clear ;; x11) printf '' | clip_copy ;; esac; }
 
-# Make a recovery key and add it only after the person proved it is saved: the
-# secret half goes to the clipboard (never to the screen), the person pastes it
-# into a password manager and copies it back, and the public half derived from
-# what came back must equal the key's. Live case 13.12.2026: a step list let the
-# key file be deleted before saving, and a password app mangled a multi-line note.
+# Public half of the first secret key found in the clipboard, or nothing.
+clip_public_key() { clip_paste 2>/dev/null | LC_ALL=C grep -o 'AGE-SECRET-KEY-[0-9A-Z-]*' | head -1 | age-keygen -y 2>/dev/null; }
+
+# Make a recovery key and add it only after the person proved it is saved. Two
+# phases, so the check cannot pass on the script's own copy: (1) the secret half
+# goes to the clipboard (never to the screen), the person saves it in a password
+# manager and presses Enter; the script then clears the clipboard; (2) the person
+# copies the saved value back and presses Enter; its public half must equal the
+# key's. Live case 13.12.2026: a step list let the key file be deleted before
+# saving, and a password app mangled a multi-line note.
 cmd_recovery_key() {
   [ $# -eq 0 ] || refuse "recovery-key: без аргументов"
-  local keyfile pub got attempt
+  local keyfile pub attempt pending="$STORE/recovery-pending.pub"
   check_store_dir
   require_tools
   command -v age-keygen >/dev/null 2>&1 || die "нет программы age-keygen (идёт вместе с age)"
+  # Everything add-recipient will need is checked before a key exists, so a
+  # confirmed key is not left without a store to go into.
+  [ -n "$(recipients_list)" ] || die "нет списка получателей $RECIPIENTS"
+  [ -e "$STORE/.lock" ] && refuse "хранилище занято другой командой (папка $STORE/.lock); если такой команды нет, удалите эту папку"
   CLIP=$(clip_tool) || refuse "нет буфера обмена (pbcopy, wl-copy или xclip): сделайте ключ вручную по справке (help) и добавьте его командой add-recipient"
   WORK_DIR=$(mktemp -d "$STORE/.recovery.XXXXXX") || die "не удалось создать временную папку"
   keyfile="$WORK_DIR/key.txt"
@@ -499,29 +517,39 @@ cmd_recovery_key() {
     age-keygen -pq=false -o "$keyfile" 2>/dev/null || die "age-keygen -pq=false не сделал ключ"
     pub=$(age-keygen -y "$keyfile") || die "не удалось получить открытый ключ"
   fi
+  CLIP_DIRTY=1
   grep '^AGE-SECRET-KEY-' "$keyfile" | tr -d '\n' | clip_copy || die "не удалось скопировать ключ в буфер обмена"
+  rm -f "$keyfile"   # from here on only the clipboard holds the secret half
   cat >&2 <<'MSG'
 Закрытая половина ключа восстановления скопирована в буфер обмена (на экран не выводится).
-1. Создайте запись в менеджере паролей (например, «Пароли»): название «IWE ключ восстановления»,
-   вставьте ключ в поле «Пароль» и сохраните.
-2. Скопируйте пароль из сохранённой записи обратно в буфер обмена.
-3. Вернитесь сюда и нажмите Enter.
+Шаг 1. Создайте запись в менеджере паролей (например, «Пароли»): название «IWE ключ восстановления»,
+       вставьте ключ в поле «Пароль» и сохраните. Затем вернитесь сюда и нажмите Enter.
+MSG
+  IFS= read -r _ || refuse "ввод закрыт: в хранилище ничего не добавлено"
+  clip_clear || echo "iwe-secret: внимание: буфер обмена не очистился — очистите его сами" >&2
+  [ -z "$(clip_public_key)" ] || echo "iwe-secret: внимание: буфер обмена не очистился — очистите его сами" >&2
+  cat >&2 <<'MSG'
+Буфер обмена очищен.
+Шаг 2. Скопируйте пароль из сохранённой записи (в «Паролях»: правый щелчок по паролю → «Скопировать пароль»)
+       и нажмите здесь Enter. Так проверяется, что сохранилось именно то, что нужно.
 MSG
   for attempt in 1 2 3; do
     IFS= read -r _ || break
-    got=$(clip_paste 2>/dev/null | grep -o 'AGE-SECRET-KEY-[0-9A-Z-]*' | head -1 | age-keygen -y 2>/dev/null)
-    if [ -n "$got" ] && [ "$got" = "$pub" ]; then
-      printf '' | clip_copy
+    if [ "$(clip_public_key)" = "$pub" ]; then
+      clip_clear
+      CLIP_DIRTY=0
+      echo "Сохранённый ключ совпадает с созданным. Добавляю его в хранилище." >&2
       rm -rf -- "$WORK_DIR"
       WORK_DIR=""
-      echo "Ключ в менеджере паролей совпадает с созданным. Добавляю его в хранилище." >&2
+      # If adding fails, the saved key must not be orphaned: keep its public half.
+      printf '%s\n' "$pub" > "$pending"
       cmd_add_recipient "$pub"
+      rm -f "$pending"
       return
     fi
-    [ "$attempt" -lt 3 ] && echo "В буфере не тот ключ (попытка $attempt из 3): скопируйте пароль из сохранённой записи и нажмите Enter." >&2
+    [ "$attempt" -lt 3 ] && echo "В буфере нет сохранённого ключа (попытка $attempt из 3): скопируйте пароль из записи и нажмите Enter." >&2
   done
-  printf '' | clip_copy
-  refuse "ключ не подтверждён: в хранилище ничего не добавлено, временный файл удалён"
+  refuse "ключ не подтверждён: в хранилище ничего не добавлено; запись в менеджере паролей с этим ключом можно удалить"
 }
 
 cmd_allow() {
@@ -627,6 +655,9 @@ doctor_store() {
     echo "восстановление: второго получателя нет — потеря ключа = потеря секретов (iwe-secret.sh recovery-key)"
   fi
   doctor_vault_recipients || rc=$?
+  if [ -f "$STORE/recovery-pending.pub" ]; then
+    echo "  ключ восстановления сохранён человеком, но не добавлен в хранилище: bash scripts/iwe-secret.sh add-recipient \"\$(cat $STORE/recovery-pending.pub)\""; rc=65
+  fi
   return "$rc"
 }
 

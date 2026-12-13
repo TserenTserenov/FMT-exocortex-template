@@ -184,22 +184,39 @@ if [ "$1" = -y ]; then
 fi
 exit 1
 SH
-# Fake clipboard in a file; FAKE_CLIP_WRONG=1 makes the "password manager" hand back another key.
+# Fake clipboard in a file. pbcopy of a non-empty value also puts it into the fake
+# password manager (the person pastes and saves). With FAKE_COPY_BACK=1 every pbpaste
+# after the first one (the first is the script's "did the clear work" check) hands back
+# what the manager holds - the person copied the saved password. FAKE_CLIP_WRONG=1: the
+# manager holds another key.
 cat > "$RKBIN/pbcopy" <<SH
 #!/bin/sh
-cat > "$TMP/clip"
+v=\$(cat); printf '%s' "\$v" > "$TMP/clip"; [ -n "\$v" ] && printf '%s' "\$v" > "$TMP/manager"; exit 0
 SH
 cat > "$RKBIN/pbpaste" <<SH
 #!/bin/sh
-if [ -n "\${FAKE_CLIP_WRONG:-}" ]; then echo AGE-SECRET-KEY-1DEADBEEF; else cat "$TMP/clip"; fi
+n=\$(( \$(cat "$TMP/paste-count" 2>/dev/null || echo 0) + 1 )); echo \$n > "$TMP/paste-count"
+if [ -n "\${FAKE_CLIP_WRONG:-}" ]; then echo AGE-SECRET-KEY-1DEADBEEF
+elif [ -n "\${FAKE_COPY_BACK:-}" ] && [ \$n -ge 2 ]; then cat "$TMP/manager"
+else cat "$TMP/clip"; fi
 SH
 chmod +x "$RKBIN/age-keygen" "$RKBIN/pbcopy" "$RKBIN/pbpaste"
+rk() { rm -f "$TMP/paste-count" "$TMP/manager"; PATH="$RKBIN:$PATH" IWE_SECRETS_DIR="$R_STORE" bash "$TOOL" recovery-key >"$TMP/out" 2>&1; echo $?; }
+no_temp() { [ -z "$(ls -A "$R_STORE" | grep "^\.recovery")" ]; }
 REC_BEFORE=$(grep -c . "$R_STORE/recipients.txt")
-check "recovery-key: a key handed back unchanged is added; clipboard emptied, no temp folder, value never on screen" '[ "$(printf "\n" | PATH="$RKBIN:$PATH" IWE_SECRETS_DIR="$R_STORE" bash "$TOOL" recovery-key >"$TMP/out" 2>&1; echo $?)" = 0 ] && said "совпадает с созданным" && [ "$(grep -c . "$R_STORE/recipients.txt")" = $((REC_BEFORE + 1)) ] && [ ! -s "$TMP/clip" ] && [ -z "$(ls -A "$R_STORE" | grep "^\.recovery")" ] && ! grep -q "AGE-SECRET-KEY" "$TMP/out"'
-check "recovery-key: the added recipient is the public half of the key that went to the clipboard" 'tail -1 "$R_STORE/recipients.txt" | grep -Eq "^age1[0-9a-f]{58}$" && grep -qF "$(tail -1 "$R_STORE/recipients.txt")" "$R_STORE/vault/K1.sops.json"'
+check "recovery-key: Enter without copying the saved key back is refused - the check never sees the script's own copy" '[ "$(printf "\n\n\n\n" | rk)" = 65 ] && said "ничего не добавлено" && [ "$(grep -c . "$R_STORE/recipients.txt")" = "$REC_BEFORE" ] && [ ! -s "$TMP/clip" ] && no_temp'
+check "recovery-key: the saved key copied back is added; clipboard emptied, no temp folder, value never on screen" '[ "$(printf "\n\n" | FAKE_COPY_BACK=1 rk)" = 0 ] && said "Буфер обмена очищен" && said "совпадает с созданным" && [ "$(grep -c . "$R_STORE/recipients.txt")" = $((REC_BEFORE + 1)) ] && [ ! -s "$TMP/clip" ] && no_temp && ! grep -q "AGE-SECRET-KEY" "$TMP/out" && [ ! -e "$R_STORE/recovery-pending.pub" ]'
+check "recovery-key: the added recipient is the public half of the saved key" 'tail -1 "$R_STORE/recipients.txt" | grep -Eq "^age1[0-9a-f]{58}$" && [ "$(tail -1 "$R_STORE/recipients.txt")" = "$("$RKBIN/age-keygen" -y "$TMP/manager")" ]'
 REC_BEFORE=$(grep -c . "$R_STORE/recipients.txt")
-check "recovery-key: a wrong key three times adds nothing, clears the clipboard and the temp folder" '[ "$(printf "\n\n\n" | FAKE_CLIP_WRONG=1 PATH="$RKBIN:$PATH" IWE_SECRETS_DIR="$R_STORE" bash "$TOOL" recovery-key >"$TMP/out" 2>&1; echo $?)" = 65 ] && said "ничего не добавлено" && said "попытка 2 из 3" && [ "$(grep -c . "$R_STORE/recipients.txt")" = "$REC_BEFORE" ] && [ ! -s "$TMP/clip" ] && [ -z "$(ls -A "$R_STORE" | grep "^\.recovery")" ]'
-check "recovery-key: closing the input (no Enter) adds nothing" '[ "$(PATH="$RKBIN:$PATH" IWE_SECRETS_DIR="$R_STORE" bash "$TOOL" recovery-key </dev/null >"$TMP/out" 2>&1; echo $?)" = 65 ] && [ "$(grep -c . "$R_STORE/recipients.txt")" = "$REC_BEFORE" ]'
+check "recovery-key: a wrong key three times adds nothing, clears the clipboard and the temp folder" '[ "$(printf "\n\n\n\n" | FAKE_CLIP_WRONG=1 rk)" = 65 ] && said "попытка 2 из 3" && [ "$(grep -c . "$R_STORE/recipients.txt")" = "$REC_BEFORE" ] && [ ! -s "$TMP/clip" ] && no_temp'
+check "recovery-key: closing the input adds nothing and clears clipboard and temp folder" '[ "$(rk </dev/null)" = 65 ] && [ "$(grep -c . "$R_STORE/recipients.txt")" = "$REC_BEFORE" ] && [ ! -s "$TMP/clip" ] && no_temp'
+mkdir "$R_STORE/.lock"
+check "recovery-key: a busy store is refused before any key is made" '[ "$(printf "\n\n" | FAKE_COPY_BACK=1 rk)" = 65 ] && said "занято" && [ ! -e "$TMP/manager" ]'
+rmdir "$R_STORE/.lock"
+RKFAIL="$TMP/rkfail"; mkdir -p "$RKFAIL"; cp "$RKBIN"/* "$RKFAIL/"
+printf '#!/bin/sh\ncase " $* " in *" --version "*) echo "sops 3.11.0"; exit 0 ;; *" rotate "*) exit 1 ;; esac\n' > "$RKFAIL/sops"; chmod +x "$RKFAIL/sops"
+check "recovery-key: a saved key that could not be added is kept as pending and doctor says how to add it" '[ "$(rm -f "$TMP/paste-count" "$TMP/manager"; printf "\n\n" | FAKE_COPY_BACK=1 PATH="$RKFAIL:$PATH" IWE_SECRETS_DIR="$R_STORE" bash "$TOOL" recovery-key >"$TMP/out" 2>&1; echo $?)" = 66 ] && [ -s "$R_STORE/recovery-pending.pub" ] && [ "$(runR "$ROTBIN" doctor)" = 65 ] && said "не добавлен в хранилище"'
+rm -f "$R_STORE/recovery-pending.pub"
 check "help shows the recovery-key command and the single-line advice" '[ "$(runA help)" = 0 ] && said "recovery-key" && said "AGE-SECRET-KEY-... - not the whole file"'
 
 echo "== A: params.yaml switch parsed by day-close-prepare.sh"

@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e2567748537aa6bbf0657e4b7d7c6be2ad8aebd2864cd172059b8baebce7a3ce"
+      "sha256": "351cdddcc66a14976aca0f41b6c9f546104c351f6a3b69bd022f516b1572a096"
     },
     {
       "path": "CLAUDE.md",
@@ -2861,7 +2861,7 @@
     },
     {
       "path": "scripts/iwe-secret.sh",
-      "sha256": "1def283760df2250c8b45331e55c1819047c71a02853ac6549e4b416e9b2a0a6"
+      "sha256": "6f13d8831970730d6a229eeaa78e8bab4fe62077b780e72146652591ca0f3456"
     },
     {
       "path": "scripts/iwe-transcribe.sh",
