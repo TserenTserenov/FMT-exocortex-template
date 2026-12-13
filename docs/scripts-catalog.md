@@ -262,6 +262,7 @@
 | Скрипт | Путь | Что делает |
 |--------|------|------------|
 | `iwe-secret-report.sh` | `scripts/iwe-secret-report.sh` | read-only report of secrets lying in open files (stage 1 of agent access to secrets) |
+| `iwe-secret.sh` | `scripts/iwe-secret.sh` | encrypted storage and issuing of secrets by the inventory (stage 2 of agent access to secrets, level A) |
 
 _Всего скриптов: 200_
 

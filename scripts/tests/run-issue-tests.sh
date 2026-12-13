@@ -27,6 +27,7 @@ fail=0
 ran=0
 ADDITIONAL_ISSUE_TESTS=(
     "scripts/tests/test_secret_report.sh"
+    "scripts/tests/test_iwe_secret.sh"
     "scripts/tests/test-wp262-setup-mcp-signin.sh"
     "scripts/tests/test_setup_validate_exit_code.sh"
     "scripts/tests/test_check_wp_card_schema.sh"

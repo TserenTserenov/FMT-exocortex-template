@@ -238,6 +238,14 @@ echo "--- 7. WAKATIME ---"
 # scripts/wakatime-day-total.py prints seconds, or a reason in parentheses.
 if ! WAKA_PY=$(bash "$SCRIPT_DIR/lib/find-python3.sh" --stdlib-only); then
   echo "(python3 not found — use Neon fallback: domain_event coding_time)"
+# WP-529 F290 stage 2: with the secrets store on, the key comes only from the store;
+# a store failure does not fall back to the open file.
+elif grep -qE '^secrets_vault_enabled:[[:space:]]*true([[:space:]]*(#.*)?)?$' "${IWE_ROOT}/params.yaml" 2>/dev/null; then
+  if WAKA_OUT=$(bash "$SCRIPT_DIR/iwe-secret.sh" run wakatime-day-total "$CLOSE_DATE"); then
+    awk -v s="$WAKA_OUT" 'BEGIN { printf "%.2f h (WakaTime summaries, key from the secrets store)\n", s / 3600 }'
+  else
+    echo "(WakaTime: the secrets store did not issue the key, see iwe-secret.sh doctor; the open file is not read)"
+  fi
 elif WAKA_OUT=$("$WAKA_PY" "$SCRIPT_DIR/wakatime-day-total.py" "$CLOSE_DATE"); then
   awk -v s="$WAKA_OUT" 'BEGIN { printf "%.2f h (WakaTime summaries)\n", s / 3600 }'
 else

@@ -89,6 +89,15 @@ backup_enabled: true
 # Подробный отчёт человек запускает сам: bash scripts/iwe-secret-report.sh
 secrets_report_enabled: true
 
+# Хранилище секретов (WP-529 Ф290, этап 2, уровень А): программа WakaTime в закрытии дня
+# получает ключ из зашифрованного хранилища (bash scripts/iwe-secret.sh), а не из открытого файла.
+#   false — по умолчанию (ключа нет = выключено): всё как раньше
+#   true  — включено; если хранилище не выдало ключ, WakaTime не считается, открытый файл
+#           не читается (возврата к открытому файлу нет — выключить можно только этим ключом)
+# Подготовка: iwe-secret.sh init; iwe-secret.sh add WAKATIME_API_KEY;
+#   iwe-secret.sh allow wakatime-day-total WAKATIME_API_KEY <python3> <путь к scripts/wakatime-day-total.py>
+secrets_vault_enabled: false
+
 # Чем делать бэкап (WP-7 Ф267). Ключ не задан = tar (архивы), переключения на restic само не будет.
 #   tar    — архив всего каталога IWE; куда — backup_dir (либо iCloud на macOS).
 #   restic — зашифрованные снимки источников из scripts/iwe-backup-sources.yaml в защитное
