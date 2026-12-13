@@ -92,6 +92,7 @@ param() { mkdir -p "$TMP/p"; printf '%s\n' "$1" > "$TMP/p/params.yaml"; IWE_ROOT
 check "missing key = off" '[ "$(param "other: 1")" = off ]'
 check "true, True, \"true\", yes and spaced colon = on" '[ "$(param "secrets_vault_enabled: true")" = on ] && [ "$(param "secrets_vault_enabled: True")" = on ] && [ "$(param "secrets_vault_enabled: \"true\"  # c")" = on ] && [ "$(param "secrets_vault_enabled: yes")" = on ] && [ "$(param "secrets_vault_enabled : true")" = on ]'
 check "false = off" '[ "$(param "secrets_vault_enabled: false")" = off ]'
+check "CRLF line end and tab before a comment are understood" '[ "$(param "$(printf "secrets_vault_enabled: true\r")")" = on ] && [ "$(param "$(printf "secrets_vault_enabled: true\t# c")")" = on ]'
 check "unknown value = invalid (not silently off)" '[ "$(param "secrets_vault_enabled: maybe")" = invalid ]'
 
 echo "== B: real sops and age"
@@ -110,7 +111,8 @@ else
   check "value is not in the encrypted file" '! grep -q "$FAKE_VALUE" "$B_STORE/vault/TEST_API_KEY.sops.json"'
   check "value is not in the add output" '! grep -q "$FAKE_VALUE" "$TMP/add.out"'
   bash -x "$TOOL" add TRACE_KEY --from-fd 3 3<<<"$FAKE_VALUE" >"$TMP/trace.out" 2>&1
-  check "bash -x add does not print the value" '! grep -q "$FAKE_VALUE" "$TMP/trace.out"'
+  TRACE_RC=$?
+  check "bash -x add succeeds and does not print the value" '[ "$TRACE_RC" = 0 ] && ! grep -q "$FAKE_VALUE" "$TMP/trace.out"'
   bash "$TOOL" allow test-consumer TEST_API_KEY "$PY" "$CONSUMER" >/dev/null 2>&1
   (unset TZ; bash "$TOOL" run test-consumer "$FAKE_VALUE" >"$TMP/run.out" 2>"$TMP/run.err") || true
   check "consumer gets the right value" 'grep -q "^match=yes" "$TMP/run.out"'
@@ -126,17 +128,22 @@ else
   printf 'import sys; open(%s, "w").write("hijacked")\n' "'$TMP/hijacked'" > "$TMP/json.py"
   printf 'import json\nprint("plain-run")\n' > "$TMP/uses_json.py"
   bash "$TOOL" allow json-consumer TEST_API_KEY "$PY" "$TMP/uses_json.py" >/dev/null 2>&1
-  bash "$TOOL" run json-consumer >/dev/null 2>&1 || true
-  check "python consumer does not load modules from its own folder (-I)" '[ ! -e "$TMP/hijacked" ]'
+  bash "$TOOL" run json-consumer >"$TMP/json.out" 2>&1 || true
+  check "python consumer does not load modules from its own folder (-I)" 'grep -qx plain-run "$TMP/json.out" && [ ! -e "$TMP/hijacked" ]'
   mkdir -p "$TMP/каталог"; cp "$CONSUMER" "$TMP/каталог/c.py"
   bash "$TOOL" allow cyr-consumer TEST_API_KEY "$PY" "$TMP/каталог/c.py" >/dev/null 2>&1
   LC_ALL=C bash "$TOOL" run cyr-consumer "$FAKE_VALUE" >"$TMP/cyr.out" 2>&1 || true
   check "non-ASCII script path works under LC_ALL=C" 'grep -q "^match=" "$TMP/cyr.out"'
+  # Wrong key in the store, the right one in sops's default place and in SOPS_AGE_KEY:
+  # sops must not pick either up, so the consumer must not run.
   mkdir -p "$TMP/home/.config/sops/age"
   mv "$B_STORE/age-key.txt" "$TMP/key.moved"
   cp "$TMP/key.moved" "$TMP/home/.config/sops/age/keys.txt"
-  HOME="$TMP/home" bash "$TOOL" run test-consumer "$FAKE_VALUE" >"$TMP/run3.out" 2>&1
-  check "no store key: run refuses, ignores ~/.config/sops/age/keys.txt, no fallback" '! grep -q "^match=" "$TMP/run3.out"'
+  age-keygen 2>/dev/null | grep '^AGE-SECRET-KEY-' > "$B_STORE/age-key.txt"; chmod 600 "$B_STORE/age-key.txt"
+  HOME="$TMP/home" SOPS_AGE_KEY="$(cat "$TMP/key.moved")" bash "$TOOL" run test-consumer "$FAKE_VALUE" >"$TMP/run3.out" 2>&1
+  RUN3_RC=$?
+  check "wrong store key: sops ignores ~/.config/sops/age/keys.txt and SOPS_AGE_KEY, consumer does not run" '[ "$RUN3_RC" != 0 ] && ! grep -q "^match=" "$TMP/run3.out" && ! grep -q "файла нет" "$TMP/run3.out"'
+  rm -f "$B_STORE/age-key.txt"
   check "recovery recipient decrypts the secret" 'SOPS_AGE_KEY="$REC_KEY" sops --disable-version-check --config /dev/null decrypt --extract "[\"TEST_API_KEY\"]" "$B_STORE/vault/TEST_API_KEY.sops.json" 2>/dev/null | grep -qx "$FAKE_VALUE"'
   mv "$TMP/key.moved" "$B_STORE/age-key.txt"
   bash "$TOOL" add TEST_API_KEY --from-fd 3 3<<<"new-value" >/dev/null 2>&1

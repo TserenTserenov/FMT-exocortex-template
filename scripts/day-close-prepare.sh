@@ -236,7 +236,7 @@ done
 # secrets_vault_enabled from params.yaml: on | off | invalid (missing key = off).
 iwe_param_secrets_vault() {
   local v
-  v=$(sed -nE 's/^secrets_vault_enabled[[:space:]]*:[[:space:]]*([^#]*).*$/\1/p' "${IWE_ROOT}/params.yaml" 2>/dev/null | head -1 | tr -d "\"' " | tr '[:upper:]' '[:lower:]')
+  v=$(sed -nE 's/^secrets_vault_enabled[[:space:]]*:[[:space:]]*([^#]*).*$/\1/p' "${IWE_ROOT}/params.yaml" 2>/dev/null | head -1 | tr -d "\"' \t\r" | tr '[:upper:]' '[:lower:]')
   case "$v" in
     ''|false|no|off) echo off ;;
     true|yes|on) echo on ;;

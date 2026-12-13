@@ -41,7 +41,9 @@ set +x  # never trace: values and the age key pass through variables below
 # Env: IWE_SECRETS_DIR (default ~/.config/iwe/secrets), IWE_SECRET_KEY_BACKEND
 #      (keychain | secret-service | file) for init.
 # Exit: 0 ok, 64 usage, 65 refused (inventory, hash, input), 66 store or tool
-#       failure; run returns the consumer's own exit code when it started. The
+#       failure found by this script; when sops itself fails (wrong or missing key)
+#       run returns sops's own code (often 128); run returns the consumer's own exit
+#       code when it started. The
 #       tool prints its errors on stderr only, so empty stdout = consumer did not run.
 # Compatible: bash 3.2+, macOS and Linux (Windows is not supported in stage 2).
 
@@ -156,6 +158,7 @@ run_sops() {
   mkdir -p "$SOPS_HOME" && chmod 700 "$SOPS_HOME" || die "не удалось создать $SOPS_HOME"
   env -i PATH="$PATH" HOME="$SOPS_HOME" XDG_CONFIG_HOME="$SOPS_HOME" \
     ${DBUS_SESSION_BUS_ADDRESS:+DBUS_SESSION_BUS_ADDRESS="$DBUS_SESSION_BUS_ADDRESS"} \
+    ${XDG_RUNTIME_DIR:+XDG_RUNTIME_DIR="$XDG_RUNTIME_DIR"} \
     SOPS_AGE_KEY_CMD="$kc" \
     sops --disable-version-check --config /dev/null "$@"
 }
@@ -199,6 +202,9 @@ cmd_init() {
   require_tools
   command -v age-keygen >/dev/null 2>&1 || die "нет программы age-keygen (идёт вместе с age)"
   [ -e "$STORE" ] && refuse "хранилище уже есть: $STORE"
+  if [ "$be" != file ] && eval "$(key_cmd_for "$be")" >/dev/null 2>&1; then
+    refuse "в месте «$be» уже есть ключ $KEYCHAIN_SERVICE (другое хранилище?): новый ключ его затёр бы"
+  fi
   # Build next to the final place and rename only when everything succeeded.
   local parent build key pub readback
   parent=$(dirname "$STORE")
