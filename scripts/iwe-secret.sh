@@ -20,6 +20,9 @@ set +x  # never trace: values and the age key pass through variables below
 #   iwe-secret.sh add NAME [--from-fd N]                store a value; typed from the
 #                                                        terminal without echo, or read
 #                                                        from file descriptor N (one line)
+#   iwe-secret.sh add-recipient age1...                  add a recovery recipient to an
+#                                                        existing store: every stored file is
+#                                                        re-encrypted (sops rotate) for it too
 #   iwe-secret.sh allow CONSUMER NAME INTERPRETER SCRIPT  allow CONSUMER to get NAME;
 #                                                        records the script's sha256
 #   iwe-secret.sh run CONSUMER [ARG...]                 run the consumer with its secret
@@ -27,6 +30,11 @@ set +x  # never trace: values and the age key pass through variables below
 #   iwe-secret.sh doctor                                tools, key place, permissions, inventory
 #   iwe-secret.sh report [...]                          the stage 1 report (iwe-secret-report.sh)
 #
+# Recovery key: make it away from the agent's reach and keep the secret half
+# off this computer (paper, password manager, USB stick); give the store only
+# the public half, e.g.
+#   age-keygen -o /Volumes/USB/iwe-recovery-key.txt   (prints "Public key: age1...")
+#   bash scripts/iwe-secret.sh add-recipient age1...
 # Move a value from a file without showing it (the file has a line NAME=value,
 # no quotes, no "export"; a quoted value is refused); type each line
 # separately - zsh does not take "#" lines as comments:
@@ -273,6 +281,35 @@ read_value() {  # read_value FD-or-empty: sets VALUE
   esac
 }
 
+# The recipients, one per line: CR stripped, blank lines skipped, a last line
+# without a newline kept.
+recipients_list() {
+  local r
+  [ -f "$RECIPIENTS" ] || return 1
+  while IFS= read -r r || [ -n "$r" ]; do
+    r=${r%$'\r'}
+    [ -n "$r" ] && printf '%s\n' "$r"
+  done < "$RECIPIENTS"
+}
+
+# One writer at a time: add and add-recipient both replace vault files, and a
+# value added while add-recipient rotates copies would be overwritten by an old
+# copy. mkdir is atomic on every local file system.
+LOCK_DIR=""
+WORK_DIR=""
+cleanup() {
+  [ -n "$WORK_DIR" ] && rm -rf -- "$WORK_DIR"
+  [ -n "$LOCK_DIR" ] && rmdir -- "$LOCK_DIR" 2>/dev/null
+  return 0
+}
+trap cleanup EXIT
+trap 'exit 130' INT TERM
+lock_store() {
+  mkdir -- "$STORE/.lock" 2>/dev/null \
+    || refuse "хранилище занято другой командой (папка $STORE/.lock); если такой команды нет, удалите эту папку"
+  LOCK_DIR="$STORE/.lock"
+}
+
 cmd_add() {
   local name="${1:-}" fd=""
   [ $# -ge 1 ] && shift
@@ -290,7 +327,9 @@ cmd_add() {
   escaped=${VALUE//\\/\\\\}
   escaped=${escaped//\"/\\\"}
   VALUE=""
-  recips=$(paste -sd, "$RECIPIENTS") || die "нет списка получателей $RECIPIENTS"
+  lock_store
+  recips=$(recipients_list | paste -sd, -)
+  [ -n "$recips" ] || die "нет списка получателей $RECIPIENTS"
   target="$VAULT/$name.sops.json"
   tmp="$VAULT/.$name.$$.tmp"
   # The plaintext goes to sops through a pipe (printf is a shell builtin, not in ps).
@@ -344,6 +383,49 @@ lookup() {
     fi
   done < "$INVENTORY"
   [ "$n" -eq 1 ] || refuse "потребитель $consumer не вписан в опись (или вписан $n раз)"
+}
+
+# Re-encrypt the stored files for one more age recipient. Idempotent: files that
+# already carry the recipient are skipped, so a run cut short is finished by running
+# the same command again (and doctor's advice works). Copies are rotated in a work
+# folder first; only when every copy succeeded is the recipient recorded (before
+# the files move, so a half-finished move is visible to doctor) and are the copies
+# moved over the live files.
+cmd_add_recipient() {
+  [ $# -eq 1 ] || refuse "add-recipient age1..."
+  local r="$1" f base n=0 listed=no tmp
+  [[ "$r" =~ $RECIPIENT_RE ]] || refuse "получатель не похож на ключ age1..."
+  check_store_dir
+  require_tools
+  [ -n "$(recipients_list)" ] || die "нет списка получателей $RECIPIENTS"
+  recipients_list | grep -qxF "$r" && listed=yes
+  lock_store
+  WORK_DIR=$(mktemp -d "$VAULT/.rotate.XXXXXX") || die "не удалось создать рабочую папку"
+  for f in "$VAULT"/*.sops.json "$VAULT"/*.sops.json.bak; do
+    [ -f "$f" ] || continue
+    grep -qF "$r" "$f" && continue
+    base=$(basename "$f")
+    cp -p "$f" "$WORK_DIR/$base" || die "не удалось скопировать $base"
+    if ! run_sops rotate --in-place --add-age "$r" --input-type json --output-type json "$WORK_DIR/$base" >/dev/null \
+        || ! grep -qF "$r" "$WORK_DIR/$base"; then
+      die "перешифровка $base не удалась, хранилище не изменено"
+    fi
+    n=$((n + 1))
+  done
+  if [ "$listed" = no ]; then
+    tmp="$RECIPIENTS.$$.tmp"
+    { recipients_list; printf '%s\n' "$r"; } > "$tmp" && mv "$tmp" "$RECIPIENTS" \
+      || { rm -f "$tmp"; die "не удалось записать $RECIPIENTS, хранилище не изменено"; }
+  fi
+  for f in "$WORK_DIR"/*; do
+    [ -f "$f" ] || continue
+    mv "$f" "$VAULT/" || die "не удалось заменить $(basename "$f"): выполните ту же команду ещё раз"
+  done
+  if [ "$listed" = yes ] && [ "$n" -eq 0 ]; then
+    echo "Получатель уже есть, все файлы открываются и им — менять нечего."
+  else
+    echo "Получатель восстановления записан, перешифровано файлов: $n. Закрытую половину ключа восстановления храните вне этого компьютера."
+  fi
 }
 
 cmd_allow() {
@@ -443,11 +525,27 @@ doctor_store() {
       [ "$(mode_of "$KEY_FILE" 2>/dev/null)" = 600 ] || { echo "  права файла ключа должны быть 600"; rc=65; } ;;
     *) echo "ключ: место не записано"; rc=66 ;;
   esac
-  if [ "$(grep -c . "$RECIPIENTS" 2>/dev/null || echo 0)" -ge 2 ]; then
+  if [ "$(recipients_list | grep -c .)" -ge 2 ]; then
     echo "восстановление: второй получатель есть"
   else
-    echo "восстановление: второго получателя нет — потеря ключа = потеря секретов"
+    echo "восстановление: второго получателя нет — потеря ключа = потеря секретов (iwe-secret.sh add-recipient age1...)"
   fi
+  doctor_vault_recipients || rc=$?
+  return "$rc"
+}
+
+# Every stored file must be encrypted for every recipient in recipients.txt: a file
+# made before add-recipient, or a half-finished add-recipient, would not open with
+# the recovery key. sops writes each age recipient in the file's metadata as is.
+doctor_vault_recipients() {
+  local rc=0 f r
+  [ -f "$RECIPIENTS" ] || return 0
+  for f in "$VAULT"/*.sops.json "$VAULT"/*.sops.json.bak; do
+    [ -f "$f" ] && [ -s "$f" ] || continue
+    while IFS= read -r r; do
+      grep -qF "$r" "$f" || { echo "  файл $(basename "$f") зашифрован не для получателя $r: выполните add-recipient $r"; rc=65; break; }
+    done < <(recipients_list)
+  done
   return "$rc"
 }
 
@@ -486,6 +584,7 @@ sub="${1:-}"
 case "$sub" in
   init) cmd_init "$@" ;;
   add) cmd_add "$@" ;;
+  add-recipient) cmd_add_recipient "$@" ;;
   allow) cmd_allow "$@" ;;
   run) cmd_run "$@" ;;
   list) cmd_list ;;
