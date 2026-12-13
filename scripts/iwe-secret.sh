@@ -34,6 +34,8 @@ set +x  # never trace: values and the age key pass through variables below
 # off this computer (paper, password manager, USB stick); give the store only
 # the public half, e.g.
 #   age-keygen -o /Volumes/USB/iwe-recovery-key.txt   (prints "Public key: age1...")
+# age-keygen 1.4 makes a post-quantum key by default: its public half starts with
+# age1pq1 and is about 1960 characters long - paste it whole.
 #   bash scripts/iwe-secret.sh add-recipient age1...
 # Move a value from a file without showing it (the file has a line NAME=value,
 # no quotes, no "export"; a quoted value is refused); type each line
@@ -89,8 +91,27 @@ NAME_RE='^[A-Z][A-Z0-9_]{1,63}$'
 CONSUMER_RE='^[a-z][a-z0-9-]{1,63}$'
 ARG_RE='^[A-Za-z0-9._:/=@+-]*$'
 RECIPIENT_RE='^age1[0-9a-z]{58}$'
+# age 1.3+ (default in age-keygen 1.4) makes post-quantum hybrid keys: age1pq1...,
+# about 1960 characters. macOS regex allows at most 255 repeats, so the length is
+# checked apart from the pattern.
+# An age1pq1 key is ML-KEM-768 + X25519 in bech32: always 1959 characters. sops
+# reads such keys from 3.12.0 on; older sops would take one for a plugin recipient
+# and fail at the first encryption.
+RECIPIENT_PQ_RE='^age1pq1[0-9a-z]+$'
+RECIPIENT_PQ_LEN=1959
+SOPS_PQ_MIN="3.12.0"
 
 die() { echo "iwe-secret: $1" >&2; exit "${2:-66}"; }
+is_pq_recipient() { [[ "$1" =~ $RECIPIENT_PQ_RE ]] && [ "${#1}" -eq "$RECIPIENT_PQ_LEN" ]; }
+is_recipient() { [[ "$1" =~ $RECIPIENT_RE ]] || is_pq_recipient "$1"; }
+# Called after require_tools: a post-quantum recipient needs sops 3.12+.
+check_recipient_usable() {
+  is_pq_recipient "$1" || return 0
+  version_ge "$(sops_version)" "$SOPS_PQ_MIN" \
+    || refuse "ключ age1pq1... (устойчивый к квантовым компьютерам) sops понимает с версии $SOPS_PQ_MIN, у вас $(sops_version): обновите sops или сделайте обычный ключ: age-keygen -pq=false"
+}
+# Long keys are shown by their start and end only.
+short_recipient() { if [ "${#1}" -gt 70 ]; then printf '%s...%s' "${1:0:16}" "${1: -8}"; else printf '%s' "$1"; fi; }
 refuse() { die "$1" 65; }
 # Prints the header comment, from line 3 to the first line that is not a comment.
 usage() { awk 'NR < 3 { next } !/^#/ { exit } { sub(/^# ?/, ""); print }' "$0"; }
@@ -218,11 +239,12 @@ cmd_init() {
       *) refuse "init: неизвестный аргумент: $1" ;;
     esac
   done
-  [ -z "$recovery" ] || [[ "$recovery" =~ $RECIPIENT_RE ]] || refuse "получатель восстановления не похож на ключ age1..."
+  [ -z "$recovery" ] || is_recipient "$recovery" || refuse "получатель восстановления не похож на ключ age1..."
   local be
   be=$(pick_backend)
   case "$be" in keychain|secret-service|file) ;; *) refuse "неизвестное место ключа: $be (keychain | secret-service | file)" ;; esac
   require_tools
+  [ -z "$recovery" ] || check_recipient_usable "$recovery"
   command -v age-keygen >/dev/null 2>&1 || die "нет программы age-keygen (идёт вместе с age)"
   [ -e "$STORE" ] && refuse "хранилище уже есть: $STORE"
   if [ "$be" != file ] && eval "$(key_cmd_for "$be")" >/dev/null 2>&1; then
@@ -236,6 +258,12 @@ cmd_init() {
   mkdir "$build/vault" && chmod 700 "$build" "$build/vault" || die "не удалось подготовить $build"
   key=$(age-keygen 2>/dev/null | grep '^AGE-SECRET-KEY-') || die "age-keygen не выдал ключ"
   pub=$(printf '%s\n' "$key" | age-keygen -y) || die "не удалось получить открытый ключ"
+  # age-keygen 1.4 makes a post-quantum key by default; with sops older than 3.12
+  # make a classic one instead, or the store could not encrypt anything.
+  if is_pq_recipient "$pub" && ! version_ge "$(sops_version)" "$SOPS_PQ_MIN"; then
+    key=$(age-keygen -pq=false 2>/dev/null | grep '^AGE-SECRET-KEY-') || die "age-keygen -pq=false не выдал ключ"
+    pub=$(printf '%s\n' "$key" | age-keygen -y) || die "не удалось получить открытый ключ"
+  fi
   if ! store_key "$be" "$key" "$build/age-key.txt"; then
     key=""
     die "не удалось записать ключ ($be); хранилище не создано, временная папка: $build"
@@ -394,9 +422,10 @@ lookup() {
 cmd_add_recipient() {
   [ $# -eq 1 ] || refuse "add-recipient age1..."
   local r="$1" f base n=0 listed=no tmp
-  [[ "$r" =~ $RECIPIENT_RE ]] || refuse "получатель не похож на ключ age1..."
+  is_recipient "$r" || refuse "получатель не похож на ключ age1..."
   check_store_dir
   require_tools
+  check_recipient_usable "$r"
   [ -n "$(recipients_list)" ] || die "нет списка получателей $RECIPIENTS"
   recipients_list | grep -qxF "$r" && listed=yes
   lock_store
@@ -543,7 +572,7 @@ doctor_vault_recipients() {
   for f in "$VAULT"/*.sops.json "$VAULT"/*.sops.json.bak; do
     [ -f "$f" ] && [ -s "$f" ] || continue
     while IFS= read -r r; do
-      grep -qF "$r" "$f" || { echo "  файл $(basename "$f") зашифрован не для получателя $r: выполните add-recipient $r"; rc=65; break; }
+      grep -qF "$r" "$f" || { echo "  файл $(basename "$f") зашифрован не для получателя $(short_recipient "$r"): выполните add-recipient с этим ключом (он в $RECIPIENTS)"; rc=65; break; }
     done < <(recipients_list)
   done
   return "$rc"
