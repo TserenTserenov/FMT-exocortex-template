@@ -116,7 +116,7 @@ printf '{"recipient": "%s"}\n' "$R1" > "$R_STORE/vault/K1.sops.json.bak"
 cp -p "$R_STORE/vault/K1.sops.json" "$TMP/k1.before"
 runR() { PATH="$1:$PATH" IWE_SECRETS_DIR="$R_STORE" bash "$TOOL" "${@:2}" >"$TMP/out" 2>&1; echo $?; }
 check "add-recipient refuses a value that is not an age key" '[ "$(runR "$FAKEBIN" add-recipient not-a-key)" = 65 ] && said "не похож"'
-check "add-recipient refuses a recipient already there" '[ "$(runR "$FAKEBIN" add-recipient "$R1")" = 65 ] && said "уже есть"'
+check "add-recipient with a listed recipient every file carries changes nothing" '[ "$(runR "$FAKEBIN" add-recipient "$R1")" = 0 ] && said "менять нечего" && cmp -s "$R_STORE/vault/K1.sops.json" "$TMP/k1.before" && [ "$(grep -c . "$R_STORE/recipients.txt")" = 1 ]'
 # The plain fake sops rotates nothing: the new recipient never shows up in the copy.
 check "failed rotation leaves files, recipients and no work folder behind" '[ "$(runR "$FAKEBIN" add-recipient "$R2")" = 66 ] && said "не изменено" && cmp -s "$R_STORE/vault/K1.sops.json" "$TMP/k1.before" && [ "$(grep -c . "$R_STORE/recipients.txt")" = 1 ] && [ -z "$(ls -A "$R_STORE/vault" | grep "^\.rotate")" ]'
 ROTBIN="$TMP/rotbin"; mkdir -p "$ROTBIN"; cp "$FAKEBIN/age" "$ROTBIN/age"
@@ -132,7 +132,32 @@ chmod +x "$ROTBIN/sops"
 check "add-recipient rotates live files and .bak, then records the recipient" '[ "$(runR "$ROTBIN" add-recipient "$R2")" = 0 ] && grep -qF "$R2" "$R_STORE/vault/K1.sops.json" && grep -qF "$R2" "$R_STORE/vault/K1.sops.json.bak" && grep -qxF "$R2" "$R_STORE/recipients.txt" && said "перешифровано файлов: 2"'
 check "doctor: every file carries every recipient" '[ "$(runR "$ROTBIN" doctor)" = 0 ] && said "второй получатель есть" && ! said "не для всех"'
 printf '{"recipient": "%s"}\n' "$R1" > "$R_STORE/vault/K2.sops.json"
-check "doctor flags a file encrypted without the recovery recipient" '[ "$(runR "$ROTBIN" doctor)" = 65 ] && said "K2.sops.json зашифрован не для всех"'
+check "doctor flags a file encrypted without the recovery recipient" '[ "$(runR "$ROTBIN" doctor)" = 65 ] && said "K2.sops.json зашифрован не для получателя $R2"'
+check "doctor's advice works: the same add-recipient finishes only the missing file, no duplicate" '[ "$(runR "$ROTBIN" add-recipient "$R2")" = 0 ] && said "перешифровано файлов: 1" && [ "$(grep -cxF "$R2" "$R_STORE/recipients.txt")" = 1 ] && [ "$(grep -cF "$R2" "$R_STORE/vault/K1.sops.json")" = 1 ] && [ "$(runR "$ROTBIN" doctor)" = 0 ]'
+mkdir "$R_STORE/.lock"
+check "a store held by another command refuses, the other lock is kept" '[ "$(runR "$ROTBIN" add-recipient "$R1")" = 65 ] && said "занято" && [ -d "$R_STORE/.lock" ]'
+rmdir "$R_STORE/.lock"
+R3=age1cccccccccccccccccccccccccccccccccccccccccccccccccccccccccc
+FAILBIN="$TMP/failbin"; mkdir -p "$FAILBIN"; cp "$FAKEBIN/age" "$FAILBIN/age"
+# Rotates the first file like ROTBIN, fails on the second; logs every argv.
+cat > "$FAILBIN/sops" <<SH
+#!/bin/sh
+case " \$* " in *" --version "*) echo "sops 3.11.0"; exit 0 ;; esac
+echo "\$*" >> "$TMP/fail-argv"
+n=\$(( \$(cat "$TMP/fail-count" 2>/dev/null || echo 0) + 1 )); echo \$n > "$TMP/fail-count"
+[ \$n -ge 2 ] && exit 1
+add=""; prev=""; last=""
+for a in "\$@"; do [ "\$prev" = --add-age ] && add="\$a"; prev="\$a"; last="\$a"; done
+printf '{"recipient": "%s"}\\n' "\$add" >> "\$last"
+SH
+chmod +x "$FAILBIN/sops"
+for f in "$R_STORE"/vault/*; do cp -p "$f" "$TMP/snap-$(basename "$f")"; done
+cp -p "$R_STORE/recipients.txt" "$TMP/snap-recipients"
+same_as_snapshot() { for f in "$R_STORE"/vault/*; do cmp -s "$f" "$TMP/snap-$(basename "$f")" || return 1; done; cmp -s "$R_STORE/recipients.txt" "$TMP/snap-recipients"; }
+check "sops failing on the second file: first file, recipients, work folder and lock all as before" '[ "$(runR "$FAILBIN" add-recipient "$R3")" = 66 ] && said "не изменено" && same_as_snapshot && [ -z "$(ls -A "$R_STORE/vault" | grep "^\.rotate")" ] && [ ! -e "$R_STORE/.lock" ]'
+check "sops gets rotate --in-place --add-age R --input-type json --output-type json FILE" 'head -1 "$TMP/fail-argv" | grep -q "rotate --in-place --add-age $R3 --input-type json --output-type json .*/\.rotate\.[^/]*/K1\.sops\.json"'
+printf '%s\r\n%s' "$R1" "$R2" > "$R_STORE/recipients.txt"
+check "recipients.txt with CRLF and no final newline: doctor reads both, add-recipient appends on its own line" '[ "$(runR "$ROTBIN" doctor)" = 0 ] && said "второй получатель есть" && [ "$(runR "$ROTBIN" add-recipient "$R3")" = 0 ] && [ "$(grep -c . "$R_STORE/recipients.txt")" = 3 ] && grep -qxF "$R2" "$R_STORE/recipients.txt" && grep -qxF "$R3" "$R_STORE/recipients.txt"'
 
 echo "== A: params.yaml switch parsed by day-close-prepare.sh"
 eval "$(sed -n '/^iwe_param_secrets_vault()/,/^}/p' "$DAY_CLOSE")"
@@ -206,7 +231,10 @@ else
   IWE_SECRETS_DIR="$C_STORE" bash "$TOOL" init >/dev/null 2>&1
   IWE_SECRETS_DIR="$C_STORE" bash "$TOOL" add LATE_KEY --from-fd 3 3<<<"late-value" >/dev/null 2>&1
   check "add-recipient re-encrypts an existing secret for the recovery key" 'IWE_SECRETS_DIR="$C_STORE" bash "$TOOL" add-recipient "$REC_PUB" >/dev/null 2>&1 && SOPS_AGE_KEY="$REC_KEY" sops --disable-version-check --config /dev/null decrypt --extract "[\"LATE_KEY\"]" "$C_STORE/vault/LATE_KEY.sops.json" 2>/dev/null | grep -qx "late-value"'
-  check "after add-recipient the store key still opens the secret" 'SOPS_AGE_KEY="$(cat "$C_STORE/age-key.txt")" sops --disable-version-check --config /dev/null decrypt --extract "[\"LATE_KEY\"]" "$C_STORE/vault/LATE_KEY.sops.json" 2>/dev/null | grep -qx "late-value"'
+  IWE_SECRETS_DIR="$C_STORE" bash "$TOOL" add LATE_KEY --from-fd 3 3<<<"later-value" >/dev/null 2>&1
+  check "add after add-recipient encrypts for the recovery key too" 'SOPS_AGE_KEY="$REC_KEY" sops --disable-version-check --config /dev/null decrypt --extract "[\"LATE_KEY\"]" "$C_STORE/vault/LATE_KEY.sops.json" 2>/dev/null | grep -qx "later-value"'
+  check "after add-recipient the store key still opens the secret" 'SOPS_AGE_KEY="$(cat "$C_STORE/age-key.txt")" sops --disable-version-check --config /dev/null decrypt --extract "[\"LATE_KEY\"]" "$C_STORE/vault/LATE_KEY.sops.json" 2>/dev/null | grep -qx "later-value"'
+  check "a .bak rotated by add-recipient opens with the recovery key" 'SOPS_AGE_KEY="$REC_KEY" sops --disable-version-check --config /dev/null decrypt --input-type json --output-type json --extract "[\"LATE_KEY\"]" "$C_STORE/vault/LATE_KEY.sops.json.bak" 2>/dev/null | grep -qx "late-value"'
   check "doctor after add-recipient: recovery present, all files consistent" 'IWE_SECRETS_DIR="$C_STORE" bash "$TOOL" doctor >"$TMP/cdoc.out" 2>&1 && grep -q "второй получатель есть" "$TMP/cdoc.out"'
   bash "$TOOL" doctor >"$TMP/doctor.out" 2>&1 || true
   check "doctor reports the file key honestly" 'grep -q "уровень А выполнен частично" "$TMP/doctor.out"'
