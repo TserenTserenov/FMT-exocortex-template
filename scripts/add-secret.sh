@@ -20,6 +20,8 @@ if [ $# -ne 1 ]; then
   exit 1
 fi
 
+echo "Совет: есть зашифрованное хранилище секретов — bash scripts/iwe-secret.sh add <ИМЯ> (WP-529 Ф290). Этот скрипт пишет открытый файл." >&2
+
 name="$1"
 dir="$HOME/.secrets"
 target="$dir/$name"

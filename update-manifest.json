@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "900d3cfebd0832caf95d48cbfd2f38c43d1e70708503d158982d1d5bf61d09a7"
+      "sha256": "93e85b0645d5198595b2792824dab6b6220ca07f90cf3dada5898e500d3045fc"
     },
     {
       "path": "CLAUDE.md",
@@ -1325,7 +1325,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "06b514cec40a5d06ef941ad6629aad264f9f624b8532b1827dc69c1c6432c85d"
+      "sha256": "a6949ffecaa1545987f328c2be5a048b58230dba6a58dd228cf32b439105f9da"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -2381,7 +2381,7 @@
     },
     {
       "path": "scripts/add-secret.sh",
-      "sha256": "f25d77c119843b1efef25b1a1e45d40764c8f10cfbd8a1ff97bb5bf63b129ade"
+      "sha256": "7f8916c988ddf385c31d31f132b2b77a1a22051f5ba826fa5c480af1dd048e73"
     },
     {
       "path": "scripts/add-skill-markers.sh",
@@ -2617,7 +2617,7 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "523427240f2f4050f1ad34d1340cfc663eb5a11637845ec92efb71b3b10a2e88"
+      "sha256": "351ee60009bdf7902ebddd980eea96d4d7a8725add3e9ae780f0bb238d9e26ae"
     },
     {
       "path": "scripts/day-close.sh",
@@ -2858,6 +2858,10 @@
     {
       "path": "scripts/iwe-secret-report.sh",
       "sha256": "ead03d4d0434c078ba07f520e8cfae361c8cc310e2be380cbac68068052be00a"
+    },
+    {
+      "path": "scripts/iwe-secret.sh",
+      "sha256": "5e66628066b67374b5730327f4b44feb6fc831e139d56eaf4627195f0da23620"
     },
     {
       "path": "scripts/iwe-transcribe.sh",
@@ -3261,7 +3265,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "6c3823b730ea7f12094175670bee846905467416feb06c005fe77687e1e33d35"
+      "sha256": "f145eef4d88af47a806ce5fc25cbf71420fefd36eafdeb97548bfa3347cfb668"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -4190,6 +4194,7 @@
     "scripts/tests/test_issues_919_920_929_day_open.sh",
     "scripts/tests/test_issues_942_944_day_open.sh",
     "scripts/tests/test_iwe_notify_direct.sh",
+    "scripts/tests/test_iwe_secret.sh",
     "scripts/tests/test_kimi_standalone_preflight.sh",
     "scripts/tests/test_light_onboarding_state.sh",
     "scripts/tests/test_manifest_coverage_local.py",
