@@ -160,9 +160,12 @@ printf '%s\r\n%s' "$R1" "$R2" > "$R_STORE/recipients.txt"
 check "recipients.txt with CRLF and no final newline: doctor reads both, add-recipient appends on its own line" '[ "$(runR "$ROTBIN" doctor)" = 0 ] && said "второй получатель есть" && [ "$(runR "$ROTBIN" add-recipient "$R3")" = 0 ] && [ "$(grep -c . "$R_STORE/recipients.txt")" = 3 ] && grep -qxF "$R2" "$R_STORE/recipients.txt" && grep -qxF "$R3" "$R_STORE/recipients.txt"'
 
 PQ_OK="age1pq1$(printf 'q%.0s' $(seq 1 1952))"
-PQ_SHORT="age1pq1$(printf 'q%.0s' $(seq 1 100))"
-check "a post-quantum recipient (age1pq1..., about 1960 chars) passes the shape check" '[ "$(runR "$FAKEBIN" add-recipient "$PQ_OK")" = 66 ] && said "не изменено" && ! said "не похож"'
-check "a too short age1pq1 value is refused as not a key" '[ "$(runR "$FAKEBIN" add-recipient "$PQ_SHORT")" = 65 ] && said "не похож"'
+FAKE312="$TMP/fake312"; mkdir -p "$FAKE312"; cp "$FAKEBIN/age" "$FAKE312/age"
+printf '#!/bin/sh\necho "sops 3.12.0"\n' > "$FAKE312/sops"; chmod +x "$FAKE312/sops"
+check "a post-quantum recipient (age1pq1..., 1959 chars) with sops 3.12 passes both checks" '[ "${#PQ_OK}" = 1959 ] && [ "$(runR "$FAKE312" add-recipient "$PQ_OK")" = 66 ] && said "не изменено" && ! said "не похож" && ! said "с версии"'
+check "the same recipient with sops 3.11 is refused with the version named" '[ "$(runR "$FAKEBIN" add-recipient "$PQ_OK")" = 65 ] && said "с версии 3.12.0"'
+check "age1pq1 of 1958 or 1960 characters, or in upper case, is not a key" '[ "$(runR "$FAKE312" add-recipient "${PQ_OK%q}")" = 65 ] && said "не похож" && [ "$(runR "$FAKE312" add-recipient "${PQ_OK}q")" = 65 ] && said "не похож" && [ "$(runR "$FAKE312" add-recipient "$(printf %s "$PQ_OK" | tr a-z A-Z)")" = 65 ] && said "не похож"'
+check "init with a post-quantum recovery recipient and sops 3.11 refuses before creating anything" '[ "$(PATH="$FAKEBIN:$PATH" IWE_SECRETS_DIR="$TMP/pq-store" IWE_SECRET_KEY_BACKEND=file bash "$TOOL" init --recovery-recipient "$PQ_OK" >"$TMP/out" 2>&1; echo $?)" = 65 ] && said "с версии 3.12.0" && [ ! -e "$TMP/pq-store" ]'
 
 echo "== A: params.yaml switch parsed by day-close-prepare.sh"
 eval "$(sed -n '/^iwe_param_secrets_vault()/,/^}/p' "$DAY_CLOSE")"
@@ -187,6 +190,9 @@ else
   export IWE_SECRETS_DIR="$B_STORE" IWE_SECRET_KEY_BACKEND=file
   REC_KEY=$(age-keygen 2>/dev/null | grep '^AGE-SECRET-KEY-')
   REC_PUB=$(printf '%s\n' "$REC_KEY" | age-keygen -y)
+  case "$(age --version 2>/dev/null)" in
+    v1.[4-9]*|v1.[1-9][0-9]*|v[2-9]*) check "age 1.4+ makes a post-quantum recovery key (age1pq1..., 1959 chars)" '[ "${REC_PUB#age1pq1}" != "$REC_PUB" ] && [ "${#REC_PUB}" = 1959 ]' ;;
+  esac
   check "init creates the store with mode 700" 'bash "$TOOL" init --recovery-recipient "$REC_PUB" >/dev/null 2>&1 && [ "$(stat -c %a "$B_STORE" 2>/dev/null || stat -f %Lp "$B_STORE")" = 700 ]'
   check "init refuses a second time" '! bash "$TOOL" init >/dev/null 2>&1'
   check "add stores from a file descriptor" 'bash "$TOOL" add TEST_API_KEY --from-fd 3 3<<<"$FAKE_VALUE" >"$TMP/add.out" 2>&1'
