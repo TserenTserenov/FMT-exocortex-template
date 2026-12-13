@@ -56,7 +56,7 @@ said() { grep -q "$1" "$TMP/out"; }
 
 check "unknown consumer refused (65, «не вписан»)" '[ "$(runA run test-consumer x)" = 65 ] && said "не вписан"'
 check "bad consumer name refused" '[ "$(runA run "../x")" = 65 ] && said "неверное имя потребителя"'
-check "relative interpreter refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY python3 "$CONSUMER")" = 65 ] && said "абсолютный путь"'
+check "relative interpreter refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY relative/interp "$CONSUMER")" = 65 ] && said "абсолютный путь"'
 check "env as interpreter refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY "$(command -v env)" "$CONSUMER")" = 65 ] && said "не из разрешённых"'
 ln -s "$CONSUMER" "$TMP/link.py"
 check "symlinked script refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$TMP/link.py")" = 65 ] && said "символическая ссылка"'
