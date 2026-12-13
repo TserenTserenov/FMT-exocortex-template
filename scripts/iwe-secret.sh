@@ -27,6 +27,20 @@ set +x  # never trace: values and the age key pass through variables below
 #   iwe-secret.sh doctor                                tools, key place, permissions, inventory
 #   iwe-secret.sh report [...]                          the stage 1 report (iwe-secret-report.sh)
 #
+# Move a value from a file without showing it (the file has a line NAME=value,
+# no quotes, no "export"; a quoted value is refused); type each line
+# separately - zsh does not take "#" lines as comments:
+#   bash scripts/iwe-secret.sh add NAME --from-fd 3 3< <(sed -n 's/^NAME=//p' FILE)
+# Interpreter for allow: a stable python3 path such as /usr/bin/python3 or the
+# Homebrew link in its bin folder - not one from a virtual environment, conda,
+# pyenv or a versioned Homebrew Cellar folder: when it is deleted or upgraded,
+# run refuses until allow is done again.
+# WakaTime: a key that WakaTime accepts only as an editor plugin key (HTTP 403
+# on summaries) gives today only. If scripts/wakatime-day-total.py run directly
+# counts past days because WAKATIME_OAUTH_TOKEN is set, store that token under
+# its own name and allow the consumer with WAKATIME_OAUTH_TOKEN; otherwise store
+# as WAKATIME_API_KEY the key from the file the direct run reads.
+#
 # Boundary (level A, said plainly): the inventory and the sha256 protect against
 # mistakes of an honest agent and an unnoticed change of a consumer. They do NOT
 # protect against an agent under injection running as the same OS user: it can
@@ -70,7 +84,8 @@ RECIPIENT_RE='^age1[0-9a-z]{58}$'
 
 die() { echo "iwe-secret: $1" >&2; exit "${2:-66}"; }
 refuse() { die "$1" 65; }
-usage() { sed -n 3,47p "$0" | sed 's/^# \{0,1\}//'; }
+# Prints the header comment, from line 3 to the first line that is not a comment.
+usage() { awk 'NR < 3 { next } !/^#/ { exit } { sub(/^# ?/, ""); print }' "$0"; }
 
 # POSIX single-quote form: safe for /bin/sh (dash) in any locale, unlike %q.
 shq() { printf "'%s'" "$(printf '%s' "$1" | sed "s/'/'\\\\''/g")"; }
@@ -254,6 +269,7 @@ read_value() {  # read_value FD-or-empty: sets VALUE
   has_control_chars "$VALUE" && { VALUE=""; refuse "в значении управляющие символы (перевод строки, табуляция)"; }
   case "$VALUE" in
     [[:space:]]*|*[[:space:]]) VALUE=""; refuse "значение начинается или кончается пробелом" ;;
+    \"*\"|\'*\') VALUE=""; refuse "значение в кавычках: уберите их (при переносе из файла кавычки попадают в значение)" ;;
   esac
 }
 
@@ -288,6 +304,17 @@ cmd_add() {
   [ -f "$target" ] && cp -p "$target" "$target.bak"
   mv "$tmp" "$target" || die "не удалось записать $target"
   echo "Секрет $name сохранён (зашифрован). Значение нигде не показывается."
+}
+
+# An interpreter path that disappears on its own: a virtual environment (pyvenv.cfg)
+# or conda environment (conda-meta/) one level above bin/, a pyenv folder, or a
+# versioned Homebrew Cellar folder (gone after brew upgrade).
+interp_unstable() {
+  local env_root
+  env_root=$(dirname "$(dirname "$1")")
+  [ -f "$env_root/pyvenv.cfg" ] || [ -d "$env_root/conda-meta" ] && return 0
+  case "$1" in */.pyenv/*|*/Cellar/*) return 0 ;; esac
+  return 1
 }
 
 interpreter_allowed() {
@@ -329,6 +356,7 @@ cmd_allow() {
   has_control_chars "$interp" && refuse "интерпретатор: в пути управляющие символы"
   [ -x "$interp" ] || refuse "интерпретатор не исполняемый: $interp"
   interpreter_allowed "$interp" || refuse "интерпретатор не из разрешённых (python3, bash): $interp"
+  interp_unstable "$interp" && echo "iwe-secret: внимание: $interp — из виртуального окружения или версионной папки Python; если её удалить или обновить, выдача откажет. Надёжнее постоянный путь, например /usr/bin/python3: выполните allow заново с ним" >&2
   check_own_file "$script" "скрипт потребителя"
   sum=$(sha256_of "$script") || die "не удалось посчитать sha256"
   local tmp="$INVENTORY.$$.tmp"
@@ -432,6 +460,11 @@ doctor_inventory() {
       echo "потребитель $c ($s): скрипт совпадает с разрешённым"
     else
       echo "потребитель $c ($s): скрипт изменён или пропал — выдача будет отказана"; rc=65
+    fi
+    if [ ! -x "$i" ]; then
+      echo "  интерпретатор $i пропал или не исполняется — выдача будет отказана, выполните allow заново"; rc=65
+    elif interp_unstable "$i"; then
+      echo "  интерпретатор $i — из виртуального окружения или версионной папки Python: при её удалении или обновлении выдача откажет"
     fi
     [ -f "$VAULT/$s.sops.json" ] || { echo "  секрета $s в хранилище нет"; rc=65; }
   done < "$INVENTORY"

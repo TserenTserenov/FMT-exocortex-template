@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "93e85b0645d5198595b2792824dab6b6220ca07f90cf3dada5898e500d3045fc"
+      "sha256": "2062aac21a0f2cfdb7c0b634009ee1b21889abd19c3a9418f4aac996a6699325"
     },
     {
       "path": "CLAUDE.md",
@@ -2617,7 +2617,7 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "351ee60009bdf7902ebddd980eea96d4d7a8725add3e9ae780f0bb238d9e26ae"
+      "sha256": "408ed27d911064e26c9f4a9d0716c21197bfb19a38aaed8755d64a278c937622"
     },
     {
       "path": "scripts/day-close.sh",
@@ -2861,7 +2861,7 @@
     },
     {
       "path": "scripts/iwe-secret.sh",
-      "sha256": "5e66628066b67374b5730327f4b44feb6fc831e139d56eaf4627195f0da23620"
+      "sha256": "152e3dbf49c42c313ca20dbac42e7640507ed17ced8da17b5c0c3dc16275057a"
     },
     {
       "path": "scripts/iwe-transcribe.sh",

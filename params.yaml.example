@@ -96,6 +96,11 @@ secrets_report_enabled: true
 #           не читается (возврата к открытому файлу нет — выключить можно только этим ключом)
 # Подготовка: iwe-secret.sh init; iwe-secret.sh add WAKATIME_API_KEY;
 #   iwe-secret.sh allow wakatime-day-total WAKATIME_API_KEY <python3> <путь к scripts/wakatime-day-total.py>
+#   Ключ, который WakaTime принимает только как ключ расширения редактора, даёт лишь сегодняшний день.
+#   Если прямой запуск scripts/wakatime-day-total.py считает прошедшие дни благодаря WAKATIME_OAUTH_TOKEN —
+#   положите токен под этим именем и разрешите потребителю его; иначе — ключ из файла, который читает
+#   прямой запуск. python3 — постоянный путь (например /usr/bin/python3), не из виртуального окружения.
+#   Перенос ключа из файла без показа: bash scripts/iwe-secret.sh help (команды вводить по одной строке).
 secrets_vault_enabled: false
 
 # Чем делать бэкап (WP-7 Ф267). Ключ не задан = tar (архивы), переключения на restic само не будет.
