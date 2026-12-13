@@ -34,6 +34,8 @@ set +x  # never trace: values and the age key pass through variables below
 # off this computer (paper, password manager, USB stick); give the store only
 # the public half, e.g.
 #   age-keygen -o /Volumes/USB/iwe-recovery-key.txt   (prints "Public key: age1...")
+# age-keygen 1.4 makes a post-quantum key by default: its public half starts with
+# age1pq1 and is about 1960 characters long - paste it whole.
 #   bash scripts/iwe-secret.sh add-recipient age1...
 # Move a value from a file without showing it (the file has a line NAME=value,
 # no quotes, no "export"; a quoted value is refused); type each line
@@ -89,8 +91,18 @@ NAME_RE='^[A-Z][A-Z0-9_]{1,63}$'
 CONSUMER_RE='^[a-z][a-z0-9-]{1,63}$'
 ARG_RE='^[A-Za-z0-9._:/=@+-]*$'
 RECIPIENT_RE='^age1[0-9a-z]{58}$'
+# age 1.3+ (default in age-keygen 1.4) makes post-quantum hybrid keys: age1pq1...,
+# about 1960 characters. macOS regex allows at most 255 repeats, so the length is
+# checked apart from the pattern.
+RECIPIENT_PQ_RE='^age1pq1[0-9a-z]+$'
+RECIPIENT_PQ_MIN=1900
+RECIPIENT_PQ_MAX=2100
 
 die() { echo "iwe-secret: $1" >&2; exit "${2:-66}"; }
+is_recipient() {
+  [[ "$1" =~ $RECIPIENT_RE ]] && return 0
+  [[ "$1" =~ $RECIPIENT_PQ_RE ]] && [ "${#1}" -ge "$RECIPIENT_PQ_MIN" ] && [ "${#1}" -le "$RECIPIENT_PQ_MAX" ]
+}
 refuse() { die "$1" 65; }
 # Prints the header comment, from line 3 to the first line that is not a comment.
 usage() { awk 'NR < 3 { next } !/^#/ { exit } { sub(/^# ?/, ""); print }' "$0"; }
@@ -218,7 +230,7 @@ cmd_init() {
       *) refuse "init: неизвестный аргумент: $1" ;;
     esac
   done
-  [ -z "$recovery" ] || [[ "$recovery" =~ $RECIPIENT_RE ]] || refuse "получатель восстановления не похож на ключ age1..."
+  [ -z "$recovery" ] || is_recipient "$recovery" || refuse "получатель восстановления не похож на ключ age1..."
   local be
   be=$(pick_backend)
   case "$be" in keychain|secret-service|file) ;; *) refuse "неизвестное место ключа: $be (keychain | secret-service | file)" ;; esac
@@ -394,7 +406,7 @@ lookup() {
 cmd_add_recipient() {
   [ $# -eq 1 ] || refuse "add-recipient age1..."
   local r="$1" f base n=0 listed=no tmp
-  [[ "$r" =~ $RECIPIENT_RE ]] || refuse "получатель не похож на ключ age1..."
+  is_recipient "$r" || refuse "получатель не похож на ключ age1..."
   check_store_dir
   require_tools
   [ -n "$(recipients_list)" ] || die "нет списка получателей $RECIPIENTS"

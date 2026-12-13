@@ -159,6 +159,11 @@ check "sops gets rotate --in-place --add-age R --input-type json --output-type j
 printf '%s\r\n%s' "$R1" "$R2" > "$R_STORE/recipients.txt"
 check "recipients.txt with CRLF and no final newline: doctor reads both, add-recipient appends on its own line" '[ "$(runR "$ROTBIN" doctor)" = 0 ] && said "второй получатель есть" && [ "$(runR "$ROTBIN" add-recipient "$R3")" = 0 ] && [ "$(grep -c . "$R_STORE/recipients.txt")" = 3 ] && grep -qxF "$R2" "$R_STORE/recipients.txt" && grep -qxF "$R3" "$R_STORE/recipients.txt"'
 
+PQ_OK="age1pq1$(printf 'q%.0s' $(seq 1 1952))"
+PQ_SHORT="age1pq1$(printf 'q%.0s' $(seq 1 100))"
+check "a post-quantum recipient (age1pq1..., about 1960 chars) passes the shape check" '[ "$(runR "$FAKEBIN" add-recipient "$PQ_OK")" = 66 ] && said "не изменено" && ! said "не похож"'
+check "a too short age1pq1 value is refused as not a key" '[ "$(runR "$FAKEBIN" add-recipient "$PQ_SHORT")" = 65 ] && said "не похож"'
+
 echo "== A: params.yaml switch parsed by day-close-prepare.sh"
 eval "$(sed -n '/^iwe_param_secrets_vault()/,/^}/p' "$DAY_CLOSE")"
 param() { mkdir -p "$TMP/p"; printf '%s\n' "$1" > "$TMP/p/params.yaml"; IWE_ROOT="$TMP/p" iwe_param_secrets_vault; }
