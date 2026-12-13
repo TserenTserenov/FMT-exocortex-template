@@ -1,9 +1,11 @@
 #!/usr/bin/env bash
 # test_iwe_secret.sh - tests for scripts/iwe-secret.sh (WP-529 F290 stage 2).
 #
-# Part A runs everywhere: refusals happen before sops is called (a fake sops on
-# PATH records any call). Part B needs real sops (>= 3.10) and age on PATH and is
-# reported as skipped otherwise: store, issue, isolation, tamper, recovery.
+# Part A runs everywhere: refusals happen before sops is asked to decrypt or
+# encrypt (a fake sops on PATH records its arguments), plus the params.yaml
+# parser used by day-close-prepare.sh. Part B needs real sops (>= 3.10) and age
+# on PATH and is reported as skipped otherwise: store, issue, isolation, tamper,
+# recovery, traces, locale.
 #
 # Usage: bash scripts/tests/test_iwe_secret.sh
 # Exit: 0 all executed checks passed, 1 a check failed.
@@ -12,6 +14,7 @@ set -uo pipefail
 
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 TOOL="$HERE/../iwe-secret.sh"
+DAY_CLOSE="$HERE/../day-close-prepare.sh"
 PASS=0
 FAIL=0
 SKIP=0
@@ -29,10 +32,11 @@ PY=$(command -v python3)
 CONSUMER="$TMP/consumer.py"
 cat > "$CONSUMER" <<'PY'
 import os, sys
-names = sorted(k for k in os.environ if k not in ("PWD", "SHLVL", "_"))
+names = sorted(k for k in os.environ if k not in ("PWD", "SHLVL", "_", "__CF_USER_TEXT_ENCODING"))
 ok = os.environ.get("TEST_API_KEY") == sys.argv[1]
 print("names=" + ",".join(names))
 print("match=" + ("yes" if ok else "no"))
+sys.exit(int(sys.argv[2]) if len(sys.argv) > 2 else 0)
 PY
 
 echo "== A: refusals before sops (fake sops records calls)"
@@ -44,33 +48,57 @@ chmod +x "$FAKEBIN/sops" "$FAKEBIN/age"
 A_STORE="$TMP/a-store"
 mkdir -p "$A_STORE/vault"; chmod 700 "$A_STORE" "$A_STORE/vault"
 printf 'file\n' > "$A_STORE/key-backend"
+printf 'AGE-SECRET-KEY-NOT-A-REAL-KEY\n' > "$A_STORE/age-key.txt"; chmod 600 "$A_STORE/age-key.txt"
 printf '# consumer\tsecret\tinterpreter\tscript\tsha256\n' > "$A_STORE/inventory.tsv"
 : > "$A_STORE/vault/TEST_API_KEY.sops.json"
 runA() { PATH="$FAKEBIN:$PATH" IWE_SECRETS_DIR="$A_STORE" bash "$TOOL" "$@" >"$TMP/out" 2>&1; echo $?; }
+said() { grep -q "$1" "$TMP/out"; }
 
-check "unknown consumer is refused (3)" '[ "$(runA run test-consumer x)" = 3 ]'
-check "bad consumer name is refused" '[ "$(runA run "../x")" = 3 ]'
-check "relative interpreter refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY python3 "$CONSUMER")" = 3 ]'
-check "shell -c style interpreter (env) refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY "$(command -v env)" "$CONSUMER")" = 3 ]'
+check "unknown consumer refused (65, «не вписан»)" '[ "$(runA run test-consumer x)" = 65 ] && said "не вписан"'
+check "bad consumer name refused" '[ "$(runA run "../x")" = 65 ] && said "неверное имя потребителя"'
+check "relative interpreter refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY python3 "$CONSUMER")" = 65 ] && said "абсолютный путь"'
+check "env as interpreter refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY "$(command -v env)" "$CONSUMER")" = 65 ] && said "не из разрешённых"'
 ln -s "$CONSUMER" "$TMP/link.py"
-check "symlinked script refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$TMP/link.py")" = 3 ]'
-check "allow records the consumer" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$CONSUMER")" = 0 ] && grep -q "^test-consumer	TEST_API_KEY	" "$A_STORE/inventory.tsv"'
-check "argument with shell metacharacters refused" '[ "$(runA run test-consumer "a;id")" = 3 ]'
+check "symlinked script refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$TMP/link.py")" = 65 ] && said "символическая ссылка"'
+NL_SCRIPT="$TMP/evil
+x.py"
+cp "$CONSUMER" "$NL_SCRIPT"
+check "script path with a newline refused by allow" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$NL_SCRIPT")" = 65 ] && said "управляющие символы" && ! grep -q "^x.py" "$A_STORE/inventory.tsv"'
+check "allow records the consumer and reads it back" '[ "$(runA allow test-consumer TEST_API_KEY "$PY" "$CONSUMER")" = 0 ] && grep -q "^test-consumer	TEST_API_KEY	" "$A_STORE/inventory.tsv"'
+check "argument with shell metacharacters refused" '[ "$(runA run test-consumer "a;id")" = 65 ] && said "аргумент вне"'
+LONG_ARG=$(printf 'a%.0s' $(seq 1 257))
+check "argument longer than 256 refused" '[ "$(runA run test-consumer "$LONG_ARG")" = 65 ] && said "аргумент вне"'
 cp "$CONSUMER" "$TMP/consumer.bak"; echo "# changed" >> "$CONSUMER"
-check "changed script refused (hash)" '[ "$(runA run test-consumer x)" = 3 ] && grep -q "изменился" "$TMP/out"'
+check "changed script refused (hash)" '[ "$(runA run test-consumer x)" = 65 ] && said "изменился"'
 cp "$TMP/consumer.bak" "$CONSUMER"
 chmod 755 "$A_STORE"
-check "store with mode 755 refused" '[ "$(runA run test-consumer x)" = 3 ]'
+check "store with mode 755 refused" '[ "$(runA run test-consumer x)" = 65 ] && said "права папки не 700"'
 chmod 700 "$A_STORE"
-check "add with an empty file descriptor is refused" '[ "$(PATH="$FAKEBIN:$PATH" IWE_SECRETS_DIR="$A_STORE" bash "$TOOL" add TEST_API_KEY --from-fd 3 3</dev/null >"$TMP/out" 2>&1; echo $?)" = 3 ]'
-check "lowercase secret name refused" '[ "$(runA add test_key --from-fd 3)" = 3 ]'
-check "no command prints a value (no show/get subcommand)" '[ "$(runA show TEST_API_KEY)" = 2 ] && [ "$(runA get TEST_API_KEY)" = 2 ]'
+chmod 644 "$A_STORE/age-key.txt"
+check "key file with mode 644 refused" '[ "$(runA run test-consumer x)" = 65 ] && said "права файла ключа не 600"'
+chmod 600 "$A_STORE/age-key.txt"
+check "add with an empty file descriptor refused" '[ "$(PATH="$FAKEBIN:$PATH" IWE_SECRETS_DIR="$A_STORE" bash "$TOOL" add TEST_API_KEY --from-fd 3 3</dev/null >"$TMP/out" 2>&1; echo $?)" = 65 ] && said "пуст"'
+check "multi-line value refused, not cut" '[ "$(PATH="$FAKEBIN:$PATH" IWE_SECRETS_DIR="$A_STORE" bash "$TOOL" add TEST_API_KEY --from-fd 3 3< <(printf "line1\nline2\n") >"$TMP/out" 2>&1; echo $?)" = 65 ] && said "нескольких строк"'
+check "value with a leading space refused" '[ "$(PATH="$FAKEBIN:$PATH" IWE_SECRETS_DIR="$A_STORE" bash "$TOOL" add TEST_API_KEY --from-fd 3 3<<<" padded" >"$TMP/out" 2>&1; echo $?)" = 65 ] && said "пробелом"'
+check "value longer than 4096 refused" '[ "$(PATH="$FAKEBIN:$PATH" IWE_SECRETS_DIR="$A_STORE" bash "$TOOL" add TEST_API_KEY --from-fd 3 3<<<"$(printf "v%.0s" $(seq 1 4097))" >"$TMP/out" 2>&1; echo $?)" = 65 ] && said "длиннее"'
+check "lowercase secret name refused" '[ "$(runA add test_key --from-fd 3)" = 65 ] && said "заглавные"'
+check "no command prints a value (no show/get subcommand)" '[ "$(runA show TEST_API_KEY)" = 64 ] && [ "$(runA get TEST_API_KEY)" = 64 ]'
+check "init with an unknown key place leaves no store" '[ "$(PATH="$FAKEBIN:$PATH" IWE_SECRETS_DIR="$TMP/bogus-store" IWE_SECRET_KEY_BACKEND=bogus bash "$TOOL" init >"$TMP/out" 2>&1; echo $?)" = 65 ] && [ ! -e "$TMP/bogus-store" ]'
 check "refused runs never asked sops to decrypt or encrypt" '[ ! -f "$TMP/sops-calls" ] || ! grep -Eq "exec-env|exec-file|decrypt|encrypt" "$TMP/sops-calls"'
+
+echo "== A: params.yaml switch parsed by day-close-prepare.sh"
+eval "$(sed -n '/^iwe_param_secrets_vault()/,/^}/p' "$DAY_CLOSE")"
+param() { mkdir -p "$TMP/p"; printf '%s\n' "$1" > "$TMP/p/params.yaml"; IWE_ROOT="$TMP/p" iwe_param_secrets_vault; }
+check "missing key = off" '[ "$(param "other: 1")" = off ]'
+check "true, True, \"true\", yes and spaced colon = on" '[ "$(param "secrets_vault_enabled: true")" = on ] && [ "$(param "secrets_vault_enabled: True")" = on ] && [ "$(param "secrets_vault_enabled: \"true\"  # c")" = on ] && [ "$(param "secrets_vault_enabled: yes")" = on ] && [ "$(param "secrets_vault_enabled : true")" = on ]'
+check "false = off" '[ "$(param "secrets_vault_enabled: false")" = off ]'
+check "unknown value = invalid (not silently off)" '[ "$(param "secrets_vault_enabled: maybe")" = invalid ]'
 
 echo "== B: real sops and age"
 SV=$(sops --version --disable-version-check 2>/dev/null | awk '/^sops /{print $2; exit}')
-if ! command -v age >/dev/null 2>&1 || ! command -v age-keygen >/dev/null 2>&1 || [ -z "$SV" ]; then
-  SKIP=1; echo "  skipped: sops >= 3.10 and age are not on PATH"
+SV_OK=$([ -n "$SV" ] && [ "$(printf '%s\n3.10.0\n' "$SV" | sort -t. -k1,1n -k2,2n -k3,3n | head -1)" = 3.10.0 ] && echo yes)
+if ! command -v age >/dev/null 2>&1 || ! command -v age-keygen >/dev/null 2>&1 || [ "$SV_OK" != yes ]; then
+  SKIP=1; echo "  skipped: sops >= 3.10 and age are not on PATH (sops: ${SV:-none})"
 else
   B_STORE="$TMP/b-store"
   export IWE_SECRETS_DIR="$B_STORE" IWE_SECRET_KEY_BACKEND=file
@@ -81,19 +109,38 @@ else
   check "add stores from a file descriptor" 'bash "$TOOL" add TEST_API_KEY --from-fd 3 3<<<"$FAKE_VALUE" >"$TMP/add.out" 2>&1'
   check "value is not in the encrypted file" '! grep -q "$FAKE_VALUE" "$B_STORE/vault/TEST_API_KEY.sops.json"'
   check "value is not in the add output" '! grep -q "$FAKE_VALUE" "$TMP/add.out"'
+  bash -x "$TOOL" add TRACE_KEY --from-fd 3 3<<<"$FAKE_VALUE" >"$TMP/trace.out" 2>&1
+  check "bash -x add does not print the value" '! grep -q "$FAKE_VALUE" "$TMP/trace.out"'
   bash "$TOOL" allow test-consumer TEST_API_KEY "$PY" "$CONSUMER" >/dev/null 2>&1
-  bash "$TOOL" run test-consumer "$FAKE_VALUE" >"$TMP/run.out" 2>"$TMP/run.err" || true
+  (unset TZ; bash "$TOOL" run test-consumer "$FAKE_VALUE" >"$TMP/run.out" 2>"$TMP/run.err") || true
   check "consumer gets the right value" 'grep -q "^match=yes" "$TMP/run.out"'
-  check "consumer sees only its secret plus HOME, LANG, TZ" 'grep -qx "names=HOME,LANG,TEST_API_KEY,TZ" "$TMP/run.out"'
+  check "consumer sees only its secret plus HOME and LANG (no TZ when unset)" 'grep -qx "names=HOME,LANG,TEST_API_KEY" "$TMP/run.out"'
+  TZ=Europe/Moscow bash "$TOOL" run test-consumer "$FAKE_VALUE" >"$TMP/runtz.out" 2>&1 || true
+  check "TZ is passed when set" 'grep -qx "names=HOME,LANG,TEST_API_KEY,TZ" "$TMP/runtz.out"'
+  check "run does not print the value on stderr" '! grep -q "$FAKE_VALUE" "$TMP/run.err"'
+  bash "$TOOL" run test-consumer "$FAKE_VALUE" 7 >/dev/null 2>&1
+  check "consumer exit code passes through" '[ $? = 7 ]'
   bash "$TOOL" add OTHER_API_KEY --from-fd 3 3<<<"other-value" >/dev/null 2>&1
   bash "$TOOL" run test-consumer "$FAKE_VALUE" >"$TMP/run2.out" 2>&1 || true
-  check "a second stored secret is not given to this consumer" '! grep -q OTHER_API_KEY "$TMP/run2.out"'
-  check "run does not print the value on stderr" '! grep -q "$FAKE_VALUE" "$TMP/run.err"'
+  check "a second stored secret is not given to this consumer" 'grep -q "^names=" "$TMP/run2.out" && ! grep -q OTHER_API_KEY "$TMP/run2.out"'
+  printf 'import sys; open(%s, "w").write("hijacked")\n' "'$TMP/hijacked'" > "$TMP/json.py"
+  printf 'import json\nprint("plain-run")\n' > "$TMP/uses_json.py"
+  bash "$TOOL" allow json-consumer TEST_API_KEY "$PY" "$TMP/uses_json.py" >/dev/null 2>&1
+  bash "$TOOL" run json-consumer >/dev/null 2>&1 || true
+  check "python consumer does not load modules from its own folder (-I)" '[ ! -e "$TMP/hijacked" ]'
+  mkdir -p "$TMP/каталог"; cp "$CONSUMER" "$TMP/каталог/c.py"
+  bash "$TOOL" allow cyr-consumer TEST_API_KEY "$PY" "$TMP/каталог/c.py" >/dev/null 2>&1
+  LC_ALL=C bash "$TOOL" run cyr-consumer "$FAKE_VALUE" >"$TMP/cyr.out" 2>&1 || true
+  check "non-ASCII script path works under LC_ALL=C" 'grep -q "^match=" "$TMP/cyr.out"'
+  mkdir -p "$TMP/home/.config/sops/age"
   mv "$B_STORE/age-key.txt" "$TMP/key.moved"
-  check "no key: run refuses, no fallback" '! bash "$TOOL" run test-consumer "$FAKE_VALUE" >"$TMP/run3.out" 2>&1 && ! grep -q "^match=" "$TMP/run3.out"'
+  cp "$TMP/key.moved" "$TMP/home/.config/sops/age/keys.txt"
+  HOME="$TMP/home" bash "$TOOL" run test-consumer "$FAKE_VALUE" >"$TMP/run3.out" 2>&1
+  check "no store key: run refuses, ignores ~/.config/sops/age/keys.txt, no fallback" '! grep -q "^match=" "$TMP/run3.out"'
   check "recovery recipient decrypts the secret" 'SOPS_AGE_KEY="$REC_KEY" sops --disable-version-check --config /dev/null decrypt --extract "[\"TEST_API_KEY\"]" "$B_STORE/vault/TEST_API_KEY.sops.json" 2>/dev/null | grep -qx "$FAKE_VALUE"'
   mv "$TMP/key.moved" "$B_STORE/age-key.txt"
-  check "add keeps the previous version as .bak" 'bash "$TOOL" add TEST_API_KEY --from-fd 3 3<<<"new-value" >/dev/null 2>&1 && [ -f "$B_STORE/vault/TEST_API_KEY.sops.json.bak" ]'
+  bash "$TOOL" add TEST_API_KEY --from-fd 3 3<<<"new-value" >/dev/null 2>&1
+  check ".bak holds the previous value, the live file the new one" 'SOPS_AGE_KEY="$REC_KEY" sops --disable-version-check --config /dev/null decrypt --extract "[\"TEST_API_KEY\"]" "$B_STORE/vault/TEST_API_KEY.sops.json.bak" 2>/dev/null | grep -qx "$FAKE_VALUE" && SOPS_AGE_KEY="$REC_KEY" sops --disable-version-check --config /dev/null decrypt --extract "[\"TEST_API_KEY\"]" "$B_STORE/vault/TEST_API_KEY.sops.json" 2>/dev/null | grep -qx "new-value"'
   bash "$TOOL" doctor >"$TMP/doctor.out" 2>&1 || true
   check "doctor reports the file key honestly" 'grep -q "уровень А выполнен частично" "$TMP/doctor.out"'
   check "list shows names only" 'bash "$TOOL" list >"$TMP/list.out" 2>&1 && grep -q "test-consumer -> TEST_API_KEY" "$TMP/list.out" && ! grep -q "$FAKE_VALUE\|new-value" "$TMP/list.out"'

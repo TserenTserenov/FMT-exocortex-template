@@ -233,18 +233,39 @@ for m in $(memory_files); do
   echo "MEMORY.md: $LINES lines (flag if >200). ${BLEED_HOT:-memory-bleed.sh: нет данных}"
 done
 
+# secrets_vault_enabled from params.yaml: on | off | invalid (missing key = off).
+iwe_param_secrets_vault() {
+  local v
+  v=$(sed -nE 's/^secrets_vault_enabled[[:space:]]*:[[:space:]]*([^#]*).*$/\1/p' "${IWE_ROOT}/params.yaml" 2>/dev/null | head -1 | tr -d "\"' " | tr '[:upper:]' '[:lower:]')
+  case "$v" in
+    ''|false|no|off) echo off ;;
+    true|yes|on) echo on ;;
+    *) echo invalid ;;
+  esac
+}
+
 echo "--- 7. WAKATIME ---"
 # Summaries endpoint, not `wakatime-cli --today` (issues #859, #1414):
 # scripts/wakatime-day-total.py prints seconds, or a reason in parentheses.
 if ! WAKA_PY=$(bash "$SCRIPT_DIR/lib/find-python3.sh" --stdlib-only); then
   echo "(python3 not found — use Neon fallback: domain_event coding_time)"
 # WP-529 F290 stage 2: with the secrets store on, the key comes only from the store;
-# a store failure does not fall back to the open file.
-elif grep -qE '^secrets_vault_enabled:[[:space:]]*true([[:space:]]*(#.*)?)?$' "${IWE_ROOT}/params.yaml" 2>/dev/null; then
-  if WAKA_OUT=$(bash "$SCRIPT_DIR/iwe-secret.sh" run wakatime-day-total "$CLOSE_DATE"); then
-    awk -v s="$WAKA_OUT" 'BEGIN { printf "%.2f h (WakaTime summaries, key from the secrets store)\n", s / 3600 }'
+# a store failure does not fall back to the open file. iwe-secret.sh prints its own
+# errors on stderr only, so a non-empty stdout is the consumer's answer (seconds or
+# a reason in parentheses) and is shown as is, whatever its exit code.
+elif [ "$(iwe_param_secrets_vault)" != off ]; then
+  if [ "$(iwe_param_secrets_vault)" = invalid ]; then
+    echo "(WakaTime: secrets_vault_enabled in params.yaml is neither true nor false; the open file is not read)"
   else
-    echo "(WakaTime: the secrets store did not issue the key, see iwe-secret.sh doctor; the open file is not read)"
+    WAKA_OUT=$(bash "$SCRIPT_DIR/iwe-secret.sh" run wakatime-day-total "$CLOSE_DATE")
+    WAKA_RC=$?
+    if [ -z "$WAKA_OUT" ]; then
+      echo "(WakaTime: the secrets store did not issue the key (code $WAKA_RC), see iwe-secret.sh doctor; the open file is not read)"
+    elif [ "$WAKA_RC" -eq 0 ] && printf '%s' "$WAKA_OUT" | grep -qE '^[0-9]+$'; then
+      awk -v s="$WAKA_OUT" 'BEGIN { printf "%.2f h (WakaTime summaries, key from the secrets store)\n", s / 3600 }'
+    else
+      echo "$WAKA_OUT"
+    fi
   fi
 elif WAKA_OUT=$("$WAKA_PY" "$SCRIPT_DIR/wakatime-day-total.py" "$CLOSE_DATE"); then
   awk -v s="$WAKA_OUT" 'BEGIN { printf "%.2f h (WakaTime summaries)\n", s / 3600 }'
