@@ -45,7 +45,8 @@ export IWE_STYLE_CONTEXT=peer
 # === Codex binary auto-detect: env override → PATH → VS Code extension (bundled, versioned dir) ===
 # The ChatGPT desktop app ships a newer Codex than the PATH install (0.169 vs 0.155
 # on 23.11: the old one rejects the model from ~/.codex/config.toml), so it goes first.
-CHATGPT_APP_CODEX="/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"
+# IWE_CHATGPT_APP_CODEX names the same place for scripts/peer-fanout.sh and its tests.
+CHATGPT_APP_CODEX="${IWE_CHATGPT_APP_CODEX:-/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex}"
 if [ -z "${CODEX_BIN:-}" ] && [ -x "$CHATGPT_APP_CODEX" ]; then
   CODEX_BIN="$CHATGPT_APP_CODEX"
 fi
