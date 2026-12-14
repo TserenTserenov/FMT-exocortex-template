@@ -601,8 +601,10 @@ isolation_enabled() {  # <scenario>; 0 = listed in STRATEGIST_ISOLATED_SCENARIOS
     return 1
 }
 
-# An allowlist is exact repo-relative paths, so a scenario gets one only where its prompt fixes every
-# path it writes (checked against roles/strategist/prompts/, WP-530 Phase 72 steps V-D). Scenarios left
+# An allowlist is repo-relative shell patterns (a literal path matches only itself; `*` also
+# crosses `/`), so a scenario gets one only where its prompt bounds every path it writes (checked
+# against roles/strategist/prompts/, WP-530 Ф72 steps V-D; session-prep added by WP-484, 14.12.2026,
+# from its prompt and its commits since October). Scenarios left
 # out, and why -- each is refused with rc=72 when listed, never run un-isolated:
 #   day-plan     the morning path is only scripts/day-open-pipeline.sh (its own commit/push and state
 #                files, not run_claude); the run_claude prompt (manual `strategist.sh day-plan` only)
@@ -611,8 +613,6 @@ isolation_enabled() {  # <scenario>; 0 = listed in STRATEGIST_ISOLATED_SCENARIOS
 #   evening      the prompt says only "update the day plan" (which file is not stated).
 #   day-close    deprecated prompt: WeekPlan W*.md (dynamic name), MEMORY.md and exocortex/ backup
 #                copies of a directory glob (outside the repo or a dynamic file list).
-#   session-prep archives files under dynamic names (WeekPlan/WeekReport/DayPlan W{N}/dates, WP-*.md,
-#                extraction reports, captures), edits docs/Strategy.md and MEMORY.md.
 #   week-review  WeekReport/WeekPlan names carry W{N} and the date; it also writes the Knowledge Index
 #                repo and MEMORY.md (outside the copy); and its delivery proof (codes 70/71, the
 #                guard session opened on the checkout) runs inside run_claude, before an isolated
@@ -620,6 +620,11 @@ isolation_enabled() {  # <scenario>; 0 = listed in STRATEGIST_ISOLATED_SCENARIOS
 isolated_allowlist() {  # <scenario> -> repo-relative paths the scenario may change, one per line; empty = none
     case "$1" in
         note-review) printf '%s\n' 'inbox/fleeting-notes.md' 'archive/notes/Notes-Archive.md' ;;
+        session-prep) printf '%s\n' \
+            'current/WeekPlan W*.md' 'current/WeekReport W*.md' 'current/DayPlan *.md' 'current/SchedulerReport *.md' \
+            'archive/week-plans/*' 'archive/week-reports/*' 'archive/day-plans/*' 'archive/scheduler-reports/*' \
+            'archive/wp-contexts/*' 'archive/extraction-reports/*' 'archive/captures/*' 'archive/notes/*' \
+            'inbox/*' 'docs/Strategy.md' ;;
     esac
 }
 
@@ -726,12 +731,14 @@ isolated_verify() {
     # Known limit: git-ignored files are invisible to `git status`, so a change to one is neither
     # checked nor published, and it is deleted together with the copy.
     # After the reset the index equals the base, so status has no rename records; an unexpected
-    # record would fail the exact-path comparison below and block (fail closed).
+    # record would fail the allowlist comparison below and block (fail closed).
     while IFS= read -r -d '' entry; do
         path="${entry:3}"
         ok=0
         while IFS= read -r p; do
-            if [ "$p" = "$path" ]; then ok=1; break; fi
+            # $p unquoted on purpose: an allowlist entry is a pattern (a literal path matches only itself)
+            # shellcheck disable=SC2254
+            case "$path" in $p) ok=1; break ;; esac
         done <<< "$allow"
         if [ "$ok" -eq 0 ]; then
             log "ISOLATION: сценарий $ISO_SCENARIO тронул путь вне списка разрешённых: $path"
@@ -798,6 +805,41 @@ isolated_finish() {  # <publish reason> <commit message>
     WORKSPACE="$ISO_CANON_REPO"
     ISOLATED_PROMPT_WORKSPACE=""
     ISOLATED_RUN=0
+    return "$rc"
+}
+
+# WP-484 (14.12.2026): session-prep through the isolated mode when it is listed in
+# STRATEGIST_ISOLATED_SCENARIOS, otherwise the legacy run in the shared checkout. Isolated: a copy of
+# origin/main, the model, the allowlist check, one publication; nothing changed is a failure (no
+# draft for the strategy session), and SUCCESS is written only after the publication.
+run_session_prep() {
+    local rc=0
+    if ! isolation_enabled "session-prep"; then
+        run_claude "session-prep" "" || rc=$?
+        return "$rc"
+    fi
+    if ! isolated_begin "session-prep"; then
+        log "FAILED scenario: session-prep (rc=$ISOLATION_BLOCKED_RC) -- изолированная копия не создана, канон не тронут"
+        return "$ISOLATION_BLOCKED_RC"
+    fi
+    run_claude "session-prep" "" || rc=$?
+    if [ "$rc" -ne 0 ]; then
+        log "ISOLATION: сбой запуска модели (rc=$rc), публикации нет, копия сохранена: $ISO_WORKTREE"
+        WORKSPACE="$ISO_CANON_REPO"
+        ISOLATED_PROMPT_WORKSPACE=""
+        ISOLATED_RUN=0
+        return "$rc"
+    fi
+    isolated_finish "strategist: session-prep" "session-prep: draft for the strategy session (isolated run)" || rc=$?
+    if [ "$rc" -eq 0 ] && [ "$ISOLATED_RESULT" != published ]; then
+        log "ISOLATION: session-prep ничего не изменил в копии — черновика стратегической сессии нет"
+        rc=$ISOLATION_BLOCKED_RC
+    fi
+    if [ "$rc" -eq 0 ]; then
+        log "SUCCESS scenario: session-prep"
+    else
+        log "FAILED scenario: session-prep (rc=$rc)"
+    fi
     return "$rc"
 }
 
@@ -1082,10 +1124,14 @@ ${prompt}"
     if [ $rc -eq 0 ] && ! verify_delivery_postcondition "$command_file" "$delivery_pre_origin"; then
         rc=$DELIVERY_POSTCONDITION_RC
     fi
-    if [ $rc -eq 0 ] && ! verify_no_leftover_changes "$command_file" "$dirty_before" "$dirty_before_ok"; then
+    # WP-484: an isolated run is checked and published by isolated_finish, which takes every change
+    # in the copy (leftovers included); its caller writes SUCCESS only after a publication.
+    if [ $rc -eq 0 ] && [ "$ISOLATED_RUN" != 1 ] && ! verify_no_leftover_changes "$command_file" "$dirty_before" "$dirty_before_ok"; then
         rc=$LEFTOVER_CHANGES_RC
     fi
-    if [ $rc -eq 0 ]; then
+    if [ $rc -eq 0 ] && [ "$ISOLATED_RUN" = 1 ]; then
+        log "Isolated run: модель завершилась без ошибки, итог сценария $command_file запишется после публикации"
+    elif [ $rc -eq 0 ]; then
         log "SUCCESS scenario: $command_file"
     else
         log "FAILED scenario: $command_file (rc=$rc)"
@@ -1827,7 +1873,7 @@ case "$1" in
             # No observer here (WP-568, 02.11): on the strategy day the server skips Day Open
             # on purpose, so a missing plan is expected and the old check alarmed every Monday.
             log "Strategy day ($STRATEGY_DAY_NAME): running session prep"
-            run_claude "session-prep" ""
+            run_session_prep
             notify_telegram "session-prep"
         else
             # WP-568 (25.10.2026): the observer host (day_open.observer in day-rhythm-config.yaml)
@@ -1973,7 +2019,7 @@ case "$1" in
         ;;
     "session-prep")
         log "Manual: running session prep"
-        run_claude "session-prep" ""
+        run_session_prep
         notify_telegram "session-prep"
         ;;
     "day-plan")
@@ -2150,6 +2196,7 @@ case "$1" in
         fi
 
         [ "$iso_finish_rc" -eq 0 ] || { log "FAILED scenario: note-review (rc=$iso_finish_rc) -- изолированный результат не опубликован"; exit "$iso_finish_rc"; }
+        case "$ISOLATED_RESULT" in published|no_changes) log "SUCCESS scenario: note-review" ;; esac
         notify_telegram "note-review"
         ;;
     "day-close")

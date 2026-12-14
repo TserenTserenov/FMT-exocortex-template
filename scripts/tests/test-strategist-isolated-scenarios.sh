@@ -146,6 +146,15 @@ case "${STUB_MODE:-noop}" in
     mark-variant) sed 's/^\*\*Bold new note\*\*$/**Bold new note** ✅ Предложено/' inbox/fleeting-notes.md > "$TMPDIR/fleeting.marked" && cat "$TMPDIR/fleeting.marked" > inbox/fleeting-notes.md ;;
     # a model that marks the note but drops its bold: the safety net must not sweep it up
     mark-nobold) sed 's/^\*\*Bold new note\*\*$/Bold new note ✅предложено/' inbox/fleeting-notes.md > "$TMPDIR/fleeting.marked" && cat "$TMPDIR/fleeting.marked" > inbox/fleeting-notes.md ;;
+    # session-prep (WP-484): a plan edit plus last week's report moved into archive/ with a plain mv
+    # (a deletion and an untracked file, the 14.12 leftover), optionally one path outside the allowlist
+    prep-move|prep-outside|prep-registry)
+        echo 'plan W51' >> 'current/WeekPlan W51 2026-12-14.md'
+        mkdir -p archive/week-reports && mv 'current/WeekReport W50 2026-12-07.md' archive/week-reports/
+        case "$STUB_MODE" in
+            prep-outside) echo x > scripts/x.sh ;;
+            prep-registry) echo x > docs/WP-REGISTRY.md ;;
+        esac ;;
     fail) exit 3 ;;
 esac
 exit 0
@@ -590,11 +599,54 @@ make_env
 run_runner noop morning morning
 check "morning listed (no isolated setup, no run_claude name match): refused up front, exits 72" "72" "$RC"
 check "morning listed: the model never ran" "0" "$([ -e "$E/stub-cwd" ] && echo 1 || echo 0)"
-make_env
-run_runner noop session-prep morning
-check "morning->session-prep listed: refused inside run_claude, exits 72" "72" "$RC"
-check "morning->session-prep listed: the model never ran" "0" "$([ -e "$E/stub-cwd" ] && echo 1 || echo 0)"
-canon_untouched "session-prep listed"
+
+echo "== B7a: session-prep runs isolated with a pattern allowlist (WP-484) =="
+# The week's plan and last week's report are on origin, as session-prep finds them on Monday night.
+make_prep_env() {
+    make_env
+    mkdir -p "$CANON/current"
+    printf 'plan\n' > "$CANON/current/WeekPlan W51 2026-12-14.md"
+    printf 'report\n' > "$CANON/current/WeekReport W50 2026-12-07.md"
+    git -C "$CANON" add -A && git -C "$CANON" commit -q -m "week files" && git -C "$CANON" push -q origin HEAD:main
+    BASE=$(git -C "$ORIGIN" rev-parse main); CANON_HEAD=$(canon_head)
+}
+prep_copies() { ls -d "$ISO_TMP"/iwe-strategist-session-prep.*/DS-strategy 2>/dev/null | wc -l | tr -d ' '; }
+prep_log_count() { cat "$HOME_DIR/logs/strategist/"*.log 2>/dev/null | grep -c -F "$1"; }
+make_prep_env
+run_runner prep-move session-prep morning
+check "morning->session-prep listed: runner exits 0" "0" "$RC"
+check "morning->session-prep listed: the model ran in the copy" "1" "$(grep -c 'iwe-strategist-session-prep' "$E/stub-cwd")"
+check "morning->session-prep listed: one commit with the plan edit and the whole move (old path gone, new path there)" \
+    "1|archive/week-reports/WeekReport W50 2026-12-07.md current/WeekPlan W51 2026-12-14.md current/WeekReport W50 2026-12-07.md|0" \
+    "$(origin_commits)|$(git -C "$ORIGIN" diff --no-renames --name-only "$BASE" main | sort | tr '\n' ' ' | sed 's/ $//')|$(git -C "$ORIGIN" ls-tree -r --name-only main -- current | grep -c 'WeekReport W50')"
+check "morning->session-prep listed: SUCCESS written once, after the publication" "1" "$(prep_log_count 'SUCCESS scenario: session-prep')"
+check "morning->session-prep listed: no LEFTOVER alarm for the move (the copy collects it)" "0" "$(prep_log_count 'LEFTOVER')"
+check "morning->session-prep listed: copy removed after publication" "0" "$(prep_copies)"
+canon_untouched "session-prep isolated"
+make_prep_env
+run_runner prep-move session-prep session-prep
+check "manual session-prep listed: runner exits 0 and publishes one commit" "0|1" "$RC|$(origin_commits)"
+for mode in prep-outside prep-registry; do
+    make_prep_env
+    run_runner "$mode" session-prep session-prep
+    check "session-prep $mode: runner exits 72" "72" "$RC"
+    check "session-prep $mode: nothing published, the copy kept for review" "0/1" "$(origin_commits)/$(prep_copies)"
+    check "session-prep $mode: no SUCCESS line" "0" "$(prep_log_count 'SUCCESS scenario: session-prep')"
+    canon_untouched "session-prep $mode"
+done
+make_prep_env
+run_runner noop session-prep session-prep
+check "session-prep changed nothing: a failure (no draft for the strategy session), exits 72" "72" "$RC"
+check "session-prep changed nothing: no SUCCESS line" "0" "$(prep_log_count 'SUCCESS scenario: session-prep')"
+make_prep_env
+FAKE_PUBLISH_FAIL=1 FAKE_PUBLISH_RC=70 run_runner prep-move session-prep session-prep
+check "session-prep, publication failed: the publisher's code goes out, no SUCCESS, copy kept" \
+    "70|0|1" "$RC|$(prep_log_count 'SUCCESS scenario: session-prep')|$(prep_copies)"
+make_prep_env
+run_runner fail session-prep session-prep
+check "session-prep, the model failed: its code goes out, nothing published, no SUCCESS" \
+    "3|0|0" "$RC|$(origin_commits)|$(prep_log_count 'SUCCESS scenario: session-prep')"
+canon_untouched "session-prep model failure"
 
 echo "== B7b: the other scenarios have no allowlist (WP-530 Ф72 V-D): each is refused, none runs un-isolated =="
 for scn in day-plan day-close evening strategy-session; do
