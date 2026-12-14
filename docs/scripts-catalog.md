@@ -99,6 +99,7 @@
 | `iwe-agent-dispatcher.py` | `scripts/iwe-agent-dispatcher.py` | iwe-agent-dispatcher.py — диспетчер Agent Inbox IWE (WP-324 Ф8). |
 | `kimi-auto-heartbeat.sh` | `scripts/kimi-auto-heartbeat.sh` | kimi-auto-heartbeat.sh |
 | `kimi-compaction-watchdog.sh` | `scripts/kimi-compaction-watchdog.sh` | Kimi Compaction Watchdog |
+| `kimi-lock-prepare.sh` | `scripts/kimi-lock-prepare.sh` | one-time preparation of the Kimi peer OAuth lock, only on the human's explicit confirmation (called by setup.sh) |
 | `kimi-peer-adapter.sh` | `scripts/kimi-peer-adapter.sh` | kimi-peer-adapter.sh v4 — Kimi adapter for peer-conversation.sh with PII filtering |
 | `kimi-session-watchdog.sh` | `scripts/kimi-session-watchdog.sh` | kimi-session-watchdog.sh |
 | `kimi-standalone-preflight.sh` | `scripts/kimi-standalone-preflight.sh` | kimi-standalone-preflight.sh |

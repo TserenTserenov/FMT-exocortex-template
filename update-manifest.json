@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "d22ab91ab17f4b731b513e5d72f3783425dc9eb0a5d12d2e8a6e4a35d081a162"
+      "sha256": "8ba14c9fdfaa42d32f901fe2f95d0d9433a05ed75ab12adc0f643b84db1421ef"
     },
     {
       "path": "CLAUDE.md",
@@ -1325,7 +1325,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "a6949ffecaa1545987f328c2be5a048b58230dba6a58dd228cf32b439105f9da"
+      "sha256": "312d04b3bca5290747e0e601267de3188a5a2026900846570a4bf040f33e7768"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -2896,6 +2896,10 @@
       "sha256": "892eb96c936b6d4b7d715fee30ca836f5f58d801db5110fd07793a46610c2085"
     },
     {
+      "path": "scripts/kimi-lock-prepare.sh",
+      "sha256": "d427c595575c0367240251d882326ca3054c31ad21592bd9570be23de16b56df"
+    },
+    {
       "path": "scripts/kimi-peer-adapter.sh",
       "sha256": "ee475cd699bf09aef69656e2f7f576095943ae8c5a226bfd28c96729fd50e354"
     },
@@ -3749,7 +3753,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "0a36f6c1ec63131339aa0e735d7583e214a865b945b6107322f9bd929ca6b585"
+      "sha256": "9fd4336f369cfc17e4464cd37bf0b6b8c90c8495aa2b9890691b93fb604a5c19"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -4195,6 +4199,7 @@
     "scripts/tests/test_issues_942_944_day_open.sh",
     "scripts/tests/test_iwe_notify_direct.sh",
     "scripts/tests/test_iwe_secret.sh",
+    "scripts/tests/test_kimi_lock_prepare.sh",
     "scripts/tests/test_kimi_standalone_preflight.sh",
     "scripts/tests/test_light_onboarding_state.sh",
     "scripts/tests/test_manifest_coverage_local.py",
