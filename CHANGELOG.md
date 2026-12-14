@@ -11,7 +11,7 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- [behavior] `/peer-fanout` находит Кодекс из настольного приложения ChatGPT, как и адаптер пир-сессий: раньше на Mac, где Кодекс стоит только вместе с приложением, проверка перед запуском отвечала «CLI 'codex' not found», хотя `/peer-conversation` с тем же Кодексом работал. Место программы можно задать переменной `IWE_CHATGPT_APP_CODEX` (по умолчанию `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`).
+- [behavior] (#1858) `/peer-fanout` находит Кодекс из настольного приложения ChatGPT, как и адаптер пир-сессий: раньше на Mac, где Кодекс стоит только вместе с приложением, проверка перед запуском отвечала «CLI 'codex' not found», хотя `/peer-conversation` с тем же Кодексом работал. Место программы можно задать переменной `IWE_CHATGPT_APP_CODEX` (по умолчанию `/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex`).
   - Цель: 82 · Результат: служебное — запуск нескольких напарников сразу работает там же, где работает пир-сессия
   - Как проверить: `bash scripts/tests/peer-fanout-smoke.sh` — «PASS=29 FAIL=0», в том числе «Codex of the ChatGPT app is accepted by the preflight»
   - Как откатить: git revert слияния этого запроса
