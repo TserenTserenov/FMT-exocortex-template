@@ -125,7 +125,7 @@ mkdir -p "$STATE_DIR"
 echo "$TURN $TURN $CUR_BYTES" > "$STATE_FILE"
 
 # Cleanup of old state files (>24h)
-find "$STATE_DIR" -name "comm-style-injected-*" -mmin +1440 -delete 2>/dev/null || true
+find "$STATE_DIR" -maxdepth 1 -name "comm-style-injected-*" -mmin +1440 -delete 2>/dev/null || true
 
 # JSON for the Claude Code UserPromptSubmit hook
 jq -n --arg ctx "$CONTEXT" '{

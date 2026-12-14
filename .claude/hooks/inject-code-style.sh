@@ -134,7 +134,7 @@ fi
 
 mkdir -p "$STATE_DIR"
 echo "$TURN $TURN $CUR_BYTES" > "$STATE_FILE"
-find "$STATE_DIR" -name "code-style-injected-*" -mmin +1440 -delete 2>/dev/null || true
+find "$STATE_DIR" -maxdepth 1 -name "code-style-injected-*" -mmin +1440 -delete 2>/dev/null || true
 
 jq -n --arg ctx "$CONTEXT" '{
   "hookSpecificOutput": {
