@@ -9,20 +9,19 @@
 # Codex) — extracted from claude-peer-adapter.sh + kimi-peer-adapter.sh, which
 # had carried these blocks byte-identical since the 15.08 sandbox-network fix.
 
-# peer_adapter_check_sandbox_network <cli-label> <exit-code>
+# peer_adapter_check_sandbox_network <cli-label>
 # Codex's sandbox disables network for non-escalated commands; the vendor CLI
 # then dies on its API call with little to no diagnostic output (WP-524,
 # verified live 15.08 on codex-cli 0.147). In an approved escalated command,
 # CODEX_SANDBOX is absent even if CODEX_SANDBOX_NETWORK_DISABLED remains 1;
 # the latter alone must not reject a reachable API (WP-524, 20.10.2026).
-# <exit-code> is the caller's, not this helper's: claude-peer-adapter.sh
-# passes 69, kimi-peer-adapter.sh passes 1 — unifying that divergence is a
-# separate decision, not bundled into this refactor (Codex review, WP-524).
+# Refusal exits 1, the adapter contract's general error (§0в.1, codes 0-7);
+# claude used 69 until 12.12 — no caller told it apart from 1 (WP-524).
 peer_adapter_check_sandbox_network() {
-  local cli_label="$1" exit_code="${2:?peer_adapter_check_sandbox_network: exit code required}"
+  local cli_label="$1"
   if [ "${CODEX_SANDBOX_NETWORK_DISABLED:-}" = "1" ] && [ -n "${CODEX_SANDBOX:-}" ]; then
     echo "ERROR: network is disabled in this sandbox (CODEX_SANDBOX_NETWORK_DISABLED=1) — the $cli_label cannot reach its API. Re-run through the approved escalated route." >&2
-    exit "$exit_code"
+    exit 1
   fi
 }
 
@@ -237,7 +236,7 @@ peer_adapter_check_language() {
 # that, and dead: never wired into any adapter). Second call site (Codex)
 # below is why this lives here, not inline in kimi-peer-adapter.sh (P2).
 # Warn-only, never blocks: both the wrapper and the hook always exit 0, and
-# any failure to even find the wrapper (sync lag to the ~/IWE mirror, WP-388
+# any failure to even find the wrapper (sync lag to the {{WORKSPACE_DIR}} mirror, WP-388
 # Phase 15 "two hops") is swallowed the same way.
 peer_adapter_check_style() {
   local agent_name="${1-}" output="${2-}"

@@ -467,7 +467,7 @@ fi
 # CLI cannot reach its API from there (WP-524, verified live 15.08 — the run
 # died even earlier, on the read-only semaphore path).  Fail fast, same as
 # claude-peer-adapter.sh.
-peer_adapter_check_sandbox_network "Kimi CLI" 1
+peer_adapter_check_sandbox_network "Kimi CLI"
 
 # KIMI_BIN auto-detect: env override → PATH → VS Code extension paths (macOS/Linux/WSL)
 KIMI_BIN="${KIMI_BIN:-$(command -v kimi 2>/dev/null || true)}"
@@ -499,6 +499,12 @@ esac
 
 ADD_DIRS=()
 MODEL_ARG=()
+# --diagnose-quota: one tiny call through the same lock, fence and deadline,
+# without the agent file (only then does the CLI stream its retry events), to
+# name an exhausted quota that a peer call reports as a bare timeout (WP-524, 13.12).
+# Known trade-off: without the agent file the CLI's default agent has its tools;
+# the fixed prompt is "ok" in an empty workdir and tool events are counted in the verdict.
+DIAGNOSE_QUOTA=0
 
 # WP-516 Phase 5: inter-vendor whitelist (§0в.1) = {-p, --model, --add-dir}.
 # An unknown flag is an explicit error, not a silent ignore: otherwise the requested
@@ -514,8 +520,9 @@ while [[ $# -gt 0 ]]; do
     --add-dir)
       [ $# -ge 2 ] || { echo "ERROR: --add-dir requires a value" >&2; exit 1; }
       ADD_DIRS+=("$2"); shift 2 ;;
+    --diagnose-quota) DIAGNOSE_QUOTA=1; shift ;;
     *)
-      echo "ERROR: unknown flag '$1'. Known: -p, --model, --add-dir" >&2
+      echo "ERROR: unknown flag '$1'. Known: -p, --model, --add-dir, --diagnose-quota" >&2
       exit 1
       ;;
   esac
@@ -627,7 +634,11 @@ done
 # no-op mode preserves stdin byte for byte, including trailing newlines
 # (fix for the $(cat) regression that stripped them — cold-review Kimi, turn 3).
 PROMPT_FILE="$TMP_ROOT/peer-prompt.in"
-cat > "$PROMPT_FILE"
+if [ "$DIAGNOSE_QUOTA" = 1 ]; then
+  printf 'ok\n' > "$PROMPT_FILE"
+else
+  cat > "$PROMPT_FILE"
+fi
 
 # === Session-state diff (WP-383 peer-session 2026-06-04-35; design by Claude, review by Kimi) ===
 # Systematically closes the statefulness gap: Kimi does not see code edits made by the writer
@@ -2562,6 +2573,16 @@ fi
 # an MCP/tool child, the child could survive and hold the writer indefinitely.
 # The supervisor below starts the CLI in its own session and terminates that
 # entire process group when the deadline expires (WP-516).
+# The first retry event of a quota error arrives after ~60 s (13.12): the probe
+# has its own deadline (default 150 s, floor 90 s) and ignores the peer-call
+# one, which a caller may have set shorter (Codex review, 13.12).
+if [ "$DIAGNOSE_QUOTA" = 1 ]; then
+  IWE_PEER_TIMEOUT_SECONDS="${KIMI_DIAGNOSE_TIMEOUT_SECONDS:-150}"
+  case "$IWE_PEER_TIMEOUT_SECONDS" in
+    ''|*[!0-9]*) IWE_PEER_TIMEOUT_SECONDS=150 ;;
+  esac
+  [ "$IWE_PEER_TIMEOUT_SECONDS" -ge 90 ] || IWE_PEER_TIMEOUT_SECONDS=90
+fi
 IWE_PEER_TIMEOUT_SECONDS="${IWE_PEER_TIMEOUT_SECONDS:-300}"
 case "$IWE_PEER_TIMEOUT_SECONDS" in
   ''|*[!0-9]*|0)
@@ -2665,8 +2686,8 @@ EOF
   kimi_cli_supports '--work-dir' && KIMI_PROMPT_ARGS+=("--work-dir" "$KIMI_TEXT_ONLY_WORKDIR")
   kimi_cli_supports '--no-thinking' && KIMI_PROMPT_ARGS+=("--no-thinking")
   kimi_cli_supports '--max-steps-per-turn' && KIMI_PROMPT_ARGS+=("--max-steps-per-turn" "1")
+  [ "$DIAGNOSE_QUOTA" = 1 ] || KIMI_PROMPT_ARGS+=("--agent-file" "$KIMI_TEXT_ONLY_AGENT")
   KIMI_PROMPT_ARGS+=(
-    "--agent-file" "$KIMI_TEXT_ONLY_AGENT"
     "-p" "$(cat "$PROMPT_FILE")"
     "--output-format" "stream-json"
   )
@@ -2744,7 +2765,7 @@ fi
 # kimi-code 0.29 gates --agent-file behind the v2 engine, enabled by this
 # env var. Set it only for the v2 agent format (peer-session 2026-08-15-05,
 # Codex review): an experimental flag may change more than the gate.
-if [ "$KIMI_AGENT_STYLE" = "v2" ]; then
+if [ "$KIMI_AGENT_STYLE" = "v2" ] && [ "$DIAGNOSE_QUOTA" != 1 ]; then
   export KIMI_CODE_EXPERIMENTAL_FLAG=1
 fi
 KIMI_RAW=$(cd "$KIMI_TEXT_ONLY_WORKDIR" && run_with_deadline "$IWE_PEER_TIMEOUT_SECONDS" \
@@ -2769,6 +2790,7 @@ adapter_diagnostic() {
     "$cli_exit" "$IWE_PEER_TIMEOUT_SECONDS" "$stdout_bytes" "$stderr_bytes" >&2
 }
 
+
 # Exact peer-session ownership was revoked while the vendor process was live.
 # The lifetime helper has terminated the published CLI process group and held
 # both admission flocks until every FIFO-owning descendant exited.
@@ -2779,6 +2801,62 @@ if [ -s "$SESSION_LOCK_FAILURE" ]; then
   exit 1
 fi
 
+if [ "$DIAGNOSE_QUOTA" = 1 ]; then
+  echo "KIMI_QUOTA_PROBE: deadline=${IWE_PEER_TIMEOUT_SECONDS}s cli_exit=$PERL_EXIT" >&2
+  # Verdict from this call's own stream only (no shared log): any assistant
+  # text = the account answers; otherwise a 429 retry event naming a usage
+  # limit/quota = exhausted, any other 429 = rate_limited.
+  printf '%s\n' "$KIMI_RAW" | python3 -c '
+import json, sys
+retries, answered, tool_events = [], False, 0
+for line in sys.stdin:
+    line = line.strip()
+    if not line.startswith("{"):
+        continue
+    try:
+        evt = json.loads(line)
+    except ValueError:
+        continue
+    if not isinstance(evt, dict):
+        continue
+    if evt.get("type") == "turn.step.retrying" and evt.get("status_code") == 429:
+        retries.append(evt)
+    blocks = evt.get("content") if isinstance(evt.get("content"), list) else []
+    if evt.get("role") == "tool" or evt.get("tool_calls") or any(isinstance(b, dict) and b.get("type") in ("tool_use", "tool_call", "function_call", "tool_result") for b in blocks):
+        tool_events += 1
+    content = evt.get("content")
+    # Same assistant-text shapes as the main parser: a string or text blocks.
+    if isinstance(content, str):
+        texts = [content]
+    elif isinstance(content, list):
+        texts = [b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text"]
+    else:
+        texts = []
+    text = "".join(texts)
+    if evt.get("role") == "assistant" and text and not text.startswith("UserPromptSubmit hook"):
+        answered = True
+if tool_events:
+    print("KIMI_QUOTA_PROBE: tool_events=%d (the probe runs without the tool-less agent file)" % tool_events)
+# An answer wins: a 429 the CLI retried through is not an exhausted quota.
+if answered:
+    print("KIMI_QUOTA: ok")
+    sys.exit(0)
+def names_quota(evt):
+    message = str(evt.get("error_message", "")).lower()
+    return "usage limit" in message or "quota" in message
+# Any 429 naming a usage limit/quota decides, whatever came before it.
+exhausted = [e for e in retries if names_quota(e)]
+if retries:
+    evt = (exhausted or retries)[0]
+    print("KIMI_QUOTA: %s status=429 error=%s message=%r" % ("exhausted" if exhausted else "rate_limited",
+          evt.get("error_name"), str(evt.get("error_message", ""))[:300]))
+    sys.exit(1)
+print("KIMI_QUOTA: unknown (no answer and no retry event before the deadline)")
+sys.exit(1)
+' >&2
+  exit $?
+fi
+
 # stream-json: keep only assistant text; meta lines (resume hint) drop out naturally.
   # Exit 10 = input WAS JSON but held no assistant text (e.g. CLI retry loop died
   # mid-turn with only meta/tool events) — that is "no answer", not format drift.
@@ -2787,11 +2865,21 @@ fi
   # line costs a WHOLE assistant message, not a character — and a reply that
   # arrives short but well-formed is indistinguishable from a complete one.
   KIMI_OUTPUT=$(printf '%s\n' "$KIMI_RAW" | python3 -c '
-import json, sys
+import json, re, sys
+# kimi-code echoes the output of its UserPromptSubmit hook (the IWE style hint,
+# WP-592) as a separate assistant message headed by "UserPromptSubmit hook".
+# It is not the reply: kept, it lands before the frontmatter and the reply is
+# rejected (WP-524, inbox item 3, 12.12). Only this event: the other configured
+# hook (PreToolUse) cannot fire in a tool-less peer call, and a wider pattern
+# would drop a genuine reply that happens to start with "<Word> hook".
+HOOK_ECHO = re.compile(r"UserPromptSubmit hook\n")
+TOOL_BLOCK_TYPES = {"tool_use", "tool_call", "function_call", "tool_result"}
 parts = []
 saw_json = False
 corrupt = 0
 noise = 0
+hook_echoes = 0
+tool_events = 0
 for line in sys.stdin:
     line = line.strip()
     if not line:
@@ -2807,16 +2895,33 @@ for line in sys.stdin:
         else:
             noise += 1
         continue
+    if not isinstance(evt, dict):
+        noise += 1
+        continue
     saw_json = True
+    content = evt.get("content")
+    # The peer runs a tool-less agent; any tool event means that boundary did
+    # not hold (MCP or a built-in tool outside the agent file), so the reply is
+    # not trusted (WP-524, review 15.08: tools: [] is necessary, not sufficient).
+    blocks = content if isinstance(content, list) else []
+    if (evt.get("role") == "tool" or evt.get("tool_calls")
+            or any(isinstance(b, dict) and b.get("type") in TOOL_BLOCK_TYPES for b in blocks)):
+        tool_events += 1
+        continue
     if evt.get("role") != "assistant":
         continue
-    content = evt.get("content")
     if isinstance(content, str):
-        parts.append(content)
+        message = [content]
     elif isinstance(content, list):
-        for block in content:
-            if isinstance(block, dict) and block.get("type") == "text":
-                parts.append(block.get("text", ""))
+        message = [b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text"]
+    else:
+        continue
+    if message and HOOK_ECHO.match(message[0]):
+        hook_echoes += 1
+        continue
+    parts.extend(message)
+if hook_echoes:
+    sys.stderr.write("DIAGNOSTIC: dropped %d kimi hook-output message(s) from the reply\n" % hook_echoes)
 text = "\n".join(p for p in parts if p)
 if corrupt and text:
     # Own marker, not a bare "WARNING:" — the adapter already emits unrelated
@@ -2828,10 +2933,19 @@ if corrupt and text:
     )
 elif corrupt or noise:
     sys.stderr.write("DIAGNOSTIC: corrupt_json_lines=%d noise_lines=%d\n" % (corrupt, noise))
+if tool_events:
+    sys.stderr.write("TOOL-CALL-REFUSED: %d tool event(s) in a tool-less peer call\n" % tool_events)
+    sys.exit(11)
 sys.stdout.write(text)
 sys.exit(10 if (saw_json and not text) else 0)
 ')
   PARSE_RC=$?
+# Exit 11 = the stream carried tool events: refuse the whole reply, never pass
+# its text on as a peer turn (the writer retries per its own attempt limit).
+if [ "$PARSE_RC" -eq 11 ]; then
+  echo "ERROR: Kimi peer call used a tool despite the tool-less agent; reply refused." >&2
+  exit 1
+fi
   # Raw pass-through only for genuine format drift (no JSON lines at all) —
   # otherwise raw meta-JSON would leak into the peer transcript (review 24.07).
 if [ "$PARSE_RC" -ne 10 ] && [ -z "$KIMI_OUTPUT" ] && [ -n "$KIMI_RAW" ]; then
@@ -2871,6 +2985,7 @@ fi
 if [ "$PERL_EXIT" -eq 142 ]; then
   echo "ERROR: Kimi peer call timed out after ${IWE_PEER_TIMEOUT_SECONDS}s; its process group was terminated." >&2
   echo "KIMI_TIMEOUT: peer call exceeded configured deadline" >&2
+  echo "KIMI_TIMEOUT_HINT: an exhausted quota looks exactly like this; check it with: bash $0 --diagnose-quota" >&2
   [ -s "$KIMI_STDERR" ] && tail -20 "$KIMI_STDERR" >&2
   adapter_diagnostic "$PERL_EXIT"
   exit 1

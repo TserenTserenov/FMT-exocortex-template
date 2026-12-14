@@ -43,6 +43,12 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export IWE_STYLE_CONTEXT=peer
 
 # === Codex binary auto-detect: env override → PATH → VS Code extension (bundled, versioned dir) ===
+# The ChatGPT desktop app ships a newer Codex than the PATH install (0.169 vs 0.155
+# on 23.11: the old one rejects the model from ~/.codex/config.toml), so it goes first.
+CHATGPT_APP_CODEX="/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex"
+if [ -z "${CODEX_BIN:-}" ] && [ -x "$CHATGPT_APP_CODEX" ]; then
+  CODEX_BIN="$CHATGPT_APP_CODEX"
+fi
 CODEX_BIN="${CODEX_BIN:-$(command -v codex 2>/dev/null || true)}"
 if [ -z "$CODEX_BIN" ]; then
   for base in \
@@ -299,48 +305,152 @@ kill_tree() {
   kill -TERM "$pid" 2>/dev/null || true
 }
 
-CODEX_TIMEOUT_SEC="${CODEX_PEER_TIMEOUT_SEC:-270}"
-CODEX_CALL_START=$(date -u +%s)
-CODEX_TIMEOUT_MARKER="$TMP_ROOT/.watchdog-fired"
-(
-  exec "$CODEX_BIN" "${CODEX_EXEC_ARGS[@]}" < "$PROMPT_FILE" >/dev/null 2>&1
-) &
-CODEX_JOB_PID=$!
-CODEX_TIMED_OUT=false
-(
-  sleep "$CODEX_TIMEOUT_SEC"
-  kill -0 "$CODEX_JOB_PID" 2>/dev/null || exit 0
-  # Marker written BEFORE the kill, not inferred afterward from exit code +
-  # elapsed time: a real (non-timeout) CLI crash that happens to land right
-  # at the deadline would otherwise be misdiagnosed as a timeout by that
-  # heuristic (review finding, WP-530 2026-08-20).
-  touch "$CODEX_TIMEOUT_MARKER" 2>/dev/null || true
-  kill_tree "$CODEX_JOB_PID"
-  sleep 0.3
-  kill -0 "$CODEX_JOB_PID" 2>/dev/null && kill_tree "$CODEX_JOB_PID"
-) &
-CODEX_WATCHDOG_PID=$!
-wait "$CODEX_JOB_PID"
-CODEX_EXIT=$?
-# The watchdog subshell itself is a multi-command sequence (sleep, kill -0,
-# touch, kill_tree, sleep, kill -0, kill_tree) — bash does NOT collapse it
-# into a single process the way it does for a lone `( exec foo )`. `$!` only
-# names the subshell wrapper; a plain `kill` on it leaves its own
-# still-running internal `sleep` as an orphan holding stdout open (found live
-# 2026-08-20: this exact gap is what made `OUT=$(... | codex-peer-adapter.sh)`
-# hang for minutes on the success path even after the adapter itself had
-# exited).
-kill_tree "$CODEX_WATCHDOG_PID"
-wait "$CODEX_WATCHDOG_PID" 2>/dev/null
-CODEX_CALL_ELAPSED=$(( $(date -u +%s) - CODEX_CALL_START ))
+# codex_api_errors <stderr-file>
+# Prints one line per distinct API error record the CLI logged as
+# `ERROR: {"type":"error",...}` — status, code, subreason, message. Only fields
+# of a parsed error object, or the fixed model refusal phrase with its model
+# name, are printed, never arbitrary lines, because the same stderr also
+# carries the prompt echo (WP-524, inbox item 3, 12.12: a 400
+# model_not_in_accessible_catalog hid behind a bare cli_exit=1). Two formats at
+# column 0 are recognised: `ERROR: {"type":"error","status":N,"error":{...}}`
+# (codex-cli 0.147) and the plain model refusal of codex-cli 0.169 (14.12);
+# anything else yields "none recorded", not a guess.
+codex_api_errors() {
+  python3 - "$1" <<'PYEOF'
+import json
+import os
+import re
+import sys
 
-[ -f "$CODEX_TIMEOUT_MARKER" ] && CODEX_TIMED_OUT=true
+PLAIN_MODEL_REFUSAL = re.compile(
+    r"^ERROR: (The '[A-Za-z0-9._-]+' model is not supported when using Codex with a ChatGPT account\.)$")
+
+path = sys.argv[1]
+lines = []
+if os.path.exists(path):
+    with open(path, encoding="utf-8", errors="replace") as stderr_file:
+        lines = stderr_file.read().splitlines()
+seen = set()
+for line in lines:
+    refusal = PLAIN_MODEL_REFUSAL.match(line)
+    if refusal:
+        reason = "CODEX_API_ERROR: subreason=model_not_in_accessible_catalog message=%r" % refusal.group(1)
+        if reason not in seen:
+            seen.add(reason)
+            print(reason)
+        continue
+    if not line.startswith("ERROR: {"):
+        continue
+    try:
+        record = json.loads(line[len("ERROR: "):])
+    except ValueError:
+        continue
+    if not isinstance(record, dict) or record.get("type") != "error":
+        continue
+    err = record.get("error") if isinstance(record.get("error"), dict) else {}
+    # repr() keeps a message on one line even if it carries newlines.
+    reason = "CODEX_API_ERROR: status=%s code=%s subreason=%s message=%r" % (
+        record.get("status"), err.get("code"), err.get("subreason"), err.get("message"))
+    if reason not in seen:
+        seen.add(reason)
+        print(reason)
+if not seen:
+    print("CODEX_API_ERROR: none recorded in CLI stderr")
+PYEOF
+}
+
+CODEX_TIMEOUT_SEC="${CODEX_PEER_TIMEOUT_SEC:-270}"
+# run_codex_once: one CLI call under the watchdog; sets CODEX_EXIT,
+# CODEX_TIMED_OUT and CODEX_CALL_ELAPSED for the checks below.
+run_codex_once() {
+  rm -f "$TMP_ROOT/.watchdog-fired"
+  CODEX_CALL_START=$(date -u +%s)
+  CODEX_TIMEOUT_MARKER="$TMP_ROOT/.watchdog-fired"
+  # The CLI echoes the prompt into its stderr, so this file is never printed
+  # whole: only parsed API error records leave it (codex_api_errors below).
+  CODEX_STDERR_FILE="$TMP_ROOT/codex.stderr"
+  (
+    exec "$CODEX_BIN" "${CODEX_EXEC_ARGS[@]}" < "$PROMPT_FILE" >/dev/null 2>"$CODEX_STDERR_FILE"
+  ) &
+  CODEX_JOB_PID=$!
+  CODEX_TIMED_OUT=false
+  (
+    sleep "$CODEX_TIMEOUT_SEC"
+    kill -0 "$CODEX_JOB_PID" 2>/dev/null || exit 0
+    # Marker written BEFORE the kill, not inferred afterward from exit code +
+    # elapsed time: a real (non-timeout) CLI crash that happens to land right
+    # at the deadline would otherwise be misdiagnosed as a timeout by that
+    # heuristic (review finding, WP-530 2026-08-20).
+    touch "$CODEX_TIMEOUT_MARKER" 2>/dev/null || true
+    kill_tree "$CODEX_JOB_PID"
+    sleep 0.3
+    kill -0 "$CODEX_JOB_PID" 2>/dev/null && kill_tree "$CODEX_JOB_PID"
+  ) &
+  CODEX_WATCHDOG_PID=$!
+  wait "$CODEX_JOB_PID"
+  CODEX_EXIT=$?
+  # The watchdog subshell itself is a multi-command sequence (sleep, kill -0,
+  # touch, kill_tree, sleep, kill -0, kill_tree) — bash does NOT collapse it
+  # into a single process the way it does for a lone `( exec foo )`. `$!` only
+  # names the subshell wrapper; a plain `kill` on it leaves its own
+  # still-running internal `sleep` as an orphan holding stdout open (found live
+  # 2026-08-20: this exact gap is what made `OUT=$(... | codex-peer-adapter.sh)`
+  # hang for minutes on the success path even after the adapter itself had
+  # exited).
+  kill_tree "$CODEX_WATCHDOG_PID"
+  wait "$CODEX_WATCHDOG_PID" 2>/dev/null
+  CODEX_CALL_ELAPSED=$(( $(date -u +%s) - CODEX_CALL_START ))
+
+  [ -f "$CODEX_TIMEOUT_MARKER" ] && CODEX_TIMED_OUT=true
+}
+
+# codex_fallback_model: the pilot's choice for this ChatGPT login (12.12),
+# used only if it is in the CLI's own accessible-model cache.
+codex_fallback_model() {
+  local model="${CODEX_PEER_FALLBACK_MODEL:-gpt-5.6-sol}"
+  python3 - "$model" "${CODEX_HOME:-$HOME/.codex}/models_cache.json" <<'PYEOF'
+import json, sys
+model, cache = sys.argv[1], sys.argv[2]
+try:
+    slugs = {m.get("slug") for m in json.load(open(cache)).get("models", []) if isinstance(m, dict)}
+except (OSError, ValueError, AttributeError):
+    sys.exit(1)
+if model not in slugs:
+    sys.exit(1)
+print(model)
+PYEOF
+}
+
+run_codex_once
+# Parsed once into a variable: `codex_api_errors | grep -q` under pipefail can
+# lose the match to SIGPIPE when grep exits early (Codex review, 13.12).
+FIRST_ATTEMPT_ERRORS=""
+FALLBACK_MODEL=""
+[ "$CODEX_TIMED_OUT" = false ] && [ "$CODEX_EXIT" -ne 0 ] && FIRST_ATTEMPT_ERRORS=$(codex_api_errors "$CODEX_STDERR_FILE")
+# The default model in ~/.codex/config.toml is shared with interactive Codex
+# sessions, which write their own model back into it (13.12: a session on
+# another login restored gpt-6.2-sol, refused for this ChatGPT login). If the
+# caller did not pin a model and the CLI says the default is not in this
+# account's catalog, retry once with the fallback model (WP-524, 13.12).
+if [ "$CODEX_TIMED_OUT" = false ] && [ "$CODEX_EXIT" -ne 0 ] && [ ${#MODEL_ARG[@]} -eq 0 ] \
+   && [[ "$FIRST_ATTEMPT_ERRORS" == *subreason=model_not_in_accessible_catalog* ]] \
+   && FALLBACK_MODEL=$(codex_fallback_model); then
+  echo "WARN: Codex default model is not available for this login; retrying once with ${FALLBACK_MODEL}" >&2
+  # FIRST_ATTEMPT_ERRORS keeps the first reason: the retry overwrites codex.stderr.
+  unset 'CODEX_EXEC_ARGS[${#CODEX_EXEC_ARGS[@]}-1]'
+  CODEX_EXEC_ARGS+=("-m" "$FALLBACK_MODEL" "-")
+  # The retry gets only what is left of the caller's deadline (floor 30 s).
+  CODEX_TIMEOUT_SEC=$(( CODEX_TIMEOUT_SEC - CODEX_CALL_ELAPSED ))
+  [ "$CODEX_TIMEOUT_SEC" -ge 30 ] || CODEX_TIMEOUT_SEC=30
+  run_codex_once
+fi
 
 if [ "$CODEX_TIMED_OUT" = true ]; then
   # Diagnostics without the prompt text itself (S-33 secrets discipline: this
   # goes to stderr, which callers may log — never echo prompt content here).
   PROMPT_BYTES=$(wc -c < "$PROMPT_FILE" 2>/dev/null | tr -d ' ')
   echo "ERROR: Codex peer call timed out after ${CODEX_CALL_ELAPSED}s (internal watchdog, limit ${CODEX_TIMEOUT_SEC}s)" >&2
+  [ -n "${FALLBACK_MODEL:-}" ] && printf 'first attempt (default model): %s\n' "$FIRST_ATTEMPT_ERRORS" >&2
   echo "CODEX_TIMEOUT: reasoning_effort=${CODEX_PEER_REASONING_EFFORT:-medium} prompt_bytes=$PROMPT_BYTES add_dirs=$(( ${#FILTERED_DIRS[@]} / 2 )) elapsed_s=$CODEX_CALL_ELAPSED" >&2
   exit 1
 fi
@@ -350,6 +460,8 @@ fi
 # could return a successful adapter 0.
 if [ "$CODEX_EXIT" -ne 0 ]; then
   echo "ERROR: Codex peer call failed with exit code $CODEX_EXIT (cli_exit=$CODEX_EXIT, elapsed_s=$CODEX_CALL_ELAPSED)" >&2
+  [ -n "${FALLBACK_MODEL:-}" ] && printf 'first attempt (default model): %s\n' "$FIRST_ATTEMPT_ERRORS" >&2
+  codex_api_errors "$CODEX_STDERR_FILE" >&2
   exit 1
 fi
 

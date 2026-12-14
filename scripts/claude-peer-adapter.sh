@@ -32,10 +32,10 @@ export IWE_STYLE_CONTEXT=peer
 # branch or ask the pilot to run /login.
 if [ "${CODEX_SANDBOX:-}" = "seatbelt" ]; then
   echo "ERROR: Claude peer adapter must run outside the Codex sandbox to access macOS Keychain. Re-run through the approved external route; /login is not required." >&2
-  exit 69
+  exit 1
 fi
 
-peer_adapter_check_sandbox_network "Claude CLI" 69
+peer_adapter_check_sandbox_network "Claude CLI"
 
 # CLAUDE_BIN auto-detect: env override → PATH → user-local fallbacks.
 # System paths (homebrew, /usr/local/bin) are usually in PATH and are picked up via command -v.

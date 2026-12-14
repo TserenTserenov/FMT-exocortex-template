@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "351cdddcc66a14976aca0f41b6c9f546104c351f6a3b69bd022f516b1572a096"
+      "sha256": "d22ab91ab17f4b731b513e5d72f3783425dc9eb0a5d12d2e8a6e4a35d081a162"
     },
     {
       "path": "CLAUDE.md",
@@ -2569,7 +2569,7 @@
     },
     {
       "path": "scripts/claude-peer-adapter.sh",
-      "sha256": "f41a2859ab73c734300e901588592eded8770cc75a4a279227a0fff029670bab"
+      "sha256": "f4b3028fe9f2efc9309efd5d7f3ac8962b9fb232bc6588bf2e66b5fc75e8097d"
     },
     {
       "path": "scripts/close-wp.sh",
@@ -2581,7 +2581,7 @@
     },
     {
       "path": "scripts/codex-peer-adapter.sh",
-      "sha256": "8467c60856b3ee1c1d688757f418fc0049fa394451241631813be213254a53ff"
+      "sha256": "8bdb5655410cf123ade3db58f192bc82a0410a1fa55faf21473abe007eed6f49"
     },
     {
       "path": "scripts/concept-kind.py",
@@ -2897,7 +2897,7 @@
     },
     {
       "path": "scripts/kimi-peer-adapter.sh",
-      "sha256": "f618c464cb6f5c2dc8db49985038a16d8554a182824ff55e0a995df5bb7baaf2"
+      "sha256": "ee475cd699bf09aef69656e2f7f576095943ae8c5a226bfd28c96729fd50e354"
     },
     {
       "path": "scripts/kimi-session-watchdog.sh",
@@ -2981,7 +2981,7 @@
     },
     {
       "path": "scripts/lib/peer-adapter-common.sh",
-      "sha256": "782d0316b8ef223c41d74e8c6c8293c41be3f4ed7dda2561985b72894f341f67"
+      "sha256": "cb978381453b7ae78cd07b1bc9e2554a52a788026c010660cec99f5d4cf80602"
     },
     {
       "path": "scripts/lib/plan_hours.py",
