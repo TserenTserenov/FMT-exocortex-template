@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0266c027a8d664727d3491d2b61e8ac3975465266f742d1057e4a4a143b7f76f"
+      "sha256": "ba11b9e586ed076b037cbacbc293ace3b1bf02b2899a1a397f619ac73cf8bec8"
     },
     {
       "path": "CLAUDE.md",
@@ -3093,7 +3093,7 @@
     },
     {
       "path": "scripts/peer-fanout.sh",
-      "sha256": "09a6c460ba0e26fae17cedf01035753603ca7d03ab88689deace92c40c0fe27a"
+      "sha256": "6b49adad2304e5b9c49a13ed7877a81dfc0a4b3f389682172aeba3abbc6554c7"
     },
     {
       "path": "scripts/peer-session-finalize.sh",
