@@ -120,7 +120,7 @@ rm -f "$PID_DIR"/*
 # 6. vendor CLI missing from PATH -> exit 1 before launch, the message names the CLI
 printf 't6\tcodex\tTask\n' > "$WORK/b6.tsv"
 mkdir -p "$WORK/emptyhome"
-err=$(IWE_FANOUT_SKIP_CLI_CHECK=0 HOME="$WORK/emptyhome" CODEX_BIN="" PATH="/usr/bin:/bin" "$BASH" "$FANOUT" --tasks "$WORK/b6.tsv" --out-dir "$WORK/bad6" 2>&1 >/dev/null); rc=$?
+err=$(IWE_FANOUT_SKIP_CLI_CHECK=0 HOME="$WORK/emptyhome" CODEX_BIN="" IWE_CHATGPT_APP_CODEX="$WORK/no-app-codex" PATH="/usr/bin:/bin" "$BASH" "$FANOUT" --tasks "$WORK/b6.tsv" --out-dir "$WORK/bad6" 2>&1 >/dev/null); rc=$?
 if [ -x /usr/bin/codex ] || [ -x /bin/codex ]; then
   check "missing CLI check skipped (codex installed on this host)" 0
 else
@@ -133,6 +133,12 @@ printf '#!/bin/sh\nexit 0\n' > "$WORK/fake-codex"; chmod +x "$WORK/fake-codex"
 err=$(IWE_FANOUT_SKIP_CLI_CHECK=0 HOME="$WORK/emptyhome" CODEX_BIN="$WORK/fake-codex" PATH="/usr/bin:/bin" "$BASH" "$FANOUT" --tasks "$WORK/b6.tsv" --out-dir "$WORK/bad6b" 2>&1 >/dev/null)
 if echo "$err" | grep -q "CLI 'codex' not found"; then rc6b=1; else rc6b=0; fi
 check "CODEX_BIN outside PATH is accepted by the preflight" "$rc6b"
+
+# 6c. Codex shipped with the ChatGPT desktop app (outside PATH, no CODEX_BIN) -> accepted,
+# like codex-peer-adapter.sh does
+err=$(IWE_FANOUT_SKIP_CLI_CHECK=0 HOME="$WORK/emptyhome" CODEX_BIN="" IWE_CHATGPT_APP_CODEX="$WORK/fake-codex" PATH="/usr/bin:/bin" "$BASH" "$FANOUT" --tasks "$WORK/b6.tsv" --out-dir "$WORK/bad6c" 2>&1 >/dev/null)
+if echo "$err" | grep -q "CLI 'codex' not found"; then rc6c=1; else rc6c=0; fi
+check "Codex of the ChatGPT app is accepted by the preflight" "$rc6c"
 
 # 7. TERM mid-run: child stubs are dead, a partial summary is written
 printf 't7-a\tcodex\tMOCK:hang\nt7-b\tclaude\tMOCK:hang\n' > "$WORK/t7.tsv"
