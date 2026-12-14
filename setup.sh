@@ -1787,6 +1787,12 @@ else
     echo "  создаются по запросу, не при установке — см. README.md § «5 семей репозиториев»"
     echo ""
 
+    # === Kimi peer lock: one-time preparation, only on the human's explicit "y" (WP-529) ===
+    if ! $CORE_ONLY; then
+        bash "$TEMPLATE_DIR/scripts/kimi-lock-prepare.sh" || true
+        echo ""
+    fi
+
     # === Post-install validation (WP-265 Phase 8) ===
     # Do not run automatically — this is an interactive prompt. Skip in --core (no gh/claude).
     if ! $CORE_ONLY; then
