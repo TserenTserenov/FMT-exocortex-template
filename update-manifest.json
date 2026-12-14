@@ -101,15 +101,15 @@
     },
     {
       "path": ".claude/hooks/inject-code-style.sh",
-      "sha256": "6164f264f3a38d9ae2abd2ce5fc105dcc419b6c807f3ba6ae45849f91cf43ae2"
+      "sha256": "0e3367ee4b66b45d131f75ac07c3ed72b467f6300ec8279032cb62f20d7bf073"
     },
     {
       "path": ".claude/hooks/inject-communication-style.sh",
-      "sha256": "7615649d1c94039d3768a23ff92822045728e316718151cf836e6733c07275de"
+      "sha256": "fa9e890c2f96ee1662454e1a07de9e165cf76f2cfcf65897187c0c5229869ba9"
     },
     {
       "path": ".claude/hooks/inject-fault-profile.sh",
-      "sha256": "7b4a83f376a19d9999a2ae1e53bfefdd295a3bc86fb3a171209b6d19b3c607b3"
+      "sha256": "b0d3c159c18c3a101e1debe9e4c5ead22f96b7937ea8fedc7d8dc548c4f237bb"
     },
     {
       "path": ".claude/hooks/inject-role-prefixes.sh",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "089fe184466b7a24b92fae17ead49ea620667f1a5cbac0900183e3c3d2ac3661"
+      "sha256": "7802724c18f94955664d5a5af5d498a9e7220f07fba5593f23279cc338290c7a"
     },
     {
       "path": "CLAUDE.md",
