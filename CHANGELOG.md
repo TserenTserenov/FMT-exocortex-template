@@ -11,7 +11,7 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ### Changed
 
-- [behavior] Адаптеры пир-сессий догнали правки 14.12 (WP-529): адаптер Кими при отказе «OAuth lineage v4 cutover is required» на новом компьютере печатает строку-подсказку с точной командой разовой подготовки (`IWE_OAUTH_CUTOVER_QUIESCED=1 bash scripts/kimi-peer-adapter.sh --cutover-oauth-lineage-v4`, только когда не запущен лаунчер Кими из IWE старше сентября 2026); адаптер Кодекса берёт место Кодекса из настольного приложения ChatGPT из той же переменной `IWE_CHATGPT_APP_CODEX`, что и `/peer-fanout` (по умолчанию прежний путь), поэтому оба находят один и тот же Кодекс.
+- [behavior] (#1860) Адаптеры пир-сессий догнали правки 14.12 (WP-529): адаптер Кими при отказе «OAuth lineage v4 cutover is required» на новом компьютере печатает строку-подсказку с точной командой разовой подготовки (`IWE_OAUTH_CUTOVER_QUIESCED=1 bash scripts/kimi-peer-adapter.sh --cutover-oauth-lineage-v4`, только когда не запущен лаунчер Кими из IWE старше сентября 2026); адаптер Кодекса берёт место Кодекса из настольного приложения ChatGPT из той же переменной `IWE_CHATGPT_APP_CODEX`, что и `/peer-fanout` (по умолчанию прежний путь), поэтому оба находят один и тот же Кодекс.
   - Цель: 82 · Результат: служебное — пир-сессии с Кими и Кодексом запускаются на новом компьютере без поиска команды
   - Как проверить: `bash scripts/tests/test_kimi_lock_prepare.sh` и `bash scripts/tests/peer-fanout-smoke.sh` проходят; `grep -n IWE_CHATGPT_APP_CODEX scripts/codex-peer-adapter.sh` находит переменную
   - Как откатить: git revert слияния этого запроса
