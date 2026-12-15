@@ -785,7 +785,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/catalog.py",
-      "sha256": "c136863ef1b90bd9f5743941c5a1745b34ab349dba3b5bf386c8e545f73537df"
+      "sha256": "39e0523f5d4641133713a5da300d0b881ab2ea7f505b59e6e399a17b720feafb"
     },
     {
       "path": ".claude/skills/pack-subscribe/check-pack-symlinks.sh",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "57e2b1eb49857a8688fec38fbb59ea81dbcbb387d3ec464104fada42a5fadbfd"
+      "sha256": "5aa7afe783161d9c74003758203dc479db71c8cee9efee3fa4e0d6794d7944dc"
     },
     {
       "path": "CLAUDE.md",
