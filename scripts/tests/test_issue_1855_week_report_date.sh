@@ -13,6 +13,24 @@ fail=0
 pass() { echo "  ✅ PASS: $*"; }
 fail_test() { echo "  ❌ FAIL: $*" >&2; fail=1; }
 
+# Portable watchdog (no external `timeout`: absent on stock macOS).
+# run_limited <seconds> <cmd...>: prints the exit code, 124 if it had to be killed.
+run_limited() {
+    local limit="$1" i=0 pid rc
+    shift
+    "$@" >/dev/null 2>&1 &
+    pid=$!
+    while kill -0 "$pid" 2>/dev/null; do
+        if [ "$i" -ge $((limit * 10)) ]; then
+            kill -9 "$pid" 2>/dev/null; wait "$pid" 2>/dev/null
+            echo 124; return 0
+        fi
+        sleep 0.1; i=$((i + 1))
+    done
+    wait "$pid"; rc=$?
+    echo "$rc"
+}
+
 new_gov() { rm -rf "$TMP/gov"; mkdir -p "$TMP/gov/current"; echo "$TMP/gov"; }
 
 # --- Monday and Sunday of one ISO week give the same report (no WeekPlan at all).
@@ -76,9 +94,9 @@ bash "$SCRIPT" --bogus >/dev/null 2>&1; rc=$?
 [ "$rc" = 2 ] && pass "unknown argument exits 2" || fail_test "unknown argument rc=$rc"
 
 # --- a flag without a value exits 2 and does not hang.
-timeout 10 bash "$SCRIPT" --date >/dev/null 2>&1; rc=$?
+rc=$(run_limited 10 bash "$SCRIPT" --date)
 [ "$rc" = 2 ] && pass "--date without a value exits 2 (no hang)" || fail_test "--date alone rc=$rc (124 = hang)"
-timeout 10 bash "$SCRIPT" --governance-dir >/dev/null 2>&1; rc=$?
+rc=$(run_limited 10 bash "$SCRIPT" --governance-dir)
 [ "$rc" = 2 ] && pass "--governance-dir without a value exits 2" || fail_test "--governance-dir alone rc=$rc"
 
 # --- a same-numbered report of another year is not this week's report.
