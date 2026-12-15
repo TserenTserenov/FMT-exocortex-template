@@ -1081,15 +1081,15 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "358b2983f9d2c5abb6445812a86e237ab1fdc4acffd30102b638a65b83996fc7"
+      "sha256": "38aa3b69dda9e27a7469863e72cc144ceadc7a956b090b97a5fc961bcd573444"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "8a33f30465ef08f0c9695f77bd65157b56c7a368f9f6200b6518d8b145face3a"
+      "sha256": "e5d03a6e8adee16db02b5bb17653c5333bcb998d05f28e4b88fd2b1c1efdeb4d"
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "feed6c86a6794bdfe5b13de0ffa68ac9e891dfcdb2df378099198f97816f9c62"
+      "sha256": "70b6851236c813c81bcf967da8ab18b2ddf5db7b1e6adbe2190450b656d2e4bb"
     },
     {
       "path": "ONTOLOGY.md",
