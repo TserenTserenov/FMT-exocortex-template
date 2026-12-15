@@ -269,4 +269,138 @@ seed_rc() {  # seed_rc <tip> <remote sha>
 check "хук без программы проверки: первая отправка → проходит" "0" "$(seed_rc "$DIRTY3" "$ZERO")"
 check "хук без программы проверки: с базой и закрытием ящика → отказ" "1" "$(seed_rc "$DIRTY3" "$ROOT_SHA")"
 
+# --- WP-529 D-8: closings the pushed-range walk did not see (0.43.0-rc.3 check, 04.12) ---
+REPO="$WORK/merges"
+mkdir -p "$REPO"
+g init -q -b main
+new_wp 3 "новое"
+new_wp 6 "учтено"
+g add -A && g commit -qm base
+MBASE=$(g rev-parse HEAD)
+main_push_rc() { push_rc "refs/heads/main $(g rev-parse HEAD) refs/heads/main $MBASE"; }
+
+# A: a WP opened and closed with «новое» on a side branch, then merged.
+g checkout -qb side-a
+new_wp 4 "новое"
+g add -A && g commit -qm "open 4"
+mkdir -p "$REPO/archive/wp-contexts"
+g mv inbox/WP-4 archive/wp-contexts/WP-4 && g commit -qm "close 4 with a new entry"
+g checkout -q main
+g commit -q --allow-empty -m "main moves"
+g merge -q --no-ff -m "merge side-a" side-a
+check "pre-push: РП открыт и закрыт с «новое» в боковой ветке, ветка влита → отказ" "1" "$(main_push_rc)"
+check "хук без программы проверки: закрытие в боковой ветке → отказ" "1" "$(seed_rc "$(g rev-parse HEAD)" "$MBASE")"
+
+# A, clean: the same with the entry processed before the closing passes.
+g checkout -q -f "$MBASE" && g branch -f main "$MBASE" && g checkout -q main
+g checkout -qb side-clean
+new_wp 4 "учтено"
+g add -A && g commit -qm "open 4"
+mkdir -p "$REPO/archive/wp-contexts"
+g mv inbox/WP-4 archive/wp-contexts/WP-4 && g commit -qm "close 4"
+g checkout -q main
+g commit -q --allow-empty -m "main moves"
+g merge -q --no-ff -m "merge side-clean" side-clean
+check "pre-push: РП закрыт без «новое» в боковой ветке, ветка влита → проходит" "0" "$(main_push_rc)"
+
+# C: the merge commit itself drops a mailbox with «новое», no archive copy.
+g checkout -q -f "$MBASE" && g branch -f main "$MBASE" && g checkout -q main
+g checkout -qb other
+g commit -q --allow-empty -m other
+g checkout -q main
+g merge -q --no-commit --no-ff other
+g rm -rq inbox/WP-3
+g commit -qm "merge drops 3"
+check "pre-push: слияние само удаляет ящик с «новое» без архивной копии → отказ" "1" "$(main_push_rc)"
+check "хук без программы проверки: слияние удаляет ящик → отказ" "1" "$(seed_rc "$(g rev-parse HEAD)" "$MBASE")"
+
+# C, clean: a merge that drops a mailbox with every entry processed passes.
+g checkout -q -f "$MBASE" && g branch -f main "$MBASE" && g checkout -q main
+g merge -q --no-commit --no-ff other
+g rm -rq inbox/WP-6
+g commit -qm "merge drops 6"
+check "pre-push: слияние удаляет разобранный ящик → проходит" "0" "$(main_push_rc)"
+
+# A properly archived closing on a side branch, merged: the merge drops the
+# mailbox against main and brings the archive copy; it passes.
+g checkout -q -f "$MBASE" && g branch -f main "$MBASE" && g checkout -q main
+g checkout -qb side-close6
+mkdir -p "$REPO/archive/wp-contexts"
+g mv inbox/WP-6 archive/wp-contexts/WP-6 && g commit -qm "close 6"
+g checkout -q main
+g commit -q --allow-empty -m "main moves"
+g merge -q --no-ff -m "merge side-close6" side-close6
+check "pre-push: влита ветка с честным закрытием РП → проходит" "0" "$(main_push_rc)"
+
+# The same closing merged after main added a «новое» entry to that mailbox:
+# the merge keeps the side's deletion, the entry is lost → refused.
+g checkout -q -f "$MBASE" && g branch -f main "$MBASE" && g checkout -q main
+printf '\n## И-2 · 2026-12-10 · из РП-1 · новое\nВыжимка: late\n' >> "$REPO/inbox/WP-6/INBOX.md"
+g commit -qam "late entry for 6"
+g merge -q --no-ff -m "merge side-close6" side-close6 >/dev/null 2>&1 || {
+  g rm -rq --cached inbox/WP-6 >/dev/null 2>&1; rm -rf "$REPO/inbox/WP-6"
+  g commit -qm "merge side-close6, deletion kept"
+}
+check "pre-push: слияние теряет запись «новое», пришедшую после закрытия в ветке → отказ" "1" "$(main_push_rc)"
+
+# --- no false refusals (independent review of #1869, 15.12) ---
+# F1: the server already holds an old closing whose archive copy still has «новое»;
+# a branch that forked before it is merged into main → the merge drops nothing new.
+g checkout -q -f "$MBASE" && g branch -f main "$MBASE" && g checkout -q main
+g checkout -qb stale-f1
+g commit -q --allow-empty -m "stale work"
+g checkout -q main
+mkdir -p "$REPO/archive/wp-contexts"
+g mv inbox/WP-3 archive/wp-contexts/WP-3 && g commit -qm "old dirty closing of 3, already on the server"
+SERVER_F1=$(g rev-parse HEAD)
+g merge -q --no-ff -m "merge stale-f1" stale-f1
+check "pre-push: старая ветка влита после закрытия РП на сервере → проходит" "0" \
+  "$(push_rc "refs/heads/main $(g rev-parse HEAD) refs/heads/main $SERVER_F1")"
+
+# F2: main marked the entry and deleted the mailbox without an archive copy; a stale
+# branch still carrying the old «новое» is merged → nothing the branch added is lost.
+g checkout -q -f "$MBASE" && g branch -f main "$MBASE" && g checkout -q main
+g checkout -qb stale-f2
+g commit -q --allow-empty -m "stale work"
+g checkout -q main
+sed -i.bak 's/· новое$/· учтено/' "$REPO/inbox/WP-3/INBOX.md" && rm -f "$REPO/inbox/WP-3/INBOX.md.bak"
+g commit -qam "mark 3"
+g rm -rq inbox/WP-3 && g commit -qm "drop processed 3"
+SERVER_F2=$(g rev-parse HEAD)
+g merge -q --no-ff -m "merge stale-f2" stale-f2
+check "pre-push: старая ветка со старым «новое» влита после разбора и удаления ящика → проходит" "0" \
+  "$(push_rc "refs/heads/main $(g rev-parse HEAD) refs/heads/main $SERVER_F2")"
+
+# F2b: the same, but the stale branch added its own «новое» entry → the merge loses it.
+g checkout -q -f "$MBASE" && g branch -f main "$MBASE" && g checkout -q main
+g checkout -qb late-f2b
+printf '\n## И-2 · 2026-12-12 · из РП-2 · новое\nВыжимка: added on the branch\n' >> "$REPO/inbox/WP-3/INBOX.md"
+g commit -qam "late entry on the branch"
+g checkout -q main
+sed -i.bak 's/· новое$/· учтено/' "$REPO/inbox/WP-3/INBOX.md" && rm -f "$REPO/inbox/WP-3/INBOX.md.bak"
+g commit -qam "mark 3"
+g rm -rq inbox/WP-3 && g commit -qm "drop processed 3"
+SERVER_F2B=$(g rev-parse HEAD)
+g merge -q --no-ff -m "merge late-f2b" late-f2b >/dev/null 2>&1 || {
+  g rm -rq --cached inbox/WP-3 >/dev/null 2>&1; rm -rf "$REPO/inbox/WP-3"
+  g commit -qm "merge late-f2b, deletion kept"
+}
+check "pre-push: влитая ветка добавила «новое» в ящик, удалённый на сервере → отказ" "1" \
+  "$(push_rc "refs/heads/main $(g rev-parse HEAD) refs/heads/main $SERVER_F2B")"
+
+# F7: a pull merge brings the server's honest closing into local work → the fallback
+# hook must not count the merge as a closing.
+g checkout -q -f "$MBASE" && g branch -f main "$MBASE" && g checkout -q main
+g checkout -qb server-f7
+mkdir -p "$REPO/archive/wp-contexts"
+g mv inbox/WP-6 archive/wp-contexts/WP-6 && g commit -qm "server: honest closing of 6"
+SERVER_F7=$(g rev-parse HEAD)
+g checkout -q main
+g commit -q --allow-empty -m "local work"
+g merge -q --no-ff -m "pull" server-f7
+check "pre-push: слияние после pull с честным закрытием на сервере → проходит" "0" \
+  "$(push_rc "refs/heads/main $(g rev-parse HEAD) refs/heads/main $SERVER_F7")"
+check "хук без программы проверки: слияние после pull с закрытием на сервере → проходит" "0" \
+  "$(seed_rc "$(g rev-parse HEAD)" "$SERVER_F7")"
+
 exit "$fail"

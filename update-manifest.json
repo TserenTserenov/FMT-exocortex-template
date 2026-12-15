@@ -785,7 +785,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/catalog.py",
-      "sha256": "c136863ef1b90bd9f5743941c5a1745b34ab349dba3b5bf386c8e545f73537df"
+      "sha256": "39e0523f5d4641133713a5da300d0b881ab2ea7f505b59e6e399a17b720feafb"
     },
     {
       "path": ".claude/skills/pack-subscribe/check-pack-symlinks.sh",
@@ -1081,15 +1081,15 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "358b2983f9d2c5abb6445812a86e237ab1fdc4acffd30102b638a65b83996fc7"
+      "sha256": "38aa3b69dda9e27a7469863e72cc144ceadc7a956b090b97a5fc961bcd573444"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "57e2b1eb49857a8688fec38fbb59ea81dbcbb387d3ec464104fada42a5fadbfd"
+      "sha256": "e5d03a6e8adee16db02b5bb17653c5333bcb998d05f28e4b88fd2b1c1efdeb4d"
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "feed6c86a6794bdfe5b13de0ffa68ac9e891dfcdb2df378099198f97816f9c62"
+      "sha256": "70b6851236c813c81bcf967da8ab18b2ddf5db7b1e6adbe2190450b656d2e4bb"
     },
     {
       "path": "ONTOLOGY.md",
@@ -2745,7 +2745,7 @@
     },
     {
       "path": "scripts/governance-hooks-history.sha256",
-      "sha256": "63c6d4247a2302025befa20ef96d8dcc80a02bf3290472f75c937ea6d77b45dd"
+      "sha256": "903e2bc7ebba18fda4e2c38945b830fd6eaf6a649c58e09bcd629fd8a4352320"
     },
     {
       "path": "scripts/governance-repo-contract.json",
@@ -3537,7 +3537,7 @@
     },
     {
       "path": "scripts/wp-inbox-close-gate.sh",
-      "sha256": "88176c7db3c0cfe46b87671ff9241a9fe84c31d7cf2bd76a61c666ed0e4c12d0"
+      "sha256": "d26adf6542b9060ac5120949900ac281d5df6bae4e7440a65b6d06c61f57e1dc"
     },
     {
       "path": "scripts/wp-inbox.sh",
@@ -3561,7 +3561,7 @@
     },
     {
       "path": "seed/strategy/.githooks/pre-push",
-      "sha256": "27c4214284756f40e693b0476cafd86474e11c67650f8a18322d5624309baf59"
+      "sha256": "7c50387318e552f3092bb1927dd7662afa6ded63e13b517ca8b1a5e903b82cdf"
     },
     {
       "path": "seed/strategy/docs/INBOX-CONVENTION.md",
@@ -3871,7 +3871,10 @@
     "scripts/tests/git-sync-status-smoke.sh",
     "scripts/tests/iwe-consent-smoke.sh",
     "scripts/tests/iwe-paths-scripts-resolution-smoke.sh",
+    "scripts/tests/kimi-lock-root-resolution-smoke.sh",
+    "scripts/tests/kimi-oauth-fence-v5-smoke.sh",
     "scripts/tests/lib/extract-update-download-batch.sh",
+    "scripts/tests/peer-adapter-contract-wp516-smoke.sh",
     "scripts/tests/peer-fanout-smoke.sh",
     "scripts/tests/pull-on-touch-ff-only-smoke.sh",
     "scripts/tests/session-guard-audit-validate-orz-batch-smoke.sh",
@@ -3887,6 +3890,8 @@
     "scripts/tests/test-captures-write-lock-840.sh",
     "scripts/tests/test-check-changelog-entry.sh",
     "scripts/tests/test-check-repo-residue.sh",
+    "scripts/tests/test-codex-peer-adapter-chatgpt-app.sh",
+    "scripts/tests/test-codex-peer-adapter-orphan-smoke.sh",
     "scripts/tests/test-day-open-delivery-closure.sh",
     "scripts/tests/test-delivered-exec-bit-matches-update.sh",
     "scripts/tests/test-delivery-route-label.sh",
@@ -3906,6 +3911,9 @@
     "scripts/tests/test-issue-1581-close-note-commit.sh",
     "scripts/tests/test-iwe-audit-fpf-copy.sh",
     "scripts/tests/test-next-rc-tag.sh",
+    "scripts/tests/test-peer-adapter-cli-noise.sh",
+    "scripts/tests/test-peer-adapter-codex-hermes-exit-codes.sh",
+    "scripts/tests/test-peer-adapter-lock-and-classification.sh",
     "scripts/tests/test-peer-session-finalize-index-lock.sh",
     "scripts/tests/test-postman-address-book.py",
     "scripts/tests/test-postman.py",
