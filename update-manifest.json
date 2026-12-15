@@ -2745,7 +2745,7 @@
     },
     {
       "path": "scripts/governance-hooks-history.sha256",
-      "sha256": "7eb29268a28f1bd815513e3c4b49647b4d5288676b3112bc648812582aee3198"
+      "sha256": "903e2bc7ebba18fda4e2c38945b830fd6eaf6a649c58e09bcd629fd8a4352320"
     },
     {
       "path": "scripts/governance-repo-contract.json",
