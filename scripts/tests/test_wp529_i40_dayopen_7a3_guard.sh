@@ -58,6 +58,10 @@ awk '/^\*\*7a3\.\*\*/{s=1} s&&/^```bash/{b=1;next} b&&/^```/{exit} b{print}' "$S
 DAY="2026-12-02"
 GOV="$TMP/gov"
 mkdir -p "$GOV/current"
+# The plan of the week containing $DAY (ISO W49 starts 2026-11-30), chosen by
+# resolve_week_plan_file; a seed-like "WeekPlan W1.md" must not be taken (WP-529 N9).
+printf '# План недели\n' > "$GOV/current/WeekPlan W49 2026-11-30.md"
+printf '# План недели\n' > "$GOV/current/WeekPlan W1.md"
 sed -e "s#<governance-repo>#$GOV#g" -e "s#YYYY-MM-DD#$DAY#g" "$TMP/step7a3.sh" > "$TMP/step7a3.run.sh"
 
 # 1. Control.
@@ -88,6 +92,7 @@ out=$(codex_guard_out "$TMP/step7a3.sh") || fail "Codex adapter check failed"
 fake_scripts() {
     rm -rf "$TMP/scripts" "$TMP/calls.log" "$TMP/direct.log"
     mkdir -p "$TMP/scripts/lib"
+    cp "$ROOT/scripts/lib/week-label.sh" "$TMP/scripts/lib/"
     for prog in day-open-week-sync-patch.py day-open-budget-patch.py; do
         printf 'open(%s, "a").write("%s\\n")\n' "'$TMP/direct.log'" "$prog" > "$TMP/scripts/$prog"
     done
@@ -113,6 +118,8 @@ fake_scripts; found_python
 run_block || fail "block failed with a python3 found: $(cat "$TMP/run.out")"
 grep -qF "week-sync-patch.py --dayplan $GOV/current/DayPlan $DAY.md" "$TMP/calls.log" \
     || fail "week sync did not run on the day plan: $(cat "$TMP/calls.log" 2>/dev/null)"
+grep -qF -- "--weekplan $GOV/current/WeekPlan W49 2026-11-30.md" "$TMP/calls.log" \
+    || fail "week sync did not get the plan of the day's week: $(cat "$TMP/calls.log" 2>/dev/null)"
 grep -q 'budget-patch.py .*--hours-scope week' "$TMP/calls.log" \
     || fail "budget program did not get --hours-scope week: $(cat "$TMP/calls.log" 2>/dev/null)"
 
@@ -121,6 +128,19 @@ fake_scripts; found_python
 SYNC_FAILS=1 run_block || fail "block failed when the week sync failed: $(cat "$TMP/run.out")"
 grep -q 'budget-patch.py .*--hours-scope day' "$TMP/calls.log" \
     || fail "budget program did not fall back to --hours-scope day: $(cat "$TMP/calls.log" 2>/dev/null)"
+
+# 4a. No plan for the day's week (new installation: only the seed W1): the week
+# sync is skipped with a line, the budget program still runs on day hours.
+mv "$GOV/current/WeekPlan W49 2026-11-30.md" "$TMP/W49.keep"
+fake_scripts; found_python
+run_block || fail "block failed without a week plan: $(cat "$TMP/run.out")"
+grep -q 'week-sync-patch.py' "$TMP/calls.log" \
+    && fail "week sync ran without a plan for the week: $(cat "$TMP/calls.log")"
+grep -q 'budget-patch.py .*--hours-scope day' "$TMP/calls.log" \
+    || fail "budget program did not run on day hours without a week plan: $(cat "$TMP/calls.log" 2>/dev/null)"
+grep -qF 'Сверка с планом недели пропущена' "$TMP/run.out" \
+    || fail "no skip line without a week plan: $(cat "$TMP/run.out")"
+mv "$TMP/W49.keep" "$GOV/current/WeekPlan W49 2026-11-30.md"
 
 # 5. No python3 with PyYAML.
 fake_scripts

@@ -43,3 +43,28 @@ resolve_week_label() {
   start=$(_iwe_add_days "$day" "-$((dow - 1))") || return 1
   printf '%s %s iso\n' "$num" "$start"
 }
+
+# resolve_week_plan_file <day> [governance-dir]
+# Prints the current/ WeekPlan file of the week containing <day>: the plan whose
+# name carries that week's first day ("WeekPlan W<N> <day>…" or the night-cycle
+# "WeekPlan <year>-W<N> <day>…"), else "WeekPlan W<N>.md" or
+# "WeekPlan W<N> <anything>.md" for the resolved number; probe copies are skipped.
+# Exit 1 and no output when there is no such plan.
+#
+# WP-529 N9 (0.43.2 tester): day-open step 7a3 took the newest "WeekPlan *" file,
+# so on a new installation it read the seed "WeekPlan W1.md" while the scaffold,
+# by resolve_week_label, found no plan for the week. Both now use this one rule.
+resolve_week_plan_file() {
+  local day="$1" gov="${2:-}" num start source f
+  [ -n "$gov" ] || gov="${IWE:-}/${IWE_GOVERNANCE_REPO:-DS-strategy}"
+  read -r num start source <<< "$(resolve_week_label "$day" "$gov")"
+  [ -n "${num:-}" ] || return 1
+  for f in "$gov/current/WeekPlan W${num} ${start}"*.md "$gov/current/WeekPlan "*"-W${num} ${start}"*.md \
+           "$gov/current/WeekPlan W${num}.md" "$gov/current/WeekPlan W${num} "*.md; do
+    [ -f "$f" ] || continue
+    case "${f##*/}" in *'(probe)'*) continue ;; esac
+    printf '%s\n' "$f"
+    return 0
+  done
+  return 1
+}
