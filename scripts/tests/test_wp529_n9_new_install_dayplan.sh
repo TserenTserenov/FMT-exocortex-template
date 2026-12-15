@@ -62,6 +62,16 @@ expect_plan "night-cycle name of the week" "WeekPlan 2026-W51 2026-12-14 (night-
 expect_plan "previous week's plan is not this week's" "" "WeekPlan W50 2026-12-07.md"
 expect_plan "last year's plan with the same number is not taken" "" "WeekPlan W51 2025-12-15.md"
 
+expect_plan "a name with another week's date is not taken" "" "WeekPlan W51 notes 2026-12-07.md"
+
+DAY="2027-01-05"   # ISO week 01: the seed placeholder must not pass for the plan
+plans
+cp "$ROOT/seed/strategy/current/WeekPlan W1.md" "$GOV/current/"
+got=$(resolve_week_plan_file "$DAY" "$GOV") || got=""
+[ -z "$got" ] && pass "week 01: the seed placeholder W1 is not a plan" \
+    || fail_test "week 01: the seed placeholder was taken: ${got##*/}"
+expect_plan "week 01: a real W1 plan is found" "WeekPlan W1.md" "WeekPlan W1.md"
+
 DAY="2027-02-03"   # ISO week 05, first day 2027-02-01
 expect_plan "week 05 finds the strategy session's W5" "WeekPlan W5.md" "WeekPlan W5.md"
 expect_plan "week 05 finds a dated W5 plan" "WeekPlan W5 2027-02-01.md" "WeekPlan W5 2027-02-01.md"

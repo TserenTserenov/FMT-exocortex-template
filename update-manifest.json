@@ -605,7 +605,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "d2b73a715eaf623bfdc6e18b6a7c524208016e9beeedcb04c979610b70c1aca9"
+      "sha256": "16ded99efa960c5c6e17e45f23dad162c8f726a6f716d147bb704e53ad3a8949"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e516b1f7c0227c2a1058ad47c6ef7b6108af6ac5c6e400f656854b5f14217163"
+      "sha256": "57e2b1eb49857a8688fec38fbb59ea81dbcbb387d3ec464104fada42a5fadbfd"
     },
     {
       "path": "CLAUDE.md",
@@ -3017,7 +3017,7 @@
     },
     {
       "path": "scripts/lib/week-label.sh",
-      "sha256": "f8c278c1ba5c3d7f615edb96a24d4f41b59b775746e2ddc91fd898f32e16dcb7"
+      "sha256": "7a85a8825092f9a7ca1ae5b957ec80b4b9d54b4d882d5f472f69f9ae71c78558"
     },
     {
       "path": "scripts/lib/week_pool.py",
@@ -3721,7 +3721,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/week-label.sh",
-      "sha256": "6dcc6f506086fb842a7cb77ce4c7eb6844c5a33cbbdbbcc22ae06f6571678eaa"
+      "sha256": "73f2a8b7dc0907149f5bf3415b471cc4f4418fa8d4e5d77a4365723f8eacd9db"
     },
     {
       "path": "seed/strategy/scripts/lib/week_pool.py",

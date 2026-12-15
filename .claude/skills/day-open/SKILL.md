@@ -144,8 +144,8 @@ fi
 ```bash
 GOV="<governance-repo>"
 DAYPLAN="$GOV/current/DayPlan YYYY-MM-DD.md"
-WEEKPLAN=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/week-label.sh" plan-file YYYY-MM-DD "$GOV") \
-  || echo "Сверка с планом недели пропущена: плана недели, в которую входит YYYY-MM-DD, нет" >&2
+WEEKPLAN=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/week-label.sh" plan-file YYYY-MM-DD "$GOV") || WEEKPLAN=""
+[ -n "$WEEKPLAN" ] || echo "Сверка с планом недели пропущена: плана недели, в которую входит YYYY-MM-DD, нет" >&2
 if PY=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/find-python3.sh"); then
   SCOPE=""
   if [ -n "$WEEKPLAN" ]; then

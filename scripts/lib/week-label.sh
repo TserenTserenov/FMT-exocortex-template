@@ -49,8 +49,9 @@ resolve_week_label() {
 # name carries that week's first day ("WeekPlan W<N> <day>…" or the night-cycle
 # "WeekPlan <year>-W<N> <day>…"), else an undated "WeekPlan W<N>.md" /
 # "WeekPlan W<N> <suffix>.md" for the resolved number, with or without a leading
-# zero (ISO gives "05", the strategy session writes "W5"). A plan dated for
-# another week is never taken; probe copies are skipped.
+# zero (ISO gives "05", the strategy session writes "W5"). A plan whose name
+# carries another date is never taken; probe copies and the seed placeholder
+# (still "[заполняется на первой стратегической сессии]") are skipped.
 # Exit 1 and no output when there is no such plan.
 #
 # WP-529 N9 (0.43.2 tester): day-open step 7a3 and the pipeline's week sync took
@@ -58,7 +59,8 @@ resolve_week_label() {
 # "WeekPlan W1.md" to the week sync. Both now resolve the plan here.
 resolve_week_plan_file() {
   local day="$1" gov="${2:-}" num start source f n base
-  local dated='^WeekPlan W[0-9]+ [0-9]{4}-[0-9]{2}-[0-9]{2}'
+  local any_date='[0-9]{4}-[0-9]{2}-[0-9]{2}'
+  local seed_mark='[заполняется на первой стратегической сессии]'
   [ -n "$gov" ] || gov="${IWE:-}/${IWE_GOVERNANCE_REPO:-DS-strategy}"
   read -r num start source <<< "$(resolve_week_label "$day" "$gov")"
   [ -n "${num:-}" ] || return 1
@@ -68,10 +70,11 @@ resolve_week_plan_file() {
       [ -f "$f" ] || continue
       base="${f##*/}"
       case "$base" in *'(probe)'*) continue ;; esac
-      # An undated pattern must not pick a plan dated for another week.
-      if [[ "$base" =~ $dated ]] && [[ "$base" != "WeekPlan W${n} ${start}"* ]]; then
+      # A name with a date is this week's plan only when the date is its first day.
+      if [[ "$base" =~ $any_date ]] && [[ "$base" != *"${start}"* ]]; then
         continue
       fi
+      grep -qF -- "$seed_mark" "$f" 2>/dev/null && continue
       printf '%s\n' "$f"
       return 0
     done
