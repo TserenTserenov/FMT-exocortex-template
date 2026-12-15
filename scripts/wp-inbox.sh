@@ -57,7 +57,7 @@ set -euo pipefail
 # below, including the archive gate's header checks.
 unset GREP_OPTIONS
 
-die() { echo "wp-inbox: $*" >&2; exit "${2:-2}"; }
+die() { echo "wp-inbox: $1" >&2; exit "${2:-2}"; }
 
 normalize_wp() {
   local n="${1#WP-}"

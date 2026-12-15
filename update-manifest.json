@@ -4523,6 +4523,10 @@
       "reason": "moved to .github/aisystant-sync-targets.yaml (WP-5 F81.6): author-only sync targets, read only by the CI workflow aisystant-sync.yml; not delivered. git-clone installs keep the tracked copy (update.sh skips it)"
     },
     {
+      "path": "promotion-status.yaml",
+      "reason": "moved to .github/promotion-status.yaml (WP-5 F81.6): author-only promotion log written by scripts/promote-common.sh; not delivered. git-clone installs keep the tracked copy (update.sh skips it)"
+    },
+    {
       "path": "translation-manifest.yaml",
       "reason": "no longer delivered (WP-5 F81.6): translation pipeline config, read only by CI scripts that installs do not receive; stays in the template repository root. git-clone installs keep the tracked copy (update.sh skips it)",
       "excluded_confirmed": true

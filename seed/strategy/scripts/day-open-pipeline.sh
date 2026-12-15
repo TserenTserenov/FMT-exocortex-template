@@ -996,6 +996,7 @@ bash "$IWE_SCRIPTS/session-guard.sh" audit --cleanup-orphans \
 # before this block instead of moving the block back down.
 # ============================================
 echo "=== 1.5. Snapshot refresh (opportunistic) ==="
+mkdir -p "$DS_STRATEGY/logs" 2>/dev/null || true   # a fresh governance repo has no logs/ yet (finding Н6)
 (python3 "$SCRIPT_HOME/update-derived-snapshot.py" --if-stale-days 10 \
   >> "$DS_STRATEGY/logs/personal-guide-update.log" 2>&1 || true) &
 SNAPSHOT_PID=$!
@@ -1574,17 +1575,20 @@ fi
 # accepts everywhere else fetch can fail.
 # ============================================
 echo "=== 1.3. Input freshness self-heal ==="
+# The blob goes to a temporary file, never through $(...): command substitution strips the last
+# newline, so a file that already matched origin looked stale and was rewritten without it (finding Н4).
 for _f_rel in current/priorities.yaml docs/WP-REGISTRY.md; do
   _f_abs="$DS_STRATEGY/$_f_rel"
-  _f_origin=$(cd "$DS_STRATEGY" && git show "origin/${GOV_BRANCH}:$_f_rel" 2>/dev/null || true)
-  if [ -z "$_f_origin" ]; then
+  _f_tmp=$(mktemp "${TMPDIR:-/tmp}/day-open-fresh.XXXXXX")
+  if ! (cd "$DS_STRATEGY" && git show "origin/${GOV_BRANCH}:$_f_rel") > "$_f_tmp" 2>/dev/null || [ ! -s "$_f_tmp" ]; then
     echo "  skipped (origin/${GOV_BRANCH} unreadable, e.g. offline): $_f_rel"
-  elif diff -q <(printf '%s' "$_f_origin") "$_f_abs" >/dev/null 2>&1; then
+  elif cmp -s "$_f_tmp" "$_f_abs"; then
     echo "  already fresh: $_f_rel"
   else
-    printf '%s' "$_f_origin" > "$_f_abs"
+    cat "$_f_tmp" > "$_f_abs"
     echo "  refreshed from origin/${GOV_BRANCH} (local was stale): $_f_rel"
   fi
+  rm -f "$_f_tmp"
 done
 
 # ============================================

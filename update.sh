@@ -905,7 +905,8 @@ report_memory_policy_summary() {
 # where such a sibling exists, the worst outcome is a second, oddly-cased file next to it
 # -- never data loss -- and the common case-insensitive filesystems (macOS, Windows) make
 # the scenario moot (both names are the same path).
-GOVSCRIPT_REPLACED=()      # replaced in this run (report_governance_script_policy_summary)
+GOVSCRIPT_ADDED=()         # delivered where there was no copy (report_governance_script_policy_summary)
+GOVSCRIPT_REPLACED=()      # replaced in this run, previous copy saved
 GOVSCRIPT_KEPT=()          # left as they were although they differ from the template seed
 GOVSCRIPT_BACKUP_RUN=""
 
@@ -972,7 +973,7 @@ apply_governance_script_policy() {
         if mkdir -p "$(dirname "$dst")" && atomic_copy_executable "$src" "$dst"; then
             echo "  ⟲ $relative_path → $governance_repo (файла не было, доставлен)"
             remember_memory_deployed "$fpath" "$src_hash"
-            GOVSCRIPT_REPLACED+=("$relative_path")
+            GOVSCRIPT_ADDED+=("$relative_path")
             return 0
         fi
         echo "  ⚠ $relative_path — НЕ доставлен: не удалось скопировать в $dst; поправьте права или освободите место и повторите update.sh"
@@ -1017,9 +1018,13 @@ apply_governance_script_policy() {
 # report_governance_script_policy_summary — same shape as report_memory_policy_summary, its
 # own lines so a kept/replaced governance script never reads as a kept/replaced "файл памяти".
 report_governance_script_policy_summary() {
-    local f replaced="" kept=""
+    local f added="" replaced="" kept=""
+    for f in ${GOVSCRIPT_ADDED[@]+"${GOVSCRIPT_ADDED[@]}"}; do added="${added:+$added, }$f"; done
     for f in ${GOVSCRIPT_REPLACED[@]+"${GOVSCRIPT_REPLACED[@]}"}; do replaced="${replaced:+$replaced, }$f"; done
     for f in ${GOVSCRIPT_KEPT[@]+"${GOVSCRIPT_KEPT[@]}"}; do kept="${kept:+$kept, }$f"; done
+    if [ -n "$added" ]; then
+        echo "  ⟲ Добавлено скриптов governance-репо: ${#GOVSCRIPT_ADDED[@]} ($added)"
+    fi
     if [ -n "$replaced" ]; then
         echo "  ⚠ Заменено скриптов governance-репо: ${#GOVSCRIPT_REPLACED[@]} ($replaced); прежние версии сохранены в $GOVSCRIPT_BACKUP_RUN"
     fi

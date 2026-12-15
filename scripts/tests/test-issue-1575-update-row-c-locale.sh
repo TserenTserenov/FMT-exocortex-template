@@ -47,5 +47,15 @@ for rel in scripts/day-open-scaffold.sh seed/strategy/scripts/day-open-scaffold.
     "🟡|не удалось определить статус"*) ;;
     *) fail "$rel: no verdict line -> expected the 'cannot determine' fallback, got: $got" ;;
   esac
-  pass "$rel: Update IWE row picks the ✓/⚠ verdict, not the ℹ line, in the C locale"
+  # Finding Н10 of the 0.43.2 rc.1 macOS check: a refusal that names its reason shows the reason.
+  REASON_LINE='  Причина: исчерпан лимит анонимных запросов к GitHub (60 в час с одного адреса).'
+  got=$(run_block "$scaffold" "ОШИБКА: не удалось получить манифест"$'\n'"$REASON_LINE")
+  [ "$got" = "🟡|не удалось определить статус: Причина: исчерпан лимит анонимных запросов к GitHub (60 в час с одного адреса)." ] \
+    || fail "$rel: refusal with a named reason -> expected the reason in the row, got: $got"
+  got=$(run_block "$scaffold" "ОШИБКА: что-то с | чертой"$'\n'"  Причина: a | b")
+  case "$got" in
+    *"a / b"*) ;;
+    *) fail "$rel: a pipe in the reason would break the table row, got: $got" ;;
+  esac
+  pass "$rel: Update IWE row picks the ✓/⚠ verdict, not the ℹ line, in the C locale; a named refusal reason is shown"
 done
