@@ -251,15 +251,21 @@ check_closing() {
 # Three passes over base..tip.
 # 1) Every commit that deletes inbox/WP-N/INBOX.md, read in that commit: catches
 #    an entry added after base and a rebase carrying an entry into the archive copy.
+#    --full-history: a WP opened and closed on a side branch leaves inbox/ as it
+#    was, so git's default history simplification would drop that branch.
+#    Merge commits show no diff in git log; each one is read against every
+#    parent that still had the mailbox (a merge that itself drops it).
 # 2) The net change base→tip for mailboxes open at base and archived at tip:
 #    catches a merge commit (git log shows no diff for merges) carrying a new
 #    entry into the archive copy. A deletion without an archive copy is left to
 #    pass 1, which reads it in its own commit (an entry marked inside the range).
-# 3) Archive copies changed base→tip: a WP already closed at base must not gain
-#    «новое» entries from a stale branch merged or rebased onto it.
+# 3) Archive copies added or changed base→tip: a WP already closed at base must
+#    not gain «новое» entries from a stale branch merged or rebased onto it, and an
+#    archive copy that appears in the range must hold none either.
 check_range() {
   local base="$1" tip="$2" log line commit="" net path num arch rc refused=0
-  log=$(git_out log --no-renames --diff-filter=D --name-only --format='C %H' "$base..$tip" -- inbox) || return 1
+  log=$(git_out log --full-history --no-renames --diff-filter=D --name-only --format='C %H' \
+        "$base..$tip" -- inbox) || return 1
   while IFS= read -r line; do
     case "$line" in
       "C "*) commit="${line#C }" ;;
@@ -272,6 +278,7 @@ check_range() {
   done <<EOF
 $log
 EOF
+  check_merges "$base" "$tip" || refused=1
   net=$(git_out diff --no-renames --diff-filter=D --name-only "$base" "$tip" -- inbox) || return 1
   for path in $(printf '%s\n' "$net" | grep -E "$INBOX_RE" || true); do
     num=$(wp_num_of "$path")
@@ -282,10 +289,71 @@ EOF
     require_tool || return 1
     { [ "$rc" -eq 0 ] && check_archived "$base:$path" "$tip:$arch" "$num"; } || refused=1
   done
-  net=$(git_out diff --no-renames --diff-filter=M --name-only "$base" "$tip" -- archive/wp-contexts) || return 1
+  net=$(git_out diff --no-renames --diff-filter=AM --name-only "$base" "$tip" -- archive/wp-contexts) || return 1
   for arch in $(printf '%s\n' "$net" | grep -E "$ARCH_RE" || true); do
     require_tool || return 1
     check_archive_growth "$base:$arch" "$tip:$arch" "$(wp_num_of "$arch")" || refused=1
+  done
+  return "$refused"
+}
+
+# entries_added_by_branch <parent> <other parent> <path>: the «новое» headers of the
+# mailbox at <parent> that it did not have where the two lines forked — the entries
+# that branch itself added. Exit 1 when a mailbox is unreadable.
+entries_added_by_branch() {
+  local parent="$1" other="$2" path="$3" fork new old
+  new=$(fresh_headers "$parent:$path") || return 1
+  [ -n "$new" ] || return 0
+  old=""
+  if fork=$(git merge-base "$parent" "$other" 2>/dev/null) && git cat-file -e "$fork:$path" 2>/dev/null; then
+    old=$(fresh_headers "$fork:$path") || return 1
+  fi
+  printf '%s\n' "$new" | LC_ALL=C grep -vxF -f <(printf '%s\n' "$old") || true
+}
+
+# check_merges <base> <tip>: merge commits in base..tip that drop a mailbox one of
+# their parents still had (git log shows no diff for merges). Only merges that
+# differ from some parent under inbox/ are listed (--full-history -- inbox).
+# - Every parent had the mailbox: the merge itself closed the WP — the closing is
+#   read against each such parent, as any closing.
+# - Another parent no longer had it: the WP was closed on that side, where its own
+#   commits are checked (or it is already on the server). The merge loses only the
+#   «новое» entries this branch added after the fork; those are refused.
+check_merges() {
+  local base="$1" tip="$2" merges commit parents parent other dels path seen gone added num refused=0
+  merges=$(git_out rev-list --merges --full-history "$base..$tip" -- inbox) || return 1
+  for commit in $merges; do
+    parents=$(git_out rev-list --parents -n 1 "$commit") || return 1
+    parents=${parents#* }
+    seen=" "
+    for parent in $parents; do
+      dels=$(git_out diff --no-renames --diff-filter=D --name-only "$parent" "$commit" -- inbox) || return 1
+      for path in $(printf '%s\n' "$dels" | grep -E "$INBOX_RE" || true); do
+        case "$seen" in *" $path "*) continue ;; esac
+        gone=""
+        for other in $parents; do
+          [ "$other" = "$parent" ] && continue
+          git cat-file -e "$other:$path" 2>/dev/null || { gone="$other"; break; }
+        done
+        if [ -z "$gone" ]; then
+          seen="$seen$path "
+          check_closing "$commit" "$parent" "$path" || refused=1
+          continue
+        fi
+        require_tool || return 1
+        num=$(wp_num_of "$path")
+        if ! added=$(entries_added_by_branch "$parent" "$gone" "$path"); then
+          echo "❌ РП-$num: ящик ветки слияния ${commit:0:9} не прочитан" >&2
+          refused=1
+          continue
+        fi
+        [ -n "$added" ] || continue
+        echo "❌ РП-$num закрыт на другой стороне слияния ${commit:0:9}, а вливаемая ветка добавила в его ящик записи «новое» — слияние их теряет:" >&2
+        printf '%s\n' "$added" >&2
+        echo "   Подайте их заново в ящик действующего РП (wp-inbox.sh add --to WP-M) или в inbox/backlog-with-triggers.md." >&2
+        refused=1
+      done
+    done
   done
   return "$refused"
 }

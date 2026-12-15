@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "5aa7afe783161d9c74003758203dc479db71c8cee9efee3fa4e0d6794d7944dc"
+      "sha256": "754f58baaac6d1d6f80a8d6a04ad1590fab3429d6768854e69152871a99dc740"
     },
     {
       "path": "CLAUDE.md",
@@ -2745,7 +2745,7 @@
     },
     {
       "path": "scripts/governance-hooks-history.sha256",
-      "sha256": "63c6d4247a2302025befa20ef96d8dcc80a02bf3290472f75c937ea6d77b45dd"
+      "sha256": "7eb29268a28f1bd815513e3c4b49647b4d5288676b3112bc648812582aee3198"
     },
     {
       "path": "scripts/governance-repo-contract.json",
@@ -3537,7 +3537,7 @@
     },
     {
       "path": "scripts/wp-inbox-close-gate.sh",
-      "sha256": "88176c7db3c0cfe46b87671ff9241a9fe84c31d7cf2bd76a61c666ed0e4c12d0"
+      "sha256": "d26adf6542b9060ac5120949900ac281d5df6bae4e7440a65b6d06c61f57e1dc"
     },
     {
       "path": "scripts/wp-inbox.sh",
@@ -3561,7 +3561,7 @@
     },
     {
       "path": "seed/strategy/.githooks/pre-push",
-      "sha256": "27c4214284756f40e693b0476cafd86474e11c67650f8a18322d5624309baf59"
+      "sha256": "7c50387318e552f3092bb1927dd7662afa6ded63e13b517ca8b1a5e903b82cdf"
     },
     {
       "path": "seed/strategy/docs/INBOX-CONVENTION.md",
