@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7802724c18f94955664d5a5af5d498a9e7220f07fba5593f23279cc338290c7a"
+      "sha256": "9d8a114947a98767ac30b3c3e1e121ae95fef626b4b44f45d32c2acb1bd8341a"
     },
     {
       "path": "CLAUDE.md",
@@ -2657,7 +2657,7 @@
     },
     {
       "path": "scripts/day-open-pipeline.sh",
-      "sha256": "d3983d7a4f02ffafd7487dda0a32062050195e2b8bd149fd094b71797685bb0b"
+      "sha256": "9aa0d6ac006b5ba85b39dadd57f71df474615a3b791d8d836fd9fd23a66d5cc1"
     },
     {
       "path": "scripts/day-open-preflight.sh",
@@ -2669,7 +2669,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "fa8b63263aff277163c904465d9f35e0b4a1d284fb28b1e3d1fe978dc5b4f01d"
+      "sha256": "ee36a4e2f5c9fa21d8b4a6d6e595861be4567c45a5778511ec0ed67ce294f7ee"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3541,7 +3541,7 @@
     },
     {
       "path": "scripts/wp-inbox.sh",
-      "sha256": "0fa80e618f4acdc905c7bb16bdd70828445df4d2bf22a0cdaf73aac359f1b2a8"
+      "sha256": "2512e8dcd22dc86367e47a70d63451e92c8830c6fb6f7eae7cf5a30c4ebae308"
     },
     {
       "path": "scripts/wp-list.py",
@@ -3613,7 +3613,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
-      "sha256": "0651d4fe3a0fb6233c35fb44b2362524d2d41eba4b1d4a544265bcde9bbb428c"
+      "sha256": "d64d2f873dfced77e25ce60fd357656097563f1e38674e9b47d193539ba86d0c"
     },
     {
       "path": "seed/strategy/scripts/day-open-priorities-patch.py",
@@ -3621,7 +3621,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "fa8b63263aff277163c904465d9f35e0b4a1d284fb28b1e3d1fe978dc5b4f01d"
+      "sha256": "ee36a4e2f5c9fa21d8b4a6d6e595861be4567c45a5778511ec0ed67ce294f7ee"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -3805,7 +3805,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "2b1bcc615b649b2ac85ce65478908cd9fadf35cc2b0dd4c219269e4c3f886fa1"
+      "sha256": "2e779be9788d954bea97124829e932d719de23e6b1953730c89760cac751dfd0"
     }
   ],
   "excluded_paths": [
