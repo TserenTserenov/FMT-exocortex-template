@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "5aa7afe783161d9c74003758203dc479db71c8cee9efee3fa4e0d6794d7944dc"
+      "sha256": "3e7ef3e64000285c16619dc91982a2173714e101c3f2d38773328a8f072115d4"
     },
     {
       "path": "CLAUDE.md",
@@ -3541,7 +3541,7 @@
     },
     {
       "path": "scripts/wp-inbox.sh",
-      "sha256": "0fa80e618f4acdc905c7bb16bdd70828445df4d2bf22a0cdaf73aac359f1b2a8"
+      "sha256": "7f38e7251a94f2c551e6a75c5d9b22be666dbb2e116b11b7655450437a4b46f2"
     },
     {
       "path": "scripts/wp-list.py",
@@ -3948,6 +3948,7 @@
     "scripts/tests/test-update-write-sites.sh",
     "scripts/tests/test-week-review-delivery-postcondition.sh",
     "scripts/tests/test-wp-inbox-decision-ask.sh",
+    "scripts/tests/test-wp-inbox-padded-folder.sh",
     "scripts/tests/test-wp262-setup-mcp-signin.sh",
     "scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh",
     "scripts/tests/test-wp529-043-rollback-restores-governance-hooks.sh",

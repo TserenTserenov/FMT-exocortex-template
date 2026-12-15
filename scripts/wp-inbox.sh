@@ -59,11 +59,94 @@ unset GREP_OPTIONS
 
 die() { echo "wp-inbox: $*" >&2; exit "${2:-2}"; }
 
+# wp-num.sh is optional here (issue #1852): without it the folder spellings are built locally.
+_WPN_ROOT_UP=".."
+_WPN_OPTIONAL=1
+# >>> wp-num locate
+# Find scripts/lib/wp-num.sh (issue #954) from THIS file's own location with symlinks
+# resolved, never from IWE_WORKSPACE / IWE_ROOT / STRATEGY_DIR: callers point those at
+# fixtures. Candidates, in order: lib/ next to the file, <root>/scripts/lib, the template
+# clone next to a delivered workspace (<root>/FMT-exocortex-template), the explicit
+# IWE_TEMPLATE. <root> is _WPN_ROOT_UP above the file's directory (set by each consumer
+# just above this block: the only per-file difference, checked by test_issue_954_locate.sh).
+# The library is mandatory: not finding it is an installation error, not "WP not found",
+# hence exit 4 and not 1 (memory/protocol-open.md reads exit 1 as "WP not found").
+# A consumer that must keep working without the library (session-guard: its hypothesis gate
+# warns and checks the exact card names, it never blocks a session over a missing library)
+# sets _WPN_OPTIONAL=1 next to _WPN_ROOT_UP: WP_NUM_LIB then stays empty and nothing is sourced.
+_wpn_src="${BASH_SOURCE[0]}"
+_wpn_hops=0
+while [ -L "$_wpn_src" ] && [ "$_wpn_hops" -lt 40 ]; do
+  _wpn_link="$(readlink "$_wpn_src")"
+  case "$_wpn_link" in
+    /*) _wpn_src="$_wpn_link" ;;
+    *) _wpn_src="$(dirname "$_wpn_src")/$_wpn_link" ;;
+  esac
+  _wpn_hops=$((_wpn_hops + 1))
+done
+_wpn_dir="$(cd -P "$(dirname "$_wpn_src")" && pwd)"
+_wpn_root="$(cd -P "$_wpn_dir/$_WPN_ROOT_UP" && pwd)"
+WP_NUM_LIB=""
+for _wpn_cand in "$_wpn_dir/lib/wp-num.sh" \
+                 "$_wpn_root/scripts/lib/wp-num.sh" \
+                 "$_wpn_root/FMT-exocortex-template/scripts/lib/wp-num.sh" \
+                 ${IWE_TEMPLATE:+"$IWE_TEMPLATE/scripts/lib/wp-num.sh"}; do
+  if [ -r "$_wpn_cand" ]; then
+    WP_NUM_LIB="$_wpn_cand"
+    break
+  fi
+done
+if [ -z "$WP_NUM_LIB" ] && [ -z "${_WPN_OPTIONAL:-}" ]; then
+  echo "❌ wp-num.sh не найден (ошибка установки, это не «РП не найден»): нужен scripts/lib/wp-num.sh. Искал: ${_wpn_dir}/lib, ${_wpn_root}/scripts/lib, ${_wpn_root}/FMT-exocortex-template/scripts/lib, IWE_TEMPLATE=${IWE_TEMPLATE:-не задана}. Обновите шаблон: bash update.sh" >&2
+  exit 4
+fi
+if [ -n "$WP_NUM_LIB" ]; then
+  # shellcheck source=/dev/null
+  . "$WP_NUM_LIB"
+fi
+# <<< wp-num locate
+
+# normalize_wp: the number as given, prefix stripped (kept as spelled: messages name «012»
+# when the caller said «012»). bare_wp: the same without leading zeros (30 for «030»).
 normalize_wp() {
   local n="${1#WP-}"
   n="${n#РП-}"
   [[ "$n" =~ ^[0-9]+$ ]] || die "номер РП не распознан: '$1'"
   echo "$n"
+}
+bare_wp() {
+  local n
+  n=$(normalize_wp "$1")
+  n="${n#"${n%%[!0]*}"}"
+  echo "${n:-0}"
+}
+
+# resolve_inbox_folder <number, any spelling> -> folder name inside inbox/ on stdout (issue #1852).
+# create-wp.sh names the folder zero-padded (WP-030); older installs keep it unpadded (WP-30).
+# Candidates: padded first, then unpadded; the first one holding the card or the mailbox wins
+# (a bare folder is the second choice); none exists -> the padded name, as create-wp.sh would
+# write it. Without --rev the working tree is read; with --rev the files committed at that
+# revision (git ls-tree / cat-file), because the spelling may differ between the two.
+resolve_inbox_folder() {
+  local n pad sp name bare=""
+  n=$(bare_wp "$1")
+  pad=$(printf '%03d' "$n")
+  for sp in "$pad" "$n"; do
+    name="WP-$sp"
+    if [[ -n "$rev" ]]; then
+      if git -C "$repo" cat-file -e "$rev:inbox/$name/INBOX.md" 2>/dev/null \
+         || git -C "$repo" cat-file -e "$rev:inbox/$name/$name.md" 2>/dev/null; then
+        echo "$name"; return 0
+      fi
+      [[ -n "$bare" ]] || { [[ -n "$(git -C "$repo" ls-tree --name-only "$rev" "inbox/$name/" 2>/dev/null)" ]] && bare="$name"; }
+    else
+      if [[ -f "$repo/inbox/$name/INBOX.md" || -f "$repo/inbox/$name/$name.md" ]]; then
+        echo "$name"; return 0
+      fi
+      [[ -n "$bare" || ! -d "$repo/inbox/$name" ]] || bare="$name"
+    fi
+  done
+  echo "${bare:-WP-$pad}"
 }
 
 sha256_stdin() {
@@ -122,7 +205,8 @@ strip_cr() {
 
 # Mailbox text of WP number $1: from the working tree, or as committed at --rev; CRLF read as LF.
 box_text() {
-  local rel="inbox/WP-$1/INBOX.md"
+  local rel
+  rel="inbox/$(resolve_inbox_folder "$1")/INBOX.md"
   if [[ -n "$rev" ]]; then
     git -C "$repo" cat-file -e "$rev:$rel" 2>/dev/null || return 0
     git -C "$repo" show "$rev:$rel" | strip_cr
@@ -234,19 +318,21 @@ if [[ "$cmd" == "pending" ]]; then
     [[ -n "$rel" ]] || continue
     num=$(printf '%s' "$rel" | sed -E 's|^inbox/WP-([0-9]+)/INBOX\.md$|\1|')
     [[ "$num" =~ ^[0-9]+$ ]] || continue
+    num=$(bare_wp "$num")   # report «WP-30» for both inbox/WP-030 and inbox/WP-30
     headers=$(entries_with_status "$num" "новое" | grep -E '^## И-[0-9]+ · ' || true)
     [[ -n "$headers" ]] || continue
     oldest=$(printf '%s\n' "$headers" | sed -E 's/^## И-[0-9]+ · ([0-9-]+) · .*/\1/' | sort | head -1)
     printf '%s\t%s\t%s\n' "$oldest" "$num" "$(printf '%s\n' "$headers" | wc -l | tr -d ' ')"
-  done <<< "$boxes" | sort -k1,1 -k2,2n | awk -F '\t' '{ printf "WP-%s\t%s\t%s\n", $2, $3, $1 }'
+  done <<< "$boxes" | sort -k1,1 -k2,2n | uniq | awk -F '\t' '{ printf "WP-%s\t%s\t%s\n", $2, $3, $1 }'
   exit 0
 fi
 
 target="${to:-$wp}"
 [[ -n "$target" ]] || die "укажите --to (add) или --wp (остальные команды)"
 n=$(normalize_wp "$target")
-dir="$repo/inbox/WP-$n"
-card="$dir/WP-$n.md"
+folder=$(resolve_inbox_folder "$n")
+dir="$repo/inbox/$folder"
+card="$dir/$folder.md"
 box="$dir/INBOX.md"
 
 case "$cmd" in
