@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "754f58baaac6d1d6f80a8d6a04ad1590fab3429d6768854e69152871a99dc740"
+      "sha256": "8a33f30465ef08f0c9695f77bd65157b56c7a368f9f6200b6518d8b145face3a"
     },
     {
       "path": "CLAUDE.md",
@@ -3871,7 +3871,10 @@
     "scripts/tests/git-sync-status-smoke.sh",
     "scripts/tests/iwe-consent-smoke.sh",
     "scripts/tests/iwe-paths-scripts-resolution-smoke.sh",
+    "scripts/tests/kimi-lock-root-resolution-smoke.sh",
+    "scripts/tests/kimi-oauth-fence-v5-smoke.sh",
     "scripts/tests/lib/extract-update-download-batch.sh",
+    "scripts/tests/peer-adapter-contract-wp516-smoke.sh",
     "scripts/tests/peer-fanout-smoke.sh",
     "scripts/tests/pull-on-touch-ff-only-smoke.sh",
     "scripts/tests/session-guard-audit-validate-orz-batch-smoke.sh",
@@ -3887,6 +3890,8 @@
     "scripts/tests/test-captures-write-lock-840.sh",
     "scripts/tests/test-check-changelog-entry.sh",
     "scripts/tests/test-check-repo-residue.sh",
+    "scripts/tests/test-codex-peer-adapter-chatgpt-app.sh",
+    "scripts/tests/test-codex-peer-adapter-orphan-smoke.sh",
     "scripts/tests/test-day-open-delivery-closure.sh",
     "scripts/tests/test-delivered-exec-bit-matches-update.sh",
     "scripts/tests/test-delivery-route-label.sh",
@@ -3906,6 +3911,9 @@
     "scripts/tests/test-issue-1581-close-note-commit.sh",
     "scripts/tests/test-iwe-audit-fpf-copy.sh",
     "scripts/tests/test-next-rc-tag.sh",
+    "scripts/tests/test-peer-adapter-cli-noise.sh",
+    "scripts/tests/test-peer-adapter-codex-hermes-exit-codes.sh",
+    "scripts/tests/test-peer-adapter-lock-and-classification.sh",
     "scripts/tests/test-peer-session-finalize-index-lock.sh",
     "scripts/tests/test-postman-address-book.py",
     "scripts/tests/test-postman.py",
