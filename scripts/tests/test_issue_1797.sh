@@ -75,12 +75,15 @@ R=$(new_repo)
 BIN="$TMP/noflock-bin"
 mkdir -p "$BIN"
 ln -sf "$TMP/stub-bin/systemctl" "$BIN/systemctl"
+# python3 is linked into $BIN, away from its own virtual environment (a venv finds its packages next to the
+# path it was started from), so PyYAML would vanish from a venv or uv interpreter: point at it explicitly.
+PYYAML_DIR=$(python3 -c 'import os, yaml; print(os.path.dirname(os.path.dirname(yaml.__file__)))')
 for tool in bash python3 git mkdir rm rmdir mv cp cat date dirname mktemp tr awk sed grep printf sleep chmod basename head tail env uname id readlink; do
   p=$(command -v "$tool" 2>/dev/null) && ln -sf "$p" "$BIN/$tool"
 done
-PATH="$BIN" IWE_LEDGER_DIR="$R/machine/ledger" "$BIN/bash" "$SCRIPT" week 2099-W01 pilot_answer \
+PATH="$BIN" PYTHONPATH="$PYYAML_DIR" IWE_LEDGER_DIR="$R/machine/ledger" "$BIN/bash" "$SCRIPT" week 2099-W01 pilot_answer \
   '{"subtype":"preclose_retro"}' week-close >/dev/null 2>&1
-PATH="$BIN" IWE_LEDGER_DIR="$R/machine/ledger" "$BIN/bash" "$SCRIPT" week 2099-W01 pilot_answer \
+PATH="$BIN" PYTHONPATH="$PYYAML_DIR" IWE_LEDGER_DIR="$R/machine/ledger" "$BIN/bash" "$SCRIPT" week 2099-W01 pilot_answer \
   '{"subtype":"preclose_retro"}' week-close >/dev/null 2>&1
 if [ "$(event_count "$R/$LEDGER_REL")" = 2 ]; then ok "fallback path wrote both events"; else bad "fallback path wrote $(event_count "$R/$LEDGER_REL") events"; fi
 git -C "$R" add "$LEDGER_REL" && git -C "$R" commit -q -m "ledger"

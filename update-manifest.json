@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7802724c18f94955664d5a5af5d498a9e7220f07fba5593f23279cc338290c7a"
+      "sha256": "38b836e25e28fc89b3bebde4c695d8c3816cebad27392eb00e952734770c028d"
     },
     {
       "path": "CLAUDE.md",
@@ -2657,7 +2657,7 @@
     },
     {
       "path": "scripts/day-open-pipeline.sh",
-      "sha256": "d3983d7a4f02ffafd7487dda0a32062050195e2b8bd149fd094b71797685bb0b"
+      "sha256": "a510b7727606f944a258c8de60fbf43406454eab8b9bb23975915b1f34c07527"
     },
     {
       "path": "scripts/day-open-preflight.sh",
@@ -2669,7 +2669,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "fa8b63263aff277163c904465d9f35e0b4a1d284fb28b1e3d1fe978dc5b4f01d"
+      "sha256": "3678539330a4c22b136fc33f334b4e95945397b687f1cfdfc4753f0a306ca276"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3613,7 +3613,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
-      "sha256": "0651d4fe3a0fb6233c35fb44b2362524d2d41eba4b1d4a544265bcde9bbb428c"
+      "sha256": "c2d9459a7ae54f4be5bfac25e73dc48327056d9a8dc00eb4bb25856ac94a15c6"
     },
     {
       "path": "seed/strategy/scripts/day-open-priorities-patch.py",
@@ -3621,7 +3621,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "fa8b63263aff277163c904465d9f35e0b4a1d284fb28b1e3d1fe978dc5b4f01d"
+      "sha256": "3678539330a4c22b136fc33f334b4e95945397b687f1cfdfc4753f0a306ca276"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -3805,7 +3805,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "2b1bcc615b649b2ac85ce65478908cd9fadf35cc2b0dd4c219269e4c3f886fa1"
+      "sha256": "2e779be9788d954bea97124829e932d719de23e6b1953730c89760cac751dfd0"
     }
   ],
   "excluded_paths": [
@@ -4189,6 +4189,7 @@
     "scripts/tests/test_issue_f267_capabilities.sh",
     "scripts/tests/test_issue_f267_capability_guard.sh",
     "scripts/tests/test_issue_f267_stage2.sh",
+    "scripts/tests/test_issue_freshness_self_heal.sh",
     "scripts/tests/test_issue_leftover_scan.sh",
     "scripts/tests/test_issue_python_resolver_contract.sh",
     "scripts/tests/test_issue_rc14_merge.py",
@@ -4521,6 +4522,10 @@
     {
       "path": "aisystant-sync-targets.yaml",
       "reason": "moved to .github/aisystant-sync-targets.yaml (WP-5 F81.6): author-only sync targets, read only by the CI workflow aisystant-sync.yml; not delivered. git-clone installs keep the tracked copy (update.sh skips it)"
+    },
+    {
+      "path": "promotion-status.yaml",
+      "reason": "moved to .github/promotion-status.yaml (WP-5 F81.6): author-only promotion log written by scripts/promote-common.sh; not delivered. git-clone installs keep the tracked copy (update.sh skips it)"
     },
     {
       "path": "translation-manifest.yaml",

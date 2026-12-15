@@ -34,7 +34,7 @@ done
 run_policy() {
   OUT=$(SCRIPT_DIR="$REPO_ROOT" WORKSPACE_DIR="$1" EFFECTIVE_GOVERNANCE_REPO=DS-test \
         MEMORY_DEPLOYED_RECORD="$1/.memory-deployed.tsv" \
-        bash -c '. "$1"; GOVSCRIPT_BACKUP_RUN=""; GOVSCRIPT_REPLACED=(); GOVSCRIPT_KEPT=()
+        bash -c '. "$1"; GOVSCRIPT_BACKUP_RUN=""; GOVSCRIPT_ADDED=(); GOVSCRIPT_REPLACED=(); GOVSCRIPT_KEPT=()
                  apply_governance_script_policy "$2"' _ "$FUNCS" "$REL" 2>&1); RC=$?
 }
 new_governance() {  # NAME → WS; a governance repo with a scripts/ folder

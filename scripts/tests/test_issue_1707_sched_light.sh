@@ -28,6 +28,9 @@ assert_lacks()    { case "$2" in *"$3"*) fail "$1 (unexpected «$3»)" ;; *) ok 
 echo "== #1707 token check counts a Claude Code login"
 LOG_FILE="$TMP/extractor.log"
 log() { printf '%s\n' "$*" >> "$LOG_FILE"; }
+# The script falls back to a perl timeout() where coreutils is missing (macOS); the extracted
+# function calls timeout, so take the same fallback block from the script (finding Н5, 0.43.2).
+eval "$(sed -n '/^if ! command -v timeout/,/^fi$/p' "$EXTRACTOR")"
 eval "$(sed -n '/^ai_cli_is_claude()/,/^}/p' "$EXTRACTOR")"
 eval "$(sed -n '/^load_claude_subscription_token()/,/^}/p' "$EXTRACTOR")"
 
