@@ -41,7 +41,10 @@ EOF
       # No fork point (the first push): nothing on the server to compare with.
       [ -n "$base" ] || continue
     fi
-    if ! closes=$(git log --no-renames --diff-filter=D --name-only --format= "$base..$l_sha" -- inbox); then
+    # --full-history: a closing on a merged side branch is a closing too; -c: a merge
+    # counts only when it drops a mailbox every parent still had (the merge itself
+    # closed it), not when it brings in a closing made on the other side.
+    if ! closes=$(git log --full-history -c --no-renames --diff-filter=D --name-only --format= "$base..$l_sha" -- inbox); then
       echo "❌ Push blocked ($r_ref): cannot read the pushed commits to check inbound mailboxes and wp-inbox-close-gate.sh is missing — run git fetch origin and /iwe-update." >&2
       exit 1
     fi
