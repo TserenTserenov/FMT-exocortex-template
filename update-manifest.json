@@ -3541,7 +3541,7 @@
     },
     {
       "path": "scripts/wp-inbox.sh",
-      "sha256": "7f38e7251a94f2c551e6a75c5d9b22be666dbb2e116b11b7655450437a4b46f2"
+      "sha256": "17fd2350d9fac78e49586371a06a279e7bdf68859c82b189958a1c8a8c341dd0"
     },
     {
       "path": "scripts/wp-list.py",

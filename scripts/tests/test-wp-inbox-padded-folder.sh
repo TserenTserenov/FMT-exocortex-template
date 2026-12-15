@@ -36,7 +36,7 @@ done
 # add: the existing spelling is used, no duplicate folder is created
 W add --to 30 --from "РП-9" --pointer p --summary s >/dev/null
 W add --to WP-044 --from "РП-9" --pointer p --summary s >/dev/null
-check "add 30 appends to WP-030" 2 "$(grep -c '^## И-' "$REPO/inbox/WP-030/INBOX.md")"
+check "add 30 appends to WP-030" 2 "$(W list --wp 30 --all | grep -c "^## И-")"
 check "add 044 appends to WP-44" 2 "$(grep -c '^## И-' "$REPO/inbox/WP-44/INBOX.md")"
 check "no duplicate folders" "WP-030 WP-44" "$(cd "$REPO/inbox" && ls | tr '\n' ' ' | sed 's/ $//')"
 
@@ -61,5 +61,25 @@ check "pending --rev reports normalized number" "$(printf 'WP-30\t2\t2026-12-02\
 git -C "$REPO" mv inbox/WP-030 inbox/WP-30 2>/dev/null && git -C "$REPO" mv inbox/WP-30/WP-030.md inbox/WP-30/WP-30.md
 check "rev keeps old spelling after rename in worktree" 2 "$(W count --wp 30 --rev HEAD)"
 check "worktree sees new spelling" 2 "$(W count --wp 030)"
+
+# one lock per WP whatever the spelling: a live holder of the lock for the bare number
+# (wp-inbox-30.lock) must stop `add --to 030` and `add --to WP-30` exactly like `add --to 30`
+# (otherwise two writers take the same entry number in WP-030/INBOX.md)
+sleep 30 & holder=$!
+LOCK=$(git -C "$REPO" rev-parse --absolute-git-dir)/wp-inbox-30.lock
+mkdir "$LOCK" && echo "$holder" > "$LOCK/pid"
+before=$(W list --wp 30 --all | grep -c "^## И-")
+for spelling in 30 030 WP-030; do
+  ( bash "$SH" add --to "$spelling" --from x --pointer p --summary s --repo "$REPO" > "$REPO/lock-$spelling.out" 2>&1; echo $? > "$REPO/lock-$spelling.rc" ) &
+done
+wait_pids=$(jobs -p | grep -vx "$holder" | tr '\n' ' ')
+# shellcheck disable=SC2086
+wait $wait_pids
+for spelling in 30 030 WP-030; do
+  check "lock held: add --to $spelling refused" 1 "$(cat "$REPO/lock-$spelling.rc")"
+  check "lock held: add --to $spelling says busy" yes "$(grep -q 'занят' "$REPO/lock-$spelling.out" && echo yes || echo no)"
+done
+check "lock held: no entry written" "$before" "$(W list --wp 30 --all | grep -c "^## И-")"
+kill "$holder" 2>/dev/null; wait "$holder" 2>/dev/null; rm -rf "$LOCK"
 
 [[ $fail -eq 0 ]] && echo "ALL PASSED" || { echo "FAILED"; exit 1; }

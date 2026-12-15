@@ -59,53 +59,6 @@ unset GREP_OPTIONS
 
 die() { echo "wp-inbox: $*" >&2; exit "${2:-2}"; }
 
-# wp-num.sh is optional here (issue #1852): without it the folder spellings are built locally.
-_WPN_ROOT_UP=".."
-_WPN_OPTIONAL=1
-# >>> wp-num locate
-# Find scripts/lib/wp-num.sh (issue #954) from THIS file's own location with symlinks
-# resolved, never from IWE_WORKSPACE / IWE_ROOT / STRATEGY_DIR: callers point those at
-# fixtures. Candidates, in order: lib/ next to the file, <root>/scripts/lib, the template
-# clone next to a delivered workspace (<root>/FMT-exocortex-template), the explicit
-# IWE_TEMPLATE. <root> is _WPN_ROOT_UP above the file's directory (set by each consumer
-# just above this block: the only per-file difference, checked by test_issue_954_locate.sh).
-# The library is mandatory: not finding it is an installation error, not "WP not found",
-# hence exit 4 and not 1 (memory/protocol-open.md reads exit 1 as "WP not found").
-# A consumer that must keep working without the library (session-guard: its hypothesis gate
-# warns and checks the exact card names, it never blocks a session over a missing library)
-# sets _WPN_OPTIONAL=1 next to _WPN_ROOT_UP: WP_NUM_LIB then stays empty and nothing is sourced.
-_wpn_src="${BASH_SOURCE[0]}"
-_wpn_hops=0
-while [ -L "$_wpn_src" ] && [ "$_wpn_hops" -lt 40 ]; do
-  _wpn_link="$(readlink "$_wpn_src")"
-  case "$_wpn_link" in
-    /*) _wpn_src="$_wpn_link" ;;
-    *) _wpn_src="$(dirname "$_wpn_src")/$_wpn_link" ;;
-  esac
-  _wpn_hops=$((_wpn_hops + 1))
-done
-_wpn_dir="$(cd -P "$(dirname "$_wpn_src")" && pwd)"
-_wpn_root="$(cd -P "$_wpn_dir/$_WPN_ROOT_UP" && pwd)"
-WP_NUM_LIB=""
-for _wpn_cand in "$_wpn_dir/lib/wp-num.sh" \
-                 "$_wpn_root/scripts/lib/wp-num.sh" \
-                 "$_wpn_root/FMT-exocortex-template/scripts/lib/wp-num.sh" \
-                 ${IWE_TEMPLATE:+"$IWE_TEMPLATE/scripts/lib/wp-num.sh"}; do
-  if [ -r "$_wpn_cand" ]; then
-    WP_NUM_LIB="$_wpn_cand"
-    break
-  fi
-done
-if [ -z "$WP_NUM_LIB" ] && [ -z "${_WPN_OPTIONAL:-}" ]; then
-  echo "❌ wp-num.sh не найден (ошибка установки, это не «РП не найден»): нужен scripts/lib/wp-num.sh. Искал: ${_wpn_dir}/lib, ${_wpn_root}/scripts/lib, ${_wpn_root}/FMT-exocortex-template/scripts/lib, IWE_TEMPLATE=${IWE_TEMPLATE:-не задана}. Обновите шаблон: bash update.sh" >&2
-  exit 4
-fi
-if [ -n "$WP_NUM_LIB" ]; then
-  # shellcheck source=/dev/null
-  . "$WP_NUM_LIB"
-fi
-# <<< wp-num locate
-
 # normalize_wp: the number as given, prefix stripped (kept as spelled: messages name «012»
 # when the caller said «012»). bare_wp: the same without leading zeros (30 for «030»).
 normalize_wp() {
@@ -364,7 +317,7 @@ case "$cmd" in
     # dir it is never committed; outside git it sits next to the mailbox. The
     # holder's PID is kept inside: a lock whose holder is gone (killed past its
     # EXIT trap) is removed, a lock without a PID is removed after 60 s.
-    lock=$(git -C "$repo" rev-parse --git-path "wp-inbox-$n.lock" 2>/dev/null) || lock="$dir/.INBOX.lock"
+    lock=$(git -C "$repo" rev-parse --git-path "wp-inbox-$(bare_wp "$n").lock" 2>/dev/null) || lock="$dir/.INBOX.lock"
     [[ "$lock" = /* ]] || lock="$repo/$lock"
     tries=0
     until mkdir "$lock" 2>/dev/null; do
