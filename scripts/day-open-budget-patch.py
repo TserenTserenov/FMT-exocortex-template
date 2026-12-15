@@ -198,26 +198,28 @@ def read_phys_hours(priorities_path):
 def read_multiplier_enabled(params_path):
     """Return False only when params.yaml explicitly sets multiplier_enabled: false.
 
-    Missing path, file or key means enabled (the documented default)."""
+    Missing path, file or key means enabled (the documented default). Any read or
+    parse error also falls back to enabled, with one warning on stderr: the caller
+    swallows exit codes, so a crash here would leave the budget line unpatched."""
     if not params_path:
         return True
     path = Path(params_path)
     if not path.exists():
         return True
-    if _YAML_AVAILABLE:
-        try:
+    try:
+        if _YAML_AVAILABLE:
             with open(path, encoding="utf-8") as f:
                 data = _yaml.safe_load(f) or {}
-        except _yaml.YAMLError as exc:
-            print(f"budget-patch: params.yaml unreadable ({exc.__class__.__name__}), multiplier stays on",
-                  file=sys.stderr)
-            return True
-        val = data.get("multiplier_enabled") if isinstance(data, dict) else None
-        return not (val is False or str(val).strip().lower() == "false")
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if re.match(r"^multiplier_enabled:\s*false\s*(#.*)?$", line, re.IGNORECASE):
-            return False
-    return True
+            val = data.get("multiplier_enabled") if isinstance(data, dict) else None
+            return not (val is False or str(val).strip().lower() == "false")
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if re.match(r"^multiplier_enabled:\s*false\s*(#.*)?$", line, re.IGNORECASE):
+                return False
+        return True
+    except Exception as exc:  # any read/parse failure: documented default, never crash
+        print(f"budget-patch: params.yaml unreadable ({exc.__class__.__name__}), multiplier stays on",
+              file=sys.stderr)
+        return True
 
 
 def append_attention_finding(text, finding):

@@ -2629,7 +2629,7 @@
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "b4ba43e877e388922dce3670ed8efc3f86aa3bc3f28a84be3042d9b9df0b86cc"
+      "sha256": "fa37d4d52161e12647faa66ad375dd8282523a586dd9574bd91cbf4bc5c5b26b"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
