@@ -1535,7 +1535,7 @@ render_fleeting_notes() {
   ' "$notes_file" 2>/dev/null)
 
   if [ -z "$new_notes" ]; then
-    printf '| нет заметок | — | — | ✅ |\n'
+    printf '| нет заметок, ждущих решения | — | — | ✅ |\n'
   else
     while IFS= read -r title; do
       # Link to file without anchor — bold text has no GitHub markdown anchor
@@ -1575,6 +1575,12 @@ render_gate_metrics() {
 render_ke_candidates() {
   local dir="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/inbox/extraction-reports"
   local files
+  # A new installation may have no report folder yet: "queue clean" there would
+  # contradict ke-queue-stats.sh, which counts a missing folder as a check error.
+  if [ ! -d "$dir" ]; then
+    echo "> ⚠️ Папки отчётов извлечения знаний нет (\`inbox/extraction-reports\`) — очередь не проверена. Создать её: \`mkdir -p inbox/extraction-reports\` в хранилище стратегии."
+    return
+  fi
   files=$(grep -l -- '^status:[[:space:]]*pending-review' "$dir"/*.md 2>/dev/null)
   if [ -z "$files" ]; then
     echo "> Очередь чиста — 0 отчётов ожидают разбора."
