@@ -3585,7 +3585,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "6392a3b684cde260ef23ffa39401f7d1dc4016c084e2c55bf7e2ce1492137d3a"
+      "sha256": "72ce8a74ef0906bb9aa1c7026b933f496d52e60296533071a1548e871fea0670"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
@@ -3613,7 +3613,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
-      "sha256": "9646a8296cb357b04f59d4c59c8bae750c29df80e1c2d7db48666c7bf95a87bb"
+      "sha256": "ee502c61d815d655d04372265a3b76938505a6a7db7ce3f4201ffa44da9f45ba"
     },
     {
       "path": "seed/strategy/scripts/day-open-priorities-patch.py",
