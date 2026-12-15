@@ -985,7 +985,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "ed80f9cd2446a8acdb721bef75cf4c4809fdc7d4a7024665ad5074e1df4cdc49"
+      "sha256": "516bc84ab73288e50c1f65d269b8652a8652ba439d1750d64f56412c78bbbb2b"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1005,7 +1005,7 @@
     },
     {
       "path": ".claude/styles/s0-core.md",
-      "sha256": "2dd9ee45fcbfed74d1614da1723c45e2731b0ac174003449c2f4e0dd2e33af3b"
+      "sha256": "63fe0ca8ccd43fcb61a74f2f304a74ce0e0927ea8f7f60f78fe9ad9d60d0e777"
     },
     {
       "path": ".claude/sync-manifest.yaml",
@@ -1081,15 +1081,15 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "769905847f7721e95cc77068f7c46af3df013e54c8016a9e618bda1ce3867479"
+      "sha256": "358b2983f9d2c5abb6445812a86e237ab1fdc4acffd30102b638a65b83996fc7"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "38b836e25e28fc89b3bebde4c695d8c3816cebad27392eb00e952734770c028d"
+      "sha256": "817728b578166f3c77a1ddcb2a9bebddf2e052b26e32990257cd4d4fce5e493a"
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "1c30bfe6b0e7da6110d29574eec04134a11bc955079545f87e993e64c7f0f860"
+      "sha256": "feed6c86a6794bdfe5b13de0ffa68ac9e891dfcdb2df378099198f97816f9c62"
     },
     {
       "path": "ONTOLOGY.md",
@@ -1317,7 +1317,7 @@
     },
     {
       "path": "docs/response-clarity-catalog.md",
-      "sha256": "406b9a5936cc4746f4fb30bc632b9d6129f806fffb67fb15d46549903c093425"
+      "sha256": "8d9c034962d26be2f29ed4a4f164b36ede231bcc21f2756a6c478d076858963d"
     },
     {
       "path": "docs/roles-catalog.md",
@@ -1813,7 +1813,7 @@
     },
     {
       "path": "memory/communication-style-base.md",
-      "sha256": "5bcf4895e6b5da532bfeeed0baa169ef2806ca5eb80861b62bfb7d4b9d1f5bb7"
+      "sha256": "77f2de73e0ebaa71417022c15788ae7e8bf56816f023f89efa77b16b037c2b1d"
     },
     {
       "path": "memory/communication-style-downstream-template.md",
@@ -1845,7 +1845,7 @@
     },
     {
       "path": "memory/feedback_response_clarity_for_pilot.md",
-      "sha256": "6d4dc548120e7a7b46f4040c9bff72bad20e07e4f1213da11272e52afee118fb"
+      "sha256": "effd901c11091509f73ff8713e99a06f3af423604ca87712b057199a0f31e3a7"
     },
     {
       "path": "memory/fpf-reference.md",
@@ -2145,11 +2145,11 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-monthly.md",
-      "sha256": "8c02fdf43d305b407cff6d5b72f2e4e754a0471cb68ad2df112c77c7e799a295"
+      "sha256": "750399f86cba2cc37cf8ed92a3573617d7c24e408131733de14d5adafef58317"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly.md",
-      "sha256": "6b318d658c099faae6d428211157d1161623587c912a01302f16a24545663f17"
+      "sha256": "bc56a1764d75bff344a66ddcd2c7a1a0692d8cf362b299aa415ab183a5b10a05"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/appendix/consent-check.md",
