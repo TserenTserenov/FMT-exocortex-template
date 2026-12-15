@@ -593,7 +593,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "eb7a2e8b2226571461993015b856eef671fe5b2595b66db064a765fd183e3937"
+      "sha256": "7969c5134aa63d8b58601cf2804dfe6ee17a6c27cdfe8c141d64a05da2daf1d5"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "5aa7afe783161d9c74003758203dc479db71c8cee9efee3fa4e0d6794d7944dc"
+      "sha256": "e6694b2960864b04ee98610b99a115f655c10279770a811fc57d1d4baf910d98"
     },
     {
       "path": "CLAUDE.md",
@@ -3533,7 +3533,7 @@
     },
     {
       "path": "scripts/week-report-ensure.sh",
-      "sha256": "08ebe1a872d0a02fbdd5ba92115773b919181eda541816286f9f4920e62b2024"
+      "sha256": "d43b523500bc64f57aa130cb3376f03f75c2100298512edc2cf8d240215d8453"
     },
     {
       "path": "scripts/wp-inbox-close-gate.sh",
@@ -4105,6 +4105,7 @@
     "scripts/tests/test_issue_1820_week_label.sh",
     "scripts/tests/test_issue_1821_update_check_timeout.sh",
     "scripts/tests/test_issue_1823_week_pool_budget.sh",
+    "scripts/tests/test_issue_1855_week_report_date.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",

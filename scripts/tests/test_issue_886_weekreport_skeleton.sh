@@ -16,21 +16,13 @@ fail_test() { echo "  ❌ FAIL: $*" >&2; fail=1; }
 GOV="$TMP/gov"
 mkdir -p "$GOV/current"
 
-# --- no WeekPlan: nothing to pair with, never blocks.
-out=$(bash "$SCRIPT" --governance-dir "$GOV"); rc=$?
-if [ "$rc" = 0 ] && printf '%s' "$out" | grep -q '^WEEKREPORT: skipped'; then
-    pass "no WeekPlan: skipped, exit 0"
-else
-    fail_test "no WeekPlan: rc=$rc out='$out'"
-fi
-
-# --- two WeekPlans: the newest one (numeric order, W9 < W10) names the week.
+# --- two WeekPlans: the plan of the week containing --date names the week (issue #1855).
 : > "$GOV/current/WeekPlan W9 2026-09-07.md"
 : > "$GOV/current/WeekPlan W10 2026-10-12.md"
-out=$(bash "$SCRIPT" --governance-dir "$GOV")
+out=$(bash "$SCRIPT" --date 2026-10-14 --governance-dir "$GOV")
 TARGET="$GOV/current/WeekReport W10 2026-10-12.md"
 if [ -f "$TARGET" ] && printf '%s' "$out" | grep -q '^WEEKREPORT: created'; then
-    pass "skeleton created next to the newest WeekPlan (paired name)"
+    pass "skeleton created next to the WeekPlan of the --date week (paired name)"
 else
     fail_test "skeleton not created: out='$out' files=$(ls "$GOV/current")"
 fi
@@ -46,7 +38,7 @@ fi
 # --- idempotent: a second run leaves the file untouched.
 echo "накопленная сводка дня" >> "$TARGET"
 before=$(cat "$TARGET")
-out=$(bash "$SCRIPT" --governance-dir "$GOV")
+out=$(bash "$SCRIPT" --date 2026-10-14 --governance-dir "$GOV")
 after=$(cat "$TARGET")
 if [ "$before" = "$after" ] && printf '%s' "$out" | grep -q '^WEEKREPORT: exists'; then
     pass "existing WeekReport is not touched"
@@ -57,7 +49,7 @@ fi
 # --- an existing report of the same week under another date keeps the week unique.
 rm "$TARGET"
 : > "$GOV/current/WeekReport W10 2026-10-13.md"
-out=$(bash "$SCRIPT" --governance-dir "$GOV")
+out=$(bash "$SCRIPT" --date 2026-10-14 --governance-dir "$GOV")
 if printf '%s' "$out" | grep -q '^WEEKREPORT: exists' && [ ! -f "$TARGET" ]; then
     pass "a report of the same week (other date) is reused, no duplicate"
 else
