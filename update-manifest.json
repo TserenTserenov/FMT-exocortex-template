@@ -2669,7 +2669,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "eb509b14d0f8f230363f6f1444d26e3dd179a362d0c25602f0f0fa88c5363a6f"
+      "sha256": "3678539330a4c22b136fc33f334b4e95945397b687f1cfdfc4753f0a306ca276"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3621,7 +3621,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "eb509b14d0f8f230363f6f1444d26e3dd179a362d0c25602f0f0fa88c5363a6f"
+      "sha256": "3678539330a4c22b136fc33f334b4e95945397b687f1cfdfc4753f0a306ca276"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",

@@ -573,6 +573,7 @@ if [ -f "$H/ws/DS-strategy/logs/personal-guide-update.log" ] \
 else
     bad "H: журнал personal-guide-update.log не в DS-strategy/logs: $(grep -F 'personal-guide-update.log' "$H/call2.txt" | head -1)"
 fi
+# A PENDING comment must not contain '>': the fill step and this test cut such comments with <!-- PENDING[^>]*-->.
 # Finding Н7 (0.43.2 rc.1, macOS): the draft plan of a new user carried the author's own line
 # "Mandatory check: WP-7", and its budget hint did not name the form the commit check accepts.
 if [ -f "$draft" ] && ! grep -qF 'WP-7' "$draft" && ! grep -qF 'Mandatory check' "$draft"; then
@@ -580,10 +581,16 @@ if [ -f "$draft" ] && ! grep -qF 'WP-7' "$draft" && ! grep -qF 'Mandatory check'
 else
     bad "H: в черновике плана дня осталась авторская строка (WP-7 или Mandatory check)"
 fi
-if [ -f "$draft" ] && grep -qF 'проверка коммита ищет «~<число>ч РП»' "$draft"; then
+if [ -f "$draft" ] && grep -qF 'проверка коммита ищет «~Nч РП», где N - число' "$draft"; then
     ok "H: подсказка бюджета называет вид строки, который принимает проверка коммита"
 else
     bad "H: подсказка бюджета не называет принимаемый вид строки"
+fi
+# The fill step and case J cut a PENDING comment with <!-- PENDING[^>]*-->: the whole budget hint must match it.
+if [ -f "$draft" ] && grep -o '<!-- PENDING: budget.*' "$draft" | grep -qE '^<!-- PENDING[^>]*-->$'; then
+    ok "H: подсказка бюджета - один комментарий без знака «>» внутри"
+else
+    bad "H: в подсказке бюджета есть знак «>», шаг заполнения вырежет её не целиком"
 fi
 expect_template_untouched "H" "$H/ws" "$H/before.txt"
 
