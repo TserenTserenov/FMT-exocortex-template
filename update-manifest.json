@@ -173,7 +173,7 @@
     },
     {
       "path": ".claude/hooks/response-clarity-hook.sh",
-      "sha256": "aa849654da76300a4b20ca429aa667586f6ae97a739f862a4ea8161e8e368e98"
+      "sha256": "0ddb6971074bf99d4c0c8cc82367415c8530eb49e9f4e032b7da38730788cf82"
     },
     {
       "path": ".claude/hooks/rule-engine.sh",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "817728b578166f3c77a1ddcb2a9bebddf2e052b26e32990257cd4d4fce5e493a"
+      "sha256": "1811de8013798f10800b0d1c9daff4b7d767cf2620792f61063e87daa0d5da22"
     },
     {
       "path": "CLAUDE.md",
