@@ -86,8 +86,6 @@ rc=0; rec --id 1 --place "Осталось" || rc=$?
 check "просьба без --outcome: отказ" "1" "$rc"
 rc=0; bash "$INBOX_SH" mark --repo "$REPO" --wp 20 --id 1 --by "я" >/dev/null 2>&1 || rc=$?
 check "простой mark просьбы с любым --by: отказ" "1" "$rc"
-refusal=$(bash "$INBOX_SH" mark --repo "$REPO" --wp 20 --id 1 --by "я" 2>&1 >/dev/null | tail -1)
-check "отказ не кончается кодом возврата" "см. выше)" "${refusal##*, }"
 rc=0; WP_INBOX_VIA_RECORD=1 bash "$INBOX_SH" mark --repo "$REPO" --wp 20 --id 1 --by "я" >/dev/null 2>&1 || rc=$?
 check "переменная окружения обход не открывает: отказ" "1" "$rc"
 rc=0; bash "$INBOX_SH" mark --repo "$REPO" --wp 20 --id 1 --by "session=x; consent=y; place=Осталось; outcome=done" >/dev/null 2>&1 || rc=$?

@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "9d8a114947a98767ac30b3c3e1e121ae95fef626b4b44f45d32c2acb1bd8341a"
+      "sha256": "898f945b202147f623e8833d17e90b873138ee9f35f847845342a6e1ada7ac7b"
     },
     {
       "path": "CLAUDE.md",
@@ -3541,7 +3541,7 @@
     },
     {
       "path": "scripts/wp-inbox.sh",
-      "sha256": "2512e8dcd22dc86367e47a70d63451e92c8830c6fb6f7eae7cf5a30c4ebae308"
+      "sha256": "0fa80e618f4acdc905c7bb16bdd70828445df4d2bf22a0cdaf73aac359f1b2a8"
     },
     {
       "path": "scripts/wp-list.py",
