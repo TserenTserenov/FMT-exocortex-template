@@ -1578,7 +1578,7 @@ render_ke_candidates() {
   # A new installation may have no report folder yet: "queue clean" there would
   # contradict ke-queue-stats.sh, which counts a missing folder as a check error.
   if [ ! -d "$dir" ]; then
-    echo "> ⚠️ Папки отчётов извлечения знаний нет (\`inbox/extraction-reports\`) — очередь не проверена."
+    echo "> ⚠️ Папки отчётов извлечения знаний нет (\`inbox/extraction-reports\`) — очередь не проверена. Создать её: \`mkdir -p inbox/extraction-reports\` в хранилище стратегии."
     return
   fi
   files=$(grep -l -- '^status:[[:space:]]*pending-review' "$dir"/*.md 2>/dev/null)

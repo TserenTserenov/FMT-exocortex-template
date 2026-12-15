@@ -48,24 +48,43 @@ resolve_week_label() {
 # resolve_week_plan_file <day> [governance-dir]
 # Prints the current/ WeekPlan file of the week containing <day>: the plan whose
 # name carries that week's first day ("WeekPlan W<N> <day>…" or the night-cycle
-# "WeekPlan <year>-W<N> <day>…"), else "WeekPlan W<N>.md" or
-# "WeekPlan W<N> <anything>.md" for the resolved number; probe copies are skipped.
+# "WeekPlan <year>-W<N> <day>…"), else an undated "WeekPlan W<N>.md" /
+# "WeekPlan W<N> <suffix>.md" for the resolved number, with or without a leading
+# zero (ISO gives "05", the strategy session writes "W5"). A plan dated for
+# another week is never taken; probe copies are skipped.
 # Exit 1 and no output when there is no such plan.
 #
-# WP-529 N9 (0.43.2 tester): day-open step 7a3 took the newest "WeekPlan *" file,
-# so on a new installation it read the seed "WeekPlan W1.md" while the scaffold,
-# by resolve_week_label, found no plan for the week. Both now use this one rule.
+# WP-529 N9 (0.43.2 tester): day-open step 7a3 and the pipeline's week sync took
+# the newest "WeekPlan *" file, so a new installation fed the seed
+# "WeekPlan W1.md" to the week sync. Both now resolve the plan here.
 resolve_week_plan_file() {
-  local day="$1" gov="${2:-}" num start source f
+  local day="$1" gov="${2:-}" num start source f n base
+  local dated='^WeekPlan W[0-9]+ [0-9]{4}-[0-9]{2}-[0-9]{2}'
   [ -n "$gov" ] || gov="${IWE:-}/${IWE_GOVERNANCE_REPO:-DS-strategy}"
   read -r num start source <<< "$(resolve_week_label "$day" "$gov")"
   [ -n "${num:-}" ] || return 1
-  for f in "$gov/current/WeekPlan W${num} ${start}"*.md "$gov/current/WeekPlan "*"-W${num} ${start}"*.md \
-           "$gov/current/WeekPlan W${num}.md" "$gov/current/WeekPlan W${num} "*.md; do
-    [ -f "$f" ] || continue
-    case "${f##*/}" in *'(probe)'*) continue ;; esac
-    printf '%s\n' "$f"
-    return 0
+  for n in "$num" "${num#0}"; do
+    for f in "$gov/current/WeekPlan W${n} ${start}"*.md "$gov/current/WeekPlan "*"-W${n} ${start}"*.md \
+             "$gov/current/WeekPlan W${n}.md" "$gov/current/WeekPlan W${n} "*.md; do
+      [ -f "$f" ] || continue
+      base="${f##*/}"
+      case "$base" in *'(probe)'*) continue ;; esac
+      # An undated pattern must not pick a plan dated for another week.
+      if [[ "$base" =~ $dated ]] && [[ "$base" != "WeekPlan W${n} ${start}"* ]]; then
+        continue
+      fi
+      printf '%s\n' "$f"
+      return 0
+    done
   done
   return 1
 }
+
+# Run as a program, for callers outside bash (the agent's shell may be zsh):
+#   bash week-label.sh plan-file <day> [governance-dir]
+if [ "${BASH_SOURCE[0]}" = "$0" ]; then
+  case "${1:-}" in
+    plan-file) shift; resolve_week_plan_file "$@"; exit $? ;;
+    *) echo "usage: bash week-label.sh plan-file <day> [governance-dir]" >&2; exit 2 ;;
+  esac
+fi

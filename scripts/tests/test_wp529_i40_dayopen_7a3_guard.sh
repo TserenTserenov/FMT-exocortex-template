@@ -123,6 +123,16 @@ grep -qF -- "--weekplan $GOV/current/WeekPlan W49 2026-11-30.md" "$TMP/calls.log
 grep -q 'budget-patch.py .*--hours-scope week' "$TMP/calls.log" \
     || fail "budget program did not get --hours-scope week: $(cat "$TMP/calls.log" 2>/dev/null)"
 
+# 3z. The agent's shell may be zsh (macOS default): the block must find the plan
+# there too, not report "no week plan" (WP-529 N9, independent review 15.12).
+if command -v zsh >/dev/null 2>&1; then
+    fake_scripts; found_python
+    (cd "$TMP" && env -u DAYPLAN IWE_SCRIPTS="$TMP/scripts" IWE_ROOT="$TMP" \
+        zsh -f "$TMP/step7a3.run.sh") >"$TMP/run.out" 2>&1 || fail "block failed under zsh: $(cat "$TMP/run.out")"
+    grep -qF -- "--weekplan $GOV/current/WeekPlan W49 2026-11-30.md" "$TMP/calls.log" \
+        || fail "under zsh the week sync did not get the plan of the day's week: $(cat "$TMP/run.out")"
+fi
+
 # 4. Week sync fails.
 fake_scripts; found_python
 SYNC_FAILS=1 run_block || fail "block failed when the week sync failed: $(cat "$TMP/run.out")"

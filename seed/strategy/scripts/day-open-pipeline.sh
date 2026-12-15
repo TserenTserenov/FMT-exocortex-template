@@ -1933,12 +1933,19 @@ if [ "$SCAFFOLD_ONLY" = "true" ]; then
   echo "=== 4.45. Week sync patch — SKIPPED (scaffold-only) ==="
 else
   echo "=== 4.45. Week sync patch ==="
-  WEEK_SYNC_OUT=$("$_PATCH_PY" "$SCRIPT_HOME/day-open-week-sync-patch.py" \
-    --dayplan "$DAYPLAN_PATH" \
-    --priorities "$DS_STRATEGY/current/priorities.yaml" \
-    --weekplan "${WEEKPLAN_PATH:-}" \
-    --inbox "$DS_STRATEGY/inbox" \
-    --day-rhythm-config "$IWE/memory/day-rhythm-config.yaml") || true
+  # WP-529 N9: the sync gets the plan of the day's week (resolve_week_plan_file),
+  # not WEEKPLAN_PATH, the newest file kept for the model's context.
+  if WEEK_SYNC_PLAN=$(resolve_week_plan_file "$DATE" "$DS_STRATEGY"); then
+    WEEK_SYNC_OUT=$("$_PATCH_PY" "$SCRIPT_HOME/day-open-week-sync-patch.py" \
+      --dayplan "$DAYPLAN_PATH" \
+      --priorities "$DS_STRATEGY/current/priorities.yaml" \
+      --weekplan "$WEEK_SYNC_PLAN" \
+      --inbox "$DS_STRATEGY/inbox" \
+      --day-rhythm-config "$IWE/memory/day-rhythm-config.yaml") || true
+  else
+    echo "  skipped: no week plan for the week of $DATE, hours stay daily"
+    WEEK_SYNC_OUT=""
+  fi
   case "$WEEK_SYNC_OUT" in
     *hours-scope=week*) BUDGET_HOURS_SCOPE=week ;;
   esac

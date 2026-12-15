@@ -60,8 +60,30 @@ expect_plan "probe copy is skipped" "" "WeekPlan W51 2026-12-14 (probe).md"
 expect_plan "night-cycle name of the week" "WeekPlan 2026-W51 2026-12-14 (night-cycle).md" \
     "WeekPlan 2026-W51 2026-12-14 (night-cycle).md"
 expect_plan "previous week's plan is not this week's" "" "WeekPlan W50 2026-12-07.md"
+expect_plan "last year's plan with the same number is not taken" "" "WeekPlan W51 2025-12-15.md"
 
-if grep -qF 'resolve_week_plan_file YYYY-MM-DD "$GOV"' "$ROOT/.claude/skills/day-open/SKILL.md" \
+DAY="2027-02-03"   # ISO week 05, first day 2027-02-01
+expect_plan "week 05 finds the strategy session's W5" "WeekPlan W5.md" "WeekPlan W5.md"
+expect_plan "week 05 finds a dated W5 plan" "WeekPlan W5 2027-02-01.md" "WeekPlan W5 2027-02-01.md"
+DAY="2026-12-15"
+
+plans "WeekPlan W51 2026-12-14.md"
+got=$(bash "$ROOT/scripts/lib/week-label.sh" plan-file "$DAY" "$GOV") && [ "${got##*/}" = "WeekPlan W51 2026-12-14.md" ] \
+    && pass "program mode prints the plan" || fail_test "program mode: got '${got:-}'"
+if bash "$ROOT/scripts/lib/week-label.sh" plan-file 2026-06-01 "$GOV" >/dev/null; then
+    fail_test "program mode: exit 0 without a plan for the week"
+else
+    pass "program mode: exit 1 without a plan"
+fi
+if command -v zsh >/dev/null 2>&1; then
+    got=$(zsh -fc 'bash "$1" plan-file "$2" "$3"' _ "$ROOT/scripts/lib/week-label.sh" "$DAY" "$GOV")
+    [ "${got##*/}" = "WeekPlan W51 2026-12-14.md" ] && pass "called from zsh" || fail_test "called from zsh: got '${got:-}'"
+fi
+grep -qF 'resolve_week_plan_file "$DATE" "$DS_STRATEGY"' "$ROOT/scripts/day-open-pipeline.sh" \
+    && pass "pipeline week sync uses resolve_week_plan_file" \
+    || fail_test "pipeline week sync does not use resolve_week_plan_file"
+
+if grep -qF 'week-label.sh" plan-file YYYY-MM-DD "$GOV"' "$ROOT/.claude/skills/day-open/SKILL.md" \
     && ! grep -qF 'ls -t "$GOV"/current/WeekPlan' "$ROOT/.claude/skills/day-open/SKILL.md"; then
     pass "step 7a3 uses resolve_week_plan_file, not the newest file"
 else
@@ -104,11 +126,20 @@ grep -qF 'Очередь чиста' <<<"$out" \
 grep -qF 'очередь не проверена' <<<"$out" && pass "missing folder: says the queue was not checked" \
     || fail_test "missing folder: expected 'очередь не проверена'"
 
-for copy in scripts seed/strategy/scripts; do
-    cmp -s "$ROOT/scripts/day-open-scaffold.sh" "$ROOT/$copy/day-open-scaffold.sh" \
-        && pass "$copy/day-open-scaffold.sh matches scripts/" \
-        || fail_test "$copy/day-open-scaffold.sh differs from scripts/"
+cmp -s "$ROOT/scripts/day-open-scaffold.sh" "$ROOT/seed/strategy/scripts/day-open-scaffold.sh" \
+    && pass "seed day-open-scaffold.sh matches scripts/" \
+    || fail_test "seed day-open-scaffold.sh differs from scripts/"
+# The seed copies of these two carry one extra header line (line 2).
+for f in lib/week-label.sh day-open-pipeline.sh; do
+    if diff -q "$ROOT/scripts/$f" <(sed 2d "$ROOT/seed/strategy/scripts/$f") >/dev/null; then
+        pass "seed $f matches scripts/ apart from its header"
+    else
+        fail_test "seed $f differs from scripts/"
+    fi
 done
+grep -qF '{current,inbox,inbox/extraction-reports,' "$ROOT/setup.sh" \
+    && pass "setup.sh fallback creates inbox/extraction-reports" \
+    || fail_test "setup.sh fallback does not create inbox/extraction-reports"
 
 if [ "$fail" -ne 0 ]; then
     echo "test_wp529_n9_new_install_dayplan: FAIL" >&2

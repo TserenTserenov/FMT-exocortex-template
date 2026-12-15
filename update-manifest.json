@@ -605,7 +605,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "187024b0022920e707d12aea72b68f589c56f765e6abf1b8ec9fff1428125365"
+      "sha256": "d2b73a715eaf623bfdc6e18b6a7c524208016e9beeedcb04c979610b70c1aca9"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "9941ef6b37c7c70af7ac0ff3f51e70616fafb0b7a056ba5828dc8dab0adffa32"
+      "sha256": "e516b1f7c0227c2a1058ad47c6ef7b6108af6ac5c6e400f656854b5f14217163"
     },
     {
       "path": "CLAUDE.md",
@@ -2657,7 +2657,7 @@
     },
     {
       "path": "scripts/day-open-pipeline.sh",
-      "sha256": "a510b7727606f944a258c8de60fbf43406454eab8b9bb23975915b1f34c07527"
+      "sha256": "32efdbce7d28836800169ea72bd836414f59470bbb5f7b238a344b1d2207439f"
     },
     {
       "path": "scripts/day-open-preflight.sh",
@@ -2669,7 +2669,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "a973edc5d3c90f1cda176b997b2eacfedfb49f79ba191016cc61ce043d6b40df"
+      "sha256": "e7de8b86b4db8cbcc471e2659b720d202d5e4ef37d6c8eedb2cf92a1e4b6a7c5"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3017,7 +3017,7 @@
     },
     {
       "path": "scripts/lib/week-label.sh",
-      "sha256": "9150853e17ff71ab1ff42eed73f0f0d5040a75f04ab524596d5fff1920718db0"
+      "sha256": "f8c278c1ba5c3d7f615edb96a24d4f41b59b775746e2ddc91fd898f32e16dcb7"
     },
     {
       "path": "scripts/lib/week_pool.py",
@@ -3613,7 +3613,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
-      "sha256": "c2d9459a7ae54f4be5bfac25e73dc48327056d9a8dc00eb4bb25856ac94a15c6"
+      "sha256": "9646a8296cb357b04f59d4c59c8bae750c29df80e1c2d7db48666c7bf95a87bb"
     },
     {
       "path": "seed/strategy/scripts/day-open-priorities-patch.py",
@@ -3621,7 +3621,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "a973edc5d3c90f1cda176b997b2eacfedfb49f79ba191016cc61ce043d6b40df"
+      "sha256": "e7de8b86b4db8cbcc471e2659b720d202d5e4ef37d6c8eedb2cf92a1e4b6a7c5"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -3721,7 +3721,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/week-label.sh",
-      "sha256": "1bafe30f73f5721223c3b6790734e9b2e0d31cf3d01cf4e58fb8ff79867b43ab"
+      "sha256": "6dcc6f506086fb842a7cb77ce4c7eb6844c5a33cbbdbbcc22ae06f6571678eaa"
     },
     {
       "path": "seed/strategy/scripts/lib/week_pool.py",
