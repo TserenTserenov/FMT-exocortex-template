@@ -1085,11 +1085,11 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "5aa7afe783161d9c74003758203dc479db71c8cee9efee3fa4e0d6794d7944dc"
+      "sha256": "6a41d053185fb943d7229cc8dac6b2698bd0fc922edc07bae2b34d6b9eeec09f"
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "feed6c86a6794bdfe5b13de0ffa68ac9e891dfcdb2df378099198f97816f9c62"
+      "sha256": "69babd30c58f1a0d0d476478f56fb41c4e46c248eaf1ff0438f1f27ef9c33686"
     },
     {
       "path": "ONTOLOGY.md",
