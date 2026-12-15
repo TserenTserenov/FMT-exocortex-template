@@ -75,4 +75,30 @@ bash "$SCRIPT" --date nonsense --governance-dir "$GOV" >/dev/null 2>&1; rc=$?
 bash "$SCRIPT" --bogus >/dev/null 2>&1; rc=$?
 [ "$rc" = 2 ] && pass "unknown argument exits 2" || fail_test "unknown argument rc=$rc"
 
+# --- a flag without a value exits 2 and does not hang.
+timeout 10 bash "$SCRIPT" --date >/dev/null 2>&1; rc=$?
+[ "$rc" = 2 ] && pass "--date without a value exits 2 (no hang)" || fail_test "--date alone rc=$rc (124 = hang)"
+timeout 10 bash "$SCRIPT" --governance-dir >/dev/null 2>&1; rc=$?
+[ "$rc" = 2 ] && pass "--governance-dir without a value exits 2" || fail_test "--governance-dir alone rc=$rc"
+
+# --- a same-numbered report of another year is not this week's report.
+GOV=$(new_gov)
+: > "$GOV/current/WeekReport W50 2025-12-08.md"
+out=$(bash "$SCRIPT" --date 2026-12-09 --governance-dir "$GOV" 2>&1)
+if [ -f "$GOV/current/WeekReport W50 2026-12-07.md" ] && printf '%s' "$out" | grep -q '^WEEKREPORT: created'; then
+    pass "report W50 of 2025 does not hide the 2026 week"
+else
+    fail_test "stale-year report taken as current: '$out' files=$(ls "$GOV/current")"
+fi
+
+# --- no flag: the week of today (expected label computed by the shared helper).
+GOV=$(new_gov)
+read -r NUM START _SRC <<< "$(. "$ROOT/scripts/lib/week-label.sh"; resolve_week_label "$(date +%Y-%m-%d)" "$GOV")"
+bash "$SCRIPT" --governance-dir "$GOV" >/dev/null 2>&1
+if [ -f "$GOV/current/WeekReport W${NUM#0} $START.md" ]; then
+    pass "default (no --date) is the week of today"
+else
+    fail_test "default week wrong, expected W${NUM#0} $START: $(ls "$GOV/current")"
+fi
+
 exit $fail

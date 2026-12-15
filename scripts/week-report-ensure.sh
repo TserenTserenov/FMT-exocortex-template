@@ -28,8 +28,11 @@ GOV_DIR=""
 DAY=""
 while [ $# -gt 0 ]; do
     case "$1" in
-        --governance-dir) GOV_DIR="${2:-}"; shift 2 ;;
-        --date) DAY="${2:-}"; shift 2 ;;
+        --governance-dir|--date)
+            # A flag without a value must not loop: "shift 2" fails on one argument.
+            [ $# -ge 2 ] || { echo "missing value for $1 (usage: week-report-ensure.sh [--date YYYY-MM-DD] [--governance-dir <path>])" >&2; exit 2; }
+            if [ "$1" = "--date" ]; then DAY="$2"; else GOV_DIR="$2"; fi
+            shift 2 ;;
         *) echo "unknown argument: $1" >&2; exit 2 ;;
     esac
 done
@@ -64,9 +67,18 @@ fi
 WEEK="W${NUM#0}"                                   # ISO gives "05", plans use "W5"
 STEM="$WEEK $START"
 
+# An existing report counts only when its date lies inside this week
+# (first day .. first day + 6): a leftover of the same number from another year
+# is not this week's report.
+END=$(_iwe_add_days "$START" +6) || { echo "WEEKREPORT: skipped cannot resolve the week of $DAY"; exit 0; }
 EXISTING=""
 for n in "$NUM" "${NUM#0}"; do
-    EXISTING=$(find "$CURRENT" -maxdepth 1 -type f -name "WeekReport W${n} *.md" | sort | tail -1)
+    while IFS= read -r f; do
+        [ -n "$f" ] || continue
+        fd="${f##* }"; fd="${fd%.md}"
+        [[ "$fd" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ ]] || continue
+        if [[ ! "$fd" < "$START" ]] && [[ ! "$fd" > "$END" ]]; then EXISTING="$f"; fi
+    done < <(find "$CURRENT" -maxdepth 1 -type f -name "WeekReport W${n} [0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9].md" | sort)
     [ -n "$EXISTING" ] && break
 done
 if [ -n "$EXISTING" ]; then

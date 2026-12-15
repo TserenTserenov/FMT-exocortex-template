@@ -3533,7 +3533,7 @@
     },
     {
       "path": "scripts/week-report-ensure.sh",
-      "sha256": "d43b523500bc64f57aa130cb3376f03f75c2100298512edc2cf8d240215d8453"
+      "sha256": "ba3d0111dda0c8ed8efeb838a26c1214b7506ef294090d53baeff4f4e1d2fff4"
     },
     {
       "path": "scripts/wp-inbox-close-gate.sh",
