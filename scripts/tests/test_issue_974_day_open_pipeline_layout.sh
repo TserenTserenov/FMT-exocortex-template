@@ -377,8 +377,8 @@ expect_scaffold_in_governance "B" "$B/ws" DS-strategy "$B/out.txt" "$rc"
 expect_template_untouched "B" "$B/ws" "$B/before.txt"
 # Finding Н6 (0.43.2 rc.1, macOS): with no logs/ folder the background snapshot refresh printed
 # "No such file or directory" for its own log file every morning.
-if has "$B/out.txt" "personal-guide-update.log: No such file"; then
-    bad "B: утренняя программа жалуется, что нет папки logs/ для personal-guide-update.log"
+if has "$B/out.txt" "personal-guide-update.log: No such file" || [ ! -d "$B/ws/DS-strategy/logs" ]; then
+    bad "B: утренняя программа не создала папку logs/ или жалуется на personal-guide-update.log"
 else
     ok "B: нет папки logs/ в свежем governance - журнал обновления снимка не даёт ошибки"
 fi

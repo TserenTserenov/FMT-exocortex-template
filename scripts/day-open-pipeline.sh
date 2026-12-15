@@ -1583,9 +1583,10 @@ for _f_rel in current/priorities.yaml docs/WP-REGISTRY.md; do
     echo "  skipped (origin/${GOV_BRANCH} unreadable, e.g. offline): $_f_rel"
   elif cmp -s "$_f_tmp" "$_f_abs"; then
     echo "  already fresh: $_f_rel"
-  else
-    cat "$_f_tmp" > "$_f_abs"
+  elif cat "$_f_tmp" > "$_f_abs"; then
     echo "  refreshed from origin/${GOV_BRANCH} (local was stale): $_f_rel"
+  else
+    echo "  not refreshed (cannot write): $_f_rel"
   fi
   rm -f "$_f_tmp"
 done

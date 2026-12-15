@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "898f945b202147f623e8833d17e90b873138ee9f35f847845342a6e1ada7ac7b"
+      "sha256": "38b836e25e28fc89b3bebde4c695d8c3816cebad27392eb00e952734770c028d"
     },
     {
       "path": "CLAUDE.md",
@@ -2657,7 +2657,7 @@
     },
     {
       "path": "scripts/day-open-pipeline.sh",
-      "sha256": "9aa0d6ac006b5ba85b39dadd57f71df474615a3b791d8d836fd9fd23a66d5cc1"
+      "sha256": "a510b7727606f944a258c8de60fbf43406454eab8b9bb23975915b1f34c07527"
     },
     {
       "path": "scripts/day-open-preflight.sh",
@@ -2669,7 +2669,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "ee36a4e2f5c9fa21d8b4a6d6e595861be4567c45a5778511ec0ed67ce294f7ee"
+      "sha256": "eb509b14d0f8f230363f6f1444d26e3dd179a362d0c25602f0f0fa88c5363a6f"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3613,7 +3613,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
-      "sha256": "d64d2f873dfced77e25ce60fd357656097563f1e38674e9b47d193539ba86d0c"
+      "sha256": "c2d9459a7ae54f4be5bfac25e73dc48327056d9a8dc00eb4bb25856ac94a15c6"
     },
     {
       "path": "seed/strategy/scripts/day-open-priorities-patch.py",
@@ -3621,7 +3621,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "ee36a4e2f5c9fa21d8b4a6d6e595861be4567c45a5778511ec0ed67ce294f7ee"
+      "sha256": "eb509b14d0f8f230363f6f1444d26e3dd179a362d0c25602f0f0fa88c5363a6f"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -4189,6 +4189,7 @@
     "scripts/tests/test_issue_f267_capabilities.sh",
     "scripts/tests/test_issue_f267_capability_guard.sh",
     "scripts/tests/test_issue_f267_stage2.sh",
+    "scripts/tests/test_issue_freshness_self_heal.sh",
     "scripts/tests/test_issue_leftover_scan.sh",
     "scripts/tests/test_issue_python_resolver_contract.sh",
     "scripts/tests/test_issue_rc14_merge.py",

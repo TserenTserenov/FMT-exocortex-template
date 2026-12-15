@@ -109,9 +109,9 @@ if [ -f "$PARAMS_FILE" ] && grep -qE '^multiplier_enabled:[[:space:]]*false([[:s
   MULTIPLIER_ENABLED="false"
 fi
 if [ "$MULTIPLIER_ENABLED" = "false" ]; then
-  BUDGET_FORMAT_HINT='<!-- PENDING: budget — посчитать после плана; multiplier_enabled: false → только «~Yh РП всего», без физического времени/WakaTime/мультипликатора; пример строки «~6ч РП» (проверка коммита ищет «~<число>ч РП»). -->'
+  BUDGET_FORMAT_HINT='<!-- PENDING: budget — посчитать после плана; multiplier_enabled: false → только «~Yh РП всего», без физического времени/WakaTime/мультипликатора; пример строки «~Xч РП» (проверка коммита ищет «~<число>ч РП»). -->'
 else
-  BUDGET_FORMAT_HINT='<!-- PENDING: budget — посчитать после плана строкой вида «~6ч РП / ~7ч физ / Плановый мультипликатор ~1.2x» (проверка коммита ищет «~<число>ч РП»; формат см. templates-dayplan.md). -->'
+  BUDGET_FORMAT_HINT='<!-- PENDING: budget — посчитать после плана строкой вида «~Xч РП / ~Yч физ / Плановый мультипликатор ~N.Nx» (проверка коммита ищет «~<число>ч РП»; формат см. templates-dayplan.md). -->'
 fi
 SERVER_MODE="${IWE_SERVER_MODE:-0}"  # WP-283: 1 = Linux server, Mac-only MCP unavailable
 
