@@ -605,7 +605,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "16ded99efa960c5c6e17e45f23dad162c8f726a6f716d147bb704e53ad3a8949"
+      "sha256": "dae3a237dd6a918f9d698e676237dba13b95f9787758bee05d0e3aea0e67f383"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "5aa7afe783161d9c74003758203dc479db71c8cee9efee3fa4e0d6794d7944dc"
+      "sha256": "a5d43a96a01a4d602ff2ab70c71948c7f7f0938910d23a132e84f6963417be72"
     },
     {
       "path": "CLAUDE.md",
@@ -2629,7 +2629,7 @@
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "b3c058a3666bd378993bcd448e5ef7187b2e7f997b1e06898fd103e5d4256071"
+      "sha256": "b4ba43e877e388922dce3670ed8efc3f86aa3bc3f28a84be3042d9b9df0b86cc"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
@@ -2657,7 +2657,7 @@
     },
     {
       "path": "scripts/day-open-pipeline.sh",
-      "sha256": "32efdbce7d28836800169ea72bd836414f59470bbb5f7b238a344b1d2207439f"
+      "sha256": "b81047aa6d8a81f094aa0e8e889e04981b4099310f24b48ead9fd1e065a8db0a"
     },
     {
       "path": "scripts/day-open-preflight.sh",
@@ -4105,6 +4105,7 @@
     "scripts/tests/test_issue_1820_week_label.sh",
     "scripts/tests/test_issue_1821_update_check_timeout.sh",
     "scripts/tests/test_issue_1823_week_pool_budget.sh",
+    "scripts/tests/test_issue_1847_budget_patch_multiplier_off.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",
