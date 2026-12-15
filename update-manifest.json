@@ -569,7 +569,7 @@
     },
     {
       "path": ".claude/skills/audit-installation/SKILL.md",
-      "sha256": "15afd067f31ea36883e9810d71204b38c04581e2b87daeed9605b18731f74803"
+      "sha256": "7f89208a57f8891037bb0c0ab0da8a019fec6ca65b87420ba7a583b8a8bf89a2"
     },
     {
       "path": ".claude/skills/author-mode/SKILL.md",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e5d03a6e8adee16db02b5bb17653c5333bcb998d05f28e4b88fd2b1c1efdeb4d"
+      "sha256": "6e37b71776ae80e009562ffac44108cf8d3fdfe9b20ec1d29566192e35228827"
     },
     {
       "path": "CLAUDE.md",
