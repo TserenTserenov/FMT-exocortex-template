@@ -38,7 +38,8 @@ done
 TMP_GATE_ALL=$(mktemp /tmp/br_gate_all.XXXX)
 TMP_GATE_FIRED=$(mktemp /tmp/br_gate_fired.XXXX)
 TMP_INCIDENTS=$(mktemp /tmp/br_incidents.XXXX)
-trap "rm -f $TMP_GATE_ALL $TMP_GATE_FIRED $TMP_INCIDENTS" EXIT
+TMP_STYLE=$(mktemp /tmp/br_style.XXXX)
+trap "rm -f $TMP_GATE_ALL $TMP_GATE_FIRED $TMP_INCIDENTS $TMP_STYLE" EXIT
 
 # --- Step 1: gate_log ---
 GATE_LOG="$IWE_ROOT/.claude/logs/gate_log.jsonl"
@@ -80,15 +81,99 @@ count_pat() {
   echo "${n:-0}"
 }
 
+# --- Step 5: style-violations.log + agent-fault registry (issue #1715) ---
+# The weekly questionnaire (memory/r-questionnaire.md) reads this report, but two
+# behavior journals never reached it: the response-style violation log and the
+# private agent-fault registry. Expose both here so repeated issues surface
+# before the detector threshold is hit elsewhere.
+STYLE_LOGS=()
+[ -f "${HOME}/.claude/logs/style-violations.log" ] && STYLE_LOGS+=("${HOME}/.claude/logs/style-violations.log")
+[ -f "${HOME}/.iwe/style-violations.log" ] && STYLE_LOGS+=("${HOME}/.iwe/style-violations.log")
+
+STYLE_RULES=""   # "A1=2 A10=1 ..." for text
+STYLE_JSON="{}"  # {"A1":2,...} for JSON
+if [ ${#STYLE_LOGS[@]} -gt 0 ]; then
+  for f in "${STYLE_LOGS[@]}"; do
+    # violation line: "TIMESTAMP | AGENT | RULE | DESC | EXAMPLE" — field 3 is the rule code
+    # (A1, R3, or dotted like L0.4 from scripts/style-check-post-run.sh).
+    # Only lines whose first field (timestamp) starts with the requested period count.
+    awk -F'|' -v p="$PERIOD" 'index($1, p)==1 {r=$3; gsub(/^[ \t]+|[ \t]+$/, "", r); if (r ~ /^[A-Z]+[0-9]*(\.[0-9]+)*$/) print r}' "$f" 2>/dev/null >> "$TMP_STYLE" || true
+  done
+  if [ -s "$TMP_STYLE" ]; then
+    STYLE_RULES=$(sort "$TMP_STYLE" | uniq -c | awk '{printf "%s=%s ", $2, $1}')
+    STYLE_JSON=$(sort "$TMP_STYLE" | uniq -c | awk 'BEGIN{printf "{"} {if(n++) printf ","; printf "\"%s\":%d", $2, $1} END{printf "}"}')
+  fi
+fi
+
+STYLE_CHECKS_N=""
+STYLE_CHECKS_LOG="${HOME}/.claude/logs/style-checks-total.log"
+if [ -f "$STYLE_CHECKS_LOG" ]; then
+  # denominator: count only lines whose first field (timestamp) starts with the period.
+  STYLE_CHECKS_N=$(awk -F'|' -v p="$PERIOD" 'index($1, p)==1 {n++} END{print n+0}' "$STYLE_CHECKS_LOG" 2>/dev/null)
+fi
+
+AF_SCRIPT="$IWE_SCRIPTS/agent-fault/iwe_checklist_memory.py"
+AF_OUT=""
+AF_JSON="[]"
+if [ -f "$AF_SCRIPT" ] && command -v python3 >/dev/null 2>&1; then
+  AF_OUT=$(python3 "$AF_SCRIPT" escalation-check --threshold "$THRESHOLD" 2>/dev/null) || AF_OUT=""
+fi
+# escalation-check prints a "No active faults ..." line when nothing qualifies;
+# only its "Agent Fault Escalation" header means there are faults to report.
+AF_HAS_DATA=0
+case "$AF_OUT" in "Agent Fault Escalation"*) AF_HAS_DATA=1 ;; esac
+if [ "$AF_HAS_DATA" = "1" ] && command -v jq >/dev/null 2>&1; then
+  AF_JSON=$(printf '%s\n' "$AF_OUT" | jq -R . | jq -s . 2>/dev/null) || AF_JSON="[]"
+fi
+
+print_style_text() {
+  echo ""
+  echo "--- Стиль (style-violations.log) ---"
+  if [ ${#STYLE_LOGS[@]} -eq 0 ]; then
+    echo "  нет журнала нарушений стиля"
+    return
+  fi
+  if [ -n "$STYLE_RULES" ]; then
+    echo "  правила: $STYLE_RULES"
+  else
+    echo "  правила: (нарушений не записано)"
+  fi
+  if [ -n "$STYLE_CHECKS_N" ]; then
+    echo "  проверено ходов (denominator): $STYLE_CHECKS_N"
+  fi
+}
+
+print_af_text() {
+  echo ""
+  echo "--- Реестр ошибок агента (escalation ≥${THRESHOLD}, за всё время, не только ${PERIOD}) ---"
+  if [ -n "$AF_OUT" ]; then
+    printf '%s\n' "$AF_OUT"
+  else
+    echo "  (реестр ошибок агента недоступен или пуст)"
+  fi
+}
+
 # Collect the list of all unique patterns
 ALL_PATS=$(cat "$TMP_GATE_ALL" "$TMP_GATE_FIRED" "$TMP_INCIDENTS" 2>/dev/null \
   | sort -u)
 
+# Whether the style and agent-fault sections carry any data for this run:
+# the report is "empty" only when patterns, style and fault registry are all empty.
+# Data means lines FOR the period, not the mere existence of a log file.
+STYLE_HAS_DATA=0
+[ -n "$STYLE_RULES" ] && STYLE_HAS_DATA=1
+[ -n "$STYLE_CHECKS_N" ] && [ "$STYLE_CHECKS_N" != "0" ] && STYLE_HAS_DATA=1
+
 if [ -z "$ALL_PATS" ]; then
   if [ "$OUTPUT_JSON" = "1" ]; then
-    echo "{\"period\":\"$PERIOD\",\"patterns\":[],\"recommendations\":[]}"
+    echo "{\"period\":\"$PERIOD\",\"patterns\":[],\"recommendations\":[],\"style_violations\":${STYLE_JSON},\"style_checks_total\":${STYLE_CHECKS_N:-0},\"agent_fault_escalation\":${AF_JSON}}"
   else
-    echo "behaviour-report: нет данных за $PERIOD"
+    echo "behaviour-report: нет паттернов за $PERIOD"
+    print_style_text
+    print_af_text
+  fi
+  if [ "$STYLE_HAS_DATA" = "1" ] || [ "$AF_HAS_DATA" = "1" ]; then
+    exit 0
   fi
   exit 1
 fi
@@ -140,7 +225,7 @@ if [ "$OUTPUT_JSON" = "1" ]; then
 
   PATTERNS_ARR+="]"
   RECS_ARR+="]"
-  echo "{\"period\":\"$PERIOD\",\"threshold\":$THRESHOLD,\"patterns\":${PATTERNS_ARR},\"recommendations\":${RECS_ARR}}"
+  echo "{\"period\":\"$PERIOD\",\"threshold\":$THRESHOLD,\"patterns\":${PATTERNS_ARR},\"recommendations\":${RECS_ARR},\"style_violations\":${STYLE_JSON},\"style_checks_total\":${STYLE_CHECKS_N:-0},\"agent_fault_escalation\":${AF_JSON}}"
 
 else
   # Text output
@@ -182,6 +267,9 @@ else
   echo ""
   echo "Источники: gate_log + ${INCIDENT_FILE_COUNT} incident-log файл(ов) в ~/IWE/"
   echo "Запустить: ~/.claude/lib/behaviour-report.sh [--period YYYY-MM] [--threshold N] [--json]"
+
+  print_style_text
+  print_af_text
 fi
 
 exit 0
