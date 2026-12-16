@@ -1322,21 +1322,27 @@ fi
 # skill whose header lists codex in runs_on; no copies, so the skill is edited in
 # one place. Foreign files there are left untouched and reported. Never blocks install.
 if [ -z "$YAML_PYTHON3" ]; then
-    echo "  ⚠ навыки для Codex не подключены: нет python3 с PyYAML (см. предупреждение выше)."
+    echo "  ⚠ навыки для Codex и Kimi не подключены: нет python3 с PyYAML (см. предупреждение выше)."
 elif $DRY_RUN; then
     # In a dry run step 4b copied nothing, so a fresh workspace has no skills yet.
     if [ -d "$WORKSPACE_DIR/.claude/skills" ]; then
-        "$YAML_PYTHON3" "$TEMPLATE_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" --dry-run 2>&1 | tail -1 | sed 's/^/  /'
+        for SKILL_LINKS_AGENT in codex kimi; do
+            "$YAML_PYTHON3" "$TEMPLATE_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" --agent "$SKILL_LINKS_AGENT" --dry-run 2>&1 | tail -1 | sed "s/^/  ${SKILL_LINKS_AGENT}: /"
+        done
     else
-        echo "  [DRY RUN] Would link template skills for Codex in $WORKSPACE_DIR/.agents/skills"
+        echo "  [DRY RUN] Would link template skills for Codex in $WORKSPACE_DIR/.agents/skills and for Kimi in $WORKSPACE_DIR/.kimi-code/skills"
     fi
 else
-    echo "[4h] Connecting template skills to Codex..."
-    if ! SKILL_LINKS_OUTPUT=$("$YAML_PYTHON3" "$TEMPLATE_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" 2>&1); then
-        echo "  ⚠ навыки для Codex не подключены — запусти вручную:"
-        echo "    $YAML_PYTHON3 $TEMPLATE_DIR/scripts/skill_links.py --workspace $WORKSPACE_DIR"
-    fi
-    printf '%s\n' "$SKILL_LINKS_OUTPUT" | grep -E '^(unlink|CONFLICT|REFUSED|skill links|ERROR)' | sed 's/^/  /'
+    # Kimi Code (WP-592 F16) reads its own .kimi-code/skills, not .claude/skills: same links,
+    # the skills that list kimi in runs_on.
+    echo "[4h] Connecting template skills to Codex and Kimi..."
+    for SKILL_LINKS_AGENT in codex kimi; do
+        if ! SKILL_LINKS_OUTPUT=$("$YAML_PYTHON3" "$TEMPLATE_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" --agent "$SKILL_LINKS_AGENT" 2>&1); then
+            echo "  ⚠ навыки для ${SKILL_LINKS_AGENT} не подключены — запусти вручную:"
+            echo "    $YAML_PYTHON3 $TEMPLATE_DIR/scripts/skill_links.py --workspace $WORKSPACE_DIR --agent ${SKILL_LINKS_AGENT}"
+        fi
+        printf '%s\n' "$SKILL_LINKS_OUTPUT" | grep -E '^(unlink|CONFLICT|REFUSED|HINT|skill links|ERROR)' | sed "s/^/  ${SKILL_LINKS_AGENT}: /"
+    done
 fi
 
 # === 5. Install roles (autodiscovery via role.yaml) ===
