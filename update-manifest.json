@@ -365,7 +365,7 @@
     },
     {
       "path": ".claude/lib/behaviour-report.sh",
-      "sha256": "457e2364a0b96849aed9bc86babc443c50d39968dcf4c4b0c5d281228b33bd51"
+      "sha256": "387cce7bde8ad752fa2a43d8d44b47bc830b2ee38c73317088259e6b717298ce"
     },
     {
       "path": ".claude/lib/capture_selftest.sh",
@@ -1085,7 +1085,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0266c027a8d664727d3491d2b61e8ac3975465266f742d1057e4a4a143b7f76f"
+      "sha256": "cad1ee747dd515a0da0398da767a541dd973cce34afe8a3eefa12aa7413381e3"
     },
     {
       "path": "CLAUDE.md",
@@ -3975,6 +3975,7 @@
     "scripts/tests/test_ar293_ai_cli_override.sh",
     "scripts/tests/test_archive_cadence_sweep.py",
     "scripts/tests/test_assemble_distribution.py",
+    "scripts/tests/test_behaviour_report_period.sh",
     "scripts/tests/test_changelog_append_blank_lines.sh",
     "scripts/tests/test_check_card_terms.py",
     "scripts/tests/test_check_changelog_fields.py",
