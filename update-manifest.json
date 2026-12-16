@@ -365,7 +365,7 @@
     },
     {
       "path": ".claude/lib/behaviour-report.sh",
-      "sha256": "387cce7bde8ad752fa2a43d8d44b47bc830b2ee38c73317088259e6b717298ce"
+      "sha256": "f064d3e63c24ac6f493f2e58b094afef1729992be63e885d48ac7a2246356d7b"
     },
     {
       "path": ".claude/lib/capture_selftest.sh",

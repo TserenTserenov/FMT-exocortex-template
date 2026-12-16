@@ -154,8 +154,8 @@ ALL_PATS=$(cat "$TMP_GATE_ALL" "$TMP_GATE_FIRED" "$TMP_INCIDENTS" 2>/dev/null \
 
 # Whether the style and agent-fault sections carry any data for this run:
 # the report is "empty" only when patterns, style and fault registry are all empty.
+# Data means lines FOR the period, not the mere existence of a log file.
 STYLE_HAS_DATA=0
-[ ${#STYLE_LOGS[@]} -gt 0 ] && STYLE_HAS_DATA=1
 [ -n "$STYLE_RULES" ] && STYLE_HAS_DATA=1
 [ -n "$STYLE_CHECKS_N" ] && [ "$STYLE_CHECKS_N" != "0" ] && STYLE_HAS_DATA=1
 AF_HAS_DATA=0

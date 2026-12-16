@@ -82,19 +82,27 @@ else
     assert "text has agent-fault section" "1" "0"
 fi
 
-# (d) no patterns but style present -> "нет паттернов" + exit 0.
+# (d1) log file exists but holds only another month -> exit 1 (the flag must
+# not fire on mere file existence, only on lines for the period).
 set +e
-NO_PAT_OUT=$(bash "$SCRIPT" --period 2026-13 2>/dev/null)
+bash "$SCRIPT" --period 2026-13 >/dev/null 2>&1
+OTHER_MONTH_RC=$?
+set -e
+assert "log exists but only other month exits 1" "$OTHER_MONTH_RC" "1"
+
+# (d2) no patterns but style data FOR the period -> "нет паттернов" + exit 0.
+set +e
+NO_PAT_OUT=$(bash "$SCRIPT" --period 2026-11 2>/dev/null)
 NO_PAT_RC=$?
 set -e
-if printf '%s\n' "$NO_PAT_OUT" | grep -q "нет паттернов за 2026-13"; then
+if printf '%s\n' "$NO_PAT_OUT" | grep -q "нет паттернов за 2026-11"; then
     assert "no-pattern message" "0" "0"
 else
     assert "no-pattern message" "1" "0"
 fi
-assert "no patterns but style data present exits 0" "$NO_PAT_RC" "0"
+assert "no patterns but style data for period exits 0" "$NO_PAT_RC" "0"
 
-# Truly empty -> exit 1.
+# Truly empty (no style logs, no patterns) -> exit 1.
 rm -f "$HOME_DIR/.claude/logs/style-violations.log" \
       "$HOME_DIR/.claude/logs/style-checks-total.log"
 set +e
