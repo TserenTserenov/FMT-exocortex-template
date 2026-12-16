@@ -94,8 +94,9 @@ STYLE_RULES=""   # "A1=2 A10=1 ..." for text
 STYLE_JSON="{}"  # {"A1":2,...} for JSON
 if [ ${#STYLE_LOGS[@]} -gt 0 ]; then
   for f in "${STYLE_LOGS[@]}"; do
-    # violation line: "TIMESTAMP | AGENT | RULE | DESC | EXAMPLE" — field 3 is the rule code
-    awk -F'|' '{r=$3; gsub(/^[ \t]+|[ \t]+$/, "", r); if (r ~ /^[A-Z]+[0-9]*$/) print r}' "$f" 2>/dev/null >> "$TMP_STYLE" || true
+    # violation line: "TIMESTAMP | AGENT | RULE | DESC | EXAMPLE" — field 3 is the rule code.
+    # Only lines whose first field (timestamp) starts with the requested period count.
+    awk -F'|' -v p="$PERIOD" 'index($1, p)==1 {r=$3; gsub(/^[ \t]+|[ \t]+$/, "", r); if (r ~ /^[A-Z]+[0-9]*$/) print r}' "$f" 2>/dev/null >> "$TMP_STYLE" || true
   done
   if [ -s "$TMP_STYLE" ]; then
     STYLE_RULES=$(sort "$TMP_STYLE" | uniq -c | awk '{printf "%s=%s ", $2, $1}')
@@ -105,7 +106,10 @@ fi
 
 STYLE_CHECKS_N=""
 STYLE_CHECKS_LOG="${HOME}/.claude/logs/style-checks-total.log"
-[ -f "$STYLE_CHECKS_LOG" ] && STYLE_CHECKS_N=$(wc -l < "$STYLE_CHECKS_LOG" | tr -d ' ')
+if [ -f "$STYLE_CHECKS_LOG" ]; then
+  # denominator: count only lines whose first field (timestamp) starts with the period.
+  STYLE_CHECKS_N=$(awk -F'|' -v p="$PERIOD" 'index($1, p)==1 {n++} END{print n+0}' "$STYLE_CHECKS_LOG" 2>/dev/null)
+fi
 
 AF_SCRIPT="$IWE_SCRIPTS/agent-fault/iwe_checklist_memory.py"
 AF_OUT=""
@@ -148,13 +152,25 @@ print_af_text() {
 ALL_PATS=$(cat "$TMP_GATE_ALL" "$TMP_GATE_FIRED" "$TMP_INCIDENTS" 2>/dev/null \
   | sort -u)
 
+# Whether the style and agent-fault sections carry any data for this run:
+# the report is "empty" only when patterns, style and fault registry are all empty.
+STYLE_HAS_DATA=0
+[ ${#STYLE_LOGS[@]} -gt 0 ] && STYLE_HAS_DATA=1
+[ -n "$STYLE_RULES" ] && STYLE_HAS_DATA=1
+[ -n "$STYLE_CHECKS_N" ] && [ "$STYLE_CHECKS_N" != "0" ] && STYLE_HAS_DATA=1
+AF_HAS_DATA=0
+[ -n "$AF_OUT" ] && AF_HAS_DATA=1
+
 if [ -z "$ALL_PATS" ]; then
   if [ "$OUTPUT_JSON" = "1" ]; then
     echo "{\"period\":\"$PERIOD\",\"patterns\":[],\"recommendations\":[],\"style_violations\":${STYLE_JSON},\"style_checks_total\":${STYLE_CHECKS_N:-0},\"agent_fault_escalation\":${AF_JSON}}"
   else
-    echo "behaviour-report: нет данных за $PERIOD"
+    echo "behaviour-report: нет паттернов за $PERIOD"
     print_style_text
     print_af_text
+  fi
+  if [ "$STYLE_HAS_DATA" = "1" ] || [ "$AF_HAS_DATA" = "1" ]; then
+    exit 0
   fi
   exit 1
 fi
