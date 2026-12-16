@@ -1025,7 +1025,7 @@
     },
     {
       "path": ".codex/hooks.json",
-      "sha256": "beb16445046c55848a49faafc2ba3312ad330a04a29520f3aa5ef087944abc54"
+      "sha256": "8665ca5c9a0a2555f3f702d1613b94e3b03ef23e569f18ed661e6f5daee3b855"
     },
     {
       "path": ".codex/hooks/guard_adapter.py",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "cbdbdfd3356d3d420b199c1c9b38e6feaa92df622ee05c5830ba202c62c713b6"
+      "sha256": "47df7ab332fcdee77d992d6fdfaf8fc2dee65f4cef82fff3f9ff42e9abfd730e"
     },
     {
       "path": "CLAUDE.md",
@@ -1117,7 +1117,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "d25d8441499f98a59d1eb765f107d8fcbb88db287e5271a6fe2cefdc92f1b465"
+      "sha256": "0b341a9b5e8b8fe1282c481c47ea2d1491b5ad1b8602275f50f2a3cc17f27b30"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
