@@ -124,6 +124,10 @@
       "sha256": "a51e041bd7e4286b4b0cf3f0a8bed6d9a28c2a66ecce1f1d96a4d862fc776369"
     },
     {
+      "path": ".claude/hooks/memory-index-for-agent.sh",
+      "sha256": "bcde57ba41ec40be5737129320450b0a78225a8c145152f1f400a98ec2f18278"
+    },
+    {
       "path": ".claude/hooks/memory-write-permission.sh",
       "sha256": "238376a7fe477dc9340aba5b8b042791cd19b8e2560703ad699dd62697082b18"
     },
@@ -317,7 +321,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-kimi-guard-adapter.py",
-      "sha256": "2e0f3ef43641ca0d25ea48346cc627c81d0cda066ef3c285d5be0aa13d4db983"
+      "sha256": "7845bbb5e370a15b09d50a5be17b06f3a622558f511ee997784d4daf4ffb44a7"
     },
     {
       "path": ".claude/hooks/tests/test-memory-write-permission.sh",
@@ -1077,15 +1081,15 @@
     },
     {
       "path": "AGENTS-agent-blocks.md",
-      "sha256": "7835ad0dd783d62dd752d76dfa389f3f361474876b86ac4f54b09b9bec8c963f"
+      "sha256": "8e408b2fbe74144e53eecd3aea6199d7133c30ea0e389a5159a697bf230f1e0d"
     },
     {
       "path": "AGENTS.md",
-      "sha256": "38aa3b69dda9e27a7469863e72cc144ceadc7a956b090b97a5fc961bcd573444"
+      "sha256": "f18c5194ebc8b2c6770f34952ec88a3b6ebb8cbd67529ea9cfe6eeb21b877da0"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f574d2c7df5adc4fa06f8ca0769e98a6c9656a1654da307f2851301eca70d541"
+      "sha256": "6a5f4cdd4a9861730324cde6c4958121b179ed2f28f8576ca9c7659cdf026bb1"
     },
     {
       "path": "CLAUDE.md",
@@ -1145,7 +1149,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "476db140f117608aafbaa7a794cbb3d3f3d3d0841fe5ecb8cf3c325b05115e5a"
+      "sha256": "b4c1dab2753301789cb732fa7049af8ac4ca5dd3d04be726ce1d24ce5ed7d30d"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -3773,7 +3777,7 @@
     },
     {
       "path": "setup/install-kimi-guards.py",
-      "sha256": "d1fd766d59d653a41144b558444fa92c104f8c8ad0b25ea0a0f4c4fe0a7713cf"
+      "sha256": "969f1b3db60e80450a91cc25e2d47a861a970270165c7ae52ca1fa868329d910"
     },
     {
       "path": "setup/lib/apply-op.sh",
