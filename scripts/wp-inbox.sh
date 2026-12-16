@@ -59,11 +59,47 @@ unset GREP_OPTIONS
 
 die() { echo "wp-inbox: $*" >&2; exit "${2:-2}"; }
 
+# normalize_wp: the number as given, prefix stripped (kept as spelled: messages name «012»
+# when the caller said «012»). bare_wp: the same without leading zeros (30 for «030»).
 normalize_wp() {
   local n="${1#WP-}"
   n="${n#РП-}"
   [[ "$n" =~ ^[0-9]+$ ]] || die "номер РП не распознан: '$1'"
   echo "$n"
+}
+bare_wp() {
+  local n
+  n=$(normalize_wp "$1")
+  n="${n#"${n%%[!0]*}"}"
+  echo "${n:-0}"
+}
+
+# resolve_inbox_folder <number, any spelling> -> folder name inside inbox/ on stdout (issue #1852).
+# create-wp.sh names the folder zero-padded (WP-030); older installs keep it unpadded (WP-30).
+# Candidates: padded first, then unpadded; the first one holding the card or the mailbox wins
+# (a bare folder is the second choice); none exists -> the padded name, as create-wp.sh would
+# write it. Without --rev the working tree is read; with --rev the files committed at that
+# revision (git ls-tree / cat-file), because the spelling may differ between the two.
+resolve_inbox_folder() {
+  local n pad sp name bare=""
+  n=$(bare_wp "$1")
+  pad=$(printf '%03d' "$n")
+  for sp in "$pad" "$n"; do
+    name="WP-$sp"
+    if [[ -n "$rev" ]]; then
+      if git -C "$repo" cat-file -e "$rev:inbox/$name/INBOX.md" 2>/dev/null \
+         || git -C "$repo" cat-file -e "$rev:inbox/$name/$name.md" 2>/dev/null; then
+        echo "$name"; return 0
+      fi
+      [[ -n "$bare" ]] || { [[ -n "$(git -C "$repo" ls-tree --name-only "$rev" "inbox/$name/" 2>/dev/null)" ]] && bare="$name"; }
+    else
+      if [[ -f "$repo/inbox/$name/INBOX.md" || -f "$repo/inbox/$name/$name.md" ]]; then
+        echo "$name"; return 0
+      fi
+      [[ -n "$bare" || ! -d "$repo/inbox/$name" ]] || bare="$name"
+    fi
+  done
+  echo "${bare:-WP-$pad}"
 }
 
 sha256_stdin() {
@@ -122,7 +158,8 @@ strip_cr() {
 
 # Mailbox text of WP number $1: from the working tree, or as committed at --rev; CRLF read as LF.
 box_text() {
-  local rel="inbox/WP-$1/INBOX.md"
+  local rel
+  rel="inbox/$(resolve_inbox_folder "$1")/INBOX.md"
   if [[ -n "$rev" ]]; then
     git -C "$repo" cat-file -e "$rev:$rel" 2>/dev/null || return 0
     git -C "$repo" show "$rev:$rel" | strip_cr
@@ -234,19 +271,21 @@ if [[ "$cmd" == "pending" ]]; then
     [[ -n "$rel" ]] || continue
     num=$(printf '%s' "$rel" | sed -E 's|^inbox/WP-([0-9]+)/INBOX\.md$|\1|')
     [[ "$num" =~ ^[0-9]+$ ]] || continue
+    num=$(bare_wp "$num")   # report «WP-30» for both inbox/WP-030 and inbox/WP-30
     headers=$(entries_with_status "$num" "новое" | grep -E '^## И-[0-9]+ · ' || true)
     [[ -n "$headers" ]] || continue
     oldest=$(printf '%s\n' "$headers" | sed -E 's/^## И-[0-9]+ · ([0-9-]+) · .*/\1/' | sort | head -1)
     printf '%s\t%s\t%s\n' "$oldest" "$num" "$(printf '%s\n' "$headers" | wc -l | tr -d ' ')"
-  done <<< "$boxes" | sort -k1,1 -k2,2n | awk -F '\t' '{ printf "WP-%s\t%s\t%s\n", $2, $3, $1 }'
+  done <<< "$boxes" | sort -k1,1 -k2,2n | uniq | awk -F '\t' '{ printf "WP-%s\t%s\t%s\n", $2, $3, $1 }'
   exit 0
 fi
 
 target="${to:-$wp}"
 [[ -n "$target" ]] || die "укажите --to (add) или --wp (остальные команды)"
 n=$(normalize_wp "$target")
-dir="$repo/inbox/WP-$n"
-card="$dir/WP-$n.md"
+folder=$(resolve_inbox_folder "$n")
+dir="$repo/inbox/$folder"
+card="$dir/$folder.md"
 box="$dir/INBOX.md"
 
 case "$cmd" in
@@ -278,7 +317,7 @@ case "$cmd" in
     # dir it is never committed; outside git it sits next to the mailbox. The
     # holder's PID is kept inside: a lock whose holder is gone (killed past its
     # EXIT trap) is removed, a lock without a PID is removed after 60 s.
-    lock=$(git -C "$repo" rev-parse --git-path "wp-inbox-$n.lock" 2>/dev/null) || lock="$dir/.INBOX.lock"
+    lock=$(git -C "$repo" rev-parse --git-path "wp-inbox-$(bare_wp "$n").lock" 2>/dev/null) || lock="$dir/.INBOX.lock"
     [[ "$lock" = /* ]] || lock="$repo/$lock"
     tries=0
     until mkdir "$lock" 2>/dev/null; do

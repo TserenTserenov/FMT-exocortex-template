@@ -88,7 +88,10 @@ HOOK_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 S0_CORE="$HOOK_DIR/../styles/s0-core.md"
 
 DISPATCHER="$PROJECT_DIR/PACK-rhetoric/pack/language-style/registry/dispatcher.py"
-if [ -f "$DISPATCHER" ]; then
+# IWE_STYLE_NO_PACK_CODE=1 (the Codex and Kimi Code hooks, WP-592 F16): never run a pack's code.
+# Those hooks run outside the agent's sandbox, and the Codex guard adapter refuses pack code as well
+# (0.43 red team, finding 2); a subscribed pack's update changes its code without review.
+if [ -f "$DISPATCHER" ] && [ "${IWE_STYLE_NO_PACK_CODE:-0}" != 1 ]; then
   FRAGMENT=$(python3 "$DISPATCHER" --event userpromptsubmit-ide --quiet --no-cache 2>/dev/null)
 fi
 
@@ -125,7 +128,7 @@ mkdir -p "$STATE_DIR"
 echo "$TURN $TURN $CUR_BYTES" > "$STATE_FILE"
 
 # Cleanup of old state files (>24h)
-find "$STATE_DIR" -name "comm-style-injected-*" -mmin +1440 -delete 2>/dev/null || true
+find "$STATE_DIR" -maxdepth 1 -name "comm-style-injected-*" -mmin +1440 -delete 2>/dev/null || true
 
 # JSON for the Claude Code UserPromptSubmit hook
 jq -n --arg ctx "$CONTEXT" '{

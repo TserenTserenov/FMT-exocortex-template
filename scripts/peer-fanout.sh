@@ -119,6 +119,9 @@ vendor_cli_available() {
         [ -x "$candidate" ] && return 0
       done ;;
     codex)
+      # Same default as codex-peer-adapter.sh: the ChatGPT desktop app ships its own Codex.
+      candidate="${IWE_CHATGPT_APP_CODEX:-/Applications/ChatGPT.app/Contents/Resources/codex-cli/bin/codex}"
+      [ -x "$candidate" ] && return 0
       for base in "$HOME/.vscode/extensions" "$HOME/.vscode-server/extensions" "$HOME/.cursor/extensions"; do
         [ -d "$base" ] || continue
         candidate=$(ls -d "$base"/openai.chatgpt-*/bin/*/codex 2>/dev/null | sort -V | tail -1)

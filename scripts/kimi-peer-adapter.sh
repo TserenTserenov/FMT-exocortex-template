@@ -2731,6 +2731,9 @@ if ! acquire_oauth_lock; then
   case "$LOCK_FAILURE_TEXT" in
     oauth-v4-cutover-required)
       echo "ERROR: OAuth lineage v4 cutover is required. Disable and drain every legacy Kimi launcher, then run with --cutover-oauth-lineage-v4 and IWE_OAUTH_CUTOVER_QUIESCED=1." >&2
+      # The cutover stays an explicit operator step (WP-529, 14.12: automatic
+      # cutover rejected by Kimi review); this only names the exact command.
+      echo "HINT: first Kimi peer call on this computer? Make sure no Kimi launcher of an IWE older than September 2026 is running, then once: IWE_OAUTH_CUTOVER_QUIESCED=1 bash \"$0\" --cutover-oauth-lineage-v4" >&2
       ;;
     oauth-v5-attrlist-unavailable:*)
       # WP-484 Phase 181 v5: distinct from a missing/invalid fence -- the

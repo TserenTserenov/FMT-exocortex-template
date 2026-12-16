@@ -1630,7 +1630,7 @@ else
         echo "  ERROR: seed/strategy/ not found. $GOVERNANCE_REPO will be incomplete."
         echo "  Fix: re-clone the template and run setup.sh again."
         echo "  Creating minimal structure as fallback..."
-        mkdir -p "$MY_STRATEGY_DIR"/{current,inbox,archive/wp-contexts,docs,exocortex}
+        mkdir -p "$MY_STRATEGY_DIR"/{current,inbox,inbox/extraction-reports,archive/wp-contexts,docs,exocortex}
         generate_executor_catalog_for_governance
         cd "$MY_STRATEGY_DIR"
         git_init_main  # issue #807 — see rationale above

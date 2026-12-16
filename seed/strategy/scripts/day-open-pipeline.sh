@@ -996,6 +996,7 @@ bash "$IWE_SCRIPTS/session-guard.sh" audit --cleanup-orphans \
 # before this block instead of moving the block back down.
 # ============================================
 echo "=== 1.5. Snapshot refresh (opportunistic) ==="
+mkdir -p "$DS_STRATEGY/logs" 2>/dev/null || true   # a fresh governance repo has no logs/ yet (finding Н6)
 (python3 "$SCRIPT_HOME/update-derived-snapshot.py" --if-stale-days 10 \
   >> "$DS_STRATEGY/logs/personal-guide-update.log" 2>&1 || true) &
 SNAPSHOT_PID=$!
@@ -1574,17 +1575,21 @@ fi
 # accepts everywhere else fetch can fail.
 # ============================================
 echo "=== 1.3. Input freshness self-heal ==="
+# The blob goes to a temporary file, never through $(...): command substitution strips the last
+# newline, so a file that already matched origin looked stale and was rewritten without it (finding Н4).
 for _f_rel in current/priorities.yaml docs/WP-REGISTRY.md; do
   _f_abs="$DS_STRATEGY/$_f_rel"
-  _f_origin=$(cd "$DS_STRATEGY" && git show "origin/${GOV_BRANCH}:$_f_rel" 2>/dev/null || true)
-  if [ -z "$_f_origin" ]; then
+  _f_tmp=$(mktemp "${TMPDIR:-/tmp}/day-open-fresh.XXXXXX")
+  if ! (cd "$DS_STRATEGY" && git show "origin/${GOV_BRANCH}:$_f_rel") > "$_f_tmp" 2>/dev/null || [ ! -s "$_f_tmp" ]; then
     echo "  skipped (origin/${GOV_BRANCH} unreadable, e.g. offline): $_f_rel"
-  elif diff -q <(printf '%s' "$_f_origin") "$_f_abs" >/dev/null 2>&1; then
+  elif cmp -s "$_f_tmp" "$_f_abs"; then
     echo "  already fresh: $_f_rel"
-  else
-    printf '%s' "$_f_origin" > "$_f_abs"
+  elif cat "$_f_tmp" > "$_f_abs"; then
     echo "  refreshed from origin/${GOV_BRANCH} (local was stale): $_f_rel"
+  else
+    echo "  not refreshed (cannot write): $_f_rel"
   fi
+  rm -f "$_f_tmp"
 done
 
 # ============================================
@@ -1928,12 +1933,19 @@ if [ "$SCAFFOLD_ONLY" = "true" ]; then
   echo "=== 4.45. Week sync patch — SKIPPED (scaffold-only) ==="
 else
   echo "=== 4.45. Week sync patch ==="
-  WEEK_SYNC_OUT=$("$_PATCH_PY" "$SCRIPT_HOME/day-open-week-sync-patch.py" \
-    --dayplan "$DAYPLAN_PATH" \
-    --priorities "$DS_STRATEGY/current/priorities.yaml" \
-    --weekplan "${WEEKPLAN_PATH:-}" \
-    --inbox "$DS_STRATEGY/inbox" \
-    --day-rhythm-config "$IWE/memory/day-rhythm-config.yaml") || true
+  # WP-529 N9: the sync gets the plan of the day's week (resolve_week_plan_file),
+  # not WEEKPLAN_PATH, the newest file kept for the model's context.
+  if WEEK_SYNC_PLAN=$(resolve_week_plan_file "$DATE" "$DS_STRATEGY"); then
+    WEEK_SYNC_OUT=$("$_PATCH_PY" "$SCRIPT_HOME/day-open-week-sync-patch.py" \
+      --dayplan "$DAYPLAN_PATH" \
+      --priorities "$DS_STRATEGY/current/priorities.yaml" \
+      --weekplan "$WEEK_SYNC_PLAN" \
+      --inbox "$DS_STRATEGY/inbox" \
+      --day-rhythm-config "$IWE/memory/day-rhythm-config.yaml") || true
+  else
+    echo "  skipped: no week plan for the week of $DATE, hours stay daily"
+    WEEK_SYNC_OUT=""
+  fi
   case "$WEEK_SYNC_OUT" in
     *hours-scope=week*) BUDGET_HOURS_SCOPE=week ;;
   esac
@@ -1948,7 +1960,8 @@ echo "=== 4.5. Budget patch ==="
 python3 "$SCRIPT_HOME/day-open-budget-patch.py" \
   --dayplan "$DAYPLAN_PATH" \
   --priorities "$DS_STRATEGY/current/priorities.yaml" \
-  --hours-scope "$BUDGET_HOURS_SCOPE" 2>&1 || true
+  --hours-scope "$BUDGET_HOURS_SCOPE" \
+  --params "$IWE/params.yaml" 2>&1 || true
 
 # ============================================
 # 4.55. Priorities patch (deterministic — WP-484, pilot instruction 16.08: Day

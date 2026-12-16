@@ -144,19 +144,24 @@ fi
 ```bash
 GOV="<governance-repo>"
 DAYPLAN="$GOV/current/DayPlan YYYY-MM-DD.md"
-WEEKPLAN=$(ls -t "$GOV"/current/WeekPlan\ *.md 2>/dev/null | grep -v '(probe)' | head -1)
+WEEKPLAN=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/week-label.sh" plan-file YYYY-MM-DD "$GOV") || WEEKPLAN=""
+[ -n "$WEEKPLAN" ] || echo "Сверка с планом недели пропущена: плана недели, в которую входит YYYY-MM-DD, нет" >&2
 if PY=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/find-python3.sh"); then
-  SCOPE=$("$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-week-sync-patch.py" \
-    --dayplan "$DAYPLAN" --priorities "$GOV/current/priorities.yaml" --weekplan "$WEEKPLAN" \
-    --inbox "$GOV/inbox" --day-rhythm-config "${IWE_ROOT:-$HOME/IWE}/memory/day-rhythm-config.yaml") || true
+  SCOPE=""
+  if [ -n "$WEEKPLAN" ]; then
+    SCOPE=$("$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-week-sync-patch.py" \
+      --dayplan "$DAYPLAN" --priorities "$GOV/current/priorities.yaml" --weekplan "$WEEKPLAN" \
+      --inbox "$GOV/inbox" --day-rhythm-config "${IWE_ROOT:-$HOME/IWE}/memory/day-rhythm-config.yaml") || true
+  fi
   case "$SCOPE" in *hours-scope=week*) HOURS_SCOPE=week ;; *) HOURS_SCOPE=day ;; esac
   "$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-budget-patch.py" --dayplan "$DAYPLAN" \
-    --priorities "$GOV/current/priorities.yaml" --hours-scope "$HOURS_SCOPE" || true
+    --priorities "$GOV/current/priorities.yaml" --hours-scope "$HOURS_SCOPE" \
+    --params "${IWE_ROOT:-$HOME/IWE}/params.yaml" || true
 else
   echo "Шаг 7a3 не выполнен: не найден python3 с PyYAML (причина выше)" >&2
 fi
 ```
-Если блок напечатал «Шаг 7a3 не выполнен», план дня не сверен с планом недели: записать это красной строкой в «🚨 Срочное» вместе с причиной, которую напечатал поиск python3. Путь плана дня задаётся в самом блоке: переменные шага 7a в отдельный запуск команды не переходят. Переменную с запасным `python3` здесь не заводить: сверке нужен PyYAML, а защитная проверка шаблона отказывает команде, чья программа задана переменной с двумя возможными значениями (И-40, 0.43).
+План недели выбирается по неделе, в которую входит день (то же определение недели, что у черновика плана дня; правило — `resolve_week_plan_file` в `scripts/lib/week-label.sh`, его же берёт утренняя программа), а не самый свежий файл; библиотека запускается отдельной программой bash, потому что оболочка агента может быть zsh. Если блок напечатал «Сверка с планом недели пропущена», записать это строкой в «Требует внимания»: часы остаются дневными. Если блок напечатал «Шаг 7a3 не выполнен», план дня не сверен с планом недели: записать это красной строкой в «🚨 Срочное» вместе с причиной, которую напечатал поиск python3. Путь плана дня задаётся в самом блоке: переменные шага 7a в отдельный запуск команды не переходят. Переменную с запасным `python3` здесь не заводить: сверке нужен PyYAML, а защитная проверка шаблона отказывает команде, чья программа задана переменной с двумя возможными значениями (И-40, 0.43).
 **7b.** `bash .claude/scripts/load-extensions.sh day-open checks` → Exit 0: выполнить верификацию. БЛОКИРУЮЩЕЕ: commit запрещён до прохождения всех checks.
 **7c.** `git commit` + `git push`. Журнал дня из шага 7a2 сохраняется в том хранилище, где он лежит: при `MC-sessions` — отдельным коммитом в `MC-sessions`, в хранилище стратегии его не добавлять (проверка `pre-commit-deny-legacy-sessions.sh` отклонит новый файл в `sessions/`).
 **7d.** Compact dashboard → вывести в VS Code по шаблону «Шаблон compact dashboard» из `templates.md`.

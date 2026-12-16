@@ -304,7 +304,7 @@ for scaffold in "scripts/day-open-scaffold.sh" "seed/strategy/scripts/day-open-s
     check "$scaffold: deferred, plain and struck-through notes are not listed" "0" "$(printf '%s\n' "$ROWS" | grep -cE 'Отложенная|Обычная|Зачёркнутая')"
 done
 printf '# Fleeting Notes\n\n> legend\n\n---\n\nОбычная заметка\n\n---\n' > "$SB/scan-empty.md"
-check "no note awaits the pilot: the empty row, no PENDING marker" "| нет заметок | — | — | ✅ |" "$(run_scanner "$ROOT/scripts/day-open-scaffold.sh" "$SB/scan-empty.md")"
+check "no note awaits the pilot: the empty row, no PENDING marker" "| нет заметок, ждущих решения | — | — | ✅ |" "$(run_scanner "$ROOT/scripts/day-open-scaffold.sh" "$SB/scan-empty.md")"
 
 # ==== LAYER D: the Telegram text ====
 echo "== D: the Note-Review Telegram message =="

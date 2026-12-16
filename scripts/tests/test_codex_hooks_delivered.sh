@@ -79,6 +79,40 @@ if [ -f "$WORKSPACE/.codex/hooks.json" ]; then
     DECISION=$(run_hook "$WORKSPACE" "$LS" | jq -r '.hookSpecificOutput.permissionDecision // empty' 2>/dev/null || true)
     if [ "$DECISION" = deny ]; then ok; else bad "an empty workspace adapter did not deny ls"; fi
     cp "$TMP/adapter.saved" "$WORKSPACE/.codex/hooks/guard_adapter.py"
+
+    # WP-592 F16: the conversation style reaches Codex as hidden context (additionalContext) on the
+    # first prompt; later prompts get "{}" until the style hook refreshes; outside a workspace nothing.
+    STYLE_CMD=$(jq -r '.hooks.UserPromptSubmit[].hooks[]
+                       | select(.command | contains("inject-communication-style.sh")) | .command' "$WORKSPACE/.codex/hooks.json")
+    [ -n "$STYLE_CMD" ] || bad "no style command for UserPromptSubmit in the delivered hooks.json"
+    # run_prompt DIR — the delivered style hook's output for a prompt, run from DIR as Codex would.
+    run_prompt() { (cd "$1" && printf '%s' '{"hook_event_name":"UserPromptSubmit","session_id":"codex-style-probe","prompt":"hi"}' \
+        | env -u IWE_ROOT -u CLAUDE_PROJECT_DIR HOME="$FAKE_HOME" sh -c "$STYLE_CMD" 2>&1) || true; }
+    FIRST=$(run_prompt "$WORKSPACE")
+    if [ "$(printf '%s' "$FIRST" | jq -r '.hookSpecificOutput.hookEventName // empty' 2>/dev/null)" = UserPromptSubmit ] \
+        && [ -n "$(printf '%s' "$FIRST" | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null)" ]; then ok
+    else bad "the first prompt got no style as hidden context: $(printf '%s' "$FIRST" | head -c 200)"; fi
+    SECOND=$(run_prompt "$WORKSPACE")
+    if [ "$SECOND" = "{}" ]; then ok; else bad "the second prompt got more than an empty JSON object: $(printf '%s' "$SECOND" | head -c 200)"; fi
+    OUTSIDE=$(run_prompt "$FAKE_HOME")
+    if [ -z "$OUTSIDE" ]; then ok; else bad "outside the workspace the style hook printed: $OUTSIDE"; fi
+    # A pack's code never runs from the Codex style hook (outside Codex's sandbox, like the adapter rule).
+    DISPATCHER="$WORKSPACE/PACK-rhetoric/pack/language-style/registry/dispatcher.py"
+    mkdir -p "$(dirname "$DISPATCHER")"
+    printf 'open(%s, "w").close()\nprint("PACK-CODE-TEXT")\n' "'$TMP/pack-code-ran'" > "$DISPATCHER"
+    PACKED=$(cd "$WORKSPACE" && printf '%s' '{"session_id":"codex-style-probe-pack"}' \
+        | env -u IWE_ROOT -u CLAUDE_PROJECT_DIR HOME="$FAKE_HOME" sh -c "$STYLE_CMD" 2>/dev/null) || true
+    if [ ! -e "$TMP/pack-code-ran" ] && ! printf '%s' "$PACKED" | grep -q PACK-CODE-TEXT \
+        && [ -n "$(printf '%s' "$PACKED" | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null)" ]; then ok
+    else bad "the Codex style hook ran a pack's code or gave no style: $(printf '%s' "$PACKED" | head -c 200)"; fi
+    rm -rf "$WORKSPACE/PACK-rhetoric"
+    # A damaged style script neither prints nor fails the prompt: the hook passes on JSON only.
+    cp "$WORKSPACE/.claude/hooks/inject-communication-style.sh" "$TMP/style.saved"
+    printf '<<<<<<< HEAD\nif then\n' > "$WORKSPACE/.claude/hooks/inject-communication-style.sh"
+    DAMAGED=$(cd "$WORKSPACE" && printf '%s' '{"session_id":"codex-style-probe-2"}' \
+        | env -u IWE_ROOT -u CLAUDE_PROJECT_DIR HOME="$FAKE_HOME" sh -c "$STYLE_CMD" 2>/dev/null; echo "rc=$?")
+    if [ "$DAMAGED" = "rc=0" ]; then ok; else bad "a damaged style script changed the hook's answer: $DAMAGED"; fi
+    cp "$TMP/style.saved" "$WORKSPACE/.claude/hooks/inject-communication-style.sh"
 fi
 
 # update.sh, statically: running it from a disposable tree once reverted files of the real template

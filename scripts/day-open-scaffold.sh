@@ -109,9 +109,9 @@ if [ -f "$PARAMS_FILE" ] && grep -qE '^multiplier_enabled:[[:space:]]*false([[:s
   MULTIPLIER_ENABLED="false"
 fi
 if [ "$MULTIPLIER_ENABLED" = "false" ]; then
-  BUDGET_FORMAT_HINT='<!-- PENDING: budget — посчитать после плана; multiplier_enabled: false → только «~Yh РП всего», без физического времени/WakaTime/мультипликатора. -->'
+  BUDGET_FORMAT_HINT='<!-- PENDING: budget — посчитать после плана; multiplier_enabled: false → только «~Yh РП всего», без физического времени/WakaTime/мультипликатора; пример строки «~Xч РП» (проверка коммита ищет «~Nч РП», где N - число). -->'
 else
-  BUDGET_FORMAT_HINT='<!-- PENDING: budget — посчитать после плана, формат см. templates-dayplan.md (бюджет РП всего / физ / мультипликатор). -->'
+  BUDGET_FORMAT_HINT='<!-- PENDING: budget — посчитать после плана строкой вида «~Xч РП / ~Yч физ / Плановый мультипликатор ~N.Nx» (проверка коммита ищет «~Nч РП», где N - число; формат см. templates-dayplan.md). -->'
 fi
 SERVER_MODE="${IWE_SERVER_MODE:-0}"  # WP-283: 1 = Linux server, Mac-only MCP unavailable
 
@@ -1404,7 +1404,7 @@ INCEOF
     # (WSL2) `update.sh --check --fast` takes 20-44 s, and the row was always
     # "cannot determine". run_bounded does not report a timeout, so the command
     # appends a marker after update.sh finishes; no marker means the time box was hit.
-    local upd_output upd_emoji upd_status upd_timeout upd_timed_out=""
+    local upd_output upd_emoji upd_status upd_timeout upd_reason upd_timed_out=""
     upd_timeout="${UPDATE_CHECK_TIMEOUT:-60}"
     case "$upd_timeout" in ''|*[!0-9]*|0) upd_timeout=60 ;; esac
     upd_output=$(run_bounded "$upd_timeout" bash -c \
@@ -1423,7 +1423,14 @@ INCEOF
            if [ -n "${upd_timed_out:-}" ]; then
                upd_status="проверка обновления не уложилась в предел ${upd_timeout} с (update.sh --check --fast); чтобы ждать дольше, задайте UPDATE_CHECK_TIMEOUT=<секунды>"
            else
-               upd_status="не удалось определить статус (пустой вывод или ошибка update.sh --check --fast)"
+               # Finding Н10 (0.43.2 rc.1, macOS): update.sh names the reason on its own line
+               # (for example the anonymous GitHub limit); show it instead of a bare "cannot determine".
+               upd_reason=$(printf '%s\n' "$upd_output" | grep -m1 -E '^ *Причина:' | sed -e 's/^ *//' -e 's/|/\//g')
+               if [ -n "$upd_reason" ]; then
+                   upd_status="не удалось определить статус: ${upd_reason}"
+               else
+                   upd_status="не удалось определить статус (пустой вывод или ошибка update.sh --check --fast)"
+               fi
            fi ;;
     esac
     echo "| Update IWE | $upd_emoji | ${upd_status} |"
@@ -1528,7 +1535,7 @@ render_fleeting_notes() {
   ' "$notes_file" 2>/dev/null)
 
   if [ -z "$new_notes" ]; then
-    printf '| нет заметок | — | — | ✅ |\n'
+    printf '| нет заметок, ждущих решения | — | — | ✅ |\n'
   else
     while IFS= read -r title; do
       # Link to file without anchor — bold text has no GitHub markdown anchor
@@ -1568,6 +1575,12 @@ render_gate_metrics() {
 render_ke_candidates() {
   local dir="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/inbox/extraction-reports"
   local files
+  # A new installation may have no report folder yet: "queue clean" there would
+  # contradict ke-queue-stats.sh, which counts a missing folder as a check error.
+  if [ ! -d "$dir" ]; then
+    echo "> ⚠️ Папки отчётов извлечения знаний нет (\`inbox/extraction-reports\`) — очередь не проверена. Создать её: \`mkdir -p inbox/extraction-reports\` в хранилище стратегии."
+    return
+  fi
   files=$(grep -l -- '^status:[[:space:]]*pending-review' "$dir"/*.md 2>/dev/null)
   if [ -z "$files" ]; then
     echo "> Очередь чиста — 0 отчётов ожидают разбора."
@@ -1998,9 +2011,9 @@ ${MANDATORY_DAILY_WPS:-  (не задано — day-rhythm-config.yaml не со
 
 **Бюджет дня:** $BUDGET_FORMAT_HINT
 
-**Mandatory check:** WP-7 (техдолг бота, ≥30 мин) + ≥1 контентный РП — <!-- PENDING: проверить наличие в плане -->
+${MANDATORY_DAILY_WPS:+**Mandatory check:** обязательные РП из блока выше + ≥1 контентный РП — <!-- PENDING: проверить наличие в плане -->
 
-**Carry-over из Day Close вчера ($YDAY):**
+}**Carry-over из Day Close вчера ($YDAY):**
 ${DAY_CLOSE_CARRY_OVER:-нет (Day Close не найден)}
 
 </details>

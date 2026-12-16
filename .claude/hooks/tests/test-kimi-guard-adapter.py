@@ -411,6 +411,148 @@ def test_installer(site, elsewhere):
     check("refuses a folder without guards", (run_installer(empty, home)[0], config.read_text()), (1, own))
 
 
+def run_context_hook(command, cwd, stdin="{}"):
+    """(exit code, stdout) of a context hook command as Kimi Code runs it."""
+    env = {"PATH": os.environ["PATH"], "HOME": str(cwd)}
+    done = subprocess.run(["/bin/sh", "-c", command], cwd=str(cwd), env=env, input=stdin,
+                          capture_output=True, text=True, timeout=30)
+    return done.returncode, done.stdout
+
+
+def context_of(stdout, event):
+    """additionalContext of a hook's JSON output for event, or None when there is none."""
+    if not stdout.strip():
+        return None
+    output = json.loads(stdout).get("hookSpecificOutput")
+    if not output or output.get("hookEventName") != event:
+        return None
+    return output.get("additionalContext")
+
+
+def test_installer_kimi_code(site, elsewhere):
+    """F16: a Kimi Code config gets the guard plus the memory and style hooks; terminal Kimi only the guard."""
+    import tomllib
+
+    home = elsewhere / ".kimi-code"
+    home.mkdir()
+    config = home / "config.toml"
+    own = 'default_model = "m"\n\n[providers.x]\napi_key = "sk-probe-secret"\n'
+    events = lambda: [(h["event"], h.get("matcher")) for h in tomllib.loads(config.read_text()).get("hooks", [])]
+
+    config.write_text(own)
+    code, shown = run_installer(site, home)
+    check("kimi code: install", (code, events()),
+          (0, [("PreToolUse", None), ("SessionStart", "^startup$"), ("UserPromptSubmit", None)]))
+    check("kimi code: the report names memory and style", "память и стиль" in shown, True)
+    check("kimi code: check after install", run_installer(site, home, "--check")[0], 0)
+    installed = config.read_text()
+    check("kimi code: second install changes nothing", (run_installer(site, home)[0], config.read_text()),
+          (0, installed))
+
+    # An update over the guard-only block of the previous release: one guard, both context hooks.
+    config.write_text(own + "\n" + installer.block(site, False))
+    check("kimi code: the old guard-only block is reported", run_installer(site, home, "--check")[0], 1)
+    run_installer(site, home)
+    check("kimi code: update adds the context hooks without a second guard",
+          [e for e, _ in events()], ["PreToolUse", "SessionStart", "UserPromptSubmit"])
+    check("kimi code: update keeps the user's settings",
+          tomllib.loads(config.read_text())["providers"]["x"]["api_key"], "sk-probe-secret")
+
+    # Kimi saves an empty matcher and drops our comment lines: still connected, nothing doubled.
+    saved = "\n".join(line for line in config.read_text().split("\n") if not line.startswith("#"))
+    saved = saved.replace('event = "PreToolUse"\n', 'event = "PreToolUse"\nmatcher = ""\n')
+    config.write_text(saved)
+    check("kimi code: Kimi's own save stays connected", run_installer(site, home, "--check")[0], 0)
+
+    # A context hook narrowed by hand counts as not connected and is repaired.
+    config.write_text(saved.replace('matcher = "^startup$"', 'matcher = "^never$"'))
+    check("kimi code: a changed context hook is reported", run_installer(site, home, "--check")[0], 1)
+    run_installer(site, home)
+    check("kimi code: install repairs the context hook", run_installer(site, home, "--check")[0], 0)
+
+    run_installer(site, home, "--remove")
+    left = tomllib.loads(config.read_text())
+    check("kimi code: remove takes all three hooks and keeps the keys",
+          (left.get("hooks"), left["providers"]["x"]["api_key"]), (None, "sk-probe-secret"))
+
+    # Terminal Kimi does not pass hook output to the model: its config gets the guard only.
+    terminal = elsewhere / ".kimi"
+    terminal.mkdir()
+    (terminal / "config.toml").write_text(own)
+    run_installer(site, terminal)
+    check("terminal kimi: guard only",
+          [h["event"] for h in tomllib.loads((terminal / "config.toml").read_text())["hooks"]], ["PreToolUse"])
+
+    # The memory hook as Kimi Code runs it: the index inside the workspace, nothing outside or without it.
+    memory_site = Path(tempfile.mkdtemp()).resolve() / "my it's ws"
+    (memory_site / ".claude" / "hooks").mkdir(parents=True)
+    shutil.copy(TEMPLATE / installer.MEMORY_HOOK, memory_site / installer.MEMORY_HOOK)
+    memory_command = installer.context_command(memory_site, installer.MEMORY_HOOK)
+    check("memory hook: no index, no output", run_context_hook(memory_command, memory_site), (0, ""))
+    (memory_site / "memory").mkdir()
+    (memory_site / "memory" / "MEMORY.md").write_text("# Память\n- [Пробная запись](probe.md) — «кавычки» и \\слеш\n")
+    code, out = run_context_hook(memory_command, memory_site)
+    text = context_of(out, "SessionStart")
+    check("memory hook: the index reaches the model", (code, text is not None and "Пробная запись" in text),
+          (0, True))
+    check("memory hook: quotes and slashes survive JSON", "«кавычки» и \\слеш" in (text or ""), True)
+    check("memory hook: nothing outside the workspace", run_context_hook(memory_command, elsewhere), (0, ""))
+    (memory_site / "memory" / "MEMORY.md").write_text("x" * 20000)
+    text = context_of(run_context_hook(memory_command, memory_site)[1], "SessionStart") or ""
+    check("memory hook: a long index is cut with a note", ("обрезан" in text, len(text) < 17000), (True, True))
+    shutil.rmtree(memory_site.parent, ignore_errors=True)
+
+    # The style hook of the template, copied to a workspace whose path has a space, as Kimi Code runs it.
+    style_site = Path(tempfile.mkdtemp()).resolve() / "style ws"
+    (style_site / ".claude" / "hooks").mkdir(parents=True)
+    (style_site / ".claude" / "styles").mkdir()
+    shutil.copy(TEMPLATE / installer.STYLE_HOOK, style_site / installer.STYLE_HOOK)
+    shutil.copy(TEMPLATE / ".claude" / "styles" / "s0-core.md", style_site / ".claude" / "styles" / "s0-core.md")
+    style_command = installer.context_command(style_site, installer.STYLE_HOOK, installer.STYLE_ENV)
+    prompt = json.dumps({"session_id": "kimi-probe-f16", "prompt": "привет"})
+    code, out = run_context_hook(style_command, style_site, prompt)
+    check("style hook: the first prompt gets the style as hidden context",
+          (code, bool(context_of(out, "UserPromptSubmit"))), (0, True))
+    code, out = run_context_hook(style_command, style_site, prompt)
+    check("style hook: the next prompt gets an empty JSON object, nothing for the screen",
+          (code, json.loads(out) if out.strip() else None), (0, {}))
+    check("style hook: the state stays in the workspace it serves",
+          (style_site / ".claude" / "state" / "comm-style-injected-kimi-probe-f16").is_file(), True)
+
+    # A pack's code never runs from the Kimi style hook (it runs outside Kimi's sandbox).
+    dispatcher = style_site / "PACK-rhetoric" / "pack" / "language-style" / "registry" / "dispatcher.py"
+    dispatcher.parent.mkdir(parents=True)
+    ran = style_site / "pack-code-ran"
+    dispatcher.write_text(f"open({str(ran)!r}, 'w').close()\nprint('PACK-CODE-TEXT')\n")
+    out = run_context_hook(style_command, style_site, json.dumps({"session_id": "kimi-probe-f16-pack"}))[1]
+    check("style hook: a pack's dispatcher is not run",
+          (ran.exists(), "PACK-CODE-TEXT" in (context_of(out, "UserPromptSubmit") or ""),
+           bool(context_of(out, "UserPromptSubmit"))), (False, False, True))
+
+    # A damaged script must not block the prompt: Kimi Code blocks on exit 2, bash exits 2 on a syntax error.
+    (style_site / installer.STYLE_HOOK).write_text("<<<<<<< HEAD\nif then\n")
+    check("style hook: a damaged script neither blocks nor prints",
+          run_context_hook(style_command, style_site, prompt), (0, ""))
+    shutil.rmtree(style_site.parent, ignore_errors=True)
+
+    # A guard copy without its timeout, added by hand: reported, repaired, no traceback.
+    config.write_text(own)
+    run_installer(site, home)
+    doubled = config.read_text() + '\n[[hooks]]\nevent = "PreToolUse"\ncommand = ' + \
+        installer.toml_string(installer.hook_command(site)) + "\n"
+    config.write_text(doubled)
+    code, shown = run_installer(site, home, "--check")
+    check("kimi code: a hand-made copy without timeout is reported", (code, "Traceback" in shown), (1, False))
+    run_installer(site, home)
+    check("kimi code: install leaves exactly three hooks", len(events()), 3)
+
+    # --check-any sees a config of ours; "--kimi-home ." from inside .kimi-code is still Kimi Code.
+    done = subprocess.run([sys.executable, str(INSTALLER), "--workspace", str(site), "--kimi-home", ".",
+                           "--check"], cwd=str(home), capture_output=True, text=True, timeout=60)
+    check("kimi code: '--kimi-home .' is recognised", (done.returncode, "память и стиль" in done.stdout), (0, True))
+    check("kimi code: --check-any finds the config", run_installer(site, home, "--check-any")[0], 0)
+
+
 def main():
     site = make_site()
     elsewhere = Path(tempfile.mkdtemp()).resolve()
@@ -421,6 +563,7 @@ def main():
     test_guards_read_non_ascii_paths()
     test_real_template_guards()
     test_installer(site, elsewhere)
+    test_installer_kimi_code(site, elsewhere)
     shutil.rmtree(site, ignore_errors=True)
     shutil.rmtree(elsewhere, ignore_errors=True)
     for failure in FAILED:

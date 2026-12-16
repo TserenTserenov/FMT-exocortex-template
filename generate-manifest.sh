@@ -203,6 +203,11 @@ PLATFORM_HOOKS_EXPLICIT_INCLUDE=(
     # governance repository has no docs/INBOX-CONVENTION.md. Delivered to the template folder
     # only; the user's own docs/ copy is never written.
     "seed/strategy/docs/INBOX-CONVENTION.md"
+    # #1855: strategy-session step 02 creates docs/Routing-Map.md from this sample when the
+    # governance repository predates the routing map (27.11). templates/ is never delivered,
+    # so the sample has to be the seed copy setup.sh uses. Template folder only; the user's
+    # own docs/Routing-Map.md is never written.
+    "seed/strategy/docs/Routing-Map.md"
     # #533: existing installations need the subject-scoped Day Open reader.
     "seed/strategy/scripts/day-open-llm-fill.py"
     "seed/strategy/scripts/update-derived-snapshot.py"

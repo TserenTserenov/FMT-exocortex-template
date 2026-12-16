@@ -5606,6 +5606,7 @@ else
         # harness runs the whole suite under set -u (line 68), so the globals update.sh's own
         # top-level script body would initialize before any call need setting here explicitly.
         GOVSCRIPT_BACKUP_RUN=""
+        GOVSCRIPT_ADDED=()
         GOVSCRIPT_REPLACED=()
         GOVSCRIPT_KEPT=()
         apply_governance_script_policy "scripts/absent.py"
@@ -5643,11 +5644,37 @@ else
         fail "T49: scripts/two.py produced no actionable kept-file message: $T49_OUT"
     fi
 
+    if grep -qF -- 'Добавлено скриптов governance-репо: 1 (scripts/absent.py)' <<<"$T49_OUT" \
+        && grep -qF -- 'Заменено скриптов governance-репо: 1 (scripts/one.py); прежние версии сохранены в ' <<<"$T49_OUT"; then
+        pass "T49: a new script is reported as added, only a real replacement names a backup folder"
+    else
+        fail "T49: added and replaced scripts are mixed up in the summary: $T49_OUT"
+    fi
+
     if grep -qF -- 'Не обновлено скриптов governance-репо: 1 (scripts/two.py)' <<<"$T49_OUT"; then
         pass "T49: the closing summary names the kept script by its own label, not as a 'файл памяти'"
     else
         fail "T49: closing summary missing or mislabeled: $T49_OUT"
     fi
+fi
+
+# ============================================================
+# T49b: the two author-only files WP-5 F81.6 moved from the root into .github/ are
+# deprecated at the root, so an install without git moves the old copies into the backup
+# (finding Н2 of the 0.43.2 rc.1 macOS check: promotion-status.yaml stayed in the root).
+# ============================================================
+echo ""
+echo "=== T49b: files moved into .github/ are deprecated at the root ==="
+T49B_MISSING=$(python3 -c "
+import json, sys
+data = json.load(open(sys.argv[1], encoding='utf-8'))
+listed = {e.get('path') for e in data.get('deprecated_files', [])}
+print(' '.join(p for p in ('aisystant-sync-targets.yaml', 'promotion-status.yaml') if p not in listed))
+" "$(dirname "$UPDATE_SH")/update-manifest.json")
+if [ -z "$T49B_MISSING" ]; then
+    pass "T49b: both root files moved into .github/ are listed in deprecated_files"
+else
+    fail "T49b: not deprecated at the root, old copies stay in installs without git: $T49B_MISSING"
 fi
 
 # ============================================================
