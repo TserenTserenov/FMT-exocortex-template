@@ -7,7 +7,10 @@
 #       and agent_fault_escalation;
 #   (d) with no patterns but style data present the script prints
 #       "нет паттернов за <period>" and exits 0; it exits 1 only when every
-#       section is empty.
+#       section is empty;
+#   (e) dotted rule codes (L0.4, written by style-check-post-run.sh) are counted;
+#   (f) the fault registry's "No active faults" line is not data: exit 1 and an
+#       empty agent_fault_escalation; a registry with faults is data: exit 0.
 set -euo pipefail
 
 ROOT_DIR="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -19,6 +22,21 @@ WS="$TMP_DIR/ws"          # synthetic workspace (IWE_ROOT)
 HOME_DIR="$TMP_DIR/home"  # synthetic HOME for ~/.claude/logs
 mkdir -p "$WS/.claude/logs" "$HOME_DIR/.claude/logs"
 
+# Fake fault registry (IWE_SCRIPTS/agent-fault/iwe_checklist_memory.py): prints
+# what the real escalation-check prints, chosen by FAKE_AF_MODE.
+SCRIPTS_DIR="$TMP_DIR/scripts"
+mkdir -p "$SCRIPTS_DIR/agent-fault"
+cat > "$SCRIPTS_DIR/agent-fault/iwe_checklist_memory.py" <<'PY'
+import os
+if os.environ.get("FAKE_AF_MODE") == "faults":
+    print("Agent Fault Escalation (occurrences >= 3):")
+    print("🔴 [CRITICAL | n=4] wrong file staged")
+else:
+    print("No active faults with occurrences >= 3")
+PY
+export IWE_SCRIPTS="$SCRIPTS_DIR"
+export FAKE_AF_MODE=empty
+
 # gate_log: one fired pattern in the requested period.
 printf '%s\n' \
   '{"ts":"2026-12-03T09:00:00Z","pattern":"P1_not_capturing","fired":"true"}' \
@@ -29,6 +47,7 @@ printf 'pattern: P2\n' > "$WS/incident-log-2026-12.md"
 # style-violations.log: one line inside the period, one outside.
 printf '%s\n' \
   '2026-12-03 09:00 | kimi | A1 | desc | example' \
+  '2026-12-05 09:00 | claude | L0.4 | desc | example' \
   '2026-11-03 09:00 | kimi | A9 | desc | example' \
   > "$HOME_DIR/.claude/logs/style-violations.log"
 
@@ -63,9 +82,15 @@ fi
 
 # (a) other-month lines are excluded.
 assert "style_violations counts only the period" \
-    "$(echo "$JSON_OUT" | jq -r '.style_violations | to_entries | length')" "1"
+    "$(echo "$JSON_OUT" | jq -r '.style_violations | to_entries | length')" "2"
 assert "style_violations has A1 (in-period)" \
     "$(echo "$JSON_OUT" | jq -r '.style_violations.A1')" "1"
+# (e) dotted rule code is counted, not dropped.
+assert "style_violations has dotted L0.4" \
+    "$(echo "$JSON_OUT" | jq -r '.style_violations["L0.4"]')" "1"
+# (f) "No active faults" is not reported as a fault.
+assert "empty registry gives empty agent_fault_escalation" \
+    "$(echo "$JSON_OUT" | jq -r '.agent_fault_escalation | length')" "0"
 assert "style_checks_total counts only the period" \
     "$(echo "$JSON_OUT" | jq -r '.style_checks_total')" "2"
 
@@ -110,6 +135,15 @@ bash "$SCRIPT" --period 2026-13 >/dev/null 2>&1
 EMPTY_RC=$?
 set -e
 assert "truly empty exits 1" "$EMPTY_RC" "1"
+
+# (f) a registry with faults is data even with no patterns and no style logs.
+set +e
+FAULTS_JSON=$(FAKE_AF_MODE=faults bash "$SCRIPT" --period 2026-13 --json 2>/dev/null)
+FAULTS_RC=$?
+set -e
+assert "registry with faults exits 0" "$FAULTS_RC" "0"
+assert "registry with faults lands in JSON" \
+    "$(echo "$FAULTS_JSON" | jq -r '.agent_fault_escalation | length')" "2"
 
 if [ "$FAIL" = "1" ]; then
     exit 1

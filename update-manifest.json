@@ -369,7 +369,7 @@
     },
     {
       "path": ".claude/lib/behaviour-report.sh",
-      "sha256": "f064d3e63c24ac6f493f2e58b094afef1729992be63e885d48ac7a2246356d7b"
+      "sha256": "1ca11ee28bb3a6f564c6b3a213ab63a2f13cea1e0ab39ce7d4753115e9468ae1"
     },
     {
       "path": ".claude/lib/capture_selftest.sh",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "d0ae6951811c6862f1f310a1f71ed423c1c541b0466a11e5851dcfbbca35ccf7"
+      "sha256": "bed5991ef6b1776ccbe99146ffa0086cf2766e5584ce70fdcdd32dee9c845367"
     },
     {
       "path": "CLAUDE.md",

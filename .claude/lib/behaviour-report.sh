@@ -94,9 +94,10 @@ STYLE_RULES=""   # "A1=2 A10=1 ..." for text
 STYLE_JSON="{}"  # {"A1":2,...} for JSON
 if [ ${#STYLE_LOGS[@]} -gt 0 ]; then
   for f in "${STYLE_LOGS[@]}"; do
-    # violation line: "TIMESTAMP | AGENT | RULE | DESC | EXAMPLE" — field 3 is the rule code.
+    # violation line: "TIMESTAMP | AGENT | RULE | DESC | EXAMPLE" — field 3 is the rule code
+    # (A1, R3, or dotted like L0.4 from scripts/style-check-post-run.sh).
     # Only lines whose first field (timestamp) starts with the requested period count.
-    awk -F'|' -v p="$PERIOD" 'index($1, p)==1 {r=$3; gsub(/^[ \t]+|[ \t]+$/, "", r); if (r ~ /^[A-Z]+[0-9]*$/) print r}' "$f" 2>/dev/null >> "$TMP_STYLE" || true
+    awk -F'|' -v p="$PERIOD" 'index($1, p)==1 {r=$3; gsub(/^[ \t]+|[ \t]+$/, "", r); if (r ~ /^[A-Z]+[0-9]*(\.[0-9]+)*$/) print r}' "$f" 2>/dev/null >> "$TMP_STYLE" || true
   done
   if [ -s "$TMP_STYLE" ]; then
     STYLE_RULES=$(sort "$TMP_STYLE" | uniq -c | awk '{printf "%s=%s ", $2, $1}')
@@ -117,7 +118,11 @@ AF_JSON="[]"
 if [ -f "$AF_SCRIPT" ] && command -v python3 >/dev/null 2>&1; then
   AF_OUT=$(python3 "$AF_SCRIPT" escalation-check --threshold "$THRESHOLD" 2>/dev/null) || AF_OUT=""
 fi
-if [ -n "$AF_OUT" ] && command -v jq >/dev/null 2>&1; then
+# escalation-check prints a "No active faults ..." line when nothing qualifies;
+# only its "Agent Fault Escalation" header means there are faults to report.
+AF_HAS_DATA=0
+case "$AF_OUT" in "Agent Fault Escalation"*) AF_HAS_DATA=1 ;; esac
+if [ "$AF_HAS_DATA" = "1" ] && command -v jq >/dev/null 2>&1; then
   AF_JSON=$(printf '%s\n' "$AF_OUT" | jq -R . | jq -s . 2>/dev/null) || AF_JSON="[]"
 fi
 
@@ -140,7 +145,7 @@ print_style_text() {
 
 print_af_text() {
   echo ""
-  echo "--- Реестр ошибок агента (escalation ≥${THRESHOLD}) ---"
+  echo "--- Реестр ошибок агента (escalation ≥${THRESHOLD}, за всё время, не только ${PERIOD}) ---"
   if [ -n "$AF_OUT" ]; then
     printf '%s\n' "$AF_OUT"
   else
@@ -158,8 +163,6 @@ ALL_PATS=$(cat "$TMP_GATE_ALL" "$TMP_GATE_FIRED" "$TMP_INCIDENTS" 2>/dev/null \
 STYLE_HAS_DATA=0
 [ -n "$STYLE_RULES" ] && STYLE_HAS_DATA=1
 [ -n "$STYLE_CHECKS_N" ] && [ "$STYLE_CHECKS_N" != "0" ] && STYLE_HAS_DATA=1
-AF_HAS_DATA=0
-[ -n "$AF_OUT" ] && AF_HAS_DATA=1
 
 if [ -z "$ALL_PATS" ]; then
   if [ "$OUTPUT_JSON" = "1" ]; then
