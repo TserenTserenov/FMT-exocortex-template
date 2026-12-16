@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "cbdbdfd3356d3d420b199c1c9b38e6feaa92df622ee05c5830ba202c62c713b6"
+      "sha256": "597bbf2ed9b50dbc4595a258ce9989559c86d6ab50ad30009283f76b57831380"
     },
     {
       "path": "CLAUDE.md",
@@ -1485,7 +1485,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "ff0d7368cc96720cc578777d554bbdb73cd2f69b1b8392ca4655d156227e4d06"
+      "sha256": "c5e6ca8e4f14add0b7f9b6187d0077ce2986ec3947fda19866327dafc685082e"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -2177,7 +2177,7 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/02-inbox.md",
-      "sha256": "800c0888fe79da9e1406eadc3a2d513d9ae00bb5a38978c1804067936b7e5623"
+      "sha256": "043ddd46d3a184fed71f3f8a31bdfcc54b666e3bc35718473e01fbb9dfd0cb32"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/03-dissatisfactions.md",
@@ -2425,7 +2425,7 @@
     },
     {
       "path": "scripts/artifactor.py",
-      "sha256": "44814ecf9f360881e30cd53c61ab33f8fe7a4143b46206b1da36590a07ff3bd4"
+      "sha256": "e5b6aae60c3e2d9ed54116b046a11322963345b6764d80656753051011d10f59"
     },
     {
       "path": "scripts/attestation-build-statement.sh",
@@ -2633,7 +2633,7 @@
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "fa37d4d52161e12647faa66ad375dd8282523a586dd9574bd91cbf4bc5c5b26b"
+      "sha256": "6fd869bf9eaee9fd10567e37c71b058b6321e03c073203d6c928cf2bf26c3b11"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
@@ -3273,7 +3273,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "f145eef4d88af47a806ce5fc25cbf71420fefd36eafdeb97548bfa3347cfb668"
+      "sha256": "ee5855d208b64a8567eb4d3d4c076afe3e5436a2f375e471c681e00cac1d2617"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3525,7 +3525,7 @@
     },
     {
       "path": "scripts/wakatime-day-total.py",
-      "sha256": "e3612d272cdbfee8341c39263dd69501ff2b81741adc90e2053cece5dd4b721e"
+      "sha256": "be8725aa64184117d7a862e10c146475684725ae94c2c6c20542c8ae1a78c4b8"
     },
     {
       "path": "scripts/week-draft-append.sh",
@@ -3572,6 +3572,10 @@
       "sha256": "7ef9f32c5869531b8a253efd2fe831f8a79fe39ad34d9e5c90f15de99c634531"
     },
     {
+      "path": "seed/strategy/docs/Routing-Map.md",
+      "sha256": "b911e6e889c38e6d5b2c26a490688b7a6cab341245636739d03cf2a164bbadc0"
+    },
+    {
       "path": "seed/strategy/exocortex/agent-fault-profile/.gitignore",
       "sha256": "68d61a50891b837e5d1385dc78187c0c027e188944e4a37fdeed18849d37dcfb"
     },
@@ -3589,7 +3593,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "72ce8a74ef0906bb9aa1c7026b933f496d52e60296533071a1548e871fea0670"
+      "sha256": "be47db6b1a7b90e316bd9aeb45561b60940b9fd3b9b63cdd365dc4ff6718bd9d"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
@@ -3887,6 +3891,7 @@
     "scripts/tests/session-guard-second-open-warning-smoke.sh",
     "scripts/tests/smoke-test-fresh-install.sh",
     "scripts/tests/test-apply-op.sh",
+    "scripts/tests/test-artifactor-registry-status-1855.sh",
     "scripts/tests/test-attestation-build-statement.sh",
     "scripts/tests/test-attestation-canonical-digest.sh",
     "scripts/tests/test-build-runtime-author-sourced.sh",
@@ -4119,6 +4124,9 @@
     "scripts/tests/test_issue_1821_update_check_timeout.sh",
     "scripts/tests/test_issue_1823_week_pool_budget.sh",
     "scripts/tests/test_issue_1847_budget_patch_multiplier_off.sh",
+    "scripts/tests/test_issue_1855_budget_anchor_row.sh",
+    "scripts/tests/test_issue_1855_routing_map_sample.sh",
+    "scripts/tests/test_issue_1855_wakatime_env_oauth.py",
     "scripts/tests/test_issue_1855_week_report_date.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",

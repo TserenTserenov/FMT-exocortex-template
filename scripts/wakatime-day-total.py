@@ -16,6 +16,11 @@ personal oauth token"). Therefore:
   and accepts its answer only if its date equals the requested date (the date
   is in the WakaTime account timezone). Past days without an OAuth token
   return no value.
+Both WAKATIME_OAUTH_TOKEN and WAKATIME_API_KEY are read from the environment
+first, then from ~/.config/aist/env, ~/.iwe/.exocortex.env, ~/.wakatime.env
+(`KEY=value` or `export KEY=value`), issue #1855.
+Network: urllib honours HTTPS_PROXY; a SOCKS proxy (Tor) is not supported
+natively, wrap the run with torsocks if the API is blocked.
 Issue #859 reported that the statusbar total omitted the AI Coding category;
 the #1451 reporter observed on 2026-11-03 that `status_bar/today` grand_total
 did include AI Coding time. Treat the fallback as best effort for that
@@ -37,9 +42,13 @@ import urllib.request
 from datetime import date
 
 ENV_FILES = ("~/.config/aist/env", "~/.iwe/.exocortex.env", "~/.wakatime.env")
-KEY_LINE = re.compile(
-    r"^(?:export\s+)?WAKATIME_API_KEY\s*=\s*([\"']?)([^\"'\n]+)\1\s*$"
-)
+
+
+def env_line(name):
+    """Matches `NAME=value` or `export NAME=value`, value optionally quoted."""
+    return re.compile(
+        rf"^(?:export\s+)?{re.escape(name)}\s*=\s*([\"']?)([^\"'\n]+)\1\s*$"
+    )
 
 
 def no_value(reason):
@@ -47,11 +56,12 @@ def no_value(reason):
     sys.exit(3)
 
 
-def key_from_env_file(path):
+def value_from_env_file(path, name):
+    pattern = env_line(name)
     try:
         with open(path, encoding="utf-8") as f:
             for line in f:
-                m = KEY_LINE.match(line)
+                m = pattern.match(line)
                 if m:
                     return m.group(2).strip()
     except (OSError, UnicodeError) as exc:
@@ -59,16 +69,28 @@ def key_from_env_file(path):
     return None
 
 
-def find_api_key():
-    key = os.environ.get("WAKATIME_API_KEY", "").strip()
-    if key:
-        return key
+def find_env_value(name):
+    """Value of name: os.environ wins, then the first ENV_FILES entry with it.
+
+    Day Close runs this script from a non-interactive shell that never sources
+    ~/.wakatime.env, so the files are read here (issue #1855).
+    """
+    value = os.environ.get(name, "").strip()
+    if value:
+        return value
     for raw in ENV_FILES:
         path = os.path.expanduser(raw)
         if os.path.isfile(path):
-            key = key_from_env_file(path)
-            if key:
-                return key
+            value = value_from_env_file(path, name)
+            if value:
+                return value
+    return None
+
+
+def find_api_key():
+    key = find_env_value("WAKATIME_API_KEY")
+    if key:
+        return key
     cfg_path = os.path.expanduser("~/.wakatime.cfg")
     if os.path.isfile(cfg_path):
         cfg = configparser.ConfigParser()
@@ -191,7 +213,7 @@ def main():
         print(f"wakatime-day-total: not a YYYY-MM-DD date: {target!r}", file=sys.stderr)
         sys.exit(2)
 
-    oauth_token = os.environ.get("WAKATIME_OAUTH_TOKEN", "").strip()
+    oauth_token = find_env_value("WAKATIME_OAUTH_TOKEN")
     if oauth_token:
         seconds = from_oauth(oauth_token, target)
     else:
