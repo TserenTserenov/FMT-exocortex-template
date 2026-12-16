@@ -116,6 +116,10 @@
       "sha256": "a61fa498f8b4177e2a68eba4150671b41df5af4812ad4c58e0f4e2c605064105"
     },
     {
+      "path": ".claude/hooks/iwe-paths-env.sh",
+      "sha256": "39b8e93453142b03c1779641d575634c04036a4b44dd432a72a852c4f02cb6fa"
+    },
+    {
       "path": ".claude/hooks/lazy-context-loader.sh",
       "sha256": "2d41b4db18145cd503e93578cf90574ec5d2b8d2d607cfbde2527d44533e2564"
     },
@@ -533,7 +537,7 @@
     },
     {
       "path": ".claude/settings.json",
-      "sha256": "b01898b16398e9230e3adf25c8ff58478ffec6eceb967d56acf8589a0644cbbb"
+      "sha256": "de9c507cba48f62469c47b4709f391682128d0432e9b382d81c89212417a9298"
     },
     {
       "path": ".claude/skills-catalog.yaml",
@@ -1089,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "a67294ea66c706391bc8193880f8edd163596853a5b832c20eaace45e451da0e"
+      "sha256": "f28efc5965f710e5c5e4d465cc760026ba7299e0458d21f1d6061e0e1a5b4207"
     },
     {
       "path": "CLAUDE.md",
@@ -3890,6 +3894,7 @@
     "scripts/tests/session-guard-isolate-t1-t20-smoke.sh",
     "scripts/tests/session-guard-second-open-warning-smoke.sh",
     "scripts/tests/smoke-test-fresh-install.sh",
+    "scripts/tests/test-1785-paths-env.sh",
     "scripts/tests/test-apply-op.sh",
     "scripts/tests/test-artifactor-registry-status-1855.sh",
     "scripts/tests/test-attestation-build-statement.sh",
