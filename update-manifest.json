@@ -369,7 +369,7 @@
     },
     {
       "path": ".claude/lib/behaviour-report.sh",
-      "sha256": "457e2364a0b96849aed9bc86babc443c50d39968dcf4c4b0c5d281228b33bd51"
+      "sha256": "1ca11ee28bb3a6f564c6b3a213ab63a2f13cea1e0ab39ce7d4753115e9468ae1"
     },
     {
       "path": ".claude/lib/capture_selftest.sh",
@@ -597,11 +597,11 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "8dde7ca275a4f730d60c5270623bb4d7102fc4e8db124a7eb9ff42220a004a17"
+      "sha256": "7969c5134aa63d8b58601cf2804dfe6ee17a6c27cdfe8c141d64a05da2daf1d5"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "7286a397923ae4cd1e4e98972c8477ab94f930d75ccbaf2a3ef5a439cfd9d7f6"
+      "sha256": "b9812e3886042099dae50e838b3665d27a18dd6fc6dc4f48d8ae4d7542f08018"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -609,7 +609,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "ebbcdbb6dfa652df85c54b46521acf2340fb266ac8f6ea6659f0786cd3139dc9"
+      "sha256": "dae3a237dd6a918f9d698e676237dba13b95f9787758bee05d0e3aea0e67f383"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -757,7 +757,7 @@
     },
     {
       "path": ".claude/skills/month-close/SKILL.md",
-      "sha256": "e899635f15130c3fa3bf15583ac776bb081f343423e88529a71810a0d3cbd18c"
+      "sha256": "f4810c54a4537a0d70d5c95664abfbe826520844b55871e9585f1b6804b93e2f"
     },
     {
       "path": ".claude/skills/onboarding/SKILL.md",
@@ -901,7 +901,7 @@
     },
     {
       "path": ".claude/skills/run-protocol/SKILL.md",
-      "sha256": "bef6d820f0a719de9f1635f2ff7ef4163996d36d735c5807d0640ba30ffabc52"
+      "sha256": "13613dcc8134269422fa91dd2a76c5dd74cde9f2a46aacad86be7deeb539fdfd"
     },
     {
       "path": ".claude/skills/setup-wakatime/SKILL.md",
@@ -989,7 +989,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "1fba1ca4f33feb93b1684399076b2e65fe43f0016e55f837c31322ab433a13dc"
+      "sha256": "516bc84ab73288e50c1f65d269b8652a8652ba439d1750d64f56412c78bbbb2b"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0a335157a4dc99ff29be94d02c544f99d8c807df954626534f3804eafb73f855"
+      "sha256": "4d1d7cf3d4e431671b8a65a4d1de69afd50e288a267a2390c4744270205d3614"
     },
     {
       "path": "CLAUDE.md",
@@ -1109,7 +1109,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "f8f88d732db5446f70ee90913d0ea7b0c1edf0bd980182e5c97a3c6da3b56bc2"
+      "sha256": "5f7a074de11949e47a38ec648971159813ead2abf1d1f0923ace981b4940428b"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1149,7 +1149,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "117d8d25e09b7a23aa00a1afc14e243e7a7a016b23e27a2664ccb3f317a34af1"
+      "sha256": "235949dec5cbb0c718244c1a5c1497681549ad2da4dbcb4ad19e568fc6582d6b"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -1881,7 +1881,7 @@
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "e162f37861986a032ad7511c39b2387906189244b28578dd80cf72a156c1ec34"
+      "sha256": "0cdaea56e4b4ba705ee0dd2e40cfb732f500c70d6dcca16cb65427d9dfedb3ff"
     },
     {
       "path": "memory/protocol-dt-integration.md",
@@ -3193,11 +3193,11 @@
     },
     {
       "path": "scripts/skill_agents.py",
-      "sha256": "614143fcdababe03b57dbeff21b5b75bc16f4d524614e963ad897778d1f8d76e"
+      "sha256": "71bb8a7084e78043a2366d630246da4bc08495a4bb942c6f0f7cf353cc0fb990"
     },
     {
       "path": "scripts/skill_links.py",
-      "sha256": "d640cc79c9a74f623acbe22331c2b9db0894b09a12210d6b1a04183a6a5c85d2"
+      "sha256": "1b8433c38f5c2e4cfb1d4e3a38504bf99203cb2dfb8cb57c690e9f9b7d0be98a"
     },
     {
       "path": "scripts/skills-pull.sh",
@@ -3761,7 +3761,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "a6ea88fbe4f228795746a25f1cbe37ba92abe4cc6f64d0290a52fe191cbbae17"
+      "sha256": "703a5a5b9ef78ae4b432308586749bfe30ce19fca04a8cfabef3accdda11a12b"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3813,7 +3813,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "2e779be9788d954bea97124829e932d719de23e6b1953730c89760cac751dfd0"
+      "sha256": "4c25071e9ae8a25e41d0d45804a1a29582553a410174e2f894077588a1bcae44"
     }
   ],
   "excluded_paths": [
@@ -3890,7 +3890,6 @@
     "scripts/tests/session-guard-isolate-t1-t20-smoke.sh",
     "scripts/tests/session-guard-second-open-warning-smoke.sh",
     "scripts/tests/smoke-test-fresh-install.sh",
-    "scripts/tests/test-1743-task-tools.sh",
     "scripts/tests/test-apply-op.sh",
     "scripts/tests/test-artifactor-registry-status-1855.sh",
     "scripts/tests/test-attestation-build-statement.sh",
@@ -3994,6 +3993,7 @@
     "scripts/tests/test_ar293_ai_cli_override.sh",
     "scripts/tests/test_archive_cadence_sweep.py",
     "scripts/tests/test_assemble_distribution.py",
+    "scripts/tests/test_behaviour_report_period.sh",
     "scripts/tests/test_changelog_append_blank_lines.sh",
     "scripts/tests/test_check_card_terms.py",
     "scripts/tests/test_check_changelog_fields.py",

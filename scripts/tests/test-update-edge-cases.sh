@@ -4645,8 +4645,9 @@ fi
 
 echo "--- T45: kept memory copy: odd paths, the hint's two runs keep two copies (issues #965/#967) ---"
 # The memory policy (apply_memory_policy) keeps a copy that matches no committed version and prints
-# the saving command for it; a copy that equals a committed older version it refreshes itself,
-# after a backup. Both on paths with a space, double quotes, a $(...), backticks and a backslash.
+# the saving command for it; since #1733 a copy that equals a committed older version is kept too
+# (the match does not prove it untouched), with its own reason. Both on paths with a space, double
+# quotes, a $(...), backticks and a backslash.
 T45_FUNCS=$(update_sh_functions hash_file saving_cp_command backup_memory_file_before_overwrite apply_memory_policy \
     memory_record_size_ok memory_record_put memory_record_get remember_memory_deployed memory_decided_once memory_reason_text memory_copy_verdict replace_memory_copy)
 if ! grep -q '^apply_memory_policy() {' <<<"$T45_FUNCS"; then
@@ -4678,7 +4679,7 @@ else
         git -C "$T45_TEMPLATE" commit -q -m "$t45_v"
     done
     printf -- '---\nowner: user\n---\nThe pilot edited this copy\n' > "$T45_MEMORY/$T45_NAME"   # no committed version: kept
-    printf -- '---\nowner: user\n---\nstale template v1\n' > "$T45_MEMORY/$T45_STALE_NAME"     # the committed v1: refreshed
+    printf -- '---\nowner: user\n---\nstale template v1\n' > "$T45_MEMORY/$T45_STALE_NAME"     # the committed v1: kept (#1733)
 
     T45_OUT=$(
         exec 2>&1
@@ -4692,12 +4693,11 @@ else
         apply_memory_policy "$T45_FPATH" "$T45_MEMORY/$T45_NAME"
         apply_memory_policy "$T45_STALE_FPATH" "$T45_MEMORY/$T45_STALE_NAME"
     ) || true
-    T45_BACKUP=$(find "$T45_WORKSPACE/.backups" -type f -name "$T45_STALE_NAME" -print -quit 2>/dev/null || true)
-    if cmp -s "$T45_MEMORY/$T45_STALE_NAME" "$T45_TEMPLATE/$T45_STALE_FPATH" \
-        && [ -n "$T45_BACKUP" ] && grep -q 'stale template v1' "$T45_BACKUP" && [ ! -e "$T45_EXPANDED" ]; then
-        pass "T45: a copy equal to a committed version is refreshed at exactly its odd path, after a backup"
+    if grep -q 'stale template v1' "$T45_MEMORY/$T45_STALE_NAME" && [ ! -e "$T45_EXPANDED" ] \
+        && grep -qF -- "$T45_STALE_FPATH — НЕ обновлён: совпадает с одной из прежних версий шаблона" <<<"$T45_OUT"; then
+        pass "T45: a copy equal to a committed version is kept at exactly its odd path, naming why (#1733)"
     else
-        fail "T45: the stale copy on an odd path was not refreshed with a backup: $(printf '%s' "$T45_OUT" | tr '\n' ' ')"
+        fail "T45: the stale copy on an odd path was replaced or reported wrongly (#1733): $(printf '%s' "$T45_OUT" | tr '\n' ' ')"
     fi
     T45_LINE=$(grep -F -- "$T45_FPATH — НЕ обновлён: " <<<"$T45_OUT" || true)
     if grep -qF -- 'Если ваших правок там нет, примите версию шаблона (прежняя копия останется рядом): ' <<<"$T45_LINE"; then
@@ -5010,14 +5010,14 @@ t46b_repair() {
     repair_pass
 }
 t46_run t46b_repair
-T46B_BACKUP=$(find "$T46B_DIR/workspace/.backups" -type f -name stuck-user.md -print -quit 2>/dev/null || true)
-if [ "$T46_RC" -eq 0 ] && cmp -s "$T46B_MEM/stuck-user.md" "$T46B_TEMPLATE/memory/stuck-user.md" \
-    && cmp -s "$T46B_MEM/stuck-platform.md" "$T46B_TEMPLATE/memory/stuck-platform.md" \
-    && [ -n "$T46B_BACKUP" ] && grep -q 'release two' "$T46B_BACKUP" \
-    && grep -qF -- 'memory/stuck-user.md → memory/ — обновлён (не менялся: равен версии из истории клона шаблона' <<<"$T46_OUT"; then
-    pass "T46: a copy stuck on a past release is refreshed through the clone's history, with a backup"
+# #1733: a copy equal to a past release in the clone's history is NOT proven untouched (the
+# pilot's own committed edit looks the same), so without the record it is kept with the reason.
+if [ "$T46_RC" -eq 0 ] && grep -q 'stuck-user release two' "$T46B_MEM/stuck-user.md" \
+    && grep -q 'stuck-platform release two' "$T46B_MEM/stuck-platform.md" \
+    && grep -qF -- 'memory/stuck-user.md — НЕ обновлён: совпадает с одной из прежних версий шаблона, но это не доказывает, что его не меняли' <<<"$T46_OUT"; then
+    pass "T46: a copy that only matches a past release in the clone's history is kept, naming why (#1733)"
 else
-    fail "T46: the stuck copy was not refreshed through history (status $T46_RC): $(grep -F 'stuck' <<<"$T46_OUT" | tr '\n' ' ')"
+    fail "T46: the copy matching a past release was replaced or reported wrongly (#1733, status $T46_RC): $(grep -F 'stuck' <<<"$T46_OUT" | tr '\n' ' ')"
 fi
 if grep -q 'The pilot rewrote this file' "$T46B_MEM/authored.md" \
     && grep -qF -- 'memory/authored.md — НЕ обновлён: не совпадает ни с одной версией в истории текущей ветки клона (ваши правки или уже применённый прошлый релиз). Сам он не обновится. Сверьте: diff ' <<<"$T46_OUT"; then
