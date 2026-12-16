@@ -597,11 +597,11 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "7969c5134aa63d8b58601cf2804dfe6ee17a6c27cdfe8c141d64a05da2daf1d5"
+      "sha256": "8dde7ca275a4f730d60c5270623bb4d7102fc4e8db124a7eb9ff42220a004a17"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "b9812e3886042099dae50e838b3665d27a18dd6fc6dc4f48d8ae4d7542f08018"
+      "sha256": "7286a397923ae4cd1e4e98972c8477ab94f930d75ccbaf2a3ef5a439cfd9d7f6"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -609,7 +609,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "dae3a237dd6a918f9d698e676237dba13b95f9787758bee05d0e3aea0e67f383"
+      "sha256": "ebbcdbb6dfa652df85c54b46521acf2340fb266ac8f6ea6659f0786cd3139dc9"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -757,7 +757,7 @@
     },
     {
       "path": ".claude/skills/month-close/SKILL.md",
-      "sha256": "f4810c54a4537a0d70d5c95664abfbe826520844b55871e9585f1b6804b93e2f"
+      "sha256": "e899635f15130c3fa3bf15583ac776bb081f343423e88529a71810a0d3cbd18c"
     },
     {
       "path": ".claude/skills/onboarding/SKILL.md",
@@ -901,7 +901,7 @@
     },
     {
       "path": ".claude/skills/run-protocol/SKILL.md",
-      "sha256": "13613dcc8134269422fa91dd2a76c5dd74cde9f2a46aacad86be7deeb539fdfd"
+      "sha256": "bef6d820f0a719de9f1635f2ff7ef4163996d36d735c5807d0640ba30ffabc52"
     },
     {
       "path": ".claude/skills/setup-wakatime/SKILL.md",
@@ -989,7 +989,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "516bc84ab73288e50c1f65d269b8652a8652ba439d1750d64f56412c78bbbb2b"
+      "sha256": "1fba1ca4f33feb93b1684399076b2e65fe43f0016e55f837c31322ab433a13dc"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "a67294ea66c706391bc8193880f8edd163596853a5b832c20eaace45e451da0e"
+      "sha256": "fa7e4910a47636752a91774a8bad268e5a727c43252bfbfd64f1158870781095"
     },
     {
       "path": "CLAUDE.md",
@@ -3890,6 +3890,7 @@
     "scripts/tests/session-guard-isolate-t1-t20-smoke.sh",
     "scripts/tests/session-guard-second-open-warning-smoke.sh",
     "scripts/tests/smoke-test-fresh-install.sh",
+    "scripts/tests/test-1743-task-tools.sh",
     "scripts/tests/test-apply-op.sh",
     "scripts/tests/test-artifactor-registry-status-1855.sh",
     "scripts/tests/test-attestation-build-statement.sh",
