@@ -1960,7 +1960,8 @@ echo "=== 4.5. Budget patch ==="
 python3 "$SCRIPT_HOME/day-open-budget-patch.py" \
   --dayplan "$DAYPLAN_PATH" \
   --priorities "$DS_STRATEGY/current/priorities.yaml" \
-  --hours-scope "$BUDGET_HOURS_SCOPE" 2>&1 || true
+  --hours-scope "$BUDGET_HOURS_SCOPE" \
+  --params "$IWE/params.yaml" 2>&1 || true
 
 # ============================================
 # 4.55. Priorities patch (deterministic — WP-484, pilot instruction 16.08: Day
