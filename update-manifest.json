@@ -3521,7 +3521,7 @@
     },
     {
       "path": "scripts/wakatime-day-total.py",
-      "sha256": "e3612d272cdbfee8341c39263dd69501ff2b81741adc90e2053cece5dd4b721e"
+      "sha256": "be8725aa64184117d7a862e10c146475684725ae94c2c6c20542c8ae1a78c4b8"
     },
     {
       "path": "scripts/week-draft-append.sh",
@@ -4122,6 +4122,7 @@
     "scripts/tests/test_issue_1847_budget_patch_multiplier_off.sh",
     "scripts/tests/test_issue_1855_budget_anchor_row.sh",
     "scripts/tests/test_issue_1855_routing_map_sample.sh",
+    "scripts/tests/test_issue_1855_wakatime_env_oauth.py",
     "scripts/tests/test_issue_1855_week_report_date.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
