@@ -154,7 +154,7 @@ def test_cli_without_skills_dir_fails(tmp_path: Path) -> None:
 
 def test_skill_folder_pointing_outside_is_refused_and_stays_stable(ws: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
     outside = tmp_path_factory.mktemp("outside-skill")
-    (outside / "SKILL.md").write_text("---\nname: outer\naudience: user\nruns_on: [codex]\n---\n", encoding="utf-8")
+    (outside / "SKILL.md").write_text("---\nname: outer\naudience: user\nruns_on: [kimi, codex]\n---\n", encoding="utf-8")
     (ws / ".claude" / "skills" / "outer").symlink_to(outside, target_is_directory=True)
     first = skill_links.sync(ws, "codex")
     second = skill_links.sync(ws, "codex")
@@ -223,3 +223,160 @@ def test_linked_skill_moved_outside_is_unlinked_and_refused(ws: Path, tmp_path_f
     assert report.removed == ["wp-new"]
     assert [r for r in report.refused if r.startswith("wp-new:")]
     assert "wp-new" not in links(ws)
+
+
+# --- WP-592 F16: Kimi Code's own folder, and old copies replaced on the person's choice (#1878) ---
+
+def test_kimi_gets_its_own_selection_in_kimi_code_skills(ws: Path) -> None:
+    report = skill_links.sync(ws, "kimi")
+    assert report.created == ["day-close", "think", "wp-new"]  # day-close is kimi-only
+    folder = ws / ".kimi-code" / "skills"
+    assert {p.name: os.readlink(p) for p in folder.iterdir()} == {
+        n: f"../../.claude/skills/{n}" for n in ("day-close", "think", "wp-new")}
+    assert (folder / "day-close" / "ref.txt").read_text() == "resource"
+    assert not (ws / ".agents").exists()
+
+
+def old_copy(ws: Path, name: str, text: str) -> Path:
+    copy = ws / ".agents" / "skills" / name
+    copy.mkdir(parents=True)
+    (copy / "SKILL.md").write_text(text, encoding="utf-8")
+    return copy
+
+
+def test_conflict_says_whether_the_old_copy_differs(ws: Path) -> None:
+    old_copy(ws, "think", "stale text")
+    same = ws / ".agents" / "skills" / "wp-new"
+    same.mkdir(parents=True)
+    for f in ("SKILL.md", "ref.txt"):
+        (same / f).write_bytes((ws / ".claude" / "skills" / "wp-new" / f).read_bytes())
+    report = skill_links.sync(ws, "codex")
+    assert any("think: old copy" in c and "differs from .claude/skills/think" in c for c in report.conflicts)
+    assert any("wp-new: old copy" in c and "same as .claude/skills/wp-new" in c for c in report.conflicts)
+    assert report.adoptable == ["think", "wp-new"]
+    assert any(line.startswith("HINT: 2 old copies") for line in report.lines(False))
+
+
+def test_adopt_moves_only_the_chosen_copy_into_a_backup_and_links(ws: Path) -> None:
+    old_copy(ws, "think", "stale text")
+    kept = old_copy(ws, "wp-new", "another stale text")
+    report = skill_links.sync(ws, "codex", adopt=frozenset({"think"}))
+    link = ws / ".agents" / "skills" / "think"
+    assert link.is_symlink() and os.readlink(link) == "../../.claude/skills/think"
+    assert report.backup is not None and (report.backup / "think" / "SKILL.md").read_text() == "stale text"
+    assert report.backup.parent == ws / ".backups" / "skill-copies"
+    assert report.adopted == ["think"] and report.created == ["think"]
+    assert (kept / "SKILL.md").read_text() == "another stale text" and not kept.is_symlink()
+    assert any(line.startswith(f"ADOPTED: old copies kept in {report.backup}") for line in report.lines(False))
+
+
+def test_adopt_all_dry_run_changes_nothing(ws: Path) -> None:
+    copy = old_copy(ws, "think", "stale text")
+    report = skill_links.sync(ws, "codex", dry_run=True, adopt_all=True)
+    assert report.adopted == ["think"] and "would adopt: think" in report.lines(True)
+    assert (copy / "SKILL.md").read_text() == "stale text" and not copy.is_symlink()
+    assert not (ws / ".backups").exists()
+
+
+def test_adopt_never_takes_a_file_or_a_foreign_link(ws: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
+    folder = ws / ".agents" / "skills"
+    folder.mkdir(parents=True)
+    (folder / "think").write_text("a file", encoding="utf-8")
+    elsewhere = tmp_path_factory.mktemp("elsewhere")
+    (folder / "wp-new").symlink_to(elsewhere, target_is_directory=True)
+    report = skill_links.sync(ws, "codex", adopt_all=True)
+    assert report.adopted == [] and not (ws / ".backups").exists()
+    assert (folder / "think").read_text() == "a file" and os.readlink(folder / "wp-new") == str(elsewhere)
+
+
+def test_adopt_of_a_name_without_an_old_copy_is_refused(ws: Path) -> None:
+    report = skill_links.sync(ws, "codex", adopt=frozenset({"think"}))
+    assert report.adopted == [] and report.created == ["think", "wp-new"]
+    assert any(r.startswith("think: ") and "nothing adopted" in r for r in report.refused)
+
+
+def test_cli_adopt(ws: Path) -> None:
+    old_copy(ws, "think", "stale text")
+    out = subprocess.run([sys.executable, str(SCRIPT), "--workspace", str(ws), "--adopt", "think"],
+                         capture_output=True, text=True)
+    assert out.returncode == 0 and "adopt: think" in out.stdout and "ADOPTED: old copies kept in" in out.stdout
+    assert (ws / ".agents" / "skills" / "think").is_symlink()
+
+
+# --- independent review of #1888: a link that cannot be created, false "same as", unsafe backup ---
+
+def test_copy_is_put_back_when_the_link_cannot_be_created(ws: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    copy = old_copy(ws, "think", "stale text")
+    def no_symlinks(self, target, target_is_directory=False):
+        raise OSError(1, "Operation not permitted")
+    monkeypatch.setattr(Path, "symlink_to", no_symlinks)
+    report = skill_links.sync(ws, "codex", adopt=frozenset({"think"}))
+    assert (copy / "SKILL.md").read_text() == "stale text" and not copy.is_symlink()
+    assert report.adopted == [] and not any(line.startswith("ADOPTED") for line in report.lines(False))
+    think = [r for r in report.refused if r.startswith("think:")]
+    assert think[0].startswith("think: cannot create a symlink")
+    assert think[1:] == ["think: no link could be created, the old copy is put back in place"]
+
+
+def test_backups_as_a_symlink_is_refused(ws: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
+    copy = old_copy(ws, "think", "stale text")
+    outside = tmp_path_factory.mktemp("outside-backups")
+    (ws / ".backups").symlink_to(outside, target_is_directory=True)
+    report = skill_links.sync(ws, "codex", adopt_all=True)
+    assert (copy / "SKILL.md").read_text() == "stale text" and list(outside.iterdir()) == []
+    assert [r for r in report.refused if r.startswith("think:")] == [
+        f"think: {ws / '.backups'} is a symlink, the old copy is left untouched"]
+
+
+@pytest.mark.parametrize("extra", ["tags", ".git", "__pycache__"])
+def test_names_dircmp_ignores_by_default_still_make_the_copy_differ(ws: Path, extra: str) -> None:
+    copy = ws / ".agents" / "skills" / "wp-new"
+    copy.mkdir(parents=True)
+    for f in ("SKILL.md", "ref.txt"):
+        (copy / f).write_bytes((ws / ".claude" / "skills" / "wp-new" / f).read_bytes())
+    (copy / extra).mkdir()
+    (copy / extra / "note.md").write_text("my notes", encoding="utf-8")
+    assert skill_links.copy_state(copy, ws / ".claude" / "skills" / "wp-new") == "differs from"
+
+
+def test_a_folder_where_the_skill_has_a_file_differs(ws: Path) -> None:
+    copy = ws / ".agents" / "skills" / "wp-new"
+    copy.mkdir(parents=True)
+    (copy / "SKILL.md").write_bytes((ws / ".claude" / "skills" / "wp-new" / "SKILL.md").read_bytes())
+    (copy / "ref.txt").mkdir()
+    (copy / "ref.txt" / "notes.md").write_text("my notes", encoding="utf-8")
+    assert skill_links.copy_state(copy, ws / ".claude" / "skills" / "wp-new") == "differs from"
+
+
+def test_unreadable_copy_does_not_stop_the_pass(ws: Path) -> None:
+    skill = ws / ".claude" / "skills" / "think"
+    copy = old_copy(ws, "think", (skill / "SKILL.md").read_text())  # same files: the comparison goes down
+    (copy / "ref.txt").write_bytes((skill / "ref.txt").read_bytes())
+    (skill / "locked").mkdir()  # a folder both have: its listing is read
+    locked = copy / "locked"
+    locked.mkdir()
+    locked.chmod(0)
+    try:
+        report = skill_links.sync(ws, "codex")
+    finally:
+        locked.chmod(0o755)
+    assert any("think: old copy" in c and "cannot be compared with" in c for c in report.conflicts)
+    assert report.created == ["wp-new"]
+
+
+def test_adopt_when_the_agent_folder_cannot_be_used_names_the_skill(ws: Path) -> None:
+    (ws / ".agents").mkdir()
+    (ws / ".agents" / "skills").write_text("not a dir", encoding="utf-8")
+    report = skill_links.sync(ws, "codex", adopt=frozenset({"think"}))
+    assert report.refused == ["think: nothing adopted, the agent folder cannot be used"]
+
+
+def test_kimi_adopt_uses_its_own_folder_and_backup(ws: Path) -> None:
+    copy = ws / ".kimi-code" / "skills" / "day-close"
+    copy.mkdir(parents=True)
+    (copy / "SKILL.md").write_text("stale", encoding="utf-8")
+    report = skill_links.sync(ws, "kimi", adopt=frozenset({"day-close"}))
+    assert (ws / ".kimi-code" / "skills" / "day-close").is_symlink()
+    assert report.backup is not None and report.backup.name.startswith("kimi-")
+    assert (report.backup / "day-close" / "SKILL.md").read_text() == "stale"
+

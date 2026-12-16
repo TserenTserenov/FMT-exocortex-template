@@ -60,6 +60,7 @@ def test_check_passes_on_valid_headers(skills: Path) -> None:
         ("audience: user\nruns_on: claude\n", "runs_on must be a non-empty list"),
         ("audience: user\nruns_on: [claude, cursor]\n", "unknown agents ['cursor']"),
         ("audience: user\nruns_on: [kimi, kimi]\n", "lists an agent twice"),
+        ("audience: user\nruns_on: [claude, codex]\n", "codex without kimi"),
         ("description: Manager (R31): guides\naudience: user\nruns_on: [kimi]\n", "not valid YAML"),
     ],
 )
@@ -109,7 +110,7 @@ def test_template_keeps_codex_away_from_skills_without_fallback() -> None:
 
 def test_unhashable_runs_on_is_a_header_error_not_a_crash(tmp_path: Path) -> None:
     make_skill(tmp_path, "nested", "audience: user\nruns_on: [[codex]]\n")
-    make_skill(tmp_path, "ok", "audience: user\nruns_on: [codex]\n")
+    make_skill(tmp_path, "ok", "audience: user\nruns_on: [kimi, codex]\n")
     assert skill_agents.select_for("codex", tmp_path) == ["ok"]
     problems = skill_agents.check(tmp_path)
     assert len(problems) == 1 and problems[0].startswith("nested: runs_on items must be agent names")
@@ -120,3 +121,13 @@ def test_non_utf8_skill_is_a_header_error(tmp_path: Path) -> None:
     skill.mkdir()
     (skill / "SKILL.md").write_bytes(b"---\nname: latin\n\xff\xfe\n---\n")
     assert skill_agents.check(tmp_path)[0].startswith("latin: cannot read SKILL.md")
+
+
+def test_a_user_skill_with_codex_without_kimi_is_still_selected(tmp_path: Path) -> None:
+    # The codex-without-kimi rule is template policy (check), not a header error: a user's own skill
+    # must not silently lose its Codex link on update (independent review of #1888).
+    make_skill(tmp_path, "mine", "audience: user\nruns_on: [claude, codex]\n")
+    assert skill_agents.select_for("codex", tmp_path) == ["mine"]
+    assert skill_agents.check(tmp_path) == [
+        "mine: runs_on lists codex without kimi; Kimi Code also reads the Codex skills folder"]
+

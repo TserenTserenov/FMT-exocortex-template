@@ -541,15 +541,16 @@ else
 fi
 
 # ------------------------------------------------------------------
-# Scenario D2 (#965/#967): with the shipped classifier the memory policy decides by the clone's
-# history — a copy equal to a committed version of the file is refreshed (after a backup), one
-# equal to none is kept, an undecidable history keeps it too — and each line says why. The
+# Scenario D2 (#965/#967, #1733): with the shipped classifier the memory policy names why a copy
+# is kept by the clone's history — a copy equal to an older committed version is kept (#1733: such
+# a match does not prove the copy untouched), one equal to none is kept, an undecidable history
+# keeps it too — and each line says why. The
 # classifier compares the copy only with the versions COMMITTED in the template clone, so the
 # lines promise no more than that (the cases below, D3 and D4, pin the two ways the verdicts
 # can mislead).
 # ------------------------------------------------------------------
 echo "--- Scenario D2: memory policy by the clone's history — committed version / no committed version / unknown (#965 #967) ---"
-D2_COMMITTED_TEXT='обновлён (не менялся: равен версии из истории клона шаблона; если в клоне шаблона была ваша правка, она в прежней версии)'
+D2_COMMITTED_TEXT='НЕ обновлён: совпадает с одной из прежних версий шаблона, но это не доказывает, что его не меняли: ваша правка могла попасть в историю клона. Сам он не обновится. Сверьте: diff '
 D2_UNCOMMITTED_TEXT='не совпадает ни с одной версией в истории текущей ветки клона (ваши правки или уже применённый прошлый релиз)'
 cp "$UPSTREAM/memory/dummy-memo.md" "$TEST_ROOT/memo-upstream.txt"
 mkdir -p "$SCRIPT_DIR/.claude/scripts"
@@ -674,17 +675,16 @@ d2_commit_memo "$TEST_ROOT/memo-upstream.txt" "history: memo back to the upstrea
 cp "$TEST_ROOT/memo-older.txt" "$MEM_DST"
 
 d2_run_update out-d-stale.log
-if grep -qF "memory/dummy-memo.md → memory/ — $D2_COMMITTED_TEXT" "$TEST_ROOT/out-d-stale.log" && \
-   cmp -s "$MEM_DST" "$SCRIPT_DIR/memory/dummy-memo.md"; then
-    pass "D2: a copy that equals an older committed version is refreshed, the line naming the proof and its caveat"
+if grep -qF "memory/dummy-memo.md — $D2_COMMITTED_TEXT" "$TEST_ROOT/out-d-stale.log" && \
+   cmp -s "$MEM_DST" "$TEST_ROOT/memo-older.txt"; then
+    pass "D2: a copy that equals an older committed version is kept, the line saying the match proves nothing (#1733)"
 else
-    fail "D2: the copy that equals an older committed version was not refreshed: $(grep -n 'dummy-memo' "$TEST_ROOT/out-d-stale.log" | head -3 | tr '\n' ' ')"
+    fail "D2: the copy that equals an older committed version was replaced or reported wrongly (#1733): $(grep -n 'dummy-memo' "$TEST_ROOT/out-d-stale.log" | head -3 | tr '\n' ' ')"
 fi
-if grep -rqF 'Older template text of the memo' "$WORKSPACE_DIR/.backups/memory-pre-update" 2>/dev/null && \
-   grep -qF 'Заменено файлов памяти: 1 (memory/dummy-memo.md)' "$TEST_ROOT/out-d-stale.log"; then
-    pass "D2: the refreshed copy is backed up first and the closing summary names it"
+if ! grep -qF 'Заменено файлов памяти: 1 (memory/dummy-memo.md)' "$TEST_ROOT/out-d-stale.log"; then
+    pass "D2: the closing summary does not count the kept copy as replaced"
 else
-    fail "D2: no backup of the refreshed copy, or the summary does not name it"
+    fail "D2: the closing summary counts a kept copy as replaced"
 fi
 if grep -q "не совпадает ни с одной версией в истории текущей ветки" "$TEST_ROOT/out-d-stale.log"; then
     fail "D2: a copy that equals a committed version was reported as equal to none"
@@ -693,11 +693,11 @@ else
 fi
 
 # ------------------------------------------------------------------
-# Scenario D3: the same verdict, but the committed version IS the pilot's own edit — a fork
-# with local commits (#963) keeps it in the clone's history. "Equals a committed version"
-# proves nothing about who wrote it; the policy refreshes such a copy all the same (the residual
-# risk accepted for #965/#967), so the line must not promise "no edits found", must name the
-# caveat, and the copy must be saved before it is replaced.
+# Scenario D3 (#1733): the same verdict, but the committed version IS the pilot's own edit — a
+# fork with local commits (#963), or the template author, whose memory edits the core delivery
+# copies into the template. "Equals a committed version" proves nothing about who wrote it: the
+# residual risk once accepted for #965/#967 erased seven edited memory files on the author's
+# installation (0.41.7 -> 0.41.11), so such a copy is now kept, not replaced.
 # ------------------------------------------------------------------
 echo "--- Scenario D3: a committed version can be the pilot's own edit (cold review of #965/#967) ---"
 printf -- '---\nowner: user\n---\nPilot notes committed into the clone\n' > "$TEST_ROOT/memo-pilot.txt"
@@ -711,15 +711,11 @@ if grep -q "ваших правок не найдено" "$TEST_ROOT/out-d-commi
 else
     pass "D3: the report does not promise 'no edits found'"
 fi
-if grep -qF "memory/dummy-memo.md → memory/ — $D2_COMMITTED_TEXT" "$TEST_ROOT/out-d-committed.log"; then
-    pass "D3: the line says the match may be the pilot's own committed edit, kept in the previous version"
+if grep -qF "memory/dummy-memo.md — $D2_COMMITTED_TEXT" "$TEST_ROOT/out-d-committed.log" && \
+   cmp -s "$MEM_DST" "$TEST_ROOT/memo-pilot.txt"; then
+    pass "D3: the pilot's own committed edit stays in place, the line saying why (#1733)"
 else
-    fail "D3: the pilot's-own-commit caveat is missing: $(grep -n 'dummy-memo' "$TEST_ROOT/out-d-committed.log" | head -3 | tr '\n' ' ')"
-fi
-if grep -rqF 'Pilot notes committed into the clone' "$WORKSPACE_DIR/.backups/memory-pre-update" 2>/dev/null; then
-    pass "D3: the pilot's committed edit survives in the backup taken before the replacement"
-else
-    fail "D3: the pilot's committed edit was replaced without a backup"
+    fail "D3: the pilot's own committed edit was replaced or reported wrongly (#1733): $(grep -n 'dummy-memo' "$TEST_ROOT/out-d-committed.log" | head -3 | tr '\n' ' ')"
 fi
 
 # ------------------------------------------------------------------
