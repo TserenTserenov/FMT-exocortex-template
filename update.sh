@@ -3304,17 +3304,23 @@ run_post_apply_backfills_or_die() {
         echo "  ⚠ навыки для DSH не подключены — запустите вручную: bash $SCRIPT_DIR/setup/install-dsh-skills.sh --workspace $WORKSPACE_DIR"
     fi
 
-    # Skills for Codex (WP-592 F7): re-sync the per-skill links in .agents/skills so
-    # a skill that gained or lost codex in runs_on (or was removed) is linked or
-    # unlinked; only our own links are touched. Never fails the update.
-    local skill_links_python skill_links_output
+    # Skills for Codex (WP-592 F7) and Kimi Code (F16): re-sync the per-skill links in
+    # .agents/skills and .kimi-code/skills so a skill that gained or lost the agent in
+    # runs_on (or was removed) is linked or unlinked; only our own links are touched.
+    # Old copies are never adopted here: that takes the person's choice (--adopt, #1878).
+    # Never fails the update.
+    local skill_links_python skill_links_output skill_links_agent
     if ! skill_links_python=$("$SCRIPT_DIR/scripts/lib/find-python3.sh" 2>/dev/null); then
-        echo "  ⚠ навыки для Codex не обновлены: нет python3 с PyYAML."
-    elif skill_links_output=$("$skill_links_python" "$SCRIPT_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" 2>&1); then
-        printf '%s\n' "$skill_links_output" | grep -E '^(unlink|CONFLICT|REFUSED|skill links)' | sed 's/^/  /'
+        echo "  ⚠ навыки для Codex и Kimi не обновлены: нет python3 с PyYAML."
     else
-        printf '%s\n' "$skill_links_output" | sed 's/^/  /'
-        echo "  ⚠ навыки для Codex не обновлены — запустите вручную: $skill_links_python $SCRIPT_DIR/scripts/skill_links.py --workspace $WORKSPACE_DIR"
+        for skill_links_agent in codex kimi; do
+            if skill_links_output=$("$skill_links_python" "$SCRIPT_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" --agent "$skill_links_agent" 2>&1); then
+                printf '%s\n' "$skill_links_output" | grep -E '^(unlink|CONFLICT|REFUSED|HINT|skill links)' | sed "s/^/  ${skill_links_agent}: /"
+            else
+                printf '%s\n' "$skill_links_output" | sed 's/^/  /'
+                echo "  ⚠ навыки для ${skill_links_agent} не обновлены — запустите вручную: $skill_links_python $SCRIPT_DIR/scripts/skill_links.py --workspace $WORKSPACE_DIR --agent ${skill_links_agent}"
+            fi
+        done
     fi
 
     # scripts/day-open-llm-fill.py is no longer backfilled here (WP-485 Phase 17,
