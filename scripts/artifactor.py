@@ -173,6 +173,11 @@ KEYWORD_MAP = {
 }
 
 VALID_RESULT_TYPES = ("system", "episteme", "unresolved")
+
+# Protocol runs are recognised only as a command at the start of the request (issue #1751);
+# every other keyword still matches anywhere in the text.
+PROTOCOL_TASK_TYPES = frozenset({"day_open", "week_close", "month_close"})
+LAUNCH_PREFIXES = frozenset({"запусти", "запускай", "давай", "пожалуйста", "please", "run", "start"})
 for _kw, _entry in KEYWORD_MAP.items():
     if _entry[4] not in VALID_RESULT_TYPES:
         raise AssertionError(f"KEYWORD_MAP[{_kw!r}]: invalid result_type {_entry[4]!r}")
@@ -414,10 +419,37 @@ def classify(
     kind_id may be None (see SPECIAL_RESOLUTION) even when task_type matched.
     """
     lower = text.lower()
+    command = _normalize_command(text)
     for kw, (task_type, cls, kind_id, artifact, result_type) in KEYWORD_MAP.items():
-        if kw in lower:
+        if task_type in PROTOCOL_TASK_TYPES:
+            matched = _starts_with_command(command, kw)
+        else:
+            matched = kw in lower
+        if matched:
             return task_type, cls, kind_id, artifact, result_type
     return None, None, None, None, None
+
+
+def _normalize_command(text: str) -> str:
+    """Lower-case words of TEXT joined by single spaces; punctuation (except an in-word hyphen) dropped."""
+    return " ".join(re.findall(r"[\w]+(?:-[\w]+)*", text.lower()))
+
+
+def _starts_with_command(command: str, keyword: str) -> bool:
+    """True when the request IS the protocol command (issue #1751).
+
+    A protocol keyword matched anywhere in the text classified descriptions of other
+    work ("audit ... protocols Day Open / Day Close") as a protocol run. Now the
+    normalized request must begin with the command, optionally after one launch word
+    from LAUNCH_PREFIXES ("запусти day open", "day open, пожалуйста",
+    "открывай день и собери план"). A negation or a topic before it ("не запускай
+    day open", "расскажи про day open") leaves the request to the LLM path.
+    """
+    words = command.split(" ")
+    if words and words[0] in LAUNCH_PREFIXES:
+        words = words[1:]
+    keyword_words = keyword.split(" ")
+    return words[: len(keyword_words)] == keyword_words
 
 
 def resolve_result_kind(task_type: str, kind_id: str | None) -> tuple[str | None, str]:
