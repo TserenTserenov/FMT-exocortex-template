@@ -4,6 +4,11 @@
 Replaces whatever the LLM wrote with the actual sum of the h column.
 Reads optional phys_hours override from priorities.yaml; defaults to h_rp
 (multiplier = 1.0x) when not set.
+
+With --params pointing at params.yaml and `multiplier_enabled: false` the line is
+written in the multiplier:off form («~Yh РП всего»): no physical time, no
+multiplier (day-open SKILL.md, step 7). A missing key, file or flag keeps the
+multiplier-on form.
 """
 
 import re
@@ -55,6 +60,11 @@ def parse_args():
         "--hours-scope", choices=("day", "week"), default="day",
         help="week: the «h» column holds week-plan hours (day-open-week-sync-patch.py rebuilt "
              "the table), so they are compared with phys_hours x DAYS_PER_WEEK, not with one day",
+    )
+    p.add_argument(
+        "--params", default=None,
+        help="Path to params.yaml; multiplier_enabled: false switches the budget line to the "
+             "multiplier:off form (hours of work products only). Missing key = enabled.",
     )
     return p.parse_args()
 
@@ -185,6 +195,33 @@ def read_phys_hours(priorities_path):
     return None
 
 
+def read_multiplier_enabled(params_path):
+    """Return False only when params.yaml explicitly sets multiplier_enabled: false.
+
+    Missing path, file or key means enabled (the documented default). Any read or
+    parse error also falls back to enabled, with one warning on stderr: the caller
+    swallows exit codes, so a crash here would leave the budget line unpatched."""
+    if not params_path:
+        return True
+    path = Path(params_path)
+    if not path.exists():
+        return True
+    try:
+        if _YAML_AVAILABLE:
+            with open(path, encoding="utf-8") as f:
+                data = _yaml.safe_load(f) or {}
+            val = data.get("multiplier_enabled") if isinstance(data, dict) else None
+            return not (val is False or str(val).strip().lower() == "false")
+        for line in path.read_text(encoding="utf-8").splitlines():
+            if re.match(r"^multiplier_enabled:\s*false\s*(#.*)?$", line, re.IGNORECASE):
+                return False
+        return True
+    except Exception as exc:  # any read/parse failure: documented default, never crash
+        print(f"budget-patch: params.yaml unreadable ({exc.__class__.__name__}), multiplier stays on",
+              file=sys.stderr)
+        return True
+
+
 def append_attention_finding(text, finding):
     """Same non-blocking-finding pattern as day-open-priorities-patch.py: write
     into the DayPlan's own «Требует внимания» section instead of failing the
@@ -192,6 +229,11 @@ def append_attention_finding(text, finding):
     line = f"- ⚠️ {finding}\n"
     patched, n = ATTENTION_HEADER_RE.subn(r"\1" + line, text, count=1)
     return (patched, True) if n else (text, False)
+
+
+def patch_budget_off(text, h_rp):
+    """multiplier:off form: only the work-product hours, no physical time or multiplier."""
+    return BUDGET_RE.sub(f"**Портфель в работе:** ~{h_rp:.0f}h РП всего", text)
 
 
 def patch_budget(text, h_rp, h_phys, today_h=None, week_scope=False):
@@ -255,6 +297,15 @@ def main():
 
     if h_rp == 0.0:
         print("budget-patch: plan table has no rows — skipping", file=sys.stderr)
+        return
+
+    if not read_multiplier_enabled(args.params):
+        patched = patch_budget_off(text, h_rp)
+        if patched == text:
+            print(f"budget-patch: budget line not found or already correct (h_rp={h_rp})", file=sys.stderr)
+            return
+        dayplan.write_text(patched, encoding="utf-8")
+        print(f"budget-patch: ~{h_rp:.0f}h РП всего (multiplier off)", file=sys.stderr)
         return
 
     phys_day = read_phys_hours(args.priorities)
