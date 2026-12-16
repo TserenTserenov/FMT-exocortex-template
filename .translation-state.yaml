@@ -1,5 +1,108 @@
-files_translated: []
-last_run_utc: '2026-12-16T13:26:51Z'
-last_synced_sha: 042c2ea49f872fc5b8309771b1b7f2e206f0f549
+files_translated:
+- docs/KIMI-SETUP.md
+last_run_utc: '2026-12-16T14:40:51Z'
+last_synced_sha: 0011f75754ef1f3bae1b5cc703263abb982b6164
 schema_version: 1
-unapproved_terms: []
+unapproved_terms:
+- file: docs/KIMI-SETUP.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/KIMI-SETUP.md
+  source: local-glossary
+  term_en: Peer partner
+  term_ru: Напарник
+- file: docs/KIMI-SETUP.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/KIMI-SETUP.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/KIMI-SETUP.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/KIMI-SETUP.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Скилл
+- file: docs/KIMI-SETUP.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/KIMI-SETUP.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/KIMI-SETUP.md
+  found_as: итерации
+  source: local-glossary
+  term_en: Iteration
+  term_ru: Итерация
+- file: docs/KIMI-SETUP.md
+  found_as: пака
+  source: local-glossary
+  term_en: Pack
+  term_ru: Пак
+- file: docs/KIMI-SETUP.md
+  found_as: рабочему продукту
+  source: local-glossary
+  term_en: Work Product
+  term_ru: Рабочий продукт
+- file: docs/KIMI-SETUP.md
+  found_as: репозитория
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: docs/KIMI-SETUP.md
+  found_as: скриптов
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/KIMI-SETUP.md
+  found_as: работу
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/KIMI-SETUP.md
+  source: model
+  term_en: Do not commit it
+  term_ru: не коммитится
+- file: docs/KIMI-SETUP.md
+  source: model
+  term_en: add
+  term_ru: добавьте
+- file: docs/KIMI-SETUP.md
+  source: model
+  term_en: your repository
+  term_ru: вашего репо
+- file: docs/KIMI-SETUP.md
+  source: model
+  term_en: Claude CLI is available
+  term_ru: Claude CLI доступен
+- file: docs/KIMI-SETUP.md
+  source: model
+  term_en: The IWE Skill files are in place
+  term_ru: Файлы IWE-скиллов на месте
+- file: docs/KIMI-SETUP.md
+  source: model
+  term_en: The Skill responds in Kimi Code
+  term_ru: Скилл откликается в Kimi Code
+- file: docs/KIMI-SETUP.md
+  source: model
+  term_en: Memory and style in Kimi Code.
+  term_ru: Память и стиль в Kimi Code.
+- file: docs/KIMI-SETUP.md
+  source: model
+  term_en: What the guards check
+  term_ru: Что проверяется
+- file: docs/KIMI-SETUP.md
+  source: model
+  term_en: 'What the guards do not cover:'
+  term_ru: 'Чего эта защита не делает:'
+- file: docs/KIMI-SETUP.md
+  source: model
+  term_en: handoff file
+  term_ru: файл-мост
