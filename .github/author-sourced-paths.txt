@@ -1,4 +1,3 @@
-CLAUDE.md
 .claude/rules/formatting.md
 .claude/rules/role-prefixes.md
 .claude/rules/wp-scope.md
