@@ -32,6 +32,12 @@ CASES = [
     ("расскажи про day open", NONE),
     ("не запускай day open", NONE),
     ("today opened a new file", NONE),
+    ("не открывай день", NONE),
+    ("пожалуйста, не закрывай неделю", NONE),
+    ("давай не запускать закрытие месяца", NONE),
+    ("он сказал: day open", NONE),
+    # A deliberate refusal of the keyword path: other phrasings go to the LLM path.
+    ("прошу открыть день", NONE),
     # Commands: bare, with a slash, with punctuation, with a tail, after a launch word.
     ("day open", DAY_OPEN),
     ("/day-open", DAY_OPEN),
