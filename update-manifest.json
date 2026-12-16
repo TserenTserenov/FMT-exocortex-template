@@ -553,7 +553,7 @@
     },
     {
       "path": ".claude/skills/apply-captures/SKILL.md",
-      "sha256": "89ae384e261d3f23abcb1f1b4cfac0231ab0de4c4039080ef371721df78e8b89"
+      "sha256": "2253f28f1044d9bf7889f61c90b8fb8ddf069aaf4cff1d983ead12dffa1b3332"
     },
     {
       "path": ".claude/skills/archgate/SKILL.md",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "05c253f35695bf0d2b84fb94bf4391e16b63f55751b194c487c053473f91f980"
+      "sha256": "459ff3957cd89d86e57023855a5f2678301557f92bcd688c7a21a4ae2b19827e"
     },
     {
       "path": "CLAUDE.md",
@@ -4223,6 +4223,7 @@
     "scripts/tests/test_issues_942_944_day_open.sh",
     "scripts/tests/test_iwe_notify_direct.sh",
     "scripts/tests/test_iwe_secret.sh",
+    "scripts/tests/test_ke_report_reason_block.py",
     "scripts/tests/test_kimi_lock_prepare.sh",
     "scripts/tests/test_kimi_standalone_preflight.sh",
     "scripts/tests/test_light_onboarding_state.sh",
