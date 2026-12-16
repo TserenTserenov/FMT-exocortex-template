@@ -291,6 +291,19 @@ if os.path.exists(nearest):
           and merged["hooks"].get("Stop") == data["hooks"]["Stop"]
           and sorted(e for k, e in lines if k == "kept") == ["PreToolUse [Bash]: my-lint.sh", "Stop [*]: notify.sh"])
 
+# WP-592 F16: the style entry is the platform's by its launch line, not only byte for byte, so a
+# changed timeout is replaced, not doubled; a style handler of the user's own (other line) stays.
+data = json.loads(template_bytes)
+data["hooks"]["UserPromptSubmit"][0]["hooks"][0]["timeout"] = 20
+own_style = {"type": "command", "command": 'bash "$HOME/my/.claude/hooks/inject-communication-style.sh"'}
+data["hooks"]["UserPromptSubmit"].insert(0, {"hooks": [own_style]})
+rc, body, lines = run(data, "style-timeout")
+merged = json.loads(body) if body else {}
+style = [h for g in merged.get("hooks", {}).get("UserPromptSubmit", []) for h in g["hooks"]]
+check("a style entry with another timeout is replaced by the template's, the own one kept",
+      rc == 0 and style == [own_style] + template["hooks"]["UserPromptSubmit"][0]["hooks"]
+      and [e for k, e in lines if k == "kept"] == [f"UserPromptSubmit [*]: {own_style['command']}"])
+
 # A handler of the user's own that runs the migration is theirs: only the exact launch lines the
 # template shipped are the platform's (red team of the pre-cut fix, L4).
 own_migrate = {"type": "command", "command": 'bash "$HOME/IWE/.claude/skills/pack-subscribe/update-pack.sh" --migrate x.md; my-start.sh'}

@@ -41,6 +41,8 @@ HOOK_TIMEOUT = 60  # above the 55 s limit of the adapter
 CONTEXT_TIMEOUT = 15
 MEMORY_HOOK = ".claude/hooks/memory-index-for-agent.sh"
 STYLE_HOOK = ".claude/hooks/inject-communication-style.sh"
+# The style hook runs outside Kimi's sandbox: no code of a subscribed pack (PACK-rhetoric dispatcher).
+STYLE_ENV = 'CLAUDE_PROJECT_DIR="$W" IWE_STYLE_NO_PACK_CODE=1 '
 BEGIN = "# >>> IWE guards (install-kimi-guards): "
 END = "# <<< IWE guards: "
 
@@ -90,7 +92,7 @@ def expected_hooks(workspace, code_home):
         hooks.append({"event": "SessionStart", "matcher": "^startup$",
                       "command": context_command(workspace, MEMORY_HOOK), "timeout": CONTEXT_TIMEOUT})
         hooks.append({"event": "UserPromptSubmit",
-                      "command": context_command(workspace, STYLE_HOOK, 'CLAUDE_PROJECT_DIR="$W" '),
+                      "command": context_command(workspace, STYLE_HOOK, STYLE_ENV),
                       "timeout": CONTEXT_TIMEOUT})
     return hooks
 

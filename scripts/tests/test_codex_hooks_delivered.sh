@@ -96,6 +96,16 @@ if [ -f "$WORKSPACE/.codex/hooks.json" ]; then
     if [ "$SECOND" = "{}" ]; then ok; else bad "the second prompt got more than an empty JSON object: $(printf '%s' "$SECOND" | head -c 200)"; fi
     OUTSIDE=$(run_prompt "$FAKE_HOME")
     if [ -z "$OUTSIDE" ]; then ok; else bad "outside the workspace the style hook printed: $OUTSIDE"; fi
+    # A pack's code never runs from the Codex style hook (outside Codex's sandbox, like the adapter rule).
+    DISPATCHER="$WORKSPACE/PACK-rhetoric/pack/language-style/registry/dispatcher.py"
+    mkdir -p "$(dirname "$DISPATCHER")"
+    printf 'open(%s, "w").close()\nprint("PACK-CODE-TEXT")\n' "'$TMP/pack-code-ran'" > "$DISPATCHER"
+    PACKED=$(cd "$WORKSPACE" && printf '%s' '{"session_id":"codex-style-probe-pack"}' \
+        | env -u IWE_ROOT -u CLAUDE_PROJECT_DIR HOME="$FAKE_HOME" sh -c "$STYLE_CMD" 2>/dev/null) || true
+    if [ ! -e "$TMP/pack-code-ran" ] && ! printf '%s' "$PACKED" | grep -q PACK-CODE-TEXT \
+        && [ -n "$(printf '%s' "$PACKED" | jq -r '.hookSpecificOutput.additionalContext // empty' 2>/dev/null)" ]; then ok
+    else bad "the Codex style hook ran a pack's code or gave no style: $(printf '%s' "$PACKED" | head -c 200)"; fi
+    rm -rf "$WORKSPACE/PACK-rhetoric"
     # A damaged style script neither prints nor fails the prompt: the hook passes on JSON only.
     cp "$WORKSPACE/.claude/hooks/inject-communication-style.sh" "$TMP/style.saved"
     printf '<<<<<<< HEAD\nif then\n' > "$WORKSPACE/.claude/hooks/inject-communication-style.sh"

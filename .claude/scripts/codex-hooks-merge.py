@@ -82,6 +82,13 @@ MIGRATE_ROLE = "update-pack.sh --migrate"
 RETIRED_MIGRATE_COMMANDS = frozenset({
     "075cd72069bf077c0a54d7cae106a7ec354cd4651c07dfdb9e82a7ba69528129",  # 3b79fee1 (#1739)
 })
+# The prompt-time style entry (WP-592 F16): recognised like the session-start entry, so a later
+# change of its launch line or timeout replaces it instead of leaving a second copy beside it.
+STYLE_SCRIPT = "/.claude/hooks/inject-communication-style.sh"
+STYLE_ROLE = "inject-communication-style.sh (style)"
+# sha256 of the style launch lines earlier versions shipped. Add the old line's hash here
+# whenever the template changes that line.
+RETIRED_STYLE_COMMANDS = frozenset()
 EXIT_BAD_WORKSPACE = 2
 
 
@@ -122,14 +129,19 @@ class PlatformMarker:
         self.migrate_lines = RETIRED_MIGRATE_COMMANDS | {
             command_hash(h) for h in handlers
             if MIGRATE_SCRIPT in (h.get("command") or "") and "--migrate" in (h.get("command") or "")}
+        self.style_lines = RETIRED_STYLE_COMMANDS | {
+            command_hash(h) for h in handlers if STYLE_SCRIPT in (h.get("command") or "")}
         self.guards = set().union(*(self.roles(h) for h in handlers)) | RETIRED_PLATFORM_GUARDS
         self.handlers = {canonical(h) for h in handlers}
 
     def roles(self, handler):
-        """What a handler does for the platform: the guards it runs through the adapter, and MIGRATE_ROLE."""
+        """What a handler does for the platform: the guards it runs through the adapter,
+        MIGRATE_ROLE and STYLE_ROLE."""
         roles = adapter_guards(handler)
         if command_hash(handler) in self.migrate_lines:
             roles.add(MIGRATE_ROLE)
+        if command_hash(handler) in self.style_lines:
+            roles.add(STYLE_ROLE)
         return roles
 
     def __call__(self, handler):
