@@ -1,6 +1,10 @@
 #!/usr/bin/env python3
 import importlib.util
+import json
 from pathlib import Path
+import re
+import subprocess
+import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -48,7 +52,30 @@ with tempfile.TemporaryDirectory() as tmp:
     else:
         raise AssertionError("broken quoted reason was accepted")
 
+    # The diagnostic names the report line of the broken value (#1841 item 3).
+    broken = '    reason: "в снимке нет 01-domain-contract"; проверка не выполнена\n'
+    text = report_with_reason(broken)
+    path.write_text(text, encoding="utf-8")
+    expected_line = text.splitlines().index(broken.rstrip("\n")) + 1
+    try:
+        STATE.read_report(path)
+    except STATE.InvalidReport as exc:
+        assert str(exc) == "invalid_yaml"
+        assert exc.line == expected_line, (exc.line, expected_line)
+    else:
+        raise AssertionError("broken quoted reason was accepted")
+
+    # The same line reaches the queue diagnostics, next to the unchanged code.
+    stats = subprocess.run(
+        [sys.executable, str(ROOT / "scripts/ke-report-state.py"), "stats", "--reports-dir", tmp],
+        capture_output=True, text=True, check=False,
+    )
+    diagnostics = json.loads(stats.stdout)["diagnostics"]
+    assert {"report": "report.md", "code": "invalid_yaml", "line": expected_line} in diagnostics, diagnostics
+
 skill = (ROOT / ".claude/skills/apply-captures/SKILL.md").read_text(encoding="utf-8")
 assert "reason: |" in skill
 assert "СТОП до исправления" in skill
+# No example in the skill teaches the quoted form for free text any more.
+assert not re.search(r'^\s*(?:reason|pattern): "', skill, re.M), "quoted reason/pattern example left in SKILL.md"
 print("PASS: free-form block reason survives YAML; malformed YAML stops the report")

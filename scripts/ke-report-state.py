@@ -29,7 +29,30 @@ OBJECT_ID = re.compile(r"[0-9a-fA-F]{40}(?:[0-9a-fA-F]{24})?\Z")
 
 
 class InvalidReport(ValueError):
-    """Input cannot be projected without inventing a decision."""
+    """Input cannot be projected without inventing a decision.
+
+    str(exc) stays the bare code; `line` (1-based, in the report file) says where
+    a YAML parse failed, when known.
+    """
+
+    def __init__(self, code, line=None):
+        super().__init__(code)
+        self.line = line
+
+
+def line_of(text, offset):
+    """1-based line number of `offset` in `text`."""
+    return text.count("\n", 0, offset) + 1
+
+
+def failure(exc, field):
+    """JSON fields describing a read failure: the code under `field`, plus `line` when known."""
+    if not isinstance(exc, InvalidReport):
+        return {field: "report_unreadable"}
+    fields = {field: str(exc)}
+    if exc.line is not None:
+        fields["line"] = exc.line
+    return fields
 
 
 class UniqueLoader(yaml.SafeLoader):
@@ -49,11 +72,13 @@ def unique_mapping(loader, node, deep=False):
 UniqueLoader.add_constructor(yaml.resolver.BaseResolver.DEFAULT_MAPPING_TAG, unique_mapping)
 
 
-def load_yaml(text):
+def load_yaml(text, first_line=1):
+    """Parse YAML; `first_line` is the report line where `text` starts, for diagnostics."""
     try:
         return yaml.load(text, Loader=UniqueLoader)
     except yaml.YAMLError as exc:
-        raise InvalidReport("invalid_yaml") from exc
+        mark = getattr(exc, "problem_mark", None) or getattr(exc, "context_mark", None)
+        raise InvalidReport("invalid_yaml", first_line + mark.line if mark else None) from exc
 
 
 def candidate_id(value):
@@ -94,7 +119,8 @@ def fenced_blocks(text):
         yield Fence(start, len(text), language, text[content_start:], False)
 
 
-def decision_records(text, overrides=None):
+def decision_records(text, overrides=None, first_line=1):
+    """`first_line` is the report line where `text` starts, for diagnostics."""
     records = {}
     overrides = overrides or {}
     for block in fenced_blocks(text):
@@ -102,7 +128,7 @@ def decision_records(text, overrides=None):
             continue
         if not block.closed:
             raise InvalidReport("unclosed_decision_fence")
-        document = load_yaml(block.contents)
+        document = load_yaml(block.contents, first_line + line_of(text, block.start))
         if not isinstance(document, dict):
             raise InvalidReport("invalid_decision_document")
         entries = document.get("decisions", [document])
@@ -159,7 +185,7 @@ def read_report(path):
     front = FRONTMATTER.match(text)
     if not front:
         raise InvalidReport("missing_frontmatter")
-    metadata = load_yaml(front[1])
+    metadata = load_yaml(front[1], 2)
     if (not isinstance(metadata, dict) or not isinstance(metadata.get("status"), str)
             or metadata["status"] not in OPEN | TERMINAL):
         raise InvalidReport("unknown_or_missing_status")
@@ -178,7 +204,7 @@ def read_report(path):
         next_heading = re.search(r"^##[ \t]+", outside_fences(section), re.M)
         if next_heading:
             section = section[:next_heading.start()]
-        entries = decision_records(section)
+        entries = decision_records(section, first_line=line_of(text, front.end() + final_section.end()))
         if not entries:
             raise InvalidReport("empty_final_decisions")
         for decision in entries.values():
@@ -189,7 +215,7 @@ def read_report(path):
             if decided.tzinfo is None or not isinstance(decision.get("decision_session"), str) or not decision["decision_session"].strip():
                 raise InvalidReport("final_decision_provenance_missing")
         current.update(entries)
-    decisions = decision_records(legacy, current)
+    decisions = decision_records(legacy, current, line_of(text, front.end()))
     legacy_r15 = bool(re.search(r"^##\s+R15\s+итог|Вердикт R15", legacy, re.M | re.I))
     if set(decisions) - set(candidates):
         raise InvalidReport("decision_without_candidate")
@@ -423,7 +449,7 @@ def reconcile(args):
             print(json.dumps({"report": path.name, **vars(projection), "changed": changed, "dry_run": args.dry_run}, ensure_ascii=False))
             failures += bool(projection.diagnostics)
         except (InvalidReport, OSError, UnicodeError) as exc:
-            print(json.dumps({"report": path.name, "error": str(exc) if isinstance(exc, InvalidReport) else "report_unreadable"}))
+            print(json.dumps({"report": path.name, **failure(exc, "error")}))
             failures += 1
     return 1 if failures else 0
 
@@ -472,7 +498,7 @@ def queue_stats(args):
                 else:
                     result["oldest_age_days"] = max(result["oldest_age_days"], age)
         except (InvalidReport, OSError, UnicodeError) as exc:
-            result["diagnostics"].append({"report": path.name, "code": str(exc) if isinstance(exc, InvalidReport) else "report_unreadable"})
+            result["diagnostics"].append({"report": path.name, **failure(exc, "code")})
     days = result["oldest_age_days"]
     result["sla_status"] = "critical" if days >= 6 else "warning" if days >= 3 else "approaching" if days >= 1 else "ok"
     if result["diagnostics"]:
