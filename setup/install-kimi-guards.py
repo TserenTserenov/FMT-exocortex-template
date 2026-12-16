@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
-"""Connect the workspace guards to Kimi (WP-592 F6).
+"""Connect the workspace guards to Kimi (WP-592 F6, F16).
 
-Kimi reads hooks only from the user's own config file, so this script adds one managed PreToolUse
-block to ~/.kimi/config.toml (terminal Kimi) and ~/.kimi-code/config.toml (Kimi Code extension),
-whichever exist. The block runs .codex/hooks/kimi_guard_adapter.py of one workspace. Nothing runs
-it automatically: the person decides.
+Kimi reads hooks only from the user's own config file, so this script adds one managed block to
+~/.kimi/config.toml (terminal Kimi) and ~/.kimi-code/config.toml (Kimi Code extension), whichever
+exist. The block runs .codex/hooks/kimi_guard_adapter.py of one workspace before every tool call.
+In a Kimi Code config (folder .kimi-code or $KIMI_CODE_HOME) the block also holds two context hooks
+(F16, pilot's decision 16.12.2026): the user's memory index at the start of a new conversation
+(.claude/hooks/memory-index-for-agent.sh) and the conversation style before every prompt
+(.claude/hooks/inject-communication-style.sh). Kimi Code passes their JSON additionalContext to the
+model without showing it on screen; terminal Kimi CLI does not pass hook output to the model at all,
+so its config gets the guard only. Nothing runs this script automatically: the person decides.
 
     python3 install-kimi-guards.py --workspace PATH [--check | --check-any | --dry-run | --remove]
                                    [--kimi-home DIR ...]
@@ -33,6 +38,9 @@ from pathlib import Path
 ADAPTER = ".codex/hooks/kimi_guard_adapter.py"
 KEPT_COPIES = 3
 HOOK_TIMEOUT = 60  # above the 55 s limit of the adapter
+CONTEXT_TIMEOUT = 15
+MEMORY_HOOK = ".claude/hooks/memory-index-for-agent.sh"
+STYLE_HOOK = ".claude/hooks/inject-communication-style.sh"
 BEGIN = "# >>> IWE guards (install-kimi-guards): "
 END = "# <<< IWE guards: "
 
@@ -58,19 +66,58 @@ def hook_command(workspace):
     )
 
 
+def context_head(workspace):
+    """How every context hook command of this workspace begins."""
+    return f"W={shlex.quote(str(workspace))}; S=\"$W/"
+
+
+def context_command(workspace, script, env=""):
+    """Run script of the workspace only when Kimi works inside it; a missing script is no error.
+
+    The output is passed on only when the script succeeds, and the hook always exits 0: Kimi Code
+    blocks the prompt on exit 2, which bash also returns on a syntax error in a damaged script.
+    """
+    return (context_head(workspace) + f"{script}\"; "
+            f"case \"$(pwd -P)/\" in \"$W\"/*) [ -f \"$S\" ] && o=$({env}bash \"$S\") "
+            "&& [ -n \"$o\" ] && printf '%s\\n' \"$o\" ;; esac; exit 0")
+
+
+def expected_hooks(workspace, code_home):
+    """The hooks of ours a config must hold: the guard everywhere, the context hooks in Kimi Code."""
+    hooks = [{"event": "PreToolUse", "command": hook_command(workspace), "timeout": HOOK_TIMEOUT}]
+    if code_home:
+        # ^startup$: a resumed conversation already holds the index, a second copy would repeat it.
+        hooks.append({"event": "SessionStart", "matcher": "^startup$",
+                      "command": context_command(workspace, MEMORY_HOOK), "timeout": CONTEXT_TIMEOUT})
+        hooks.append({"event": "UserPromptSubmit",
+                      "command": context_command(workspace, STYLE_HOOK, 'CLAUDE_PROJECT_DIR="$W" '),
+                      "timeout": CONTEXT_TIMEOUT})
+    return hooks
+
+
+def is_code_home(home):
+    """Kimi Code keeps its config in ~/.kimi-code, or in $KIMI_CODE_HOME when that is set."""
+    if Path(os.path.realpath(home)).name == ".kimi-code":  # "--kimi-home ." from inside it, too
+        return True
+    named = os.environ.get("KIMI_CODE_HOME")
+    return bool(named) and os.path.realpath(named) == os.path.realpath(home)
+
+
 def toml_string(value):
     """A TOML basic string."""
     escaped = value.replace("\\", "\\\\").replace('"', '\\"')
     return f'"{escaped}"'
 
 
-def block(workspace):
-    return (f"{BEGIN}{workspace}\n"
-            "[[hooks]]\n"
-            'event = "PreToolUse"\n'
-            f"command = {toml_string(hook_command(workspace))}\n"
-            f"timeout = {HOOK_TIMEOUT}\n"
-            f"{END}{workspace}\n")
+def block(workspace, code_home):
+    tables = []
+    for hook in expected_hooks(workspace, code_home):
+        lines = ["[[hooks]]", f"event = {toml_string(hook['event'])}"]
+        if hook.get("matcher"):
+            lines.append(f"matcher = {toml_string(hook['matcher'])}")
+        lines += [f"command = {toml_string(hook['command'])}", f"timeout = {hook['timeout']}"]
+        tables.append("\n".join(lines) + "\n")
+    return f"{BEGIN}{workspace}\n" + "".join(tables) + f"{END}{workspace}\n"
 
 
 def parse(text):
@@ -88,8 +135,9 @@ def our_hooks(data, workspace):
     hooks = data.get("hooks")
     if not isinstance(hooks, list):
         return []
+    heads = (command_head(workspace), context_head(workspace))
     return [hook for hook in hooks
-            if isinstance(hook, dict) and str(hook.get("command", "")).startswith(command_head(workspace))]
+            if isinstance(hook, dict) and str(hook.get("command", "")).startswith(heads)]
 
 
 def others(data, workspace):
@@ -127,7 +175,7 @@ def without_block(text, workspace):
     return "\n".join(kept)
 
 
-def with_block(text, workspace):
+def with_block(text, workspace, code_home):
     base = without_block(text, workspace)
     # "hooks = []" and [[hooks]] tables cannot both define the key; only the top level is meant.
     top = len(base) if "\n[" not in base else base.index("\n[")
@@ -139,18 +187,23 @@ def with_block(text, workspace):
     elif re.search(r"(?m)^hooks[ \t]*=", base[:top]):
         raise Refuse("в файле есть свой список «hooks = [...]»; перенесите его записи в блоки [[hooks]]")
     base = base.rstrip("\n")
-    return (base + "\n\n" if base else "") + block(workspace)
+    return (base + "\n\n" if base else "") + block(workspace, code_home)
 
 
-def connected(data, workspace):
-    current = hook_command(workspace)
-    # A matcher or a short timeout added by hand would leave a hook that no longer protects.
-    return any(hook.get("event") == "PreToolUse" and hook.get("command") == current
-               and not hook.get("matcher") and hook.get("timeout") == HOOK_TIMEOUT
-               for hook in our_hooks(data, workspace))
+def shape(hook):
+    """What decides whether a hook works: Kimi saves an empty matcher, which matches everything."""
+    return (hook.get("event"), hook.get("matcher") or "", hook.get("command"), hook.get("timeout"))
 
 
-def change(text, workspace, mode):
+def connected(data, workspace, code_home):
+    # Exactly the current hooks: a matcher or a short timeout added by hand would leave a guard that
+    # no longer protects, an old copy beside the new one would run the hook twice.
+    # repr as the key: a hook edited by hand may miss a field, and None does not compare with int.
+    return (sorted(map(shape, our_hooks(data, workspace)), key=repr)
+            == sorted(map(shape, expected_hooks(workspace, code_home)), key=repr))
+
+
+def change(text, workspace, mode, code_home):
     """The new text, or None when there is nothing to change."""
     old = parse(text)
     mine = our_hooks(old, workspace)
@@ -158,12 +211,14 @@ def change(text, workspace, mode):
         if not mine:
             return None
         new = without_block(text, workspace).rstrip("\n") + "\n"
+        wanted = 0
     else:
-        if connected(old, workspace) and len(mine) == 1:
+        if connected(old, workspace, code_home):
             return None
-        new = with_block(text, workspace)
+        new = with_block(text, workspace, code_home)
+        wanted = len(expected_hooks(workspace, code_home))
     after = parse(new)
-    if others(after, workspace) != others(old, workspace) or len(our_hooks(after, workspace)) != (mode != "remove"):
+    if others(after, workspace) != others(old, workspace) or len(our_hooks(after, workspace)) != wanted:
         raise Refuse("правка задела бы что-то кроме блока защитных проверок — измените файл вручную")
     return new
 
@@ -190,21 +245,23 @@ def write(path, old_text, new_text):
 def process(config, workspace, mode):
     """(ok, line to show) for one config file."""
     path = Path(os.path.realpath(config))  # a symlinked config stays a link
+    code_home = is_code_home(Path(config).parent)
+    what = "защитные проверки, память и стиль" if code_home else "защитные проверки"
     with open(path, encoding="utf-8", newline="") as handle:
         text = handle.read()
     if mode == "check":
         data = parse(text)
-        if connected(data, workspace):
-            return True, f"{config}: подключено"
+        if connected(data, workspace, code_home):
+            return True, f"{config}: подключено ({what})"
         old = "подключена старая версия, запустите команду установки" if our_hooks(data, workspace) else "не подключено"
         return False, f"{config}: {old}"
-    new = change(text, workspace, mode)
+    new = change(text, workspace, mode, code_home)
     if new is None:
         return True, f"{config}: менять нечего"
     if mode == "dry-run":
-        return True, f"{config}: будет добавлен блок защитных проверок (файл не менялся)"
+        return True, f"{config}: будет добавлен блок ({what}; файл не менялся)"
     copy = write(path, text, new)
-    verb = "блок убран" if mode == "remove" else "блок добавлен"
+    verb = "блок убран" if mode == "remove" else f"блок добавлен ({what})"
     return True, f"{config}: {verb}; прежняя версия: {copy}"
 
 
