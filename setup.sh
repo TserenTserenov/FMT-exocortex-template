@@ -1331,12 +1331,16 @@ elif $DRY_RUN; then
         echo "  [DRY RUN] Would link template skills for Codex in $WORKSPACE_DIR/.agents/skills"
     fi
 else
-    echo "[4h] Connecting template skills to Codex..."
-    if ! SKILL_LINKS_OUTPUT=$("$YAML_PYTHON3" "$TEMPLATE_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" 2>&1); then
-        echo "  ⚠ навыки для Codex не подключены — запусти вручную:"
-        echo "    $YAML_PYTHON3 $TEMPLATE_DIR/scripts/skill_links.py --workspace $WORKSPACE_DIR"
-    fi
-    printf '%s\n' "$SKILL_LINKS_OUTPUT" | grep -E '^(unlink|CONFLICT|REFUSED|skill links|ERROR)' | sed 's/^/  /'
+    # Kimi Code (WP-592 F16) reads its own .kimi-code/skills, not .claude/skills: same links,
+    # the skills that list kimi in runs_on.
+    echo "[4h] Connecting template skills to Codex and Kimi..."
+    for SKILL_LINKS_AGENT in codex kimi; do
+        if ! SKILL_LINKS_OUTPUT=$("$YAML_PYTHON3" "$TEMPLATE_DIR/scripts/skill_links.py" --workspace "$WORKSPACE_DIR" --agent "$SKILL_LINKS_AGENT" 2>&1); then
+            echo "  ⚠ навыки для ${SKILL_LINKS_AGENT} не подключены — запусти вручную:"
+            echo "    $YAML_PYTHON3 $TEMPLATE_DIR/scripts/skill_links.py --workspace $WORKSPACE_DIR --agent ${SKILL_LINKS_AGENT}"
+        fi
+        printf '%s\n' "$SKILL_LINKS_OUTPUT" | grep -E '^(unlink|CONFLICT|REFUSED|HINT|skill links|ERROR)' | sed "s/^/  ${SKILL_LINKS_AGENT}: /"
+    done
 fi
 
 # === 5. Install roles (autodiscovery via role.yaml) ===

@@ -46,9 +46,9 @@ which claude
 
 ## Настройка скиллов IWE
 
-По умолчанию Kimi Code ищет скиллы в стандартных путях (`~/.kimi/skills/`, `<git-root>/.kimi/skills/`). IWE-скиллы лежат в `.claude/skills/` вашего репо, поэтому их нужно подключить вручную.
+**Kimi Code 0.11 и новее (расширение VS Code).** Скиллы проекта он ищет только в `<рабочая папка>/.kimi-code/skills` и `<рабочая папка>/.agents/skills`, папку `.claude/skills` не читает. Установка и обновление IWE кладут в `.kimi-code/skills` ссылки на скиллы, у которых в заголовке `runs_on` есть `kimi` (а в `.agents/skills` — для Codex; Kimi Code читает и её, поэтому каждый скилл Codex отмечен и для Kimi). Делать ничего не нужно. Проверка: в новой беседе спросите Kimi «Какие навыки IWE ты можешь запустить?» — в ответе будут навыки из раздела Project. Пересобрать ссылки вручную — `python3 scripts/skill_links.py --workspace ~/IWE --agent kimi` из папки шаблона; старые копии навыков на месте ссылок переносятся в резервную копию только по вашему выбору (`--adopt`, см. `docs/AGENT-VENDOR-SETUP.md`).
 
-Откройте файл `~/.kimi/config.toml` и добавьте путь к `.claude/skills` вашего репо в массив `extra_skill_dirs`:
+**Kimi в терминале (Kimi CLI 1.43).** Ищет скиллы в `~/.kimi/skills/` и `<git-root>/.kimi/skills/`; IWE-скиллы подключаются вручную. Откройте файл `~/.kimi/config.toml` и добавьте путь к `.claude/skills` вашего репо в массив `extra_skill_dirs`:
 
 ```toml
 merge_all_available_skills = true

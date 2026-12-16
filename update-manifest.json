@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "a67294ea66c706391bc8193880f8edd163596853a5b832c20eaace45e451da0e"
+      "sha256": "e50ca8845b85af144cd8c09450ed2264707767f405de4805446ca8e8408e2cba"
     },
     {
       "path": "CLAUDE.md",
@@ -1109,7 +1109,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "f8f88d732db5446f70ee90913d0ea7b0c1edf0bd980182e5c97a3c6da3b56bc2"
+      "sha256": "8a27cf656ebcf3a3b40cf710fccbaf97ba9cc730f9639a8e0b1ae2d664e147ee"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1149,7 +1149,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "117d8d25e09b7a23aa00a1afc14e243e7a7a016b23e27a2664ccb3f317a34af1"
+      "sha256": "644f4af78e695f7380a1574e8d56594197e55dae9d6f3b4fbe558f2ea1442ff7"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -3193,11 +3193,11 @@
     },
     {
       "path": "scripts/skill_agents.py",
-      "sha256": "614143fcdababe03b57dbeff21b5b75bc16f4d524614e963ad897778d1f8d76e"
+      "sha256": "e0f690162dac585f490eef3adbbcb500d6256dd6b5cc9436c5a86dbc11de0130"
     },
     {
       "path": "scripts/skill_links.py",
-      "sha256": "d640cc79c9a74f623acbe22331c2b9db0894b09a12210d6b1a04183a6a5c85d2"
+      "sha256": "2872a5c13a6e2cbb34aa66062c5560671c3856c58c1cf2d12273d0da07f34390"
     },
     {
       "path": "scripts/skills-pull.sh",
@@ -3761,7 +3761,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "a6ea88fbe4f228795746a25f1cbe37ba92abe4cc6f64d0290a52fe191cbbae17"
+      "sha256": "273598fae74ca9fdedfd8dd980708b0c89856674bf7fc364b580724070d01715"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3813,7 +3813,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "2e779be9788d954bea97124829e932d719de23e6b1953730c89760cac751dfd0"
+      "sha256": "ea672b55db8b3f8687325d1ebe3181eb7755eff0790540f997f65bd56d7458b9"
     }
   ],
   "excluded_paths": [

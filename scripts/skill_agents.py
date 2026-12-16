@@ -74,6 +74,10 @@ def header_errors(header: dict) -> list[str]:
             errors.append(f"runs_on has unknown agents {unknown}, allowed {list(AGENTS)}")
         if len(set(runs_on)) != len(runs_on):
             errors.append("runs_on lists an agent twice")
+        if "codex" in runs_on and "kimi" not in runs_on:
+            # Kimi Code reads the Codex folder .agents/skills too (WP-592 F16): a codex-only skill
+            # would reach Kimi anyway, outside its own selection.
+            errors.append("runs_on lists codex without kimi; Kimi Code also reads the Codex skills folder")
     return errors
 
 

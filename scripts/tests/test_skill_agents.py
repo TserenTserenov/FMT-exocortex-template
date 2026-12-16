@@ -60,6 +60,7 @@ def test_check_passes_on_valid_headers(skills: Path) -> None:
         ("audience: user\nruns_on: claude\n", "runs_on must be a non-empty list"),
         ("audience: user\nruns_on: [claude, cursor]\n", "unknown agents ['cursor']"),
         ("audience: user\nruns_on: [kimi, kimi]\n", "lists an agent twice"),
+        ("audience: user\nruns_on: [claude, codex]\n", "codex without kimi"),
         ("description: Manager (R31): guides\naudience: user\nruns_on: [kimi]\n", "not valid YAML"),
     ],
 )
@@ -109,7 +110,7 @@ def test_template_keeps_codex_away_from_skills_without_fallback() -> None:
 
 def test_unhashable_runs_on_is_a_header_error_not_a_crash(tmp_path: Path) -> None:
     make_skill(tmp_path, "nested", "audience: user\nruns_on: [[codex]]\n")
-    make_skill(tmp_path, "ok", "audience: user\nruns_on: [codex]\n")
+    make_skill(tmp_path, "ok", "audience: user\nruns_on: [kimi, codex]\n")
     assert skill_agents.select_for("codex", tmp_path) == ["ok"]
     problems = skill_agents.check(tmp_path)
     assert len(problems) == 1 and problems[0].startswith("nested: runs_on items must be agent names")
