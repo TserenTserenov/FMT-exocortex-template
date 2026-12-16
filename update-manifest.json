@@ -557,7 +557,7 @@
     },
     {
       "path": ".claude/skills/apply-captures/SKILL.md",
-      "sha256": "2253f28f1044d9bf7889f61c90b8fb8ddf069aaf4cff1d983ead12dffa1b3332"
+      "sha256": "093e2fcbec85d5412f0242be9270e5e7a3a3192d566e257f2ffedbaa3dfc20f9"
     },
     {
       "path": ".claude/skills/archgate/SKILL.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "d933b45a0ccdc6ed05f13dd853bc5981534af2b41621935cb1445a885f531a52"
+      "sha256": "03e89989d3eb159ca8a0856d78252a7ce9ae1f4ed4a16c593e9d4fcace668e4b"
     },
     {
       "path": "CLAUDE.md",
@@ -2893,7 +2893,7 @@
     },
     {
       "path": "scripts/ke-report-state.py",
-      "sha256": "2177d64b851596b6fd74a4d164928f9ace28aa940339a96f2c375c090de0932b"
+      "sha256": "d239b3f7968f53886422477b66e7911d16e4ec62a713f3f790a2afb99611613a"
     },
     {
       "path": "scripts/kimi-auto-heartbeat.sh",
