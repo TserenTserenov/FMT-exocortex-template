@@ -509,12 +509,16 @@ is_author_mode() {
 #       records it in this run's temporary directory; only Step 6 has it). Before Step 5 it is also
 #       copied into the record for every copy it proves, so a run broken off before Step 6 does not
 #       take it along (remember_untouched_memory_before_apply).
-#   (c) the shipped classifier says uptodate or stale: the copy equals a version in the history of
-#       the clone's current branch.
-# Each proof can also match the pilot's own edit made in the template clone (#963): an accepted
-# residual risk, covered by the backup taken before every replacement, which the line and the
-# closing summary name. An installation without the record gets it file by file, as its copies
-# are refreshed or found equal to the template; until then (b) and (c) decide.
+# A copy that merely equals some older version in the clone's history is NOT proof (issue #1733):
+# the pilot's own edit reaches that history whenever it is committed to the clone - a fork with
+# local commits (#963) or the template author, whose memory edits the core delivery copies into
+# the template. Such copies were replaced on the author's installation (seven memory files,
+# 0.41.7 -> 0.41.11). The classifier still names why a copy is kept, but a "stale" verdict now
+# keeps it, with the diff and the ready command, like any other unproven copy. Proofs (a) and (b)
+# can still match an edit made in the template clone itself; the backup taken before every
+# replacement, named by the line and the closing summary, covers that residual risk. An
+# installation without the record gets it file by file, as its copies are refreshed or found
+# equal to the template; until then only (b) refreshes an old copy.
 MEMORY_POLICY_SEEN=""      # paths decided in this run, each followed by a newline
 MEMORY_REPLACED=()         # replaced in this run (report_memory_policy_summary)
 MEMORY_KEPT=()             # left as they were although they differ from the template
@@ -706,7 +710,7 @@ memory_reason_text() {
 
 # memory_copy_verdict FPATH DST DST_HASH OLD_HASH — may the deployed copy DST of template file FPATH
 # (hash DST_HASH, which differs from the template) be replaced? Prints "untouched <proof>" when
-# one of the proofs (a)-(c) holds, "keep <reason>" otherwise. The classifier's verdict is only as
+# proof (a) or (b) holds, "keep <reason>" otherwise (#1733: a match in the clone's history keeps the copy). The classifier's verdict is only as
 # strong as the history of the clone's CURRENT branch (git rev-list HEAD for this path), so the
 # texts promise no more: "authored" names both causes it can have - the pilot's edits, or a
 # release update.sh applied without committing it (and without the record, on an older install).
@@ -731,7 +735,8 @@ memory_copy_verdict() {
         reason="${classify_out#* }"
     fi
     case "$verdict" in
-        uptodate|stale) echo "untouched равен версии из истории клона шаблона" ;;
+        uptodate) echo "untouched равен текущей версии шаблона" ;;
+        stale) echo "keep совпадает с одной из прежних версий шаблона, но это не доказывает, что его не меняли: ваша правка могла попасть в историю клона" ;;
         authored) echo "keep не совпадает ни с одной версией в истории текущей ветки клона (ваши правки или уже применённый прошлый релиз)" ;;
         *) echo "keep не удалось проверить, менялся ли файл ($(memory_reason_text "$reason"))" ;;
     esac
