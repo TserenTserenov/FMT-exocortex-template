@@ -11,4 +11,5 @@
 # peer session on issues #310/#321/#323).
 #
 agent-trace-recorder.sh     # local telemetry (tool traces in the home directory): enabled by the user's deliberate opt-in, the retention contract is not defined — off by default in the template. To enable: add to settings.json Stop+PostToolUse.
+memory-index-for-agent.sh   # a Kimi Code hook, not a Claude one: setup/install-kimi-guards.py wires it as SessionStart in ~/.kimi-code/config.toml (Claude Code loads memory/MEMORY.md by itself). WP-592 F16.
 pack-creator-spf-guard.sh   # the hook works, but there is no activation contract: nobody sets PACK_CREATOR_ACTIVE=1 in the template runtime (a skill cannot pass env to the hook process). Next step: activation via a state file from the pack-creator skill + 3 tests (normal session / active deny / active allow).

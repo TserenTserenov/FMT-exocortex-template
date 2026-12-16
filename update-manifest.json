@@ -45,7 +45,7 @@
     },
     {
       "path": ".claude/hooks/.orphan-allowlist",
-      "sha256": "3d5db9d642a75bf4d1bd664442525d50e056b64aeda2733b89ebf85672e74b72"
+      "sha256": "07d75eb8a61a2759024a2e8dbd25f1f554bdbc4697d0f55c3d298f143111e1e6"
     },
     {
       "path": ".claude/hooks/agent-trace-recorder.sh",
@@ -122,6 +122,10 @@
     {
       "path": ".claude/hooks/memory-exocortex-sync.sh",
       "sha256": "a51e041bd7e4286b4b0cf3f0a8bed6d9a28c2a66ecce1f1d96a4d862fc776369"
+    },
+    {
+      "path": ".claude/hooks/memory-index-for-agent.sh",
+      "sha256": "bcde57ba41ec40be5737129320450b0a78225a8c145152f1f400a98ec2f18278"
     },
     {
       "path": ".claude/hooks/memory-write-permission.sh",
@@ -317,7 +321,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-kimi-guard-adapter.py",
-      "sha256": "2e0f3ef43641ca0d25ea48346cc627c81d0cda066ef3c285d5be0aa13d4db983"
+      "sha256": "7845bbb5e370a15b09d50a5be17b06f3a622558f511ee997784d4daf4ffb44a7"
     },
     {
       "path": ".claude/hooks/tests/test-memory-write-permission.sh",
@@ -1077,15 +1081,15 @@
     },
     {
       "path": "AGENTS-agent-blocks.md",
-      "sha256": "7835ad0dd783d62dd752d76dfa389f3f361474876b86ac4f54b09b9bec8c963f"
+      "sha256": "8e408b2fbe74144e53eecd3aea6199d7133c30ea0e389a5159a697bf230f1e0d"
     },
     {
       "path": "AGENTS.md",
-      "sha256": "38aa3b69dda9e27a7469863e72cc144ceadc7a956b090b97a5fc961bcd573444"
+      "sha256": "f18c5194ebc8b2c6770f34952ec88a3b6ebb8cbd67529ea9cfe6eeb21b877da0"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f574d2c7df5adc4fa06f8ca0769e98a6c9656a1654da307f2851301eca70d541"
+      "sha256": "cbdbdfd3356d3d420b199c1c9b38e6feaa92df622ee05c5830ba202c62c713b6"
     },
     {
       "path": "CLAUDE.md",
@@ -1145,7 +1149,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "476db140f117608aafbaa7a794cbb3d3f3d3d0841fe5ecb8cf3c325b05115e5a"
+      "sha256": "b4c1dab2753301789cb732fa7049af8ac4ca5dd3d04be726ce1d24ce5ed7d30d"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -3773,7 +3777,7 @@
     },
     {
       "path": "setup/install-kimi-guards.py",
-      "sha256": "d1fd766d59d653a41144b558444fa92c104f8c8ad0b25ea0a0f4c4fe0a7713cf"
+      "sha256": "969f1b3db60e80450a91cc25e2d47a861a970270165c7ae52ca1fa868329d910"
     },
     {
       "path": "setup/lib/apply-op.sh",
