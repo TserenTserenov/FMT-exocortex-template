@@ -553,7 +553,7 @@
     },
     {
       "path": ".claude/skills/apply-captures/SKILL.md",
-      "sha256": "89ae384e261d3f23abcb1f1b4cfac0231ab0de4c4039080ef371721df78e8b89"
+      "sha256": "2253f28f1044d9bf7889f61c90b8fb8ddf069aaf4cff1d983ead12dffa1b3332"
     },
     {
       "path": ".claude/skills/archgate/SKILL.md",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "bb5d7f8c54c591de31dfb8c6963746f63f2122df25cb5e2a210de23d802a45ba"
+      "sha256": "a0a7c01cbb269a97c25304b9626ca1acff0526b18ffe3e2f0c7b557648150ab8"
     },
     {
       "path": "CLAUDE.md",
@@ -3813,7 +3813,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "5cb1a2fdc79909e67935d0505827deb4e33d85db5543f4345216bb9969bb0fef"
+      "sha256": "2e779be9788d954bea97124829e932d719de23e6b1953730c89760cac751dfd0"
     }
   ],
   "excluded_paths": [
@@ -4223,6 +4223,7 @@
     "scripts/tests/test_issues_942_944_day_open.sh",
     "scripts/tests/test_iwe_notify_direct.sh",
     "scripts/tests/test_iwe_secret.sh",
+    "scripts/tests/test_ke_report_reason_block.py",
     "scripts/tests/test_kimi_lock_prepare.sh",
     "scripts/tests/test_kimi_standalone_preflight.sh",
     "scripts/tests/test_light_onboarding_state.sh",
