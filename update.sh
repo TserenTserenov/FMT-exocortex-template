@@ -7526,7 +7526,7 @@ if [ -d "$CLAUDE_MEMORY_DIR" ]; then
                         fi
                     elif apply_memory_policy "$f" "$dst" "$(memory_old_hash "$f")"; then
                         # issues #965/#967: whatever its owner: marker, a copy equal to the
-                        # version installed last time (or to one in the clone's history) is
+                        # version installed last time or to the previous template version (#1733: not a match in the clone's history) is
                         # refreshed after a backup; an edited one is kept with a command.
                         # The replaced and kept files are summed up at the end of repair_pass().
                         MEM_UPDATED=$((MEM_UPDATED + 1))

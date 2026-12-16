@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1259933372360ba3b4702869fee2f643d5333b1720b452c7d7a4e6bb9439003d"
+      "sha256": "ed6c9969729733fbca9ed16b2fe5f31fa2e55faf5fed6c4a97285c378c7b482a"
     },
     {
       "path": "CLAUDE.md",
@@ -3813,7 +3813,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "643c420cf952d055a37576b5514cfb7a6fac9a17cd2ffc9e24307bfa0f04f5dd"
+      "sha256": "2cf149ee14c657d86a9b131f0f972c9d036ad68ba5a8b0c41fd3f6273fd5eee2"
     }
   ],
   "excluded_paths": [
