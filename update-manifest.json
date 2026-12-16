@@ -117,7 +117,7 @@
     },
     {
       "path": ".claude/hooks/iwe-paths-env.sh",
-      "sha256": "39b8e93453142b03c1779641d575634c04036a4b44dd432a72a852c4f02cb6fa"
+      "sha256": "9e656ad23e49f890671a0ad64de9055da01598ca169f8ea619178712dcc8c25b"
     },
     {
       "path": ".claude/hooks/lazy-context-loader.sh",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f28efc5965f710e5c5e4d465cc760026ba7299e0458d21f1d6061e0e1a5b4207"
+      "sha256": "0cf9bc16af98364e46ee649de15e541a8e7bcb8c8806cc9ee5bb82801a1ac585"
     },
     {
       "path": "CLAUDE.md",

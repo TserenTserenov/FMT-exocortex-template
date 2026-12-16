@@ -86,6 +86,7 @@ mkdir -p "$WS4"
     printf '%s\n' 'export PATH="/evil"'
     printf '%s\n' 'IWE_E="/no-export"'
     printf '%s\n' 'export IWE_F="${IWE_WORKSPACE:-$(touch '"$TMP"'/pwned-f)}"'
+    printf '%s\n' 'export IWE_H="$IWE_WORKSPACEfoo/x"'
     printf '%s\n' 'export IWE_G="$IWE_WORKSPACE/ok"'
 } > "$WS4/.iwe-paths"
 ENV4="$TMP/env4.sh"
@@ -102,10 +103,10 @@ if [ "$(value_after_env "$WS4" "$ENV4" IWE_G)" = "/ws/ok" ] && ! ls "$TMP"/pwned
 else
     fail_test "IWE_G='$(value_after_env "$WS4" "$ENV4" IWE_G)' or a hostile line ran: $(ls "$TMP"/pwned-* 2>/dev/null | tr '\n' ' ')"
 fi
-if [ "$(grep -c 'пропущена' "$TMP/hook.err")" = 7 ]; then
+if [ "$(grep -c 'пропущена' "$TMP/hook.err")" = 8 ]; then
     pass "each skipped line is reported on stderr"
 else
-    fail_test "expected 7 skipped-line notes, got: $(tr '\n' '|' < "$TMP/hook.err")"
+    fail_test "expected 8 skipped-line notes, got: $(tr '\n' '|' < "$TMP/hook.err")"
 fi
 
 # 5. Without CLAUDE_ENV_FILE (another agent, an older client) the hook does nothing and succeeds.

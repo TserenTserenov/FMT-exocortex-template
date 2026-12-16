@@ -27,8 +27,10 @@ if [ -f "$ENV_FILE" ] && grep -qxF -- "$MARK" "$ENV_FILE"; then
     exit 0
 fi
 
-LINE_RE='^export (IWE_[A-Z0-9_]+)="([^"`\\]*)"$'
-REF_RE='^([^$]*)[$](\{(IWE_[A-Z0-9_]+)\}|(IWE_[A-Z0-9_]+))(.*)$'
+# POSIX classes, not A-Z / a-z ranges: a range follows the locale's collation and may take in
+# the other case.
+LINE_RE='^export (IWE_[[:upper:][:digit:]_]+)="([^"`\\]*)"$'
+REF_RE='^([^$]*)[$](\{(IWE_[[:upper:][:digit:]_]+)\}|(IWE_[[:upper:][:digit:]_]+))(.*)$'
 
 skip() {
     echo "⚠️ [iwe-paths-env] строка ${1} файла .iwe-paths пропущена: ${2}" >&2
@@ -49,6 +51,10 @@ resolve_value() {
     printf '%s' "${value}${rest}"
 }
 
+# A bare reference followed by a lower-case letter ($IWE_WORKSPACEfoo) is a different, unset
+# variable for bash; refuse it rather than read it as $IWE_WORKSPACE + "foo".
+BARE_REF_GLUED_RE='[$]IWE_[[:upper:][:digit:]_]*[[:lower:]]'
+
 exports=()
 line_no=0
 while IFS= read -r line || [ -n "$line" ]; do
@@ -60,7 +66,8 @@ while IFS= read -r line || [ -n "$line" ]; do
         continue
     fi
     name="${BASH_REMATCH[1]}"
-    if ! value=$(resolve_value "${BASH_REMATCH[2]}"); then
+    raw="${BASH_REMATCH[2]}"
+    if [[ "$raw" =~ $BARE_REF_GLUED_RE ]] || ! value=$(resolve_value "$raw"); then
         skip "$line_no" "в значении ${name} есть \$, который не ссылается на заданную выше IWE_-переменную"
         continue
     fi
