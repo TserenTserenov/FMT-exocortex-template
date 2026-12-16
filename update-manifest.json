@@ -116,10 +116,6 @@
       "sha256": "a61fa498f8b4177e2a68eba4150671b41df5af4812ad4c58e0f4e2c605064105"
     },
     {
-      "path": ".claude/hooks/iwe-paths-env.sh",
-      "sha256": "9e656ad23e49f890671a0ad64de9055da01598ca169f8ea619178712dcc8c25b"
-    },
-    {
       "path": ".claude/hooks/lazy-context-loader.sh",
       "sha256": "2d41b4db18145cd503e93578cf90574ec5d2b8d2d607cfbde2527d44533e2564"
     },
@@ -537,7 +533,7 @@
     },
     {
       "path": ".claude/settings.json",
-      "sha256": "de9c507cba48f62469c47b4709f391682128d0432e9b382d81c89212417a9298"
+      "sha256": "b01898b16398e9230e3adf25c8ff58478ffec6eceb967d56acf8589a0644cbbb"
     },
     {
       "path": ".claude/skills-catalog.yaml",
@@ -557,7 +553,7 @@
     },
     {
       "path": ".claude/skills/apply-captures/SKILL.md",
-      "sha256": "89ae384e261d3f23abcb1f1b4cfac0231ab0de4c4039080ef371721df78e8b89"
+      "sha256": "2253f28f1044d9bf7889f61c90b8fb8ddf069aaf4cff1d983ead12dffa1b3332"
     },
     {
       "path": ".claude/skills/archgate/SKILL.md",
@@ -1093,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "433775e7b28b30f7448e4f419daa220ad097889b5a95e7b74141282c33590026"
+      "sha256": "a0a7c01cbb269a97c25304b9626ca1acff0526b18ffe3e2f0c7b557648150ab8"
     },
     {
       "path": "CLAUDE.md",
@@ -3894,7 +3890,6 @@
     "scripts/tests/session-guard-isolate-t1-t20-smoke.sh",
     "scripts/tests/session-guard-second-open-warning-smoke.sh",
     "scripts/tests/smoke-test-fresh-install.sh",
-    "scripts/tests/test-1785-paths-env.sh",
     "scripts/tests/test-apply-op.sh",
     "scripts/tests/test-artifactor-registry-status-1855.sh",
     "scripts/tests/test-attestation-build-statement.sh",
@@ -4228,6 +4223,7 @@
     "scripts/tests/test_issues_942_944_day_open.sh",
     "scripts/tests/test_iwe_notify_direct.sh",
     "scripts/tests/test_iwe_secret.sh",
+    "scripts/tests/test_ke_report_reason_block.py",
     "scripts/tests/test_kimi_lock_prepare.sh",
     "scripts/tests/test_kimi_standalone_preflight.sh",
     "scripts/tests/test_light_onboarding_state.sh",
