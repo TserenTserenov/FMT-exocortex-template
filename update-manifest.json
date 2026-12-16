@@ -3269,7 +3269,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "f145eef4d88af47a806ce5fc25cbf71420fefd36eafdeb97548bfa3347cfb668"
+      "sha256": "ee5855d208b64a8567eb4d3d4c076afe3e5436a2f375e471c681e00cac1d2617"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3589,7 +3589,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "72ce8a74ef0906bb9aa1c7026b933f496d52e60296533071a1548e871fea0670"
+      "sha256": "be47db6b1a7b90e316bd9aeb45561b60940b9fd3b9b63cdd365dc4ff6718bd9d"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
