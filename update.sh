@@ -714,8 +714,12 @@ memory_reason_text() {
 # strong as the history of the clone's CURRENT branch (git rev-list HEAD for this path), so the
 # texts promise no more: "authored" names both causes it can have - the pilot's edits, or a
 # release update.sh applied without committing it (and without the record, on an older install).
+# HISTORY_MATCH (5th argument) decides a copy that equals an older version in the clone's history:
+# "keep" (the default, memory files, #1733: the user's own edit can be in that history) or
+# "refresh" (strategy-repo programs the template itself runs: a copy stuck on an old release would
+# keep a fixed bug, so it is replaced after a backup, as before #1733).
 memory_copy_verdict() {
-    local fpath="$1" dst="$2" dst_hash="$3" old_hash="$4" recorded
+    local fpath="$1" dst="$2" dst_hash="$3" old_hash="$4" history_match="${5:-keep}" recorded
     local classifier="$SCRIPT_DIR/.claude/scripts/classify-workspace-copy.sh" classify_out="" verdict="" reason="no-classifier"
     # This run's own proof (b) first: remember_untouched_memory_before_apply() copies it into the
     # record, and the line should name the version the copy is checked against in this run.
@@ -736,7 +740,13 @@ memory_copy_verdict() {
     fi
     case "$verdict" in
         uptodate) echo "untouched равен текущей версии шаблона" ;;
-        stale) echo "keep совпадает с одной из прежних версий шаблона, но это не доказывает, что его не меняли: ваша правка могла попасть в историю клона" ;;
+        stale)
+            if [ "$history_match" = refresh ]; then
+                echo "untouched равен версии из истории клона шаблона"
+            else
+                echo "keep совпадает с одной из прежних версий шаблона, но это не доказывает, что его не меняли: ваша правка могла попасть в историю клона"
+            fi
+            ;;
         authored) echo "keep не совпадает ни с одной версией в истории текущей ветки клона (ваши правки или уже применённый прошлый релиз)" ;;
         *) echo "keep не удалось проверить, менялся ли файл ($(memory_reason_text "$reason"))" ;;
     esac
@@ -992,7 +1002,7 @@ apply_governance_script_policy() {
         return 0
     fi
 
-    verdict=$(memory_copy_verdict "$fpath" "$dst" "$dst_hash" "$(memory_old_hash "$fpath")")
+    verdict=$(memory_copy_verdict "$fpath" "$dst" "$dst_hash" "$(memory_old_hash "$fpath")" refresh)
     case "$verdict" in
         untouched\ *) ;;
         *)

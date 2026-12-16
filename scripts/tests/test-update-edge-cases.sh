@@ -5582,10 +5582,9 @@ else
     git -C "$T49_TEMPLATE" commit -q -m two-v1
 
     # scripts/absent.py: not yet delivered anywhere.
-    # scripts/one.py: deployed copy equals a HISTORICAL (not current) release -- "stale". Since
-    #   #1733 that match is no proof the copy is untouched (it replaced the pilot's own committed
-    #   day-open-llm-fill.py on 2026-10-04, WP-485 Ф17, and seven edited memory files in #1733):
-    #   kept, diff and command offered, like "authored".
+    # scripts/one.py: deployed copy equals a HISTORICAL (not current) release -- "stale", safe to
+    #   replace after a backup, the live case that replaced the pilot's own committed day-open-llm-
+    #   fill.py on 2026-10-04 (WP-485 Ф17 finding).
     # scripts/two.py: deployed copy matches no release in the clone's history -- "authored" (could
     #   be the pilot's own edit, or an earlier unlogged backfill): kept, diff and command offered,
     #   never overwritten.
@@ -5625,11 +5624,11 @@ else
         fail "T49: scripts/absent.py was not delivered: $T49_OUT"
     fi
 
-    if grep -qF 'v1 — historical release' "$T49_GOV/scripts/one.py" && [ -z "$T49_BACKUP" ] \
-        && grep -qF -- 'scripts/one.py — НЕ обновлён: совпадает с одной из прежних версий шаблона' <<<"$T49_OUT"; then
-        pass "T49: a copy equal to a historical (not current) release is kept, naming why (#1733)"
+    if cmp -s "$T49_GOV/scripts/one.py" "$T49_TEMPLATE/seed/strategy/scripts/one.py" \
+        && [ -n "$T49_BACKUP" ] && grep -qF 'v1 — historical release' "$T49_BACKUP"; then
+        pass "T49: a copy equal to a historical (not current) release is replaced after a backup — not blocked by git status"
     else
-        fail "T49: scripts/one.py (stale historical release) was replaced or reported wrongly (#1733): $T49_OUT"
+        fail "T49: scripts/one.py (stale historical release) was not safely replaced: $T49_OUT"
     fi
 
     if [ "$(cat "$T49_GOV/scripts/two.py")" = "$T49_TWO_BEFORE" ]; then
@@ -5646,13 +5645,13 @@ else
     fi
 
     if grep -qF -- 'Добавлено скриптов governance-репо: 1 (scripts/absent.py)' <<<"$T49_OUT" \
-        && ! grep -qF -- 'Заменено скриптов governance-репо' <<<"$T49_OUT"; then
-        pass "T49: a new script is reported as added, and nothing is reported as replaced"
+        && grep -qF -- 'Заменено скриптов governance-репо: 1 (scripts/one.py); прежние версии сохранены в ' <<<"$T49_OUT"; then
+        pass "T49: a new script is reported as added, only a real replacement names a backup folder"
     else
         fail "T49: added and replaced scripts are mixed up in the summary: $T49_OUT"
     fi
 
-    if grep -qF -- 'Не обновлено скриптов governance-репо: 2 (scripts/one.py, scripts/two.py)' <<<"$T49_OUT"; then
+    if grep -qF -- 'Не обновлено скриптов governance-репо: 1 (scripts/two.py)' <<<"$T49_OUT"; then
         pass "T49: the closing summary names the kept script by its own label, not as a 'файл памяти'"
     else
         fail "T49: closing summary missing or mislabeled: $T49_OUT"
