@@ -121,3 +121,13 @@ def test_non_utf8_skill_is_a_header_error(tmp_path: Path) -> None:
     skill.mkdir()
     (skill / "SKILL.md").write_bytes(b"---\nname: latin\n\xff\xfe\n---\n")
     assert skill_agents.check(tmp_path)[0].startswith("latin: cannot read SKILL.md")
+
+
+def test_a_user_skill_with_codex_without_kimi_is_still_selected(tmp_path: Path) -> None:
+    # The codex-without-kimi rule is template policy (check), not a header error: a user's own skill
+    # must not silently lose its Codex link on update (independent review of #1888).
+    make_skill(tmp_path, "mine", "audience: user\nruns_on: [claude, codex]\n")
+    assert skill_agents.select_for("codex", tmp_path) == ["mine"]
+    assert skill_agents.check(tmp_path) == [
+        "mine: runs_on lists codex without kimi; Kimi Code also reads the Codex skills folder"]
+

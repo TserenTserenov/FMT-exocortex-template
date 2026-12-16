@@ -301,3 +301,82 @@ def test_cli_adopt(ws: Path) -> None:
                          capture_output=True, text=True)
     assert out.returncode == 0 and "adopt: think" in out.stdout and "ADOPTED: old copies kept in" in out.stdout
     assert (ws / ".agents" / "skills" / "think").is_symlink()
+
+
+# --- independent review of #1888: a link that cannot be created, false "same as", unsafe backup ---
+
+def test_copy_is_put_back_when_the_link_cannot_be_created(ws: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    copy = old_copy(ws, "think", "stale text")
+    def no_symlinks(self, target, target_is_directory=False):
+        raise OSError(1, "Operation not permitted")
+    monkeypatch.setattr(Path, "symlink_to", no_symlinks)
+    report = skill_links.sync(ws, "codex", adopt=frozenset({"think"}))
+    assert (copy / "SKILL.md").read_text() == "stale text" and not copy.is_symlink()
+    assert report.adopted == [] and not any(line.startswith("ADOPTED") for line in report.lines(False))
+    think = [r for r in report.refused if r.startswith("think:")]
+    assert think[0].startswith("think: cannot create a symlink")
+    assert think[1:] == ["think: no link could be created, the old copy is put back in place"]
+
+
+def test_backups_as_a_symlink_is_refused(ws: Path, tmp_path_factory: pytest.TempPathFactory) -> None:
+    copy = old_copy(ws, "think", "stale text")
+    outside = tmp_path_factory.mktemp("outside-backups")
+    (ws / ".backups").symlink_to(outside, target_is_directory=True)
+    report = skill_links.sync(ws, "codex", adopt_all=True)
+    assert (copy / "SKILL.md").read_text() == "stale text" and list(outside.iterdir()) == []
+    assert [r for r in report.refused if r.startswith("think:")] == [
+        f"think: {ws / '.backups'} is a symlink, the old copy is left untouched"]
+
+
+@pytest.mark.parametrize("extra", ["tags", ".git", "__pycache__"])
+def test_names_dircmp_ignores_by_default_still_make_the_copy_differ(ws: Path, extra: str) -> None:
+    copy = ws / ".agents" / "skills" / "wp-new"
+    copy.mkdir(parents=True)
+    for f in ("SKILL.md", "ref.txt"):
+        (copy / f).write_bytes((ws / ".claude" / "skills" / "wp-new" / f).read_bytes())
+    (copy / extra).mkdir()
+    (copy / extra / "note.md").write_text("my notes", encoding="utf-8")
+    assert skill_links.copy_state(copy, ws / ".claude" / "skills" / "wp-new") == "differs from"
+
+
+def test_a_folder_where_the_skill_has_a_file_differs(ws: Path) -> None:
+    copy = ws / ".agents" / "skills" / "wp-new"
+    copy.mkdir(parents=True)
+    (copy / "SKILL.md").write_bytes((ws / ".claude" / "skills" / "wp-new" / "SKILL.md").read_bytes())
+    (copy / "ref.txt").mkdir()
+    (copy / "ref.txt" / "notes.md").write_text("my notes", encoding="utf-8")
+    assert skill_links.copy_state(copy, ws / ".claude" / "skills" / "wp-new") == "differs from"
+
+
+def test_unreadable_copy_does_not_stop_the_pass(ws: Path) -> None:
+    skill = ws / ".claude" / "skills" / "think"
+    copy = old_copy(ws, "think", (skill / "SKILL.md").read_text())  # same files: the comparison goes down
+    (copy / "ref.txt").write_bytes((skill / "ref.txt").read_bytes())
+    (skill / "locked").mkdir()  # a folder both have: its listing is read
+    locked = copy / "locked"
+    locked.mkdir()
+    locked.chmod(0)
+    try:
+        report = skill_links.sync(ws, "codex")
+    finally:
+        locked.chmod(0o755)
+    assert any("think: old copy" in c and "cannot be compared with" in c for c in report.conflicts)
+    assert report.created == ["wp-new"]
+
+
+def test_adopt_when_the_agent_folder_cannot_be_used_names_the_skill(ws: Path) -> None:
+    (ws / ".agents").mkdir()
+    (ws / ".agents" / "skills").write_text("not a dir", encoding="utf-8")
+    report = skill_links.sync(ws, "codex", adopt=frozenset({"think"}))
+    assert report.refused == ["think: nothing adopted, the agent folder cannot be used"]
+
+
+def test_kimi_adopt_uses_its_own_folder_and_backup(ws: Path) -> None:
+    copy = ws / ".kimi-code" / "skills" / "day-close"
+    copy.mkdir(parents=True)
+    (copy / "SKILL.md").write_text("stale", encoding="utf-8")
+    report = skill_links.sync(ws, "kimi", adopt=frozenset({"day-close"}))
+    assert (ws / ".kimi-code" / "skills" / "day-close").is_symlink()
+    assert report.backup is not None and report.backup.name.startswith("kimi-")
+    assert (report.backup / "day-close" / "SKILL.md").read_text() == "stale"
+

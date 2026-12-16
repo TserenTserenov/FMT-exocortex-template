@@ -122,19 +122,40 @@ def folder_problem(folder: Path) -> str:
     return ""
 
 
-def same_as_skill(copy: Path, skill: Path) -> bool:
-    """The copy holds exactly the files of the skill, byte for byte (recursively)."""
+def copy_state(copy: Path, skill: Path) -> str:
+    """How the old copy compares with the skill: "same as", "differs from" or "cannot be compared with".
+
+    Byte for byte and recursively, nothing ignored (dircmp's default skips .git, tags, __pycache__):
+    a false "same as" could make a person delete a copy that holds their own notes.
+    """
     def same(left: Path, right: Path) -> bool:
-        cmp = filecmp.dircmp(left, right)
-        if cmp.left_only or cmp.right_only or cmp.funny_files:
+        cmp = filecmp.dircmp(left, right, ignore=[])
+        if cmp.left_only or cmp.right_only or cmp.common_funny or cmp.funny_files:
             return False
         _, mismatch, errors = filecmp.cmpfiles(left, right, cmp.common_files, shallow=False)
         return not mismatch and not errors and all(same(left / d, right / d) for d in cmp.common_dirs)
-    return same(copy, skill)
+    try:
+        return "same as" if same(copy, skill) else "differs from"
+    except (OSError, RecursionError):  # an unreadable folder must not stop the whole pass
+        return "cannot be compared with"
+
+
+def backup_problem(backup: Path) -> str:
+    """Why the backup folder cannot take a copy, or '' (a link would carry the copy out of the workspace)."""
+    for level in (backup.parent.parent, backup.parent):  # <workspace>/.backups, .backups/skill-copies
+        if level.is_symlink():
+            return f"{level} is a symlink"
+        if level.exists() and not level.is_dir():
+            return f"{level} is not a directory"
+    return ""
 
 
 def adopt_copy(entry: Path, backup: Path, report: Report, dry_run: bool) -> bool:
     """Move the old copy into backup/<name>; True when the place is free for the link."""
+    problem = backup_problem(backup)
+    if problem:
+        report.refused.append(f"{entry.name}: {problem}, the old copy is left untouched")
+        return False
     report.adopted.append(entry.name)
     if dry_run:
         return True
@@ -146,6 +167,17 @@ def adopt_copy(entry: Path, backup: Path, report: Report, dry_run: bool) -> bool
         report.refused.append(f"{entry.name}: cannot move the old copy to {backup} ({exc.strerror}), left untouched")
         return False
     return True
+
+
+def put_back(name: str, folder: Path, backup: Path, report: Report) -> None:
+    """The link could not be created: return the moved copy to its place, so the agent keeps the skill."""
+    report.adopted.remove(name)
+    try:
+        os.rename(backup / name, folder / name)
+        report.refused.append(f"{name}: no link could be created, the old copy is put back in place")
+    except OSError as exc:
+        report.refused.append(f"{name}: no link could be created and the old copy stays in {backup / name} "
+                              f"({exc.strerror}); move it back by hand")
 
 
 def remove_link(entry: Path, report: Report, dry_run: bool) -> None:
@@ -187,6 +219,7 @@ def sync(workspace: Path, agent: str, dry_run: bool = False, adopt: frozenset[st
     problem = folder_problem(folder)
     if problem:
         report.conflicts.append(problem)
+        report.refused += [f"{name}: nothing adopted, the agent folder cannot be used" for name in sorted(adopt)]
         return report
 
     occupied: set[str] = set()  # wanted names whose place holds something that is not ours
@@ -200,7 +233,7 @@ def sync(workspace: Path, agent: str, dry_run: bool = False, adopt: frozenset[st
                     continue  # the place is free: the link is created below
             occupied.add(entry.name)
             if copy:
-                state = "same as" if same_as_skill(entry, skills_root / entry.name) else "differs from"
+                state = copy_state(entry, skills_root / entry.name)
                 report.conflicts.append(f"{entry.name}: old copy {entry}, {state} .claude/skills/{entry.name}; left untouched")
                 report.adoptable.append(entry.name)
             else:
@@ -215,7 +248,11 @@ def sync(workspace: Path, agent: str, dry_run: bool = False, adopt: frozenset[st
 
     for name in sorted(wanted - set(report.kept) - occupied):
         create_link(name, folder, skills_root, report, dry_run)
-    for name in sorted(adopt - set(report.adopted)):
+    if not dry_run:
+        for name in [n for n in report.adopted if n not in report.created]:
+            put_back(name, folder, report.backup, report)
+    refused_names = {line.split(":", 1)[0] for line in report.refused}
+    for name in sorted(adopt - set(report.adopted) - refused_names):
         report.refused.append(f"{name}: {folder / name} is not an old copy folder of a {agent} skill, nothing adopted")
     return report
 

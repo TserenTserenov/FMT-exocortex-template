@@ -74,19 +74,27 @@ def header_errors(header: dict) -> list[str]:
             errors.append(f"runs_on has unknown agents {unknown}, allowed {list(AGENTS)}")
         if len(set(runs_on)) != len(runs_on):
             errors.append("runs_on lists an agent twice")
-        if "codex" in runs_on and "kimi" not in runs_on:
-            # Kimi Code reads the Codex folder .agents/skills too (WP-592 F16): a codex-only skill
-            # would reach Kimi anyway, outside its own selection.
-            errors.append("runs_on lists codex without kimi; Kimi Code also reads the Codex skills folder")
     return errors
 
 
+def template_policy_errors(header: dict) -> list[str]:
+    """Rules for the template's own skills, not for reading a header: a user's skill that breaks
+    them is still selected (select_for does not apply them)."""
+    runs_on = header.get("runs_on")
+    if isinstance(runs_on, list) and "codex" in runs_on and "kimi" not in runs_on:
+        # Kimi Code reads the Codex folder .agents/skills too (WP-592 F16): a codex-only skill
+        # would reach Kimi anyway, outside its own selection.
+        return ["runs_on lists codex without kimi; Kimi Code also reads the Codex skills folder"]
+    return []
+
+
 def check(skills_dir: Path) -> list[str]:
-    """Return one line per problem across all skills of SKILLS_DIR."""
+    """Return one line per problem across all skills of SKILLS_DIR (header and template policy)."""
     problems = []
     for skill in skill_dirs(skills_dir):
         try:
-            errors = header_errors(read_header(skill / "SKILL.md"))
+            header = read_header(skill / "SKILL.md")
+            errors = header_errors(header) or template_policy_errors(header)
         except ValueError as exc:
             errors = [str(exc)]
         problems.extend(f"{skill.name}: {error}" for error in errors)
