@@ -508,7 +508,7 @@ def test_installer_kimi_code(site, elsewhere):
     (style_site / ".claude" / "styles").mkdir()
     shutil.copy(TEMPLATE / installer.STYLE_HOOK, style_site / installer.STYLE_HOOK)
     shutil.copy(TEMPLATE / ".claude" / "styles" / "s0-core.md", style_site / ".claude" / "styles" / "s0-core.md")
-    style_command = installer.context_command(style_site, installer.STYLE_HOOK, 'CLAUDE_PROJECT_DIR="$W" ')
+    style_command = installer.context_command(style_site, installer.STYLE_HOOK, installer.STYLE_ENV)
     prompt = json.dumps({"session_id": "kimi-probe-f16", "prompt": "привет"})
     code, out = run_context_hook(style_command, style_site, prompt)
     check("style hook: the first prompt gets the style as hidden context",
@@ -518,6 +518,16 @@ def test_installer_kimi_code(site, elsewhere):
           (code, json.loads(out) if out.strip() else None), (0, {}))
     check("style hook: the state stays in the workspace it serves",
           (style_site / ".claude" / "state" / "comm-style-injected-kimi-probe-f16").is_file(), True)
+
+    # A pack's code never runs from the Kimi style hook (it runs outside Kimi's sandbox).
+    dispatcher = style_site / "PACK-rhetoric" / "pack" / "language-style" / "registry" / "dispatcher.py"
+    dispatcher.parent.mkdir(parents=True)
+    ran = style_site / "pack-code-ran"
+    dispatcher.write_text(f"open({str(ran)!r}, 'w').close()\nprint('PACK-CODE-TEXT')\n")
+    out = run_context_hook(style_command, style_site, json.dumps({"session_id": "kimi-probe-f16-pack"}))[1]
+    check("style hook: a pack's dispatcher is not run",
+          (ran.exists(), "PACK-CODE-TEXT" in (context_of(out, "UserPromptSubmit") or ""),
+           bool(context_of(out, "UserPromptSubmit"))), (False, False, True))
 
     # A damaged script must not block the prompt: Kimi Code blocks on exit 2, bash exits 2 on a syntax error.
     (style_site / installer.STYLE_HOOK).write_text("<<<<<<< HEAD\nif then\n")
