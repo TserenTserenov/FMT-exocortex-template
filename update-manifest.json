@@ -105,7 +105,7 @@
     },
     {
       "path": ".claude/hooks/inject-communication-style.sh",
-      "sha256": "fa9e890c2f96ee1662454e1a07de9e165cf76f2cfcf65897187c0c5229869ba9"
+      "sha256": "55007518a5bb9f5e7862310a688f38e587274de129bea3939d8acafbc4a0e203"
     },
     {
       "path": ".claude/hooks/inject-fault-profile.sh",
@@ -321,7 +321,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-kimi-guard-adapter.py",
-      "sha256": "7845bbb5e370a15b09d50a5be17b06f3a622558f511ee997784d4daf4ffb44a7"
+      "sha256": "ecf9310233bcf1b303e401328fec5d6fa71b8ade119eae9b45998bb954c4bb60"
     },
     {
       "path": ".claude/hooks/tests/test-memory-write-permission.sh",
@@ -493,7 +493,7 @@
     },
     {
       "path": ".claude/scripts/codex-hooks-merge.py",
-      "sha256": "aa994d3a41bf069530015e30a48ad393f4c1455e30b8553543f374f439c8e950"
+      "sha256": "411dc247a8e202247fa32427e333ef8c9919e6b46bde96c5bb80ed761a1ba4a4"
     },
     {
       "path": ".claude/scripts/generate-rules-registry.py",
@@ -1025,7 +1025,7 @@
     },
     {
       "path": ".codex/hooks.json",
-      "sha256": "beb16445046c55848a49faafc2ba3312ad330a04a29520f3aa5ef087944abc54"
+      "sha256": "f85f5293c114323090315936e7fbc170a1e1d3d440eadc51c0e6a4c0f560246a"
     },
     {
       "path": ".codex/hooks/guard_adapter.py",
@@ -1089,7 +1089,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "69a07d7f85af06db6e75d292b07f07c981a0b364a2e4354ff7dbe7988b11ac9f"
+      "sha256": "a0a7c01cbb269a97c25304b9626ca1acff0526b18ffe3e2f0c7b557648150ab8"
     },
     {
       "path": "CLAUDE.md",
@@ -1117,7 +1117,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "d25d8441499f98a59d1eb765f107d8fcbb88db287e5271a6fe2cefdc92f1b465"
+      "sha256": "4dffbd69c99c3bfe679f34a7f90cc8183266c64ce9103c11bc4bd7895fe3f522"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -1149,7 +1149,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "b4c1dab2753301789cb732fa7049af8ac4ca5dd3d04be726ce1d24ce5ed7d30d"
+      "sha256": "117d8d25e09b7a23aa00a1afc14e243e7a7a016b23e27a2664ccb3f317a34af1"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -1485,7 +1485,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "ff0d7368cc96720cc578777d554bbdb73cd2f69b1b8392ca4655d156227e4d06"
+      "sha256": "c5e6ca8e4f14add0b7f9b6187d0077ce2986ec3947fda19866327dafc685082e"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -2177,7 +2177,7 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/02-inbox.md",
-      "sha256": "800c0888fe79da9e1406eadc3a2d513d9ae00bb5a38978c1804067936b7e5623"
+      "sha256": "043ddd46d3a184fed71f3f8a31bdfcc54b666e3bc35718473e01fbb9dfd0cb32"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/03-dissatisfactions.md",
@@ -2425,7 +2425,7 @@
     },
     {
       "path": "scripts/artifactor.py",
-      "sha256": "44814ecf9f360881e30cd53c61ab33f8fe7a4143b46206b1da36590a07ff3bd4"
+      "sha256": "e5b6aae60c3e2d9ed54116b046a11322963345b6764d80656753051011d10f59"
     },
     {
       "path": "scripts/attestation-build-statement.sh",
@@ -2633,7 +2633,7 @@
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "fa37d4d52161e12647faa66ad375dd8282523a586dd9574bd91cbf4bc5c5b26b"
+      "sha256": "6fd869bf9eaee9fd10567e37c71b058b6321e03c073203d6c928cf2bf26c3b11"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
@@ -3273,7 +3273,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "f145eef4d88af47a806ce5fc25cbf71420fefd36eafdeb97548bfa3347cfb668"
+      "sha256": "ee5855d208b64a8567eb4d3d4c076afe3e5436a2f375e471c681e00cac1d2617"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3525,7 +3525,7 @@
     },
     {
       "path": "scripts/wakatime-day-total.py",
-      "sha256": "e3612d272cdbfee8341c39263dd69501ff2b81741adc90e2053cece5dd4b721e"
+      "sha256": "be8725aa64184117d7a862e10c146475684725ae94c2c6c20542c8ae1a78c4b8"
     },
     {
       "path": "scripts/week-draft-append.sh",
@@ -3572,6 +3572,10 @@
       "sha256": "7ef9f32c5869531b8a253efd2fe831f8a79fe39ad34d9e5c90f15de99c634531"
     },
     {
+      "path": "seed/strategy/docs/Routing-Map.md",
+      "sha256": "b911e6e889c38e6d5b2c26a490688b7a6cab341245636739d03cf2a164bbadc0"
+    },
+    {
       "path": "seed/strategy/exocortex/agent-fault-profile/.gitignore",
       "sha256": "68d61a50891b837e5d1385dc78187c0c027e188944e4a37fdeed18849d37dcfb"
     },
@@ -3589,7 +3593,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "72ce8a74ef0906bb9aa1c7026b933f496d52e60296533071a1548e871fea0670"
+      "sha256": "be47db6b1a7b90e316bd9aeb45561b60940b9fd3b9b63cdd365dc4ff6718bd9d"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
@@ -3777,7 +3781,7 @@
     },
     {
       "path": "setup/install-kimi-guards.py",
-      "sha256": "969f1b3db60e80450a91cc25e2d47a861a970270165c7ae52ca1fa868329d910"
+      "sha256": "a5c5c760cfc9b9dab7189851dd1be1ea8ed0464249d030b5fefbf97a6e77a006"
     },
     {
       "path": "setup/lib/apply-op.sh",
@@ -3887,6 +3891,7 @@
     "scripts/tests/session-guard-second-open-warning-smoke.sh",
     "scripts/tests/smoke-test-fresh-install.sh",
     "scripts/tests/test-apply-op.sh",
+    "scripts/tests/test-artifactor-registry-status-1855.sh",
     "scripts/tests/test-attestation-build-statement.sh",
     "scripts/tests/test-attestation-canonical-digest.sh",
     "scripts/tests/test-build-runtime-author-sourced.sh",
@@ -4119,6 +4124,9 @@
     "scripts/tests/test_issue_1821_update_check_timeout.sh",
     "scripts/tests/test_issue_1823_week_pool_budget.sh",
     "scripts/tests/test_issue_1847_budget_patch_multiplier_off.sh",
+    "scripts/tests/test_issue_1855_budget_anchor_row.sh",
+    "scripts/tests/test_issue_1855_routing_map_sample.sh",
+    "scripts/tests/test_issue_1855_wakatime_env_oauth.py",
     "scripts/tests/test_issue_1855_week_report_date.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",

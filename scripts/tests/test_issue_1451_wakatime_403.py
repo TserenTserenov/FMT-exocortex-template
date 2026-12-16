@@ -73,6 +73,9 @@ class FakeWakaTime:
 def run(monkeypatch, capsys, fake, target, oauth=None):
     module = load_module()
     monkeypatch.setattr(module.urllib.request, "urlopen", fake)
+    # The script also reads tokens from env files in HOME (#1855); a developer
+    # token there would turn the "no OAuth" cases into OAuth ones.
+    monkeypatch.setattr(module, "ENV_FILES", ())
     monkeypatch.setenv("WAKATIME_API_KEY", PLUGIN_KEY)
     if oauth is None:
         monkeypatch.delenv("WAKATIME_OAUTH_TOKEN", raising=False)

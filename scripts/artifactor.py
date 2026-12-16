@@ -487,13 +487,38 @@ def run_advice(args: list[str]) -> None:
     sys.exit(0)
 
 
+def registry_status() -> tuple[int, str]:
+    """Status of the name check without a result to check (issue #1855):
+    0 "no-pack" -- the Pack is absent, create-wp.sh skips the check;
+    0 "ready" -- the registry loads, the check will run;
+    4 -- the Pack is present but the registry does not load (same fail-closed as the check)."""
+    if not os.environ.get("CONCEPT_KINDS_REGISTRY") and not os.path.isdir(
+        os.path.join(resolve_iwe_root(), PACK_ROOT_REL)
+    ):
+        return 0, f"no-pack {PACK_ROOT_REL} не установлен — сверка названия с реестром понятий будет пропущена"
+    try:
+        ck = load_concept_kinds()
+        data, _ = ck.load()
+    except Exception as exc:  # noqa: BLE001 -- any load failure is a refusal, as in check_registry
+        return 4, f"реестр понятий не читается или повреждён ({type(exc).__name__}: {exc})"
+    if not isinstance(data, dict) or not all(isinstance(data.get(k), list) for k in ("kinds", "terms")):
+        return 4, "реестр понятий имеет неожиданную структуру (нужны списки kinds и terms)"
+    return 0, f"ready {os.environ['CONCEPT_KINDS_REGISTRY']} — сверка названия с реестром понятий включена"
+
+
 def run_registry_check(args: list[str]) -> None:
-    """artifactor.py --check-registry <result.json> [--title Т] [--ai-kind К --ai-answer О
+    """artifactor.py --check-registry without <result.json> -- registry status (registry_status).
+    artifactor.py --check-registry <result.json> [--title Т] [--ai-kind К --ai-answer О
     [--ai-unsure] [--pilot-decision Р]]: 0 — REGISTRY_OK <источник> <запись>,
     4 — REGISTRY_BLOCK <причина>, 5 — REGISTRY_ASK <вопрос к пилоту>."""
     def option(flag):
         return args[args.index(flag) + 1] if flag in args and args.index(flag) + 1 < len(args) else None
 
+    if not args or args[0].startswith("--"):
+        # Issue #1855: no result JSON is a status query, not a classifier input.
+        code, detail = registry_status()
+        print(f"REGISTRY_{'OK' if code == 0 else 'BLOCK'} {detail}")
+        sys.exit(code)
     ai = {
         "kind": option("--ai-kind"),
         "answer": option("--ai-answer"),
@@ -513,7 +538,7 @@ def run_registry_check(args: list[str]) -> None:
 
 
 def main() -> None:
-    if len(sys.argv) > 2 and sys.argv[1] == "--check-registry":
+    if len(sys.argv) > 1 and sys.argv[1] == "--check-registry":
         run_registry_check(sys.argv[2:])
     if len(sys.argv) > 2 and sys.argv[1] == "--advice":
         run_advice(sys.argv[2:])
