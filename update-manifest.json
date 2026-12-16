@@ -1481,7 +1481,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "ff0d7368cc96720cc578777d554bbdb73cd2f69b1b8392ca4655d156227e4d06"
+      "sha256": "c5e6ca8e4f14add0b7f9b6187d0077ce2986ec3947fda19866327dafc685082e"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -2173,7 +2173,7 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/02-inbox.md",
-      "sha256": "800c0888fe79da9e1406eadc3a2d513d9ae00bb5a38978c1804067936b7e5623"
+      "sha256": "043ddd46d3a184fed71f3f8a31bdfcc54b666e3bc35718473e01fbb9dfd0cb32"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/03-dissatisfactions.md",
@@ -2629,7 +2629,7 @@
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "fa37d4d52161e12647faa66ad375dd8282523a586dd9574bd91cbf4bc5c5b26b"
+      "sha256": "6fd869bf9eaee9fd10567e37c71b058b6321e03c073203d6c928cf2bf26c3b11"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
@@ -3568,6 +3568,10 @@
       "sha256": "7ef9f32c5869531b8a253efd2fe831f8a79fe39ad34d9e5c90f15de99c634531"
     },
     {
+      "path": "seed/strategy/docs/Routing-Map.md",
+      "sha256": "b911e6e889c38e6d5b2c26a490688b7a6cab341245636739d03cf2a164bbadc0"
+    },
+    {
       "path": "seed/strategy/exocortex/agent-fault-profile/.gitignore",
       "sha256": "68d61a50891b837e5d1385dc78187c0c027e188944e4a37fdeed18849d37dcfb"
     },
@@ -4115,6 +4119,8 @@
     "scripts/tests/test_issue_1821_update_check_timeout.sh",
     "scripts/tests/test_issue_1823_week_pool_budget.sh",
     "scripts/tests/test_issue_1847_budget_patch_multiplier_off.sh",
+    "scripts/tests/test_issue_1855_budget_anchor_row.sh",
+    "scripts/tests/test_issue_1855_routing_map_sample.sh",
     "scripts/tests/test_issue_1855_week_report_date.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
