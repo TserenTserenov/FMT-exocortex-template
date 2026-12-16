@@ -9,6 +9,7 @@ set -uo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 SKILLS="${SKILLS_DIR:-$ROOT/.claude/skills}"
+PROTOCOLS="${PROTOCOLS_DIR:-$ROOT/memory}"
 
 CANON='Список задач — инструмент, который выдан в этой сессии: TodoWrite или TaskCreate/TaskUpdate (в части сборок Claude Code при `CLAUDE_CODE_ENABLE_TODO_TOOLS=1` выдаётся только второй; отложенный инструмент сначала загрузить поиском инструментов). Ручная нумерация («Шаг X из Y: <название> — выполнен») — только если нет ни того, ни другого: сообщить пилоту одной строкой и записать факт замены в отчёт (issues #561, #563, #1743).'
 
@@ -20,6 +21,7 @@ OLD_WORDING=(
     'через TodoWrite'
     'в TodoWrite, а при его недоступности'
     'шаги в TodoWrite'
+    'SKILL.md + TodoWrite'
 )
 
 fail=0
@@ -40,9 +42,9 @@ for rel in "${PROTOCOL_SKILLS[@]}"; do
 done
 
 for old in "${OLD_WORDING[@]}"; do
-    hits=$(grep -rlF -- "$old" "$SKILLS" 2>/dev/null || true)
+    hits=$(grep -rlF -- "$old" "$SKILLS" "$PROTOCOLS" 2>/dev/null || true)
     if [ -z "$hits" ]; then
-        echo "  ✅ PASS: no skill says «$old»"
+        echo "  ✅ PASS: no skill or protocol says «$old»"
     else
         echo "  ❌ FAIL: old wording «$old» remains in: $(printf '%s' "$hits" | tr '\n' ' ')" >&2
         fail=1
