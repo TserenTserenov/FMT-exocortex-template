@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "236a4a6d07fd8c20f80dbbe74d53d11ae03e6a455c6e53d2a1c30573a0bef5aa"
+      "sha256": "03e89989d3eb159ca8a0856d78252a7ce9ae1f4ed4a16c593e9d4fcace668e4b"
     },
     {
       "path": "CLAUDE.md",
@@ -2429,7 +2429,7 @@
     },
     {
       "path": "scripts/artifactor.py",
-      "sha256": "e5b6aae60c3e2d9ed54116b046a11322963345b6764d80656753051011d10f59"
+      "sha256": "98e059eb49562b9b3e755a063e3f8908d5091f83975b9efb0b6c4036bcb8de99"
     },
     {
       "path": "scripts/attestation-build-statement.sh",
@@ -3895,6 +3895,7 @@
     "scripts/tests/session-guard-second-open-warning-smoke.sh",
     "scripts/tests/smoke-test-fresh-install.sh",
     "scripts/tests/test-1743-task-tools.sh",
+    "scripts/tests/test-1751-cmd.sh",
     "scripts/tests/test-1785-paths-env.sh",
     "scripts/tests/test-apply-op.sh",
     "scripts/tests/test-artifactor-registry-status-1855.sh",
