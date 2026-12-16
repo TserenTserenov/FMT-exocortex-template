@@ -2421,7 +2421,7 @@
     },
     {
       "path": "scripts/artifactor.py",
-      "sha256": "44814ecf9f360881e30cd53c61ab33f8fe7a4143b46206b1da36590a07ff3bd4"
+      "sha256": "e5b6aae60c3e2d9ed54116b046a11322963345b6764d80656753051011d10f59"
     },
     {
       "path": "scripts/attestation-build-statement.sh",
@@ -3887,6 +3887,7 @@
     "scripts/tests/session-guard-second-open-warning-smoke.sh",
     "scripts/tests/smoke-test-fresh-install.sh",
     "scripts/tests/test-apply-op.sh",
+    "scripts/tests/test-artifactor-registry-status-1855.sh",
     "scripts/tests/test-attestation-build-statement.sh",
     "scripts/tests/test-attestation-canonical-digest.sh",
     "scripts/tests/test-build-runtime-author-sourced.sh",
