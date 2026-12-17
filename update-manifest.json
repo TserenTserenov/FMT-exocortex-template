@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "a9955ed081e5a8fd58b018017018232d96f2de15894e3c73dae0ed297d1058bf"
+      "sha256": "c6f6875aeb72b7977550a681f36dd82cef447640a56bd5e96c0de2995e320daf"
     },
     {
       "path": "CLAUDE.md",
@@ -2133,7 +2133,7 @@
     },
     {
       "path": "roles/strategist/prompts/day-plan.md",
-      "sha256": "03591a92f4a89927a3881ce4feddb16fe68d08c5819f6077d13133b79c6a6c36"
+      "sha256": "a24ae00941dc8804fc3351578710b2b47300c514ecf296d85357776c017af9d2"
     },
     {
       "path": "roles/strategist/prompts/evening.md",
