@@ -8,7 +8,8 @@
 #   3. key absent, no --params, missing / unreadable / undecodable file -> multiplier-on line;
 #   4. the skill (step 7a3) and the pipeline pass --params to the patch;
 #   5. the real commit check accepts the multiplier-off line of the patch and of the plan
-#      template, and still rejects a line with neither a value nor the disclaimer.
+#      template, and still rejects a line with neither a value nor the disclaimer;
+#   6. a draft whose budget line is still the scaffold hint does not pass on the hint's own text.
 # BUDGET_PATCH overrides the program under test. An old program (no --params
 # option) is called the way callers called it before: without --params. Then the
 # multiplier-off case fails on its observable output (the old physical-time line).
@@ -109,13 +110,26 @@ commit_check() { # <budget line>: sets OUT
 accepted() { grep -q 'пропущена секция' <<< "$OUT" && ! grep -q 'мультипликатор не найден' <<< "$OUT"; }
 rejected() { grep -q 'мультипликатор не найден' <<< "$OUT"; }
 commit_check "$OFF_LINE"
-accepted && check "commit check accepts the patched line" ok || check "commit check accepts the patched line" bad "$OUT"
+accepted && ! grep -q 'бюджет дня не в формате' <<< "$OUT" && check "commit check accepts the patched line" ok \
+    || check "commit check accepts the patched line" bad "$OUT"
 SAMPLE=$(sed -n 's/^<!-- multiplier:off -->\(\*\*Бюджет дня:.*\)<!-- \/multiplier:off -->$/\1/p' "$ROOT/memory/templates-dayplan.md")
 commit_check "$SAMPLE"
 [ -n "$SAMPLE" ] && accepted && check "commit check accepts the template sample" ok \
     || check "commit check accepts the template sample" bad "sample: $SAMPLE; $OUT"
 commit_check '**Портфель в работе:** ~7h РП всего'
 rejected && check "commit check still rejects a bare line" ok || check "commit check still rejects a bare line" bad "$OUT"
+
+# 6. the real scaffold with the multiplier off, budget not filled in
+mkdir -p "$GOV/exocortex" "$GOV/inbox" "$GOV/drafts"
+printf 'multiplier_enabled: false\n' > "$TMP/ws/params.yaml"
+printf '{}\n' > "$GOV/exocortex/day-rhythm-config.yaml"
+SCAFFOLD="${BUDGET_SCAFFOLD:-$ROOT/scripts/day-open-scaffold.sh}"
+DRAFT_LINE=$(IWE_WORKSPACE="$TMP/ws" IWE_ROOT="$TMP/ws" IWE_GOVERNANCE_REPO=DS-strategy \
+    bash "$SCAFFOLD" 2026-12-17 2>/dev/null | grep '^\*\*Бюджет дня:')
+commit_check "$DRAFT_LINE"
+case "$DRAFT_LINE" in *'multiplier_enabled: false'*) rejected ;; *) false ;; esac \
+    && check "unfilled draft does not pass on the hint" ok \
+    || check "unfilled draft does not pass on the hint" bad "line: $DRAFT_LINE; $OUT"
 
 [ "$fails" -eq 0 ] || { echo "$fails check(s) failed" >&2; exit 1; }
 echo "All checks passed"

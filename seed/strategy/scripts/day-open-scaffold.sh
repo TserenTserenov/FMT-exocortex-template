@@ -109,7 +109,9 @@ if [ -f "$PARAMS_FILE" ] && grep -qE '^multiplier_enabled:[[:space:]]*false([[:s
   MULTIPLIER_ENABLED="false"
 fi
 if [ "$MULTIPLIER_ENABLED" = "false" ]; then
-  BUDGET_FORMAT_HINT='<!-- PENDING: budget — посчитать после плана; multiplier_enabled: false → только «~Yh РП всего; мультипликатор не считаю», без физического времени и WakaTime (проверка коммита ищет «~Nч РП», где N - число, и слова «мультипликатор не считаю»). -->'
+  # The hint must not spell the disclaimer: the commit check greps the whole file, so an unfilled
+  # budget line would pass on the hint's own text.
+  BUDGET_FORMAT_HINT='<!-- PENDING: budget — посчитать после плана; multiplier_enabled: false → только «~Yh РП всего» и оговорка из шаблона плана дня (templates-dayplan.md, строка multiplier:off), без физического времени и WakaTime (проверка коммита ищет «~Nч РП», где N - число, и эту оговорку). -->'
 else
   BUDGET_FORMAT_HINT='<!-- PENDING: budget — посчитать после плана строкой вида «~Xч РП / ~Yч физ / Плановый мультипликатор ~N.Nx» (проверка коммита ищет «~Nч РП», где N - число; формат см. templates-dayplan.md). -->'
 fi

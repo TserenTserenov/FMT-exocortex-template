@@ -621,7 +621,7 @@
     },
     {
       "path": ".claude/skills/day-open/templates.md",
-      "sha256": "093a324264f6f88351484d24a7ee8908a30343e24bfbea674a8ca5a7ad03e30a"
+      "sha256": "569aaeb051a975c6ffd168a15ac6c8fc80204c3e6e9feda70889ecb970e2fdac"
     },
     {
       "path": ".claude/skills/decompose/SKILL.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "3d0411f6d324511c8015aa7cf789ed864695996e5f0bfc55d34492b1e68ae64b"
+      "sha256": "a9955ed081e5a8fd58b018017018232d96f2de15894e3c73dae0ed297d1058bf"
     },
     {
       "path": "CLAUDE.md",
@@ -2133,7 +2133,7 @@
     },
     {
       "path": "roles/strategist/prompts/day-plan.md",
-      "sha256": "a24ae00941dc8804fc3351578710b2b47300c514ecf296d85357776c017af9d2"
+      "sha256": "03591a92f4a89927a3881ce4feddb16fe68d08c5819f6077d13133b79c6a6c36"
     },
     {
       "path": "roles/strategist/prompts/evening.md",
@@ -2677,7 +2677,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "64682fd7dea9b30bebcefc69b427978271b3d861f64ce9003483c37168d9396b"
+      "sha256": "6752928aa4c765f5ac56803ef667a20cb0b331fa594c6823099f072805555c9e"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3633,7 +3633,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "64682fd7dea9b30bebcefc69b427978271b3d861f64ce9003483c37168d9396b"
+      "sha256": "6752928aa4c765f5ac56803ef667a20cb0b331fa594c6823099f072805555c9e"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
