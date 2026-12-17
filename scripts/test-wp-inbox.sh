@@ -315,7 +315,9 @@ rc=0; inbox resolve --wp 15 --id 1 --by "result=done; STUB-OK" --rev HEAD >/dev/
 check "resolve с --rev: отказ (пишет в рабочую копию)" "2" "$rc"
 rm -rf "$REPO/scripts"
 inbox add --to WP-15 --from "РП-5" --pointer p --summary "s" --ask "ещё" >/dev/null
-rc=0; inbox mark --wp 15 --id 4 --by "session=s; consent=c; place=Осталось; outcome=accepted" >/dev/null 2>&1 || rc=$?
+rc=0; err=$(inbox mark --wp 15 --id 4 --by "session=s; consent=c; place=Осталось; outcome=accepted" 2>&1 >/dev/null) || rc=$?
 check "нет проверяющего скрипта: просьба не помечается (закрыто по умолчанию)" "1" "$rc"
+# 0.43.2 rc.1 finding N11: the exit code argument of die() leaked into the message ("…см. выше) 1").
+check "текст отказа не кончается кодом возврата" "no" "$([[ "$(printf '%s\n' "$err" | tail -1)" == *") 1" ]] && echo yes || echo no)"
 
 exit "$fail"

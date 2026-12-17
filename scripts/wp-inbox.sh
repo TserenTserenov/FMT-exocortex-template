@@ -57,7 +57,7 @@ set -euo pipefail
 # below, including the archive gate's header checks.
 unset GREP_OPTIONS
 
-die() { echo "wp-inbox: $*" >&2; exit "${2:-2}"; }
+die() { echo "wp-inbox: $1" >&2; exit "${2:-2}"; }  # $2 is the exit code, not part of the message
 
 # normalize_wp: the number as given, prefix stripped (kept as spelled: messages name «012»
 # when the caller said «012»). bare_wp: the same without leading zeros (30 for «030»).

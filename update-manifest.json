@@ -3249,7 +3249,7 @@
     },
     {
       "path": "scripts/test-wp-inbox.sh",
-      "sha256": "ef5607c8d8764f28cb2f649de7ea494530e3e723a04a6cdfc9f6f8e4f1d67b46"
+      "sha256": "15ed8b6c4bb43ce2fcdf04f5b456ab4db0ec40710b210b7d672199ed1fd6d4fa"
     },
     {
       "path": "scripts/tests/check-wp-registered-smoke.sh",
@@ -3549,7 +3549,7 @@
     },
     {
       "path": "scripts/wp-inbox.sh",
-      "sha256": "17fd2350d9fac78e49586371a06a279e7bdf68859c82b189958a1c8a8c341dd0"
+      "sha256": "736519f45c343d10db3d08a5dd022d84724ef4e089eb2ddd6f328cefd4971ca2"
     },
     {
       "path": "scripts/wp-list.py",
