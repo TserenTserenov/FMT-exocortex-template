@@ -613,7 +613,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "ebbcdbb6dfa652df85c54b46521acf2340fb266ac8f6ea6659f0786cd3139dc9"
+      "sha256": "28c9abbff6083181212d17f302f7fc16260df6a85ee958344d1dcdf3cca9ee89"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -1941,7 +1941,7 @@
     },
     {
       "path": "memory/templates-dayplan.md",
-      "sha256": "bca15579376d2ba64fce5e1765b966f617f98d86ec4b4811268954cd5f544f08"
+      "sha256": "1df96f5c8f42944038f7fbc403ee232f7f2fc837e575e8248a55ce9f2252603c"
     },
     {
       "path": "pack-templates/.github/README.md",
@@ -2637,7 +2637,7 @@
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "6fd869bf9eaee9fd10567e37c71b058b6321e03c073203d6c928cf2bf26c3b11"
+      "sha256": "a5f59c5a842d69ef778c520a5e66f6d43b79bbeb0d0c675cdb023bbf46b57abe"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
@@ -2677,7 +2677,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "e7de8b86b4db8cbcc471e2659b720d202d5e4ef37d6c8eedb2cf92a1e4b6a7c5"
+      "sha256": "64682fd7dea9b30bebcefc69b427978271b3d861f64ce9003483c37168d9396b"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3597,7 +3597,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "be47db6b1a7b90e316bd9aeb45561b60940b9fd3b9b63cdd365dc4ff6718bd9d"
+      "sha256": "8d438714759e66e5b9c7961f2f372301bb5060440bd1fe4aed96cd64410abbeb"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
@@ -3633,7 +3633,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "e7de8b86b4db8cbcc471e2659b720d202d5e4ef37d6c8eedb2cf92a1e4b6a7c5"
+      "sha256": "64682fd7dea9b30bebcefc69b427978271b3d861f64ce9003483c37168d9396b"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",

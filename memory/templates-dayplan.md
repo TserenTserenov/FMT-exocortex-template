@@ -45,7 +45,7 @@ agent: Стратег
 > **ВДВ:** WeekPlan W{N} + carry-over → отбор 5-12 РП, приоритеты → таблица РП дня.
 
 <!-- multiplier:on -->**Бюджет дня:** ~Yh РП всего / ~Xh физ / Плановый мультипликатор ~N.Nx<!-- /multiplier:on -->
-<!-- multiplier:off -->**Бюджет дня:** ~Yh РП всего<!-- /multiplier:off -->
+<!-- multiplier:off -->**Бюджет дня:** ~Yh РП всего; мультипликатор не считаю<!-- /multiplier:off -->
 
 ## Day Close (заполняется вечером)
 
