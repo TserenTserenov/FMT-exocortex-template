@@ -541,7 +541,7 @@
     },
     {
       "path": ".claude/skills-catalog.yaml",
-      "sha256": "aa28339736c0084df410283282383bf11bf26152b932db7520af1fff4d2c0601"
+      "sha256": "3103813cd5f331a6784fadf1994c3cecab20d81c867f3b296aa1c4855f1bbdb5"
     },
     {
       "path": ".claude/skills/SKILL-INDEX.yaml",
@@ -633,7 +633,7 @@
     },
     {
       "path": ".claude/skills/discovery-session/SKILL.md",
-      "sha256": "42231fe96ca23f4b97f0d1411eb1462f31a993c47e1099c20195cef00530707d"
+      "sha256": "22368e421238e035a899e522317142a1b37cd833de20b00d4ae7f8463b75d4b4"
     },
     {
       "path": ".claude/skills/extend/SKILL.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "03e89989d3eb159ca8a0856d78252a7ce9ae1f4ed4a16c593e9d4fcace668e4b"
+      "sha256": "926eea45c1c7b35a7e7a67cbb7581c19f8cbaed8f15df4439756fae3238f867f"
     },
     {
       "path": "CLAUDE.md",
@@ -2101,7 +2101,7 @@
     },
     {
       "path": "roles/role-boundaries.md",
-      "sha256": "7a9a03ac30020dda91657e95621954cc040349b8d71f50aff9d876177cee8495"
+      "sha256": "948bdd929fdedb40eec27c1bbbf87f6000b31551380b9c9b12638d3f8ba35e98"
     },
     {
       "path": "roles/strategist/README.md",
