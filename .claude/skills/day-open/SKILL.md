@@ -2,7 +2,7 @@
 name: day-open
 description: "Day Open protocol. Collects yesterday's commits, issues, notes, calendar, bot QA, Scout, world events — builds DayPlan and compact dashboard."
 argument-hint: ""
-version: 1.2.2
+version: 1.2.3
 layer: L1
 status: active
 browser_safe: false
@@ -118,7 +118,9 @@ fi
 > ⚠️ **Перед шагами 7a и 7d:** `Read .claude/skills/day-open/templates.md`. Файл не найден → сообщить пилоту, не продолжать.
 > Прочитать `params.yaml → multiplier_enabled` (нет ключа = `true`). При
 > `false` выбрать только ветки `multiplier:off`: не выводить физическое время,
-> WakaTime, плановый/фактический мультипликатор и соответствующую подсекцию Week Close.
+> WakaTime, плановый/фактический мультипликатор и соответствующую подсекцию Week Close;
+> строку бюджета закончить словами «мультипликатор не считаю» — без них проверка коммита
+> план дня не пропустит.
 
 **7a.** DayPlan: `<governance-repo>/current/DayPlan YYYY-MM-DD.md`. Основа файла — скелет генератора (issue #1488). Скрипт только печатает скелет в stdout и сам файл не создаёт, сохраняет вызывающий. Уже существующий план дня (повторное открытие) не перезаписывается — дописывать в него; сбой генератора или пустой вывод останавливают шаг:
 ```bash

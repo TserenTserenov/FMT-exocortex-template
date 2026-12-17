@@ -2013,13 +2013,13 @@ printf '{}\n' > "$T26_ROOT/DS-strategy/exocortex/day-rhythm-config.yaml"
 IWE_WORKSPACE="$T26_ROOT" IWE_GOVERNANCE_REPO=DS-strategy \
   bash "$TEMPLATE_DIR/scripts/day-open-scaffold.sh" 2026-08-08 > "$T26_ROOT/dayplan.md"
 if grep -A1 '^\*\*Бюджет дня:' "$T26_ROOT/dayplan.md" | \
-   grep -q 'только «~Yh РП всего», без физического времени/WakaTime/мультипликатора'; then
+   grep -q 'только «~Yh РП всего» и оговорка из шаблона плана дня'; then
     pass "T26: deterministic DayPlan scaffold selects the multiplier-off budget contract"
 else
     fail "T26: DayPlan scaffold still requests physical time or multiplier"
 fi
 T26_TEMPLATE="$TEMPLATE_DIR/memory/templates-dayplan.md"
-if grep -q '<!-- multiplier:off -->\*\*Бюджет дня:\*\* ~Yh РП всего' "$T26_TEMPLATE" && \
+if grep -q '<!-- multiplier:off -->\*\*Бюджет дня:\*\* ~Yh РП всего; мультипликатор не считаю' "$T26_TEMPLATE" && \
    grep -q '<!-- multiplier:off -->' "$T26_TEMPLATE" && \
    grep -q '## Метрики W{N}' "$T26_TEMPLATE" && \
    grep -q '### Бюджет закрытых РП' "$T26_TEMPLATE"; then

@@ -6,9 +6,10 @@ Reads optional phys_hours override from priorities.yaml; defaults to h_rp
 (multiplier = 1.0x) when not set.
 
 With --params pointing at params.yaml and `multiplier_enabled: false` the line is
-written in the multiplier:off form («~Yh РП всего»): no physical time, no
-multiplier (day-open SKILL.md, step 7). A missing key, file or flag keeps the
-multiplier-on form.
+written in the multiplier:off form («~Yh РП всего; мультипликатор не считаю»): no
+physical time, no multiplier value (day-open SKILL.md, step 7). The commit check
+(validate-staged-artifacts.sh) rejects a DayPlan with neither a value nor this
+disclaimer. A missing key, file or flag keeps the multiplier-on form.
 """
 
 import os
@@ -240,8 +241,8 @@ def append_attention_finding(text, finding):
 
 
 def patch_budget_off(text, h_rp):
-    """multiplier:off form: only the work-product hours, no physical time or multiplier."""
-    return BUDGET_RE.sub(f"**Портфель в работе:** ~{h_rp:.0f}h РП всего", text)
+    """multiplier:off form: the work-product hours and the disclaimer the commit check asks for."""
+    return BUDGET_RE.sub(f"**Портфель в работе:** ~{h_rp:.0f}h РП всего; мультипликатор не считаю", text)
 
 
 def patch_budget(text, h_rp, h_phys, today_h=None, week_scope=False):

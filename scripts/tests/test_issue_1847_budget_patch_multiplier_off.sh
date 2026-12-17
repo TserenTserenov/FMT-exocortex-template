@@ -2,10 +2,14 @@
 # Issue #1847: day-open-budget-patch.py wrote «~Xh физ / Плановый мультипликатор»
 # even with `multiplier_enabled: false` in params.yaml, because it never read
 # params.yaml. Contract checked here (--params <params.yaml>):
-#   1. multiplier_enabled: false -> exactly «~Yh РП всего», no «физ», no «мультипликатор»;
+#   1. multiplier_enabled: false -> exactly «~Yh РП всего; мультипликатор не считаю», no «физ»,
+#      no multiplier value;
 #   2. multiplier_enabled: true  -> the full multiplier-on line, as before;
 #   3. key absent, no --params, missing / unreadable / undecodable file -> multiplier-on line;
-#   4. the skill (step 7a3) and the pipeline pass --params to the patch.
+#   4. the skill (step 7a3) and the pipeline pass --params to the patch;
+#   5. the real commit check accepts the multiplier-off line of the patch and of the plan
+#      template, and still rejects a line with neither a value nor the disclaimer;
+#   6. a draft whose budget line is still the scaffold hint does not pass on the hint's own text.
 # BUDGET_PATCH overrides the program under test. An old program (no --params
 # option) is called the way callers called it before: without --params. Then the
 # multiplier-off case fails on its observable output (the old physical-time line).
@@ -48,13 +52,14 @@ run_patch() {
     LINE=$(grep '^\*\*Портфель в работе' "$TMP/DayPlan.md" || true)
 }
 is_on() { case "$LINE" in *"~8h физ"*"Плановый мультипликатор"*) return 0 ;; *) return 1 ;; esac; }
-is_off() { [ "$LINE" = '**Портфель в работе:** ~7h РП всего' ]; }
+is_off() { [ "$LINE" = '**Портфель в работе:** ~7h РП всего; мультипликатор не считаю' ]; }
 
 # 1. multiplier off
 printf 'multiplier_enabled: false\n' > "$TMP/params-off.yaml"
 run_patch "$TMP/params-off.yaml"
-[ "$RC" = 0 ] && is_off && check "off: exactly «~Yh РП всего»" ok || check "off: exactly «~Yh РП всего»" bad "rc=$RC line: $LINE"
-case "$LINE" in *физ*|*ультипликатор*) check "off: no «физ» / «мультипликатор»" bad "line: $LINE" ;; *) check "off: no «физ» / «мультипликатор»" ok ;; esac
+OFF_LINE=$LINE
+[ "$RC" = 0 ] && is_off && check "off: hours and the disclaimer" ok || check "off: hours and the disclaimer" bad "rc=$RC line: $LINE"
+if grep -qE 'физ|~[0-9]+[.,]?[0-9]*x' <<< "$LINE"; then check "off: no «физ», no multiplier value" bad "line: $LINE"; else check "off: no «физ», no multiplier value" ok; fi
 printf 'multiplier_enabled: false  # no WakaTime\n' > "$TMP/params-off-c.yaml"
 run_patch "$TMP/params-off-c.yaml"
 [ "$RC" = 0 ] && is_off && check "off with trailing comment" ok || check "off with trailing comment" bad "rc=$RC line: $LINE"
@@ -90,6 +95,41 @@ grep -A3 'day-open-budget-patch.py' "$ROOT/.claude/skills/day-open/SKILL.md" | g
     && check "skill 7a3 passes --params" ok || check "skill 7a3 passes --params" bad
 grep -A4 'day-open-budget-patch.py" *\\' "$ROOT/scripts/day-open-pipeline.sh" | grep -q -- '--params' \
     && check "pipeline passes --params" ok || check "pipeline passes --params" bad
+
+# 5. the real commit check on the same line (it reads the staged blob, so it needs a repository).
+# The plan is incomplete on purpose: the complaint about its sections proves that the check ran.
+GOV="$TMP/ws/DS-strategy"
+mkdir -p "$GOV/current"
+git -C "$GOV" init -q
+commit_check() { # <budget line>: sets OUT
+    printf '# DayPlan\n\n%s\n' "$1" > "$GOV/current/DayPlan 2026-12-17.md"
+    git -C "$GOV" add "current/DayPlan 2026-12-17.md"
+    OUT=$(cd "$GOV" && IWE_WORKSPACE="$TMP/ws" IWE_SCRIPTS="$ROOT/scripts" \
+        bash "$ROOT/scripts/validate-staged-artifacts.sh" 2>&1)
+}
+accepted() { grep -q 'пропущена секция' <<< "$OUT" && ! grep -q 'мультипликатор не найден' <<< "$OUT"; }
+rejected() { grep -q 'мультипликатор не найден' <<< "$OUT"; }
+commit_check "$OFF_LINE"
+accepted && ! grep -q 'бюджет дня не в формате' <<< "$OUT" && check "commit check accepts the patched line" ok \
+    || check "commit check accepts the patched line" bad "$OUT"
+SAMPLE=$(sed -n 's/^<!-- multiplier:off -->\(\*\*Бюджет дня:.*\)<!-- \/multiplier:off -->$/\1/p' "$ROOT/memory/templates-dayplan.md")
+commit_check "$SAMPLE"
+[ -n "$SAMPLE" ] && accepted && check "commit check accepts the template sample" ok \
+    || check "commit check accepts the template sample" bad "sample: $SAMPLE; $OUT"
+commit_check '**Портфель в работе:** ~7h РП всего'
+rejected && check "commit check still rejects a bare line" ok || check "commit check still rejects a bare line" bad "$OUT"
+
+# 6. the real scaffold with the multiplier off, budget not filled in
+mkdir -p "$GOV/exocortex" "$GOV/inbox" "$GOV/drafts"
+printf 'multiplier_enabled: false\n' > "$TMP/ws/params.yaml"
+printf '{}\n' > "$GOV/exocortex/day-rhythm-config.yaml"
+SCAFFOLD="${BUDGET_SCAFFOLD:-$ROOT/scripts/day-open-scaffold.sh}"
+DRAFT_LINE=$(IWE_WORKSPACE="$TMP/ws" IWE_ROOT="$TMP/ws" IWE_GOVERNANCE_REPO=DS-strategy \
+    bash "$SCAFFOLD" 2026-12-17 2>/dev/null | grep '^\*\*Бюджет дня:')
+commit_check "$DRAFT_LINE"
+case "$DRAFT_LINE" in *'multiplier_enabled: false'*) rejected ;; *) false ;; esac \
+    && check "unfilled draft does not pass on the hint" ok \
+    || check "unfilled draft does not pass on the hint" bad "line: $DRAFT_LINE; $OUT"
 
 [ "$fails" -eq 0 ] || { echo "$fails check(s) failed" >&2; exit 1; }
 echo "All checks passed"
