@@ -577,7 +577,7 @@
     },
     {
       "path": ".claude/skills/audit-installation/SKILL.md",
-      "sha256": "7f89208a57f8891037bb0c0ab0da8a019fec6ca65b87420ba7a583b8a8bf89a2"
+      "sha256": "55040d003e3788bf4d0d5125f0d41b04bba8f32dee6e38c2db752929b8de78e1"
     },
     {
       "path": ".claude/skills/author-mode/SKILL.md",
@@ -821,7 +821,7 @@
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
-      "sha256": "09ef45297b46b0787f263ead1a9c6c69562aa2260e219d0540f6b60844b37aab"
+      "sha256": "2a49cf368063f9fc3e4be35b8c2fcc38647abae09050029587f63a1e069bb44c"
     },
     {
       "path": ".claude/skills/peer-fanout/SKILL.md",
@@ -2133,7 +2133,7 @@
     },
     {
       "path": "roles/strategist/prompts/day-plan.md",
-      "sha256": "a24ae00941dc8804fc3351578710b2b47300c514ecf296d85357776c017af9d2"
+      "sha256": "57e85b477276c9c02f78658d2f2f5b71110a6c9001684395aae40b426eaeb365"
     },
     {
       "path": "roles/strategist/prompts/evening.md",

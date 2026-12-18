@@ -18,7 +18,7 @@ gates_required: []
 gates_enforced: []
 gates_rationale: "операционный скилл; WP Gate применим только при создании нового РП, не для операционных вызовов"
 audience: user
-runs_on: [claude, kimi]
+runs_on: [claude]
 ---
 
 # Аудит инсталляции IWE
@@ -44,6 +44,8 @@ runs_on: [claude, kimi]
 6. **Ритуал smoke-test** — `/run-protocol close day` запускается под sentinel-защитой, доходит до write-шагов (см. `memory/dry-run-contract.md`)
 
 Verdict выносит subagent в роли Аудитора, читая отчёт **без знаний о текущей сессии** (context isolation).
+
+**Только Claude Code.** Репетиция ритуала (Шаг 2.5) защищена хуком, который вызывает только Claude Code: Kimi Code CLI его не вызывает, Codex — лишь после двух разрешений пользователя (issue #1124), и `dry-run-begin.sh` в них отказывает намеренно. Поэтому навык не выдаётся Kimi и Codex (`runs_on: [claude]`); запускайте /audit-installation из Claude Code.
 
 ## Шаг 1. Детерминированные проверки (bash)
 
