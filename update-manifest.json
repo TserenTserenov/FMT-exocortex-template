@@ -993,7 +993,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "9475f847edf5a0fcf9ae7373b6ce29375761cb6c51fafae25a725b3484cbefb5"
+      "sha256": "7dce7934a11669bae467991af0292ab7afe0801feb7bc02d9d5de3bf87284ef8"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "da70523822be21832203cce63b1c2165bd092747c251db2f2aa55a7f024b6302"
+      "sha256": "be7ca12bf9f3651e6c040c026999589344e4f4eb9bd36f6228d44e8773a28b90"
     },
     {
       "path": "CLAUDE.md",
@@ -1333,7 +1333,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "312d04b3bca5290747e0e601267de3188a5a2026900846570a4bf040f33e7768"
+      "sha256": "69689fa718ed587814fbca483d9808d41cd10bf50f9b7ecd5966a0ae4111dfdd"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -3545,7 +3545,7 @@
     },
     {
       "path": "scripts/week-plan-revision-fields.py",
-      "sha256": "3578c6be79ea61412aa70a369bf977788d31c23ea3fc2a6dc21de1b021adfc04"
+      "sha256": "95cc7f2985883e5b0df4b371818331d873e076203f680c74f0979f67771f24e5"
     },
     {
       "path": "scripts/week-report-ensure.sh",

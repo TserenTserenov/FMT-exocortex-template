@@ -10,8 +10,12 @@ repository, so this script only collects, it proves nothing by itself.
   local one (a publication by cherry-pick gives the server copy another hash).
 - snapshot_sha256: SHA-256 of the raw Git blob bytes at that commit (no newline or encoding
   normalisation: the server hashes the same bytes).
-- The working-copy file must be byte-identical to that blob, so the version the participant is
-  shown is the one they look at.
+- The working-copy file must hash (with the repository's own clean filters, so autocrlf on Windows
+  does not matter) to that blob, so the version the participant is shown is the one they look at.
+- The plan must sit where the gateway accepts it: directly in current/ or archive/week-plans/, the
+  file name starting with "WeekPlan" and ending with ".md"; a YYYY-MM-DD in the name must be a real
+  date in the given ISO week. The same rules as gateway-mcp week-plan-mark.ts, so the participant is
+  not asked to confirm a plan the gateway would refuse.
 
 Usage: week-plan-revision-fields.py --repo <governance repo dir> --plan <path in repo> --week YYYY-Www
 Exit: 0 ok; 2 invalid arguments; 3 plan not on the server's default branch; 4 working copy differs
@@ -27,7 +31,11 @@ import sys
 
 ISO_WEEK = re.compile(r"^(\d{4})-W(\d{2})$")
 FILE_DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
-GITHUB_REMOTE = re.compile(r"github\.com[:/]([^/]+)/([A-Za-z0-9._-]{1,100}?)(?:\.git)?/?$")
+PLAN_FOLDERS = ("current", "archive/week-plans")
+# github.com URLs and SSH host aliases such as git@github-personal:owner/repo.git
+GITHUB_REMOTE = re.compile(
+    r"(?:github\.com[:/]|^[^@/\s]+@github[A-Za-z0-9._-]*:)([^/]+)/([A-Za-z0-9._-]{1,100}?)(?:\.git)?/?$"
+)
 GIT_TIMEOUT_S = 60
 
 
@@ -65,14 +73,20 @@ def check_plan_path(path):
         raise Failure(2, "plan must be a plain relative path")
 
 
+def check_plan_location(path):
+    folder, _, name = path.rpartition("/")
+    if folder not in PLAN_FOLDERS or not name.startswith("WeekPlan") or not name.endswith(".md"):
+        raise Failure(2, "the plan must be current/WeekPlan….md or archive/week-plans/WeekPlan….md")
+
+
 def check_week_matches_file_date(week, path):
     found = FILE_DATE.search(path.rsplit("/", 1)[-1])
     if not found:
         return
     try:
         day = datetime.date(int(found.group(1)), int(found.group(2)), int(found.group(3)))
-    except ValueError:
-        return
+    except ValueError as exc:
+        raise Failure(2, f"the plan file name holds an impossible date {found.group(0)}") from exc
     year, number, _ = day.isocalendar()
     if f"{year}-W{number:02d}" != week:
         raise Failure(2, f"the plan file date {day.isoformat()} is in {year}-W{number:02d}, not {week}")
@@ -94,8 +108,11 @@ def repo_name(repo):
 
 
 def collect(repo, plan, week):
+    if not repo:
+        raise Failure(2, "--repo is empty: pass the governance repository folder")
     check_week(week)
     check_plan_path(plan)
+    check_plan_location(plan)
     check_week_matches_file_date(week, plan)
     name = repo_name(repo)
     branch = default_branch(repo)
@@ -104,12 +121,12 @@ def collect(repo, plan, week):
     if not commit:
         raise Failure(3, f"the plan is not on origin/{branch}: push it first")
     blob = git(repo, "cat-file", "blob", f"{commit}:{plan}", binary=True)
+    blob_id = git(repo, "rev-parse", f"{commit}:{plan}")
     try:
-        with open(f"{repo}/{plan}", "rb") as handle:
-            local = handle.read()
-    except OSError as exc:
-        raise Failure(4, f"the plan file is missing in the working copy: {exc.__class__.__name__}") from exc
-    if local != blob:
+        local_id = git(repo, "hash-object", f"--path={plan}", "--", plan)
+    except Failure as exc:
+        raise Failure(4, "the plan file is missing in the working copy") from exc
+    if local_id != blob_id:
         raise Failure(4, "the working copy of the plan differs from the version on the server: push the changes first")
     return {"week": week, "repo": name, "path": plan, "commit": commit, "snapshot_sha256": hashlib.sha256(blob).hexdigest()}
 

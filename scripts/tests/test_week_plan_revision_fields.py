@@ -144,3 +144,69 @@ def test_non_github_origin_is_refused(governance, tmp_path):
 
     assert code == 5
     assert "GitHub" in err
+
+
+def test_archived_plan_of_the_previous_week_is_accepted(governance):
+    archived = "archive/week-plans/WeekPlan W51 2026-12-14.md"
+    target = governance / archived
+    target.parent.mkdir(parents=True)
+    target.write_bytes(b"# W51\n")
+    run_git(governance, "add", archived)
+    run_git(governance, "commit", "-q", "-m", "archive")
+    run_git(governance, "push", "-q", "origin", "main")
+
+    code, out, err = collect(governance, plan=archived, week="2026-W51")
+
+    assert code == 0, err
+    assert json.loads(out)["path"] == archived
+
+
+@pytest.mark.parametrize(
+    "plan",
+    ["WeekPlan W52 2026-12-21.md", "current/old/WeekPlan W52.md", "current/WeekReport W52.md", "current/weekplan W52.md", "current/WeekPlan W52.txt"],
+)
+def test_plans_outside_the_gateway_locations_are_refused(governance, plan):
+    code, _, err = collect(governance, plan=plan)
+
+    assert code == 2
+    assert "current/WeekPlan" in err
+
+
+def test_impossible_date_in_the_plan_name_is_refused(governance):
+    code, _, err = collect(governance, plan="current/WeekPlan W09 2026-02-30.md", week="2026-W09")
+
+    assert code == 2
+    assert "impossible date" in err
+
+
+def test_empty_repo_argument_is_refused(governance):
+    code, _, err = collect("")
+
+    assert code == 2
+    assert "--repo is empty" in err
+
+
+def test_windows_line_endings_in_the_working_copy_match_the_server_version(governance):
+    commit = commit_plan(governance, b"# plan\n| a |\n")
+    run_git(governance, "config", "core.autocrlf", "true")
+    (governance / PLAN).write_bytes(b"# plan\r\n| a |\r\n")
+
+    code, out, err = collect(governance)
+
+    assert code == 0, err
+    assert json.loads(out)["commit"] == commit
+    assert json.loads(out)["snapshot_sha256"] == hashlib.sha256(b"# plan\n| a |\n").hexdigest()
+
+
+@pytest.mark.parametrize(
+    "remote",
+    ["git@github-personal:someone/DS-strategy.git", "https://github.com/someone/DS-strategy", "git@github.com:someone/DS-strategy.git"],
+)
+def test_github_remote_forms_give_the_repository_name(remote):
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location("week_plan_revision_fields", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+
+    assert module.GITHUB_REMOTE.search(remote).group(2) == "DS-strategy"

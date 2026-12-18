@@ -80,6 +80,7 @@
 | `wakatime-day-total.py` | `scripts/wakatime-day-total.py` | Print WakaTime coding time for one calendar day, in seconds. |
 | `week-draft-append.sh` | `scripts/week-draft-append.sh` | update the current day's metrics in the weekly post draft. |
 | `week-draft-init.sh` | `scripts/week-draft-init.sh` | - create an empty weekly post draft for a new week. |
+| `week-plan-revision-fields.py` | `scripts/week-plan-revision-fields.py` | Fields for the gateway tool mark_week_plan_revised (WP-602 F18, week-close step 11a). |
 | `week-report-ensure.sh` | `scripts/week-report-ensure.sh` | create the paired skeleton of `WeekReport W{N} YYYY-MM-DD.md` |
 
 ## Агенты и совместные сессии
