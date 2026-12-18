@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "a2fa321fa16d9266a1c4b61a65712063a7ccd870c09ae4f96718bb7d37fea369"
+      "sha256": "2cd77a141008c9ebb331a06d1a08196c52602dcc9d7e3ecaf550b23e5647f2d0"
     },
     {
       "path": "CLAUDE.md",
@@ -1185,7 +1185,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "349f8f8da5e58152f04c90e6130bf3b0ad6ec6aaea1ab2aca1f4f8a8f86109f6"
+      "sha256": "01e0603835fb765b627f49c3f3430cc75b067293ef6e0fe2dd56aae04f9bce9a"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
@@ -3161,7 +3161,7 @@
     },
     {
       "path": "scripts/server-calendar.sh",
-      "sha256": "9a63a69efc90d183d85156b843896ba3ecab9b0e23aa2bde26b0474d848b864d"
+      "sha256": "e260791e2f7f01baf662f35ade8ccad9dd446f3240c9bb65628442d9f5be331c"
     },
     {
       "path": "scripts/server-news.sh",
@@ -3797,7 +3797,7 @@
     },
     {
       "path": "setup/optional/setup-calendar.py",
-      "sha256": "4f1b5dfe6dcf3d6d0325f358ebf5af56e29d640f49cafef07c2546d3366db0ae"
+      "sha256": "018231a37bda16af017302adc6955d5979d64bf765fb5421bad1c0682f601453"
     },
     {
       "path": "setup/optional/setup-calendar.sh",
