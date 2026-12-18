@@ -3801,7 +3801,7 @@
     },
     {
       "path": "setup/optional/setup-calendar.sh",
-      "sha256": "f9f2416063aa848792a3d98da02d1a31fa4830742ddaf0c45c41bf377849a73b"
+      "sha256": "0f4a29912bc629dc19cc42f5cab650cfe88095970e72854c506bad0de65e4995"
     },
     {
       "path": "setup/optional/setup-cloud-scheduler.sh",

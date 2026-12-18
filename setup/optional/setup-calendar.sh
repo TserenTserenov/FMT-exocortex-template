@@ -12,7 +12,8 @@ set -e
 if [ "${1:-}" = "--choose-calendars" ]; then
     shift
     SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-    exec python3 "$SCRIPT_DIR/setup-calendar.py" "$@"
+    calendar_python=$("$SCRIPT_DIR/../../scripts/lib/find-python3.sh" --stdlib-only) || exit 1
+    exec "$calendar_python" "$SCRIPT_DIR/setup-calendar.py" "$@"
 fi
 
 ACCOUNT="${1:-personal}"
