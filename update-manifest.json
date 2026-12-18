@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "10aa9f4332d705b936dc15887f3be9b8e620c10f9367780476ca89bd3d5a6514"
+      "sha256": "58d4da74aa56b68367c03092fd58a2e9dcd20d03674ee04926b011f7989bab5d"
     },
     {
       "path": "CLAUDE.md",
@@ -1325,7 +1325,7 @@
     },
     {
       "path": "docs/response-clarity-catalog.md",
-      "sha256": "8d9c034962d26be2f29ed4a4f164b36ede231bcc21f2756a6c478d076858963d"
+      "sha256": "eae087d3c68077a1118e65e0c3fd92c0f7e982fe3e05923357023b5af21fa9f0"
     },
     {
       "path": "docs/roles-catalog.md",
