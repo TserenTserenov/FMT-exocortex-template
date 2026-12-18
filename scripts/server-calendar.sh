@@ -114,7 +114,7 @@ done
 DATE="${DATE_ARG:-$(date +%Y-%m-%d)}"
 IWE="${IWE_ROOT:-$HOME/IWE}"
 CONFIG="${CONFIG_ARG:-$IWE/.iwe-runtime/day-rhythm-config.yaml}"
-SECRETS_FILE="${HOME}/.secrets/google-calendar"
+SECRETS_FILE="${IWE_GOOGLE_CALENDAR_CREDENTIALS_FILE:-${HOME}/.secrets/google-calendar}"
 
 # --- Pick a python3 with PyYAML (common resolver, WP-529 F6 / #453 #463) ---
 RESOLVER="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/find-python3.sh"
@@ -160,7 +160,7 @@ fi
 CONFIG_READ=$($PYTHON3 -c "
 import yaml, sys
 try:
-    with open('$CONFIG') as f: d = yaml.safe_load(f) or {}
+    with open(sys.argv[1]) as f: d = yaml.safe_load(f) or {}
     if 'calendar_ids' in d:
         ids = d.get('calendar_ids')
     elif 'calendar_ids' in d.get('day_open', {}):
@@ -173,7 +173,7 @@ try:
 except Exception as e:
     print(f'server-calendar: config read failed: {e}', file=sys.stderr)
     print('MISSING')
-")
+" "$CONFIG")
 
 if [[ "$CONFIG_READ" == "MISSING" ]]; then
   report_pending "ключ calendar_ids отсутствует в конфиге ($CONFIG)"

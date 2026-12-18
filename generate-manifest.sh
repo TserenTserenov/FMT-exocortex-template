@@ -177,6 +177,8 @@ SETUP_EXPLICIT_INCLUDE=(
     "setup/lib/apply-op.sh"                     # WP-529 Phase 245: Step 5 of update.sh writes through this executor; without delivery the update will stop
     "setup/lib/codex-hooks-report.sh"           # WP-5 F81.6 D: update.sh loads it after Step 2 (downloaded copy, else installed); without either the update stops
     "setup/optional/setup-cloud-scheduler.sh"   # install-time, but requires one-time delivery — issue #325
+    "setup/optional/setup-calendar.sh"
+    "setup/optional/setup-calendar.py"
     "setup/optional/setup-local-gateway.sh"     # referenced by delivered docs/AGENT-VENDOR-SETUP.md (WP-499 Phase 16), same class as #325
 )
 # issue #502/#508.2: seed/ is user-owned by default, but these files are

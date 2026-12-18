@@ -1185,7 +1185,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "0e250eac4c1c89d1409b59b98f5e2eb8115740ad2cb9f664a834bfcc230a4923"
+      "sha256": "28f66616944c68cc49a5c24a5c66accc660dc81a4523c1531f05b2b5c7f5f4d6"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
@@ -1489,7 +1489,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "c5e6ca8e4f14add0b7f9b6187d0077ce2986ec3947fda19866327dafc685082e"
+      "sha256": "e1b908a796b1f6fd0ccd04cfc65e6dcb2b36e3ad36d4d5a7da03f3c47e34af3a"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3161,7 +3161,7 @@
     },
     {
       "path": "scripts/server-calendar.sh",
-      "sha256": "59bd57f22d32553205a34fbc414854b97cea28943f8a4ac4da1db2b253140ccf"
+      "sha256": "9a63a69efc90d183d85156b843896ba3ecab9b0e23aa2bde26b0474d848b864d"
     },
     {
       "path": "scripts/server-news.sh",
@@ -3796,6 +3796,14 @@
       "sha256": "49886647743d5a8a311ccbf859b1d55e9366b4c36713de0446d7c38c236dcd34"
     },
     {
+      "path": "setup/optional/setup-calendar.py",
+      "sha256": "08bee130a99d4940819c35c3ab09a786d06e22b2548ed645077bae7dd3044e00"
+    },
+    {
+      "path": "setup/optional/setup-calendar.sh",
+      "sha256": "f9f2416063aa848792a3d98da02d1a31fa4830742ddaf0c45c41bf377849a73b"
+    },
+    {
       "path": "setup/optional/setup-cloud-scheduler.sh",
       "sha256": "56d0b414d2b1bd2922cbd8265f71d5de0611ac9555bd31441c4adbe535de493e"
     },
@@ -4001,6 +4009,7 @@
     "scripts/tests/test_archive_cadence_sweep.py",
     "scripts/tests/test_assemble_distribution.py",
     "scripts/tests/test_behaviour_report_period.sh",
+    "scripts/tests/test_calendar_setup.py",
     "scripts/tests/test_changelog_append_blank_lines.sh",
     "scripts/tests/test_check_card_terms.py",
     "scripts/tests/test_check_changelog_fields.py",
@@ -4345,7 +4354,6 @@
     "setup/optional/pomodoro-alert.service",
     "setup/optional/pomodoro-alert.timer",
     "setup/optional/setup-agent-workspace.sh",
-    "setup/optional/setup-calendar.sh",
     "setup/promote-fixtures/README.md",
     "setup/promote-fixtures/sample-hook.sh",
     "setup/promote-fixtures/sample-script.sh",
