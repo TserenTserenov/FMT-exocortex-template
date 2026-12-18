@@ -32,6 +32,7 @@ SETUP_FIELDS = {
     "IWE_GOOGLE_CALENDAR_ACCOUNT": "IWE_GOOGLE_CALENDAR_ACCOUNT",
 }
 SETUP_IDS = "IWE_CALENDAR_SETUP_IDS"
+PENDING_HEADER = "# IWE pending calendar"
 
 
 class SetupError(Exception):
@@ -284,8 +285,13 @@ def calendar_id(value):
     return value
 
 
-def create_calendar(session, token, name, pending):
-    atomic_write(pending, lambda stream: stream.write(name + "\n"), create=True)
+def create_calendar(session, token, name, pending, account):
+    record = json.dumps({"account": account, "name": name})
+    atomic_write(
+        pending,
+        lambda stream: stream.write(f"{PENDING_HEADER}\n{record}\n"),
+        create=True,
+    )
     try:
         result = request(session, token, "POST", "/calendars", json={"summary": name})
     except UnconfirmedCreation:
@@ -298,8 +304,42 @@ def create_calendar(session, token, name, pending):
     return confirmed_id
 
 
-def ensure_calendars(session, token, names, pending, retry_unconfirmed):
-    unfinished = pending.read_text(encoding="utf-8").strip() if pending.exists() else ""
+def pending_calendar(path, account, *, has_saved_access):
+    try:
+        record = path.read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        return ""
+    header, separator, payload = record.partition("\n")
+    # Older setups saved access before attempting creation and wrote just its name.
+    if not separator and header != PENDING_HEADER and has_saved_access and record:
+        return record
+    try:
+        if header != PENDING_HEADER:
+            raise ValueError
+        data = json.loads(payload)
+        previous_account = data["account"]
+        name = data["name"]
+        if (
+            not isinstance(previous_account, str)
+            or not isinstance(name, str)
+            or not name
+        ):
+            raise ValueError
+    except (KeyError, TypeError, ValueError):
+        raise SetupError(
+            "Не удалось подтвердить аккаунт незавершённой настройки. Проверьте прежний аккаунт и календарь."
+        ) from None
+    if previous_account != account:
+        raise SetupError(
+            "Создание календаря началось в другом аккаунте Google. Повторите вход в тот же аккаунт."
+        )
+    return name
+
+
+def ensure_calendars(
+    session, token, names, pending, retry_unconfirmed, *, account, has_saved_access
+):
+    unfinished = pending_calendar(pending, account, has_saved_access=has_saved_access)
     existing = {name: {} for name in names}
     if unfinished:
         existing.setdefault(unfinished, {})
@@ -333,7 +373,7 @@ def ensure_calendars(session, token, names, pending, retry_unconfirmed):
         pending.unlink()
     for name in names:
         if name not in selection:
-            selection[name] = create_calendar(session, token, name, pending)
+            selection[name] = create_calendar(session, token, name, pending, account)
     return [(name, selection[name]) for name in names]
 
 
@@ -407,7 +447,13 @@ def setup(args):
             session, client, credentials, reauthorize=args.reauthorize
         )
         selection = ensure_calendars(
-            session, token, names, pending_path, args.retry_unconfirmed
+            session,
+            token,
+            names,
+            pending_path,
+            args.retry_unconfirmed,
+            account=values["IWE_GOOGLE_CALENDAR_ACCOUNT"],
+            has_saved_access=not new_connection,
         )
         if args.include_primary:
             selection.insert(0, ("Основной календарь", "primary"))

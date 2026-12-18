@@ -189,6 +189,7 @@ class CalendarSetupTest(unittest.TestCase):
             "from urllib.parse import urlsplit, unquote\n"
             "args = sys.argv[1:]\n"
             "if 'https://oauth2.googleapis.com/token' in args:\n"
+            "    assert 'refresh_token=' + os.environ['CALENDAR_FIXTURE_REFRESH'] in args\n"
             "    label = 'refresh'\n"
             "    data = {'access_token': 'synthetic-access'}\n"
             "elif '/users/me/calendarList' in args[-1]:\n"
@@ -228,6 +229,7 @@ class CalendarSetupTest(unittest.TestCase):
             "IWE_ROOT": str(self.workspace),
             "IWE_CALENDAR_ROLES": str(roles),
             "CALENDAR_FIXTURE_LOG": str(request_log),
+            "CALENDAR_FIXTURE_REFRESH": self.refresh_token,
             "GOOGLE_REFRESH_TOKEN": "",
             "GOOGLE_CLIENT_ID": "",
             "GOOGLE_CLIENT_SECRET": "",
@@ -295,11 +297,11 @@ class CalendarSetupTest(unittest.TestCase):
         self.config.write_text("day_open:\n  calendar_ids: []\n", encoding="utf-8")
         ensure_calendars = calendar_setup.ensure_calendars
 
-        def read_during_setup(*args):
+        def read_during_setup(*args, **kwargs):
             _, envelope, requested = self.read_calendars(stale)
             self.assertEqual(envelope["status"], "pending")
             self.assertEqual(requested, [])
-            return ensure_calendars(*args)
+            return ensure_calendars(*args, **kwargs)
 
         with patch.object(
             calendar_setup, "ensure_calendars", side_effect=read_during_setup
@@ -316,6 +318,21 @@ class CalendarSetupTest(unittest.TestCase):
         _, envelope, requested = self.read_calendars(stale)
         self.assertEqual(envelope["status"], "pending")
         self.assertEqual(requested, ["refresh"])
+
+    def test_interrupted_first_setup_refuses_retry_with_another_account(self):
+        self.google.fail_after_creation = "Мои сроки"
+        with self.assertRaisesRegex(
+            calendar_setup.SetupError, "Создание не подтверждено"
+        ):
+            self.configure()
+        self.assertFalse(self.credentials.exists())
+        self.google.fail_after_creation = None
+        self.google.primary_id = "another-account"
+        self.args.retry_unconfirmed = True
+        with self.assertRaisesRegex(calendar_setup.SetupError, "в другом аккаунте"):
+            self.configure()
+        self.assertFalse(self.credentials.exists())
+        self.assertEqual(self.google.created, self.args.calendar)
 
     def test_legacy_setup_is_migrated_with_a_confirmed_selection(self):
         self.credentials.parent.mkdir()
