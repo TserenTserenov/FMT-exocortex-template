@@ -25,13 +25,16 @@ class FakeGoogle:
         self.created = []
         self.fail_after_creation = None
         self.hide_until_visible = None
+        self.primary_id = "synthetic-account"
 
     def request(self, method, url, *, headers, timeout, allow_redirects, **options):
         from requests import Timeout
 
         assert headers == {"Authorization": "Bearer synthetic-access"}
         assert timeout and not allow_redirects
-        if method == "GET" and url.endswith("/users/me/calendarList"):
+        if method == "GET" and url.endswith("/users/me/calendarList/primary"):
+            data = {"id": self.primary_id}
+        elif method == "GET" and url.endswith("/users/me/calendarList"):
             assert options["params"]["showHidden"] == "true"
             if "pageToken" not in options["params"]:
                 return SimpleNamespace(
@@ -82,7 +85,7 @@ class CalendarSetupTest(unittest.TestCase):
             ) from exc
 
     def setUp(self):
-        temporary = tempfile.TemporaryDirectory()
+        temporary = tempfile.TemporaryDirectory(prefix="calendar setup' ")
         self.addCleanup(temporary.cleanup)
         self.workspace = Path(temporary.name)
         self.client_file = self.workspace / "desktop.json"
@@ -97,25 +100,33 @@ class CalendarSetupTest(unittest.TestCase):
             ),
             encoding="utf-8",
         )
-        self.config = self.workspace / "settings'copy.yaml"
+        self.config = self.workspace / ".iwe-runtime/day-rhythm-config.yaml"
+        self.config.parent.mkdir()
         self.credentials = self.workspace / "secrets/google-calendar"
         self.google = FakeGoogle()
+        self.refresh_token = "fixture-refresh"
+        self.reject_refresh = False
         self.args = SimpleNamespace(
             client_secrets=self.client_file,
             config=self.config,
             credentials_file=self.credentials,
             calendar=["Мои встречи", "Мои сроки"],
             retry_unconfirmed=False,
+            reauthorize=False,
         )
 
     def configure(self):
+        from google.auth.exceptions import RefreshError
+
         access = SimpleNamespace(
             token="synthetic-access",
-            refresh_token="fixture-refresh",
+            refresh_token=self.refresh_token,
             granted_scopes=calendar_setup.SCOPES,
         )
 
         def refresh(credentials, _request):
+            if self.reject_refresh:
+                raise RefreshError("invalid_grant")
             credentials.token = access.token
 
         with (
@@ -133,7 +144,7 @@ class CalendarSetupTest(unittest.TestCase):
             run_flow.return_value = access
             already_connected = self.credentials.exists()
             calendar_setup.setup(self.args)
-            if already_connected:
+            if already_connected and not self.args.reauthorize:
                 make_flow.assert_not_called()
             else:
                 make_flow.assert_called_once()
@@ -199,7 +210,6 @@ class CalendarSetupTest(unittest.TestCase):
                 "--tz",
                 "Asia/Nicosia",
                 "2026-12-19",
-                str(self.config),
             ],
             env=env,
             capture_output=True,
@@ -254,6 +264,54 @@ class CalendarSetupTest(unittest.TestCase):
         self.config.write_text(initial, encoding="utf-8")
         self.configure()
         self.assertEqual(self.config.read_text(), initial)
+        self.assertEqual(self.google.created, self.args.calendar)
+
+    def test_default_paths_match_the_calendar_reader(self):
+        with (
+            patch.dict(
+                os.environ, {"IWE_ROOT": "", "IWE_GOOGLE_CALENDAR_CREDENTIALS_FILE": ""}
+            ),
+            patch.object(Path, "home", return_value=self.workspace),
+            patch.object(
+                sys,
+                "argv",
+                [
+                    "setup-calendar",
+                    "--client-secrets",
+                    str(self.client_file),
+                    "--calendar",
+                    "One",
+                ],
+            ),
+            patch.object(calendar_setup, "setup") as setup,
+        ):
+            calendar_setup.main()
+        (args,) = setup.call_args.args
+        self.assertEqual(
+            args.config, self.workspace / "IWE/.iwe-runtime/day-rhythm-config.yaml"
+        )
+        self.assertEqual(
+            args.credentials_file, self.workspace / ".secrets/google-calendar"
+        )
+
+    def test_refresh_recovery_checks_account_before_replacing_credentials(self):
+        self.configure()
+        original = self.credentials.read_bytes()
+        self.reject_refresh = True
+        with self.assertRaisesRegex(calendar_setup.SetupError, "--reauthorize"):
+            self.configure()
+        self.args.reauthorize = True
+        self.refresh_token = "fixture-renewed"
+        self.google.primary_id = "different-synthetic-account"
+        with self.assertRaisesRegex(calendar_setup.SetupError, "другой аккаунт"):
+            self.configure()
+        self.assertEqual(self.credentials.read_bytes(), original)
+        self.google.primary_id = "synthetic-account"
+        self.configure()
+        self.assertEqual(self.credentials.stat().st_mode & 0o777, 0o600)
+        self.assertIn(
+            b"GOOGLE_REFRESH_TOKEN=fixture-renewed", self.credentials.read_bytes()
+        )
         self.assertEqual(self.google.created, self.args.calendar)
 
 

@@ -2,6 +2,7 @@
 
 import argparse
 import fcntl
+import hashlib
 import json
 import os
 import shlex
@@ -18,7 +19,12 @@ SCOPES = (
     "https://www.googleapis.com/auth/calendar.readonly",
 )
 CREDENTIALS_HEADER = "# IWE calendar setup"
-CREDENTIALS_KEYS = ("GOOGLE_REFRESH_TOKEN", "GOOGLE_CLIENT_ID", "GOOGLE_CLIENT_SECRET")
+CREDENTIALS_KEYS = (
+    "GOOGLE_REFRESH_TOKEN",
+    "GOOGLE_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET",
+    "IWE_GOOGLE_CALENDAR_ACCOUNT",
+)
 
 
 class SetupError(Exception):
@@ -71,7 +77,7 @@ def read_client(path):
     }
 
 
-def saved_token(path, client):
+def saved_credentials(path, client):
     try:
         info = path.lstat()
     except FileNotFoundError:
@@ -102,20 +108,22 @@ def saved_token(path, client):
             "Файл доступа уже настроен другим способом. "
             "Для отдельной пробы укажите другой файл и настройки чтения."
         ) from None
-    return values["GOOGLE_REFRESH_TOKEN"]
+    return values
 
 
-def connect(client, path):
-    from google.auth.exceptions import GoogleAuthError
+def connect(session, client, path, *, reauthorize):
+    from google.auth.exceptions import GoogleAuthError, RefreshError
     from google.auth.transport.requests import Request
     from google.oauth2.credentials import Credentials
     from google_auth_oauthlib.flow import InstalledAppFlow, WSGITimeoutError
     from oauthlib.oauth2 import OAuth2Error
     from requests import RequestException
 
-    refresh_token = saved_token(path, client)
+    saved = saved_credentials(path, client)
+    refresh_token = saved["GOOGLE_REFRESH_TOKEN"] if saved else None
+    sign_in = not refresh_token or reauthorize
     try:
-        if refresh_token:
+        if not sign_in:
             credentials = Credentials(
                 None,
                 refresh_token=refresh_token,
@@ -138,6 +146,10 @@ def connect(client, path):
                 authorization_prompt_message="Откройте ссылку входа Google: {url}",
                 success_message="Вход завершён. Вернитесь в терминал.",
             )
+    except RefreshError:
+        raise SetupError(
+            "Google не продлил доступ. Повторите команду с --reauthorize и войдите в тот же аккаунт."
+        ) from None
     except (
         GoogleAuthError,
         OAuth2Error,
@@ -153,11 +165,23 @@ def connect(client, path):
         raise SetupError(
             "Google выдал другой набор прав. Проверьте согласие на экране входа."
         )
+    if sign_in:
+        primary = request(
+            session, credentials.token, "GET", "/users/me/calendarList/primary"
+        )
+        account = hashlib.sha256(calendar_id(primary.get("id")).encode()).hexdigest()
+        if saved and account != saved["IWE_GOOGLE_CALENDAR_ACCOUNT"]:
+            raise SetupError(
+                "Вы вошли в другой аккаунт Google. Войдите в прежний аккаунт."
+            )
+    else:
+        account = saved["IWE_GOOGLE_CALENDAR_ACCOUNT"]
     if refresh_token != credentials.refresh_token:
         values = (
             credentials.refresh_token,
             client["client_id"],
             client["client_secret"],
+            account,
         )
         if any(not value or any(ch.isspace() for ch in value) for value in values):
             raise SetupError("Google вернул данные доступа в неожиданном формате.")
@@ -168,7 +192,7 @@ def connect(client, path):
         atomic_write(
             path,
             lambda stream: stream.write("\n".join([CREDENTIALS_HEADER, *lines, ""])),
-            create=refresh_token is None,
+            create=saved is None,
         )
     return credentials.token
 
@@ -362,7 +386,7 @@ def setup(args):
     with lock_path.open("a") as lock, requests.Session() as session:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         read_config(config, yaml)
-        token = connect(client, credentials)
+        token = connect(session, client, credentials, reauthorize=args.reauthorize)
         selection = ensure_calendars(
             session, token, names, pending_path, args.retry_unconfirmed
         )
@@ -374,10 +398,15 @@ def setup(args):
 
 
 def main():
-    root = Path(os.environ.get("IWE_ROOT") or Path(__file__).resolve().parents[2])
+    root = Path(os.environ.get("IWE_ROOT") or Path.home() / "IWE")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client-secrets", type=Path, required=True)
     parser.add_argument("--calendar", action="append", required=True, metavar="NAME")
+    parser.add_argument(
+        "--reauthorize",
+        action="store_true",
+        help="Заново войти в тот же аккаунт Google",
+    )
     parser.add_argument(
         "--retry-unconfirmed",
         action="store_true",

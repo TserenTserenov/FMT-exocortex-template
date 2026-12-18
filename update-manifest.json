@@ -1185,7 +1185,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "28f66616944c68cc49a5c24a5c66accc660dc81a4523c1531f05b2b5c7f5f4d6"
+      "sha256": "349f8f8da5e58152f04c90e6130bf3b0ad6ec6aaea1ab2aca1f4f8a8f86109f6"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
@@ -3797,7 +3797,7 @@
     },
     {
       "path": "setup/optional/setup-calendar.py",
-      "sha256": "08bee130a99d4940819c35c3ab09a786d06e22b2548ed645077bae7dd3044e00"
+      "sha256": "00b734f48dc7774a1fcdc6aba800a7448ddca809e16d067881bb8feb2127bde6"
     },
     {
       "path": "setup/optional/setup-calendar.sh",
