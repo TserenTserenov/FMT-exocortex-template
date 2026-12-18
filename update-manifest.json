@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "2be3a86dacd36cda29464e0425d01b98f1d74ec0cc90d46e6d3a5df476c63d8e"
+      "sha256": "7de69b82c06c1010733e12be64b68fa83d82976fb7173a70fd2690b8ea4ec73c"
     },
     {
       "path": "CLAUDE.md",
@@ -1881,7 +1881,7 @@
     },
     {
       "path": "memory/navigation.md",
-      "sha256": "bdd0fe35c6f91731b59a4207443295e6f8b8ee1cb0ee7fd0ef13a1ed259658df"
+      "sha256": "c24374fd32131967e9d796a807f67a765a715de6cddf248c57c0b9f2a1b9d9d1"
     },
     {
       "path": "memory/protocol-close.md",
@@ -1910,6 +1910,10 @@
     {
       "path": "memory/reference/agent-core.md",
       "sha256": "87b450125d56411197f241312cbb37add02ec059545f51d5b83677597bed2491"
+    },
+    {
+      "path": "memory/reference/stakeholder-map.md",
+      "sha256": "eb0904c012a05ad1dc605f8733f9afb3274d91ba959f05f399092b849ac96027"
     },
     {
       "path": "memory/repo-type-rules.md",
