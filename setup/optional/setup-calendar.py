@@ -25,6 +25,13 @@ CREDENTIALS_KEYS = (
     "GOOGLE_CLIENT_SECRET",
     "IWE_GOOGLE_CALENDAR_ACCOUNT",
 )
+SETUP_FIELDS = {
+    "GOOGLE_REFRESH_TOKEN": "IWE_CALENDAR_SETUP_REFRESH_TOKEN",
+    "GOOGLE_CLIENT_ID": "IWE_CALENDAR_SETUP_CLIENT_ID",
+    "GOOGLE_CLIENT_SECRET": "IWE_CALENDAR_SETUP_CLIENT_SECRET",
+    "IWE_GOOGLE_CALENDAR_ACCOUNT": "IWE_GOOGLE_CALENDAR_ACCOUNT",
+}
+SETUP_IDS = "IWE_CALENDAR_SETUP_IDS"
 
 
 class SetupError(Exception):
@@ -91,12 +98,16 @@ def saved_credentials(path, client):
     lines = path.read_text(encoding="utf-8").splitlines()
     try:
         header, *assignments = lines
-        if header != CREDENTIALS_HEADER or len(assignments) != len(CREDENTIALS_KEYS):
+        if header != CREDENTIALS_HEADER:
             raise ValueError
         values = {}
         for line in assignments:
             key, value = line.split("=", 1)
+            if key in values:
+                raise ValueError
             (values[key],) = shlex.split(value)
+        if set(values) == {*SETUP_FIELDS.values(), SETUP_IDS}:
+            values = {key: values[field] for key, field in SETUP_FIELDS.items()}
         if (
             set(values) != set(CREDENTIALS_KEYS)
             or values["GOOGLE_CLIENT_ID"] != client["client_id"]
@@ -179,25 +190,27 @@ def connect(session, client, path, *, reauthorize):
             )
     else:
         account = saved["IWE_GOOGLE_CALENDAR_ACCOUNT"]
-    if refresh_token != credentials.refresh_token:
-        values = (
-            credentials.refresh_token,
-            client["client_id"],
-            client["client_secret"],
-            account,
-        )
-        if any(not value or any(ch.isspace() for ch in value) for value in values):
-            raise SetupError("Google вернул данные доступа в неожиданном формате.")
-        lines = [
-            f"{key}={shlex.quote(value)}"
-            for key, value in zip(CREDENTIALS_KEYS, values)
-        ]
-        atomic_write(
-            path,
-            lambda stream: stream.write("\n".join([CREDENTIALS_HEADER, *lines, ""])),
-            create=saved is None,
-        )
-    return credentials.token
+    values = (
+        credentials.refresh_token,
+        client["client_id"],
+        client["client_secret"],
+        account,
+    )
+    if any(not value or any(ch.isspace() for ch in value) for value in values):
+        raise SetupError("Google вернул данные доступа в неожиданном формате.")
+    return credentials.token, dict(zip(CREDENTIALS_KEYS, values)), saved is None
+
+
+def save_connection(path, values, ids, *, create):
+    # Publish selection and access in one write. Older readers cannot use these
+    # credentials because they only recognise the unscoped GOOGLE_* fields.
+    fields = {field: values[key] for key, field in SETUP_FIELDS.items()}
+    fields[SETUP_IDS] = json.dumps(ids)
+    lines = [f"{key}={shlex.quote(value)}" for key, value in fields.items()]
+    content = "\n".join([CREDENTIALS_HEADER, *lines, ""])
+    if not create and path.read_text(encoding="utf-8") == content:
+        return
+    atomic_write(path, lambda stream: stream.write(content), create=create)
 
 
 def request(session, token, method, path, **options):
@@ -261,7 +274,12 @@ def list_calendars(session, token):
 
 
 def calendar_id(value):
-    if not isinstance(value, str) or not value or any(ch.isspace() for ch in value):
+    if (
+        not isinstance(value, str)
+        or not value
+        or not value.isprintable()
+        or any(ch.isspace() for ch in value)
+    ):
         raise SetupError("Google не подтвердил идентификатор календаря.")
     return value
 
@@ -345,13 +363,9 @@ def read_config(path, yaml):
     return config, section
 
 
-def save_selection(path, yaml, selection):
+def save_selection(path, yaml, ids):
     config, section = read_config(path, yaml)
     current = section.get("calendar_ids")
-    if "calendar_ids" in section and not current:
-        # The reader uses an explicit empty list to include all available calendars.
-        return
-    ids = list(dict.fromkeys([*(current or []), *(item[1] for item in selection)]))
     if ids != current:
         section["calendar_ids"] = ids
         atomic_write(path, lambda stream: yaml.dump(config, stream))
@@ -389,13 +403,19 @@ def setup(args):
     with lock_path.open("a") as lock, requests.Session() as session:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         read_config(config, yaml)
-        token = connect(session, client, credentials, reauthorize=args.reauthorize)
+        token, values, new_connection = connect(
+            session, client, credentials, reauthorize=args.reauthorize
+        )
         selection = ensure_calendars(
             session, token, names, pending_path, args.retry_unconfirmed
         )
+        if args.include_primary:
+            selection.insert(0, ("Основной календарь", "primary"))
+        ids = list(dict.fromkeys(item[1] for item in selection))
         with config.with_name(f".{config.name}.calendar-lock").open("a") as config_lock:
             fcntl.flock(config_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-            save_selection(config, yaml, selection)
+            save_selection(config, yaml, ids)
+            save_connection(credentials, values, ids, create=new_connection)
     for name, _ in selection:
         print(f"Календарь «{name}» доступен для чтения в IWE.")
 
@@ -404,7 +424,10 @@ def main():
     root = Path(os.environ.get("IWE_ROOT") or Path.home() / "IWE")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--client-secrets", type=Path, required=True)
-    parser.add_argument("--calendar", action="append", required=True, metavar="NAME")
+    parser.add_argument("--calendar", action="append", default=[], metavar="NAME")
+    parser.add_argument(
+        "--include-primary", action="store_true", help="Читать основной календарь"
+    )
     parser.add_argument(
         "--reauthorize",
         action="store_true",
@@ -425,6 +448,10 @@ def main():
         or Path.home() / ".secrets/google-calendar",
     )
     args = parser.parse_args()
+    if not args.calendar and not args.include_primary:
+        parser.error(
+            "Укажите хотя бы один календарь через --calendar или --include-primary."
+        )
     try:
         setup(args)
     except SetupError as exc:

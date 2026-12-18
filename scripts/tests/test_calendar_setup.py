@@ -111,6 +111,7 @@ class CalendarSetupTest(unittest.TestCase):
             config=self.config,
             credentials_file=self.credentials,
             calendar=["Мои встречи", "Мои сроки"],
+            include_primary=False,
             retry_unconfirmed=False,
             reauthorize=False,
         )
@@ -169,25 +170,52 @@ class CalendarSetupTest(unittest.TestCase):
             ["calendar-1", "calendar-2"],
         )
 
+        result, envelope, requested = self.read_calendars()
+        self.assertEqual(envelope["status"], "ok", (result.stdout, result.stderr))
+        self.assertEqual(envelope["errors"], [])
+        self.assertEqual(
+            [(event["stable_id"], event["summary"]) for event in envelope["events"]],
+            [("meeting-one", "Встреча редакторов")],
+        )
+        self.assertEqual(requested, ["refresh", "calendar-1", "calendar-2"])
+
+    def read_calendars(self, config=None):
         stub = self.workspace / "curl"
+        request_log = self.workspace / "curl-requests"
+        request_log.write_text("", encoding="utf-8")
         stub.write_text(
             f"#!{sys.executable}\n"
-            "import json, sys\n"
+            "import json, os, sys\n"
+            "from urllib.parse import urlsplit, unquote\n"
             "args = sys.argv[1:]\n"
             "if 'https://oauth2.googleapis.com/token' in args:\n"
-            "    assert 'refresh_token=fixture-refresh' in args\n"
+            "    label = 'refresh'\n"
             "    data = {'access_token': 'synthetic-access'}\n"
+            "elif '/users/me/calendarList' in args[-1]:\n"
+            "    label = 'list-all'\n"
+            "    data = {'items': [{'id': 'private'}]}\n"
             "else:\n"
             "    assert 'Authorization: Bearer synthetic-access' in args\n"
-            "    assert '/calendars/calendar-1/events' in args[-1] or '/calendars/calendar-2/events' in args[-1]\n"
+            "    label = unquote(urlsplit(args[-1]).path.split('/')[-2])\n"
             "    data = {'items': []}\n"
-            "    if '/calendars/calendar-1/events' in args[-1]:\n"
+            "    if label == 'calendar-1':\n"
             "        data['items'] = [{'id': 'meeting-one', 'summary': 'Встреча редакторов', "
             "'start': {'dateTime': '2026-12-19T06:00:00Z'}, 'end': {'dateTime': '2026-12-19T07:00:00Z'}}]\n"
+            "with open(os.environ['CALENDAR_FIXTURE_LOG'], 'a') as log:\n"
+            "    log.write(label + '\\n')\n"
             "print(json.dumps(data))\n",
             encoding="utf-8",
         )
         stub.chmod(0o700)
+        roles = self.workspace / "calendar-roles.yaml"
+        roles.write_text(
+            "calendars:\n"
+            "  - {id: private, role: own}\n"
+            "  - {id: calendar-1, role: own}\n"
+            "  - {id: calendar-2, role: own}\n"
+            "  - {id: primary, role: own}\n",
+            encoding="utf-8",
+        )
         env = os.environ | {
             "PATH": os.pathsep.join(
                 [
@@ -198,6 +226,11 @@ class CalendarSetupTest(unittest.TestCase):
             ),
             "IWE_GOOGLE_CALENDAR_CREDENTIALS_FILE": str(self.credentials),
             "IWE_ROOT": str(self.workspace),
+            "IWE_CALENDAR_ROLES": str(roles),
+            "CALENDAR_FIXTURE_LOG": str(request_log),
+            "GOOGLE_REFRESH_TOKEN": "",
+            "GOOGLE_CLIENT_ID": "",
+            "GOOGLE_CLIENT_SECRET": "",
         }
         result = subprocess.run(
             [
@@ -210,6 +243,7 @@ class CalendarSetupTest(unittest.TestCase):
                 "--tz",
                 "Asia/Nicosia",
                 "2026-12-19",
+                *([str(config)] if config else []),
             ],
             env=env,
             capture_output=True,
@@ -217,13 +251,7 @@ class CalendarSetupTest(unittest.TestCase):
             timeout=15,
             check=True,
         )
-        envelope = json.loads(result.stdout)
-        self.assertEqual(envelope["status"], "ok", (result.stdout, result.stderr))
-        self.assertEqual(envelope["errors"], [])
-        self.assertEqual(
-            [(event["stable_id"], event["summary"]) for event in envelope["events"]],
-            [("meeting-one", "Встреча редакторов")],
-        )
+        return result, json.loads(result.stdout), request_log.read_text().splitlines()
 
     def test_uncertain_create_preserves_config_until_retry(self):
         initial = "# keep this comment\nday_open:\n  calendar_ids: [legacy]\n  interactive: false\n"
@@ -234,6 +262,7 @@ class CalendarSetupTest(unittest.TestCase):
         ):
             self.configure()
         self.assertEqual(self.config.read_text(), initial)
+        self.assertFalse(self.credentials.exists())
         self.google.fail_after_creation = None
         self.google.hide_until_visible = "Мои сроки"
         with self.assertRaisesRegex(calendar_setup.SetupError, "пока не показал"):
@@ -246,7 +275,7 @@ class CalendarSetupTest(unittest.TestCase):
         config = self.config.read_text()
         self.assertIn("# keep this comment", config)
         self.assertIn("interactive: false", config)
-        self.assertIn("legacy", config)
+        self.assertNotIn("legacy", config)
         self.assertIn("calendar-2", config)
 
     def test_duplicate_name_is_rejected_before_public_changes(self):
@@ -258,13 +287,64 @@ class CalendarSetupTest(unittest.TestCase):
             self.configure()
         self.assertEqual(self.google.created, [])
         self.assertFalse(self.config.exists())
+        self.assertFalse(self.credentials.exists())
 
-    def test_existing_all_calendars_setting_is_preserved(self):
-        initial = "day_open:\n  calendar_ids: [] # all calendars\n"
-        self.config.write_text(initial, encoding="utf-8")
+    def test_reader_never_expands_setup_selection(self):
+        stale = self.workspace / "stale.yaml"
+        stale.write_text("calendar_ids: []\n", encoding="utf-8")
+        self.config.write_text("day_open:\n  calendar_ids: []\n", encoding="utf-8")
+        ensure_calendars = calendar_setup.ensure_calendars
+
+        def read_during_setup(*args):
+            _, envelope, requested = self.read_calendars(stale)
+            self.assertEqual(envelope["status"], "pending")
+            self.assertEqual(requested, [])
+            return ensure_calendars(*args)
+
+        with patch.object(
+            calendar_setup, "ensure_calendars", side_effect=read_during_setup
+        ):
+            self.configure()
+        _, envelope, requested = self.read_calendars(stale)
+        self.assertEqual(envelope["status"], "ok")
+        self.assertEqual(requested, ["refresh", "calendar-1", "calendar-2"])
+        stale.write_text("calendar_ids: [private, calendar-2]\n", encoding="utf-8")
+        _, envelope, requested = self.read_calendars(stale)
+        self.assertEqual(envelope["status"], "ok")
+        self.assertEqual(requested, ["refresh", "calendar-2"])
+        stale.write_text("calendar_ids: [private]\n", encoding="utf-8")
+        _, envelope, requested = self.read_calendars(stale)
+        self.assertEqual(envelope["status"], "pending")
+        self.assertEqual(requested, ["refresh"])
+
+    def test_legacy_setup_is_migrated_with_a_confirmed_selection(self):
+        self.credentials.parent.mkdir()
+        self.credentials.write_text(
+            "# IWE calendar setup\n"
+            "GOOGLE_REFRESH_TOKEN=fixture-refresh\n"
+            "GOOGLE_CLIENT_ID=synthetic-client\n"
+            "GOOGLE_CLIENT_SECRET=fixture\n"
+            "IWE_GOOGLE_CALENDAR_ACCOUNT=fixture-account\n",
+            encoding="utf-8",
+        )
+        self.credentials.chmod(0o600)
+        self.config.write_text("calendar_ids: []\n", encoding="utf-8")
+        _, envelope, requested = self.read_calendars()
+        self.assertEqual(envelope["status"], "pending")
+        self.assertEqual(requested, [])
         self.configure()
-        self.assertEqual(self.config.read_text(), initial)
-        self.assertEqual(self.google.created, self.args.calendar)
+        _, envelope, requested = self.read_calendars()
+        self.assertEqual(envelope["status"], "ok")
+        self.assertEqual(requested, ["refresh", "calendar-1", "calendar-2"])
+
+    def test_primary_only_does_not_create_other_calendars(self):
+        self.args.calendar = []
+        self.args.include_primary = True
+        self.configure()
+        self.assertEqual(self.google.created, [])
+        _, envelope, requested = self.read_calendars()
+        self.assertEqual(envelope["status"], "ok")
+        self.assertEqual(requested, ["refresh", "primary"])
 
     def test_default_paths_match_the_calendar_reader(self):
         with (
@@ -310,7 +390,8 @@ class CalendarSetupTest(unittest.TestCase):
         self.configure()
         self.assertEqual(self.credentials.stat().st_mode & 0o777, 0o600)
         self.assertIn(
-            b"GOOGLE_REFRESH_TOKEN=fixture-renewed", self.credentials.read_bytes()
+            b"IWE_CALENDAR_SETUP_REFRESH_TOKEN=fixture-renewed",
+            self.credentials.read_bytes(),
         )
         self.assertEqual(self.google.created, self.args.calendar)
 
