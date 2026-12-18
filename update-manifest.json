@@ -3797,7 +3797,7 @@
     },
     {
       "path": "setup/optional/setup-calendar.py",
-      "sha256": "00b734f48dc7774a1fcdc6aba800a7448ddca809e16d067881bb8feb2127bde6"
+      "sha256": "4f1b5dfe6dcf3d6d0325f358ebf5af56e29d640f49cafef07c2546d3366db0ae"
     },
     {
       "path": "setup/optional/setup-calendar.sh",

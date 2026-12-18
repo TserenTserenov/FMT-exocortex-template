@@ -140,12 +140,16 @@ def connect(session, client, path, *, reauthorize):
             credentials = flow.run_local_server(
                 host="127.0.0.1",
                 port=0,
-                timeout_seconds=180,
+                timeout_seconds=600,
                 access_type="offline",
                 prompt="consent",
                 authorization_prompt_message="Откройте ссылку входа Google: {url}",
                 success_message="Вход завершён. Вернитесь в терминал.",
             )
+    except WSGITimeoutError:
+        raise SetupError(
+            "Время ожидания входа истекло. Запустите настройку снова и подтвердите доступ в Google."
+        ) from None
     except RefreshError:
         raise SetupError(
             "Google не продлил доступ. Повторите команду с --reauthorize и войдите в тот же аккаунт."
@@ -154,7 +158,6 @@ def connect(session, client, path, *, reauthorize):
         GoogleAuthError,
         OAuth2Error,
         RequestException,
-        WSGITimeoutError,
         OSError,
         Warning,
     ):
