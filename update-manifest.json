@@ -369,7 +369,7 @@
     },
     {
       "path": ".claude/hooks/wp-gate-reminder.sh",
-      "sha256": "3709cd4934a50419c26fc3f43941c8cdd854e90babe0f0a574e08f1568344109"
+      "sha256": "bfae2cd2b0e51b665faa85c0ab37646c40ce918f81e79c8d635fe3c267ef7d78"
     },
     {
       "path": ".claude/lib/behaviour-report.sh",
