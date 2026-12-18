@@ -5,8 +5,16 @@
 # Usage:
 #   bash setup/optional/setup-calendar.sh
 #   bash setup/optional/setup-calendar.sh --account work
+#   bash setup/optional/setup-calendar.sh --choose-calendars --client-secrets FILE --calendar NAME
 #
 set -e
+
+if [ "${1:-}" = "--choose-calendars" ]; then
+    shift
+    SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+    calendar_python=$("$SCRIPT_DIR/../../scripts/lib/find-python3.sh" --stdlib-only) || exit 1
+    exec "$calendar_python" "$SCRIPT_DIR/setup-calendar.py" "$@"
+fi
 
 ACCOUNT="${1:-personal}"
 if [ "$1" = "--account" ]; then
