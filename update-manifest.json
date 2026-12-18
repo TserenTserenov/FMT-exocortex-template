@@ -993,7 +993,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "1fba1ca4f33feb93b1684399076b2e65fe43f0016e55f837c31322ab433a13dc"
+      "sha256": "9475f847edf5a0fcf9ae7373b6ce29375761cb6c51fafae25a725b3484cbefb5"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -3544,6 +3544,10 @@
       "sha256": "38044030d8f402d2b77179747b78a4b650aa78e430d6543a3468a11b191d09c3"
     },
     {
+      "path": "scripts/week-plan-revision-fields.py",
+      "sha256": "3578c6be79ea61412aa70a369bf977788d31c23ea3fc2a6dc21de1b021adfc04"
+    },
+    {
       "path": "scripts/week-report-ensure.sh",
       "sha256": "ba3d0111dda0c8ed8efeb838a26c1214b7506ef294090d53baeff4f4e1d2fff4"
     },
@@ -4290,6 +4294,7 @@
     "scripts/tests/test_validate_filters.sh",
     "scripts/tests/test_validate_hypothesis_priority.sh",
     "scripts/tests/test_validate_skill_hook_claims_path.sh",
+    "scripts/tests/test_week_plan_revision_fields.py",
     "scripts/tests/test_week_pool.py",
     "scripts/tests/test_wp529_i40_dayopen_7a3_guard.sh",
     "scripts/tests/test_wp529_n9_new_install_dayplan.sh",
