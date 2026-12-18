@@ -49,6 +49,11 @@ WS=$(new_ws numbers)
 mkdir -p "$WS/.claude/state/wp-numbers"
 [ "$(status_of "$WS")" = inactive ] || fail "wp-numbers must make onboarding inactive"
 hook_ctx "$WS" "Что ты умеешь?" | grep -q "WP GATE" || fail "hook must inject WP Gate when work state exists"
+# #1871: the reminder names the open command literally, before the first edit.
+hook_ctx "$WS" "Что ты умеешь?" | grep -qF 'bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" open --wp WP-<номер>' \
+    || fail "WP Gate reminder must show the session open command literally (#1871)"
+hook_ctx "$WS" "Что ты умеешь?" | grep -q "Перед первой правкой" \
+    || fail "WP Gate reminder must ask to open the session before the first edit (#1871)"
 
 # 3. A WP row in the registry: inactive even without wp-numbers.
 WS=$(new_ws registry)
