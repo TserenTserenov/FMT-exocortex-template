@@ -1,5 +1,6 @@
 """Calendar setup and the actual reader, against a synthetic Google account."""
 
+import hashlib
 import importlib.util
 import json
 import os
@@ -24,6 +25,7 @@ class FakeGoogle:
         self.calendars = []
         self.created = []
         self.fail_after_creation = None
+        self.reject_creation = None
         self.hide_until_visible = None
         self.primary_id = "synthetic-account"
 
@@ -52,6 +54,8 @@ class FakeGoogle:
         else:
             assert method == "POST" and url.endswith("/calendars")
             name = options["json"]["summary"]
+            if name == self.reject_creation:
+                return SimpleNamespace(status_code=403, json=dict)
             self.created.append(name)
             data = {
                 "id": f"calendar-{len(self.created)}",
@@ -334,14 +338,41 @@ class CalendarSetupTest(unittest.TestCase):
         self.assertFalse(self.credentials.exists())
         self.assertEqual(self.google.created, self.args.calendar)
 
+    def test_partial_setup_stays_bound_to_the_first_account_until_success(self):
+        first, second = self.args.calendar
+        marker = self.credentials.with_name(".google-calendar.setup-account")
+        pending = self.credentials.with_name(".google-calendar.pending-calendar")
+        self.google.reject_creation = second
+        with self.assertRaises(calendar_setup.SetupError):
+            self.configure()
+        self.assertEqual(self.google.created, [first])
+        self.assertFalse(self.credentials.exists())
+        self.assertFalse(pending.exists())
+        self.assertTrue(marker.exists())
+
+        self.google.reject_creation = None
+        self.google.primary_id = "another-account"
+        with self.assertRaisesRegex(calendar_setup.SetupError, "в другом аккаунте"):
+            self.configure()
+        self.assertEqual(self.google.created, [first])
+        self.assertFalse(self.credentials.exists())
+        self.assertTrue(marker.exists())
+
+        self.google.primary_id = "synthetic-account"
+        self.configure()
+        self.assertEqual(self.google.created, [first, second])
+        self.assertTrue(self.credentials.exists())
+        self.assertFalse(marker.exists())
+
     def test_legacy_setup_is_migrated_with_a_confirmed_selection(self):
         self.credentials.parent.mkdir()
+        account = hashlib.sha256(self.google.primary_id.encode()).hexdigest()
         self.credentials.write_text(
             "# IWE calendar setup\n"
             "GOOGLE_REFRESH_TOKEN=fixture-refresh\n"
             "GOOGLE_CLIENT_ID=synthetic-client\n"
             "GOOGLE_CLIENT_SECRET=fixture\n"
-            "IWE_GOOGLE_CALENDAR_ACCOUNT=fixture-account\n",
+            f"IWE_GOOGLE_CALENDAR_ACCOUNT={account}\n",
             encoding="utf-8",
         )
         self.credentials.chmod(0o600)
@@ -349,7 +380,19 @@ class CalendarSetupTest(unittest.TestCase):
         _, envelope, requested = self.read_calendars()
         self.assertEqual(envelope["status"], "pending")
         self.assertEqual(requested, [])
+        pending = self.credentials.with_name(".google-calendar.pending-calendar")
+        pending.write_text("Мои сроки\n", encoding="utf-8")
+        self.args.retry_unconfirmed = True
+        self.args.reauthorize = True
+        self.google.primary_id = "another-account"
+        with self.assertRaisesRegex(calendar_setup.SetupError, "другой аккаунт"):
+            self.configure()
+        self.assertEqual(self.google.created, [])
+        self.assertTrue(pending.exists())
+        self.google.primary_id = "synthetic-account"
+        self.args.reauthorize = False
         self.configure()
+        self.assertFalse(pending.exists())
         _, envelope, requested = self.read_calendars()
         self.assertEqual(envelope["status"], "ok")
         self.assertEqual(requested, ["refresh", "calendar-1", "calendar-2"])

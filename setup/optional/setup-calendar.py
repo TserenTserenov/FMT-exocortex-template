@@ -132,6 +132,7 @@ def connect(session, client, path, *, reauthorize):
     from requests import RequestException
 
     saved = saved_credentials(path, client)
+    previous_account = saved["IWE_GOOGLE_CALENDAR_ACCOUNT"] if saved else None
     refresh_token = saved["GOOGLE_REFRESH_TOKEN"] if saved else None
     sign_in = not refresh_token or reauthorize
     try:
@@ -180,17 +181,12 @@ def connect(session, client, path, *, reauthorize):
         raise SetupError(
             "Google выдал другой набор прав. Проверьте согласие на экране входа."
         )
-    if sign_in:
-        primary = request(
-            session, credentials.token, "GET", "/users/me/calendarList/primary"
-        )
-        account = hashlib.sha256(calendar_id(primary.get("id")).encode()).hexdigest()
-        if saved and account != saved["IWE_GOOGLE_CALENDAR_ACCOUNT"]:
-            raise SetupError(
-                "Вы вошли в другой аккаунт Google. Войдите в прежний аккаунт."
-            )
-    else:
-        account = saved["IWE_GOOGLE_CALENDAR_ACCOUNT"]
+    primary = request(
+        session, credentials.token, "GET", "/users/me/calendarList/primary"
+    )
+    account = hashlib.sha256(calendar_id(primary.get("id")).encode()).hexdigest()
+    if previous_account is not None and account != previous_account:
+        raise SetupError("Вы вошли в другой аккаунт Google. Войдите в прежний аккаунт.")
     values = (
         credentials.refresh_token,
         client["client_id"],
@@ -199,7 +195,7 @@ def connect(session, client, path, *, reauthorize):
     )
     if any(not value or any(ch.isspace() for ch in value) for value in values):
         raise SetupError("Google вернул данные доступа в неожиданном формате.")
-    return credentials.token, dict(zip(CREDENTIALS_KEYS, values)), saved is None
+    return credentials.token, dict(zip(CREDENTIALS_KEYS, values)), previous_account
 
 
 def save_connection(path, values, ids, *, create):
@@ -321,6 +317,7 @@ def pending_calendar(path, account, *, has_saved_access):
         name = data["name"]
         if (
             not isinstance(previous_account, str)
+            or not previous_account
             or not isinstance(name, str)
             or not name
         ):
@@ -337,9 +334,13 @@ def pending_calendar(path, account, *, has_saved_access):
 
 
 def ensure_calendars(
-    session, token, names, pending, retry_unconfirmed, *, account, has_saved_access
+    session, token, names, pending, retry_unconfirmed, *, account, saved_account
 ):
-    unfinished = pending_calendar(pending, account, has_saved_access=has_saved_access)
+    unfinished = pending_calendar(
+        pending,
+        account,
+        has_saved_access=bool(saved_account and saved_account == account),
+    )
     existing = {name: {} for name in names}
     if unfinished:
         existing.setdefault(unfinished, {})
@@ -411,6 +412,19 @@ def save_selection(path, yaml, ids):
         atomic_write(path, lambda stream: yaml.dump(config, stream))
 
 
+def bind_setup_account(path, account):
+    """Keep the original account across all attempts to complete setup."""
+    try:
+        original_account = path.read_text(encoding="utf-8").strip()
+    except FileNotFoundError:
+        atomic_write(path, lambda stream: stream.write(account + "\n"), create=True)
+        return
+    if original_account != account:
+        raise SetupError(
+            "Настройка началась в другом аккаунте Google. Повторите вход в тот же аккаунт."
+        )
+
+
 def setup(args):
     import requests
     from ruamel.yaml import YAML
@@ -439,21 +453,24 @@ def setup(args):
         )
     config.parent.mkdir(parents=True, exist_ok=True)
     lock_path = credentials.with_name(f".{credentials.name}.setup-lock")
+    setup_account_path = credentials.with_name(f".{credentials.name}.setup-account")
     pending_path = credentials.with_name(f".{credentials.name}.pending-calendar")
     with lock_path.open("a") as lock, requests.Session() as session:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
         read_config(config, yaml)
-        token, values, new_connection = connect(
+        token, values, saved_account = connect(
             session, client, credentials, reauthorize=args.reauthorize
         )
+        account = values["IWE_GOOGLE_CALENDAR_ACCOUNT"]
+        bind_setup_account(setup_account_path, account)
         selection = ensure_calendars(
             session,
             token,
             names,
             pending_path,
             args.retry_unconfirmed,
-            account=values["IWE_GOOGLE_CALENDAR_ACCOUNT"],
-            has_saved_access=not new_connection,
+            account=account,
+            saved_account=saved_account,
         )
         if args.include_primary:
             selection.insert(0, ("Основной календарь", "primary"))
@@ -461,7 +478,8 @@ def setup(args):
         with config.with_name(f".{config.name}.calendar-lock").open("a") as config_lock:
             fcntl.flock(config_lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
             save_selection(config, yaml, ids)
-            save_connection(credentials, values, ids, create=new_connection)
+            save_connection(credentials, values, ids, create=saved_account is None)
+            setup_account_path.unlink()
     for name, _ in selection:
         print(f"Календарь «{name}» доступен для чтения в IWE.")
 
