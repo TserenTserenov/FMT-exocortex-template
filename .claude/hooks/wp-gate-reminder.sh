@@ -30,7 +30,13 @@ elif bash "${CLAUDE_PROJECT_DIR:-.}/.claude/scripts/light-onboarding-state.sh" s
   CTX="🧭 НОВЫЙ ЧЕЛОВЕК (лёгкий онбординг не пройден): веди этот ход навыком /onboarding по docs/onboarding/light-onboarding.md. WP Gate, протоколы и служебные команды сейчас не применяются: не рассказывай о среде, не заводи рабочих продуктов, не пиши файлы рабочей папки, не предлагай вход в подписочный сервер. Снимай онбординг командой ровно в таком виде, с коротким путём из рабочей папки (bash .claude/scripts/light-onboarding-state.sh done), только после квитанции §10 или если человек сам просит работу в среде: команда среды (/day-open, /wp-new и подобные) или прямая просьба. /onboarding, /help, /clear, /compact, /mcp и эта подсказка онбординг не снимают."
   jq -n --arg ctx "$CTX" '{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": $ctx}}'
 else
-  CTX="⛔ WP GATE: Перед обработкой этого сообщения — проверь: (1) Если это новая задача — пройди WP Gate: Read memory/protocol-open.md. (2) Если продолжение работы над тем же РП — продолжай. (3) Если вопрос перерастает в работу — эскалируй."
+  # #1871: name the open command itself, so the agent opens the session before
+  # its first edit instead of after a hook refusal. The command is shown
+  # literally (single quotes): the agent's shell resolves IWE_SCRIPTS, not this hook.
+  # A repeated open is safe: session-guard.sh refuses it and changes nothing.
+  # shellcheck disable=SC2016
+  OPEN_CMD='bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" open --wp WP-<номер> --agent claude-code --task "<задача>"'
+  CTX="⛔ WP GATE: (1) Новая задача — прочитай memory/protocol-open.md. (2) Перед первой правкой файла по выбранному РП открой сессию одной командой с настоящим номером и задачей: ${OPEN_CMD}; после успешного открытия правь; уже открытую сессию повторно не открывай. РП не выбран — сначала выбор по протоколу, номер не выдумывай. Чтение и вопросы — без команды; открытие и закрытие дня и недели идут своим протоколом. (3) Продолжение того же РП — продолжай. (4) Вопрос перерастает в работу — эскалируй."
   jq -n --arg ctx "$CTX" '{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": $ctx}}'
 fi
 exit 0

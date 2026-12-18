@@ -369,7 +369,7 @@
     },
     {
       "path": ".claude/hooks/wp-gate-reminder.sh",
-      "sha256": "3709cd4934a50419c26fc3f43941c8cdd854e90babe0f0a574e08f1568344109"
+      "sha256": "bfae2cd2b0e51b665faa85c0ab37646c40ce918f81e79c8d635fe3c267ef7d78"
     },
     {
       "path": ".claude/lib/behaviour-report.sh",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "2be3a86dacd36cda29464e0425d01b98f1d74ec0cc90d46e6d3a5df476c63d8e"
+      "sha256": "2cd77a141008c9ebb331a06d1a08196c52602dcc9d7e3ecaf550b23e5647f2d0"
     },
     {
       "path": "CLAUDE.md",
