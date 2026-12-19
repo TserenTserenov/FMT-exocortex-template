@@ -1,273 +1,593 @@
 files_translated:
-- docs/adr/ADR-004-data-domain-map.md
-last_run_utc: '2026-12-19T09:58:33Z'
-last_synced_sha: 80f05a7cce4a0600c1e244c2cc2b802ac9fc0a6b
+- docs/SETUP-GUIDE.md
+last_run_utc: '2026-12-19T11:44:52Z'
+last_synced_sha: f9099f1a8bef34e2343b83f639095b8555ed8d50
 schema_version: 1
 unapproved_terms:
-- file: docs/adr/ADR-004-data-domain-map.md
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
-  term_en: Artifact
-  term_ru: Артефакт
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Architecture
+  term_ru: Архитектура
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
   term_en: Knowledge
   term_ru: Знание
-- file: docs/adr/ADR-004-data-domain-map.md
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
-  term_en: Infrastructure
-  term_ru: Инфраструктура
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Component
+  term_ru: Компонент
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
-  term_en: Concept
-  term_ru: Концепция
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Configuration
+  term_ru: Конфигурация
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Manifest
+  term_ru: Манифест
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
   term_en: Method
   term_ru: Метод
-- file: docs/adr/ADR-004-data-domain-map.md
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
-  term_en: Migration
-  term_ru: Миграция
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Skill
-  term_ru: Навык
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Memory
-  term_ru: Память
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Flow/Stream
-  term_ru: Поток
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Projection
-  term_ru: Проекция
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Profile
-  term_ru: Профиль
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Registry
-  term_ru: Реестр
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Repository
-  term_ru: Репозиторий
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Session
-  term_ru: Сессия
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Script
-  term_ru: Скрипт
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Trajectory
-  term_ru: Траектория
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Requirement
-  term_ru: Требование
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Template
-  term_ru: Шаблон
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Requirement
-  term_ru: Необходимость
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: sync
-  term_ru: Синк
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Work
-  term_ru: Работа
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: открытии
+  term_en: Operation
+  term_ru: Операция
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
   term_en: Opening
   term_ru: Открытие
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: оценку
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
-  term_en: Assessment
-  term_ru: Оценка
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: платформы
+  term_en: Memory
+  term_ru: Память
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
   term_en: Platform
   term_ru: Платформа
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: предметной области
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
-  term_en: Domain
-  term_ru: Предметная область
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: прогресса
+  term_en: Priority
+  term_ru: Приоритет
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
   term_en: Progress
   term_ru: Прогресс
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: фазам
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
-  term_en: Phase
-  term_ru: Фаза
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: изменения
+  term_en: Profile
+  term_ru: Профиль
+- file: docs/SETUP-GUIDE.md
   source: local-glossary
-  term_en: Change
-  term_ru: Изменение
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Review
+  term_ru: Ревью
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Registry
+  term_ru: Реестр
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Service
+  term_ru: Сервис
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Environment
+  term_ru: Среда
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Formatting
+  term_ru: Форматирование
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Hook
+  term_ru: Хук
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Encryption
+  term_ru: Шифрование
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: System
+  term_ru: Система
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/SETUP-GUIDE.md
+  found_as: верификации
+  source: local-glossary
+  term_en: Verification
+  term_ru: Верификация
+- file: docs/SETUP-GUIDE.md
+  found_as: интеграций
+  source: local-glossary
+  term_en: Integration
+  term_ru: Интеграция
+- file: docs/SETUP-GUIDE.md
+  found_as: протоколов
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: IWE Data Domain Map
-  term_ru: Карта доменов данных IWE
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Creation
+  term_ru: Созидание
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: New IWE Structure
-  term_ru: Новая структура IWE
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Strategist
+  term_ru: Стратег
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: EMOGSSB
-  term_ru: ЭМОГССБ
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Extractor
+  term_ru: Экстрактор
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Storage Role
-  term_ru: Роль хранилища
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Synchronizer
+  term_ru: Синхронизатор
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: IWE Structure Design Method
-  term_ru: Метод формирования структуры IWE
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Personal Guide
+  term_ru: Персональное руководство
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Repository passport
-  term_ru: Паспорт репозитория
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Strategy session
+  term_ru: Стратегическая сессия
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Daily panel
-  term_ru: Панель дня
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Note Review
+  term_ru: Разбор заметок
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Resumption record
-  term_ru: Запись для возврата
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Secretary
+  term_ru: Секретарь
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Context Assembler
-  term_ru: Сборщик контекста
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Intelligence Engineering
+  term_ru: Инженерия интеллекта
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 'Status:'
-  term_ru: 'Статус:'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Need the short version?
+  term_ru: Нужна короткая версия?
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 'Date:'
-  term_ru: 'Дата:'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'T1: Start'
+  term_ru: 'T1: Старт'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 'Context:'
-  term_ru: 'Контекст:'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'T2: Learning'
+  term_ru: 'T2: Изучение'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: recommended
-  term_ru: рекомендуемую
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'T3: Personalization'
+  term_ru: 'T3: Персонализация'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 'Related document:'
-  term_ru: 'Смежный документ:'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'T4: Creation (IWE)'
+  term_ru: 'T4: Созидание (IWE)'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Five fields for each Role (added on 2026-11-30, WP-526 Phase 16).
-  term_ru: Пять полей каждой роли (добавлено 2026-11-30, WP-526 Ф16)
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: This guide
+  term_ru: Это руководство
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: semantics (added on 2026-08-18, WP-526).
-  term_ru: Семантика  (добавлено 2026-08-18, WP-526).
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Telegram notes
+  term_ru: Заметки через Telegram
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 'Expansion precedent: ADR-006'
-  term_ru: 'Прецедент расширения: ADR-006'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Required
+  term_ru: обязательно
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 2026-08-18 amendment (pilot decision, WP-526 Phase 5, third pass on the
-    evening of August 18) — domains 2.5/2.6 move from  to .
-  term_ru: Поправка 2026-08-18 (решение пилота, WP-526 Ф5, третий заход 18.08 вечер)
-    — домены 2.5/2.6 переехали из  в .
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 2a
+  term_ru: 2а
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 2026-11-27 amendment (pilot decisions, WP-526 Phase 14; revisits the August
-    decision using DP.M.643, "IWE Structure Design Method", PACK-digital-platform).
-  term_ru: Поправка 2026-11-27 (решения пилота, WP-526 Ф14; пересмотр решения августа
-    по методу DP.M.643 «Метод формирования структуры IWE», PACK-digital-platform).
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'Minimum to get started:'
+  term_ru: 'Минимум для старта:'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Codes 2.5/2.6 are retired.
-  term_ru: Коды 2.5/2.6 сняты.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'Kimi as a second agent:'
+  term_ru: 'Kimi как второй агент:'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Home for raw Knowledge in 2.3.
-  term_ru: Дом сырых знаний 2.3.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: terminal
+  term_ru: терминале
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Starter set of stores.
-  term_ru: Стартовый набор хранилищ.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: ⚠ Network restrictions (Russia and similar regions).
+  term_ru: ⚠ Сетевые ограничения (Россия и похожие регионы).
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Dialogue store for new users.
-  term_ru: Хранилище диалогов новичка.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Commits in Git Bash.
+  term_ru: Коммиты в Git Bash.
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: '2026-11-30 amendment (pilot decision, WP-526 Phase 16; FMT #1473 — home
-    for course notes).'
-  term_ru: 'Поправка 2026-11-30 (решение пилота, WP-526 Ф16; обращение FMT #1473 —
-    дом конспектов курса).'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'Native Git Bash for individual commands:'
+  term_ru: 'Нативный Git Bash для отдельных команд:'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Role .
-  term_ru: Роль .
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Automatic Claude Code hooks
+  term_ru: Автоматические хуки Claude Code
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Boundary with adjacent Roles.
-  term_ru: Граница с соседними ролями.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Local automation (Strategist and Extractor without human involvement)
+  term_ru: Локальная автоматика (Стратег/Экстрактор без участия человека)
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 'Exception: separate Repository.'
-  term_ru: Исключение — отдельный репозиторий.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: For sessions, install WSL2
+  term_ru: Для сессий установи WSL2
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: When to create it.
-  term_ru: Когда создаётся.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Test coverage.
+  term_ru: Граница проверки.
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: This replaces
-  term_ru: Заменяет
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'GitHub account:'
+  term_ru: 'GitHub аккаунт:'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 2026-12-19 amendment (pilot decision, WP-526 Phases 19 and 16; Personal
-    Development Program pilot decision, WP-385 Phase 26).
-  term_ru: Поправка 2026-12-19 (решение пилота, WP-526 Ф19 и Ф16; решение пилота по
-    программе «Личное развитие» — WP-385 Ф26).
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: If you cannot sign in through the browser
+  term_ru: Если не получается войти через браузер
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: Writers and write boundary.
-  term_ru: Писатели и граница записи.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'How it works — two scenarios:'
+  term_ru: 'Как это работает — два сценария:'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: This ADR provides no automatic migration and does not plan one.
-  term_ru: Автоматического переноса нет и не планируется этим ADR
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'Use a different model for the whole session:'
+  term_ru: 'Вся сессия на другой модели:'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 'Bug found during the review (present in the code, not hypothetical):'
-  term_ru: 'Найденный попутно баг (не выдуманный риск — уже в коде):'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'Handle a separate task within a session:'
+  term_ru: 'Отдельная задача внутри сессии:'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 'Resulting behavior ( in ):'
-  term_ru: 'Итоговое поведение ( в ):'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: 'Tip:'
+  term_ru: 'Совет:'
+- file: docs/SETUP-GUIDE.md
   source: model
-  term_en: 'Residual risk explicitly accepted:'
-  term_ru: 'Осознанно принятый остаточный риск:'
+  term_en: Without VS Code
+  term_ru: Без VS Code
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: one directory
+  term_ru: одну папку
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Important:'
+  term_ru: 'Важно:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Preview without making changes:'
+  term_ru: 'Посмотреть без выполнения:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: public
+  term_ru: публичный
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: outside
+  term_ru: вне
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Need a private template repository?
+  term_ru: Нужен приватный репозиторий шаблона?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: own
+  term_ru: свой
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Why:'
+  term_ru: 'Зачем:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Connect:'
+  term_ru: 'Подключение:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'How it works:'
+  term_ru: 'Как работает:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Troubleshooting:'
+  term_ru: 'Диагностика:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Tip:'
+  term_ru: 'Подсказка:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'How to connect:'
+  term_ru: 'Как подключить:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Privacy:'
+  term_ru: 'Про приватность:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Recommendation:'
+  term_ru: 'Рекомендация:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'The agent occasionally reports :'
+  term_ru: 'Агент периодически пишет :'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'is missing:'
+  term_ru: 'не найден:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Memory is missing:'
+  term_ru: 'Memory не найдена:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'The launchd agent is not loaded:'
+  term_ru: 'launchd не загружен:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'DS-strategy is missing:'
+  term_ru: 'DS-strategy не создан:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: do not need
+  term_ru: не нужно
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Steps on the new device:'
+  term_ru: 'Шаги на новом устройстве:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Option A — VS Code (recommended):'
+  term_ru: 'Вариант А — через VS Code (рекомендуется):'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Option B — terminal:'
+  term_ru: 'Вариант Б — через терминал:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: “Let us run the first strategy session.”
+  term_ru: «Проведём первую стратегическую сессию»
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Organize what you already have
+  term_ru: Разметка того, что уже есть
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Set goals
+  term_ru: Определение целей
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Identify Dissatisfactions
+  term_ru: Неудовлетворённости
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Create your first WeekPlan
+  term_ru: Первый WeekPlan
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Record Work Products in WP-REGISTRY.md and WeekPlan
+  term_ru: Регистрация в WP-REGISTRY.md и WeekPlan
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Result:'
+  term_ru: 'Результат:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: private
+  term_ru: закрытый
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'How to send notes:'
+  term_ru: 'Как отправлять заметки:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: metadata
+  term_ru: метаданные
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: NOT
+  term_ru: НЕ
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Create events
+  term_ru: Создание событий
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Prepare for meetings
+  term_ru: Подготовка к встрече
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: “Show my events for today.”
+  term_ru: «покажи мои события на сегодня»
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: ⚠ Google may show “This app is not verified.”
+  term_ru: ⚠ Google может показать «This app isn't verified».
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Transcription
+  term_ru: Транскрипция
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: “Show my video recordings.”
+  term_ru: «покажи мои видеозаписи»
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: deliberate choice
+  term_ru: осознанный выбор
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 1. Do you have autonomous agents?
+  term_ru: 1. У тебя есть автономные агенты?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: you do not need this
+  term_ru: тебе это НЕ нужно
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 2. Do agents generate more than 10 files a week?
+  term_ru: 2. Агенты генерируют >10 файлов в неделю?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: human decisions
+  term_ru: человеческие решения
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Recommended path:'
+  term_ru: 'Рекомендуемый путь:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'How it works:'
+  term_ru: 'Как это работает:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Charge Limit (recommended):'
+  term_ru: 'Charge Limit (рекомендуется):'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'General rule:'
+  term_ru: 'Общее правило:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: wake
+  term_ru: пробуждение
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: OS-level sleep prevention
+  term_ru: запрет засыпания на уровне ОС
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Morning (Tue–Sun)
+  term_ru: Утро (Вт-Вс)
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Morning (Mon)
+  term_ru: Утро (Пн)
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Every three hours
+  term_ru: Каждые 3 часа
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Night (00:00)
+  term_ru: Ночь (00:00)
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Night (Sun→Mon)
+  term_ru: Ночь (Вс→Пн)
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Morning (06:00)
+  term_ru: Утро (06:00)
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: “close the session”
+  term_ru: «закрывай»
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'What updates (platform-space):'
+  term_ru: 'Что обновляется (platform-space):'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'What stays intact (user-space):'
+  term_ru: 'Что НЕ трогается (user-space):'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Customize protocols:'
+  term_ru: 'Кастомизация протоколов:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: never
+  term_ru: никогда
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Do I need an Anthropic subscription?
+  term_ru: Нужна ли подписка Anthropic?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Can I use Qwen, Perplexity, ChatGPT (chat), or other chatbots?
+  term_ru: Подойдут ли Qwen, Perplexity, ChatGPT (чат) или другие чат-боты?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: do not work for this setup
+  term_ru: не подходят
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: agentic AI assistant
+  term_ru: агентного ИИ-ассистента
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: What are the alternatives to Claude Code?
+  term_ru: Какие альтернативы Claude Code?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Model choice matters:'
+  term_ru: 'Важно о модели:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Does it work on Windows?
+  term_ru: Работает ли на Windows?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Can I work without the Strategist?
+  term_ru: Можно ли без Стратега?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: What is a Pack?
+  term_ru: Что такое Pack?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: How do I check MCP?
+  term_ru: Как проверить MCP?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Is my data safe?
+  term_ru: Безопасны ли мои данные?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: How do I uninstall it?
+  term_ru: Как удалить?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'In this repository:'
+  term_ru: 'В этом репо:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'In the Pack (via Aisystant MCP ):'
+  term_ru: 'В Pack (через Aisystant MCP ):'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Need help?
+  term_ru: Нужна помощь?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Technical problem?
+  term_ru: Техническая проблема?
