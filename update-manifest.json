@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "66c232251f38c48cc8aae66104e875c2c88f44ce1240129bb467681c07ab5a0b"
+      "sha256": "586c3be7ceed9de4c057cd71cbbe7187cec74a1186a7f40a47585e14d4030a2c"
     },
     {
       "path": "CLAUDE.md",
@@ -1129,7 +1129,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "1b84b32a17d5ef89716afd950d8a927f67f73dab5f35db9c636ba9c78d207e24"
+      "sha256": "f8763f969a6398a74c7deacf30081042bc23533e42694478d0eb55b0057ba155"
     },
     {
       "path": "docs/DATA-POLICY.md",
@@ -1205,7 +1205,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "a1db7c17271d28f640e2af5c34421739ae3470e634d7ee727a96dad5eba4f2fd"
+      "sha256": "9c3342f90e587870fc61ca5498f30ea6c7a4361a1c190fad8b31edd46e64f97c"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
