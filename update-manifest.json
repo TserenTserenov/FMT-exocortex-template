@@ -849,7 +849,7 @@
     },
     {
       "path": ".claude/skills/repo-new/SKILL.md",
-      "sha256": "3ff15ac74a58b5ce1e3098ec3681e46eb6e944973c0e4440a41cc9f6571df3a5"
+      "sha256": "3c891faa338aed72d640d6866888945f9e447064af4c79a08f705afd08d1e498"
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/CLAUDE.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0cee28b701f7fc78884690ca464b3d6f331ec919c7f615826563e13204099681"
+      "sha256": "cb7e80df8bfd3b78187cf305b41efbedaf143171877e1eb6f41332a3a30d3618"
     },
     {
       "path": "CLAUDE.md",
@@ -1129,7 +1129,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "f8763f969a6398a74c7deacf30081042bc23533e42694478d0eb55b0057ba155"
+      "sha256": "b18096279b7554201fa81a70670150c5179e6a3014d8c70935ac5eae415e8f05"
     },
     {
       "path": "docs/DATA-POLICY.md",
@@ -1205,7 +1205,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "9c3342f90e587870fc61ca5498f30ea6c7a4361a1c190fad8b31edd46e64f97c"
+      "sha256": "6cf1a3002e9e33a5b1a3e03d254e05c4f6ad7aec9007b3e71cc9c7ae1767ac40"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
