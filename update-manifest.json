@@ -993,7 +993,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "1fba1ca4f33feb93b1684399076b2e65fe43f0016e55f837c31322ab433a13dc"
+      "sha256": "7dce7934a11669bae467991af0292ab7afe0801feb7bc02d9d5de3bf87284ef8"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "8dae614cb087c25c250144f11d14ff59ca5b563e3974a5659a9b18b22632e7db"
+      "sha256": "66c232251f38c48cc8aae66104e875c2c88f44ce1240129bb467681c07ab5a0b"
     },
     {
       "path": "CLAUDE.md",
@@ -1333,7 +1333,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "312d04b3bca5290747e0e601267de3188a5a2026900846570a4bf040f33e7768"
+      "sha256": "69689fa718ed587814fbca483d9808d41cd10bf50f9b7ecd5966a0ae4111dfdd"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -3544,6 +3544,10 @@
       "sha256": "38044030d8f402d2b77179747b78a4b650aa78e430d6543a3468a11b191d09c3"
     },
     {
+      "path": "scripts/week-plan-revision-fields.py",
+      "sha256": "95cc7f2985883e5b0df4b371818331d873e076203f680c74f0979f67771f24e5"
+    },
+    {
       "path": "scripts/week-report-ensure.sh",
       "sha256": "ba3d0111dda0c8ed8efeb838a26c1214b7506ef294090d53baeff4f4e1d2fff4"
     },
@@ -4290,6 +4294,7 @@
     "scripts/tests/test_validate_filters.sh",
     "scripts/tests/test_validate_hypothesis_priority.sh",
     "scripts/tests/test_validate_skill_hook_claims_path.sh",
+    "scripts/tests/test_week_plan_revision_fields.py",
     "scripts/tests/test_week_pool.py",
     "scripts/tests/test_wp529_i40_dayopen_7a3_guard.sh",
     "scripts/tests/test_wp529_n9_new_install_dayplan.sh",
