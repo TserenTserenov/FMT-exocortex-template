@@ -161,7 +161,7 @@ data_domains:
     owner: personal
     tempo: hot
     allowed_flows: ["read-any-agent", "write-own-session"]
-    homes: ["рабочий репозиторий пользователя, scripts/"]
+    homes: ["корень рабочей папки IWE, scripts/, если она есть (переносимые утилиты рабочей папки); программы, привязанные к данным хранилища стратегии, — отдельный домен ниже"]
     enforcement: "none"
     maturity: implemented
 
@@ -176,6 +176,18 @@ data_domains:
     enforcement: "script-promote.sh (gate on write)"
     maturity: implemented
     notes: "internal, не public — публикация шаблона как открытого проекта отдельное решение"
+
+  - domain: "код/скрипты — автоматизация хранилища стратегии"
+    type: "code"
+    quarantine: false
+    sensitivity: internal
+    owner: personal
+    tempo: hot
+    allowed_flows: ["read-any-agent", "write-own-session"]
+    homes: ["governance-personal: scripts/"]
+    enforcement: "none"
+    maturity: implemented
+    notes: "отдельно от «рабочей копии»: там переносимые утилиты рабочей папки IWE, здесь программы, которые читают и пишут данные именно этого хранилища стратегии (планы, входящие, машинные файлы) и коммитят в него же — поэтому живут рядом с ним. Стартовый набор кладёт в каждое новое хранилище стратегии сам шаблон (seed/strategy/scripts/); перенос такой программы наружу требует править всех, кто её вызывает (решение пилота 31.08.2026, WP-526)"
 
   - domain: "планы/рабочие контексты"
     type: "governance"
@@ -218,6 +230,7 @@ storage_roles:
     created_by: "компьютер — setup.sh; браузерный путь — create_personal_data_space (план по умолчанию; после WP-526 Ф18 — новый план «только стратегия»)"
     writers:
       - {who: "человек и его агенты в сессиях (планы, рабочие контексты, сырые заметки inbox/captures/)", status: confirmed}
+      - {who: "программы автоматизации самого хранилища (scripts/, стартовый набор поставляет шаблон из seed/strategy/scripts/), запускаемые человеком, агентом или по расписанию", status: hypothesis}
     when_missing: offer_create
     when_missing_notes: "предложение Ф16, решением ещё не записано: без хранилища не работают открытие и закрытие сессий; помощник предлагает установку или create_personal_data_space, запасного дома нет"
     secrets: "секреты и контакты третьих лиц — вне git; имя, рабочая роль и рабочие сведения о человеке в рамках общей работы (поручения, сроки, договорённости, результат) в планах и рабочих контекстах (в том числе в сырых заметках inbox/captures/) — не чужие личные данные (граница П6 DP.M.643, решения пилота 30.11.2026); оценки личных качеств, здоровье и личные обстоятельства третьих лиц — вне git"
