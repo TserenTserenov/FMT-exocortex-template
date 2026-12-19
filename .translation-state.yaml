@@ -1,36 +1,273 @@
 files_translated:
-- docs/scripts-catalog.md
-last_run_utc: '2026-12-19T06:42:59Z'
-last_synced_sha: 0759b07f33a506086726c2fea0274fbeb1fa5d0a
+- docs/adr/ADR-004-data-domain-map.md
+last_run_utc: '2026-12-19T09:58:33Z'
+last_synced_sha: 80f05a7cce4a0600c1e244c2cc2b802ac9fc0a6b
 schema_version: 1
 unapproved_terms:
-- file: docs/scripts-catalog.md
+- file: docs/adr/ADR-004-data-domain-map.md
   source: local-glossary
-  term_en: Memory
-  term_ru: Память
-- file: docs/scripts-catalog.md
-  source: local-glossary
-  term_en: Work Product
-  term_ru: Рабочий продукт
-- file: docs/scripts-catalog.md
-  source: local-glossary
-  term_en: Session
-  term_ru: Сессия
-- file: docs/scripts-catalog.md
-  source: local-glossary
-  term_en: Script
-  term_ru: Скрипт
-- file: docs/scripts-catalog.md
-  source: local-glossary
-  term_en: Template
-  term_ru: Шаблон
-- file: docs/scripts-catalog.md
-  found_as: знания
+  term_en: Artifact
+  term_ru: Артефакт
+- file: docs/adr/ADR-004-data-domain-map.md
   source: local-glossary
   term_en: Knowledge
   term_ru: Знание
-- file: docs/scripts-catalog.md
-  found_as: работы
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Infrastructure
+  term_ru: Инфраструктура
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Concept
+  term_ru: Концепция
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Method
+  term_ru: Метод
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Migration
+  term_ru: Миграция
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Навык
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Flow/Stream
+  term_ru: Поток
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Projection
+  term_ru: Проекция
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Profile
+  term_ru: Профиль
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Registry
+  term_ru: Реестр
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Trajectory
+  term_ru: Траектория
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Requirement
+  term_ru: Требование
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: Requirement
+  term_ru: Необходимость
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: local-glossary
+  term_en: sync
+  term_ru: Синк
+- file: docs/adr/ADR-004-data-domain-map.md
   source: local-glossary
   term_en: Work
   term_ru: Работа
+- file: docs/adr/ADR-004-data-domain-map.md
+  found_as: открытии
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/adr/ADR-004-data-domain-map.md
+  found_as: оценку
+  source: local-glossary
+  term_en: Assessment
+  term_ru: Оценка
+- file: docs/adr/ADR-004-data-domain-map.md
+  found_as: платформы
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: docs/adr/ADR-004-data-domain-map.md
+  found_as: предметной области
+  source: local-glossary
+  term_en: Domain
+  term_ru: Предметная область
+- file: docs/adr/ADR-004-data-domain-map.md
+  found_as: прогресса
+  source: local-glossary
+  term_en: Progress
+  term_ru: Прогресс
+- file: docs/adr/ADR-004-data-domain-map.md
+  found_as: фазам
+  source: local-glossary
+  term_en: Phase
+  term_ru: Фаза
+- file: docs/adr/ADR-004-data-domain-map.md
+  found_as: изменения
+  source: local-glossary
+  term_en: Change
+  term_ru: Изменение
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: IWE Data Domain Map
+  term_ru: Карта доменов данных IWE
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: New IWE Structure
+  term_ru: Новая структура IWE
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: EMOGSSB
+  term_ru: ЭМОГССБ
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Storage Role
+  term_ru: Роль хранилища
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: IWE Structure Design Method
+  term_ru: Метод формирования структуры IWE
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Repository passport
+  term_ru: Паспорт репозитория
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Daily panel
+  term_ru: Панель дня
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Resumption record
+  term_ru: Запись для возврата
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Context Assembler
+  term_ru: Сборщик контекста
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 'Status:'
+  term_ru: 'Статус:'
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 'Date:'
+  term_ru: 'Дата:'
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 'Context:'
+  term_ru: 'Контекст:'
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: recommended
+  term_ru: рекомендуемую
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 'Related document:'
+  term_ru: 'Смежный документ:'
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Five fields for each Role (added on 2026-11-30, WP-526 Phase 16).
+  term_ru: Пять полей каждой роли (добавлено 2026-11-30, WP-526 Ф16)
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: semantics (added on 2026-08-18, WP-526).
+  term_ru: Семантика  (добавлено 2026-08-18, WP-526).
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 'Expansion precedent: ADR-006'
+  term_ru: 'Прецедент расширения: ADR-006'
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 2026-08-18 amendment (pilot decision, WP-526 Phase 5, third pass on the
+    evening of August 18) — domains 2.5/2.6 move from  to .
+  term_ru: Поправка 2026-08-18 (решение пилота, WP-526 Ф5, третий заход 18.08 вечер)
+    — домены 2.5/2.6 переехали из  в .
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 2026-11-27 amendment (pilot decisions, WP-526 Phase 14; revisits the August
+    decision using DP.M.643, "IWE Structure Design Method", PACK-digital-platform).
+  term_ru: Поправка 2026-11-27 (решения пилота, WP-526 Ф14; пересмотр решения августа
+    по методу DP.M.643 «Метод формирования структуры IWE», PACK-digital-platform).
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Codes 2.5/2.6 are retired.
+  term_ru: Коды 2.5/2.6 сняты.
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Home for raw Knowledge in 2.3.
+  term_ru: Дом сырых знаний 2.3.
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Starter set of stores.
+  term_ru: Стартовый набор хранилищ.
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Dialogue store for new users.
+  term_ru: Хранилище диалогов новичка.
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: '2026-11-30 amendment (pilot decision, WP-526 Phase 16; FMT #1473 — home
+    for course notes).'
+  term_ru: 'Поправка 2026-11-30 (решение пилота, WP-526 Ф16; обращение FMT #1473 —
+    дом конспектов курса).'
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Role .
+  term_ru: Роль .
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Boundary with adjacent Roles.
+  term_ru: Граница с соседними ролями.
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 'Exception: separate Repository.'
+  term_ru: Исключение — отдельный репозиторий.
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: When to create it.
+  term_ru: Когда создаётся.
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: This replaces
+  term_ru: Заменяет
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 2026-12-19 amendment (pilot decision, WP-526 Phases 19 and 16; Personal
+    Development Program pilot decision, WP-385 Phase 26).
+  term_ru: Поправка 2026-12-19 (решение пилота, WP-526 Ф19 и Ф16; решение пилота по
+    программе «Личное развитие» — WP-385 Ф26).
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: Writers and write boundary.
+  term_ru: Писатели и граница записи.
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: This ADR provides no automatic migration and does not plan one.
+  term_ru: Автоматического переноса нет и не планируется этим ADR
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 'Bug found during the review (present in the code, not hypothetical):'
+  term_ru: 'Найденный попутно баг (не выдуманный риск — уже в коде):'
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 'Resulting behavior ( in ):'
+  term_ru: 'Итоговое поведение ( в ):'
+- file: docs/adr/ADR-004-data-domain-map.md
+  source: model
+  term_en: 'Residual risk explicitly accepted:'
+  term_ru: 'Осознанно принятый остаточный риск:'
