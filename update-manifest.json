@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "586c3be7ceed9de4c057cd71cbbe7187cec74a1186a7f40a47585e14d4030a2c"
+      "sha256": "0cee28b701f7fc78884690ca464b3d6f331ec919c7f615826563e13204099681"
     },
     {
       "path": "CLAUDE.md",
@@ -1185,7 +1185,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "01e0603835fb765b627f49c3f3430cc75b067293ef6e0fe2dd56aae04f9bce9a"
+      "sha256": "4b85703d58ad57523dbdb082e2343cfd84c7c38db2f209038642d9b11d409899"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
@@ -3353,7 +3353,7 @@
     },
     {
       "path": "scripts/tests/test_hindsight_docs_contract.sh",
-      "sha256": "b18fd595ff2abedc88633d84615b5e1a3e932a51193c5a1d4583c339695de159"
+      "sha256": "98c5558de3a00a56b875d3eadbe0b1428b291dee434bc8c474d821c05fd225f8"
     },
     {
       "path": "scripts/tests/test_hook_classification.sh",
