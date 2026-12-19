@@ -161,7 +161,7 @@ data_domains:
     owner: personal
     tempo: hot
     allowed_flows: ["read-any-agent", "write-own-session"]
-    homes: ["корень рабочей папки IWE, scripts/ (переносимые утилиты рабочей папки; не scripts/ хранилища стратегии — это отдельный домен ниже)"]
+    homes: ["корень рабочей папки IWE, scripts/, если она есть (переносимые утилиты рабочей папки); программы, привязанные к данным хранилища стратегии, — отдельный домен ниже"]
     enforcement: "none"
     maturity: implemented
 
