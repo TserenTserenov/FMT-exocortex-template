@@ -80,9 +80,6 @@ def load_downstream_files(script_dir: Path) -> list:
         p = entry.get("path", "")
         ftype = entry.get("type", "markdown")
         layer = entry.get("layer", "l0")
-        if "{{" in p:
-            print(f"  SKIP  {p} (unresolved placeholder)")
-            continue
         result.append((p, ftype, layer))
 
     return result
@@ -116,8 +113,8 @@ def read_author_content(author_path: str) -> str:
     """Read L1 communication-style-author.md."""
     path = Path(author_path)
     if not path.exists():
-        print(f"WARNING: L1 author file not found: {path}, skipping L1 merge")
-        return ""
+        print(f"ERROR: L1 author file not found: {path}", file=sys.stderr)
+        sys.exit(1)
     return strip_frontmatter(path.read_text(encoding="utf-8"))
 
 
@@ -165,8 +162,9 @@ def update_markdown(path: Path, content: str) -> bool:
 
     text = path.read_text(encoding="utf-8")
     pattern = f"({re.escape(MD_START)})\\n*.*?\\n*({re.escape(MD_END)})"
-    replacement = f"{MD_START}\\n\\n{content}\\n\\n{MD_END}"
-    new_text, count = re.subn(pattern, replacement, text, flags=re.DOTALL)
+    replacement = f"{MD_START}\n\n{content}\n\n{MD_END}"
+    # A function replacement: a plain string would lose backslashes of the content.
+    new_text, count = re.subn(pattern, lambda _: replacement, text, flags=re.DOTALL)
 
     if count == 0:
         print(f"WARNING: markers not found in {path}")
@@ -186,8 +184,9 @@ def update_js(path: Path, content: str) -> bool:
     text = path.read_text(encoding="utf-8")
     escaped = content.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
     pattern = f"({re.escape(JS_START)})\\n*.*?\\n*({re.escape(JS_END)})"
-    replacement = f"{JS_START}\\n{escaped}\\n{JS_END}"
-    new_text, count = re.subn(pattern, replacement, text, flags=re.DOTALL)
+    replacement = f"{JS_START}\n{escaped}\n{JS_END}"
+    # A function replacement: a plain string would lose backslashes of the content.
+    new_text, count = re.subn(pattern, lambda _: replacement, text, flags=re.DOTALL)
 
     if count == 0:
         print(f"WARNING: markers not found in {path}")
@@ -218,7 +217,8 @@ def check_drift(iwe_root: Path, l0_content: str, downstream_files: list) -> int:
     for rel_path, ftype, layer_mode in downstream_files:
         path = iwe_root / rel_path
         if not path.exists():
-            print(f"  SKIP  {rel_path} (not found)")
+            print(f"  MISS  {rel_path} (not found)")
+            drift_count += 1
             continue
 
         text = path.read_text(encoding="utf-8")
@@ -228,6 +228,8 @@ def check_drift(iwe_root: Path, l0_content: str, downstream_files: list) -> int:
         elif ftype == "js":
             embedded = extract_between_markers(text, JS_START, JS_END)
         else:
+            print(f"  WARN  {rel_path} (unknown type {ftype})")
+            drift_count += 1
             continue
 
         if not embedded:
@@ -235,9 +237,9 @@ def check_drift(iwe_root: Path, l0_content: str, downstream_files: list) -> int:
             drift_count += 1
             continue
 
-        # For l0+l1 files, take only L0 part (before "<!-- L1:")
+        # For l0+l1 files, take only L0 part (before the "---" and "<!-- L1:" of merge_l0_l1)
         if layer_mode == "l0+l1" and "<!-- L1:" in embedded:
-            embedded = embedded.split("<!-- L1:")[0].strip()
+            embedded = embedded.split("<!-- L1:")[0].rstrip().removesuffix("---").rstrip()
 
         # JS target stores escaped content (see update_js) - compare with escaped
         # reference, otherwise eternal DRIFT (M4, WP-388 F8 review).
@@ -299,15 +301,15 @@ def main():
 
     # Sync mode
     ok_count = 0
-    skip_count = 0
+    failed = []
 
     print(f"Syncing L0 ({len(l0)} chars)" + (f" + L1 ({len(l1)} chars)" if l1 else "") + "...")
 
     for rel_path, ftype, layer_mode in downstream_files:
         path = iwe_root / rel_path
         if not path.exists():
-            print(f"SKIP {rel_path} (not found)")
-            skip_count += 1
+            print(f"  MISS  {rel_path} (not found)")
+            failed.append(rel_path)
             continue
 
         # Select content based on layer
@@ -319,19 +321,25 @@ def main():
         if ftype == "markdown":
             if update_markdown(path, content):
                 ok_count += 1
+            else:
+                failed.append(rel_path)
         elif ftype == "js":
             if update_js(path, content):
                 ok_count += 1
+            else:
+                failed.append(rel_path)
         else:
-            print(f"UNKNOWN type {ftype} for {rel_path}")
-            skip_count += 1
+            print(f"  WARN  {rel_path} (unknown type {ftype})")
+            failed.append(rel_path)
 
     # Hermes export
     if args.hermes_export:
         generate_hermes_export(l0, l1, args.hermes_export)
 
-    print(f"Done: {ok_count} updated, {skip_count} skipped.")
-    return 0 if skip_count == 0 else 1
+    print(f"Done: {ok_count} updated, {len(failed)} failed.")
+    if failed:
+        print("ERROR: not updated, check the targets in sync-communication-style.yaml: " + ", ".join(failed), file=sys.stderr)
+    return 1 if failed else 0
 
 
 if __name__ == "__main__":

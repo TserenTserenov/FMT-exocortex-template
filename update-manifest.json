@@ -841,7 +841,7 @@
     },
     {
       "path": ".claude/skills/personal-guide-start/SKILL.md",
-      "sha256": "ad6127eab2406a7b63e9d82a347e8c0e059fa8d7345fd5543598226ee981fcba"
+      "sha256": "266bc08a4d21472b3cc2d319e85c9b19f9b856f98d0d3c79fb4c2f25495c8701"
     },
     {
       "path": ".claude/skills/platform-bottleneck/SKILL.md",
@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "b596c1b2ba0ccd6fc745dfe48c65e2c31310c155f647dd639e2cd789f0b36e1b"
+      "sha256": "666e68e123c11ee6848f3889fa6d9707c2d67b37fbdd99f320ccb5c763f1fdd6"
     },
     {
       "path": "CLAUDE.md",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "2b7bf334adb032d6d40a957e6703270fca336d3737eaabdde4d520ab2ae0d66a"
+      "sha256": "419a000922d3053a86c5a4f5f3bb3768754522f4b244650ec1cccc2971d1d5c3"
     },
     {
       "path": "docs/DATA-POLICY.md",
@@ -3237,11 +3237,11 @@
     },
     {
       "path": "scripts/sync-communication-style.py",
-      "sha256": "23286c975801e4e345d3ec08728b6a182dde49ceaf69689c0370339246e06d6e"
+      "sha256": "83f2910a303d71b59c80144abcde83883dc9f12fa649310ee4ee4d8f77274118"
     },
     {
       "path": "scripts/sync-communication-style.yaml.example",
-      "sha256": "12ac2e3524b329d0bb725f01e2fa52fc73e75edd93a7819ca031ba45b4ec03ed"
+      "sha256": "cacc169d7a481e7bc5b86bdb0f0a4d13543f60afcdfc327b6e187558657b14d7"
     },
     {
       "path": "scripts/sync-version-badge.sh",
@@ -4158,6 +4158,7 @@
     "scripts/tests/test_issue_1855_routing_map_sample.sh",
     "scripts/tests/test_issue_1855_wakatime_env_oauth.py",
     "scripts/tests/test_issue_1855_week_report_date.sh",
+    "scripts/tests/test_issue_1915.py",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",

@@ -260,7 +260,7 @@ storage_roles:
   - role: promoted-knowledge
     family: "PACK-*"
     created_when: explicit
-    created_by: "компьютер — /pack-new; браузерный путь — personal_create_pack или create_repository(template_type=pack)"
+    created_by: "компьютер — /pack-new; браузерный путь — create_repository(template_type=pack)"
     writers:
       - {who: "человек и агент при оформлении знания (Capture-to-Pack)", status: confirmed}
     when_missing: offer_create
