@@ -829,7 +829,7 @@
     },
     {
       "path": ".claude/skills/personal-guide-render/SKILL.md",
-      "sha256": "d9260a0d4d0bbd8966c7219d8ba05440635809347345cd96522926247b02fe23"
+      "sha256": "3a701c67859dd60fae956bd9379c708c9b6d2d4b6b8095eaa46905c5c9d2d3b5"
     },
     {
       "path": ".claude/skills/personal-guide-render/templates/reflection-template.md",
@@ -837,7 +837,7 @@
     },
     {
       "path": ".claude/skills/personal-guide-start/SKILL.md",
-      "sha256": "9da60bb9b3a4148c6bc85efab92ac8f34ac6e570e91458e8724e1271fda7b7b6"
+      "sha256": "ad6127eab2406a7b63e9d82a347e8c0e059fa8d7345fd5543598226ee981fcba"
     },
     {
       "path": ".claude/skills/platform-bottleneck/SKILL.md",
@@ -849,7 +849,7 @@
     },
     {
       "path": ".claude/skills/repo-new/SKILL.md",
-      "sha256": "a513a81e8041ec674e4462c5f030c71ea94af9bb34082cc85a7d8b2760a86b13"
+      "sha256": "541894b4334126f84aea7399387e446a033b1e2dcf9a8f824469ceaff44ff810"
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/CLAUDE.md",
@@ -989,7 +989,7 @@
     },
     {
       "path": ".claude/skills/week-close-pilot/SKILL.md",
-      "sha256": "06d339cc7a59c8d345e8828a9d080881fb908ce14b4da0a7c16feb5a003f3979"
+      "sha256": "0d703b37f3ad19bb5d5e2bd90d47cffde21f391b6bc086be0df30550af0fe647"
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c4b4df670299b2d0e4ad289d875ef503241e9f430defc7c7ddb3737bdc5311d1"
+      "sha256": "072089d3b5c1871f4427da43697d6ab6e127628915a9d7cccd04970e5b2bee84"
     },
     {
       "path": "CLAUDE.md",
@@ -1129,7 +1129,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "0d63f87ab31637f2b450d055fac68f19bc818a575e7c99448d78e296346df834"
+      "sha256": "2b7bf334adb032d6d40a957e6703270fca336d3737eaabdde4d520ab2ae0d66a"
     },
     {
       "path": "docs/DATA-POLICY.md",
@@ -1185,7 +1185,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "4b85703d58ad57523dbdb082e2343cfd84c7c38db2f209038642d9b11d409899"
+      "sha256": "da982895afa7ae832bc38f31ba2842427966bff11a91e70bcb74bc64a7f6e66a"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
@@ -1205,7 +1205,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "479d634dab5bcaf3579c5a9e5a272bbb8bf0fb720d3dd3dd6aac1cd73a3f9e84"
+      "sha256": "3bab0a3a7bd27f5ee3c478987ddddbd3086526eea8314b31a2b7cd95f5634535"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
@@ -3585,7 +3585,7 @@
     },
     {
       "path": "seed/strategy/docs/Routing-Map.md",
-      "sha256": "b911e6e889c38e6d5b2c26a490688b7a6cab341245636739d03cf2a164bbadc0"
+      "sha256": "d6329a27dd3330bdbe37a701f5742a6daba3c5552898a37339e752a9e8e8c8bf"
     },
     {
       "path": "seed/strategy/exocortex/agent-fault-profile/.gitignore",
