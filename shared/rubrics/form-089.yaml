@@ -2,13 +2,16 @@
 # Source of Truth for diagnose/SKILL.md
 # Changes here require updating SKILL.md; verify: python3 scripts/generate-diagnose-skill.py --check
 #
+# v6.8 changes (WP-602): answer 5 measures the level of the characteristic itself,
+# not teaching or directing other people; answers are stored with rcs_version v6.2.
+#
 # v6.7 changes (WP-602):
 # - cp.skl is asked as its own question again, never copied from cp.rhy
 # - question and answer texts equal the ones of the bot /diagnose
 # - a self-assessment gives stage 4 at most; stage 5 needs a separate full check
 # - cp.att: an extra question asked only at stage 4; stored, does not change the stage
 
-schema_version: "6.7"
+schema_version: "6.8"
 method: "CAT (Cognitive Assessment Tool)"
 max_questions: 8
 validity_days: 180
@@ -24,7 +27,7 @@ slots:
       2: "Стараюсь, но без графика (1–2 ч в неделю)"
       3: "Каждую неделю в заранее выбранное время (3–4 ч)"
       4: "Каждый день, веду учёт времени (5–10 ч в неделю)"
-      5: "Вошло в привычку, после занятий остаются результаты: записи, схемы, тексты (10+ ч в неделю)"
+      5: "Каждый день, пропускаю не больше 1–2 дней в месяц (10+ ч в неделю)"
     drill_down_slot: cp.rhy
 
   cp.wld:
@@ -37,7 +40,7 @@ slots:
       2: "Пробую разные способы, своего пока нет"
       3: "Опираюсь на свои принципы и взгляд на жизнь"
       4: "Разбираю по шагам: цели, ограничения, варианты"
-      5: "Действую по своим принципам и делюсь ими с другими"
+      5: "Разбираю по шагам и сверяюсь со своими принципами; меняю принцип, если опыт показал, что он не работает"
     drill_down_slot: cp.wld
 
   cp.skl:
@@ -50,7 +53,7 @@ slots:
       2: "Повторяю готовую инструкцию"
       3: "Сам(а) применяю знакомый способ"
       4: "Выбираю из нескольких способов и подстраиваю под ситуацию"
-      5: "Придумываю или улучшаю свои способы и помогаю другим их освоить"
+      5: "Придумываю или улучшаю свои способы и проверяю на деле, стало ли лучше"
     drill_down_slot: cp.skl
 
   cp.int:
@@ -63,7 +66,7 @@ slots:
       2: "Слышал(а), но не применяю"
       3: "Различаю роли, функции и границы"
       4: "Так разбираю системы в своих рабочих задачах"
-      5: "Строю свои модели и учу этому других"
+      5: "Так разбираю и незнакомые системы; если готовых понятий не хватает, ввожу свои"
     drill_down_slot: cp.int
 
   cp.agt:
@@ -76,7 +79,7 @@ slots:
       2: "Иногда сам(а), редко"
       3: "Около половины — мои"
       4: "Большинство задач — моя инициатива"
-      5: "Определяю, чем занимаются другие"
+      5: "Почти все задачи (больше 80%) — моя инициатива"
     drill_down_slot: cp.agt
 
   cp.iwe:
@@ -132,7 +135,7 @@ drill_down:
       2: "Слышал(а), не применял(а)"
       3: "Применяю интуитивно"
       4: "Применяю осознанно"
-      5: "Учу других делать это"
+      5: "Применяю осознанно, в том числе в незнакомых ситуациях без образца"
 
   cp.agt:
     name: "Агентность и инициатива (уточнение)"
@@ -142,7 +145,7 @@ drill_down:
       2: "Иногда беру ответственность"
       3: "Обычно беру, но бывает срыв"
       4: "Всегда беру ответственность"
-      5: "Задаю планку для других"
+      5: "Всегда беру ответственность и сам(а) исправляю последствия"
 
 self_assessment:
   cp.att:
@@ -160,6 +163,7 @@ scoring:
   floor_formula: "floor = min(vals.values())"
   stage_formula: "stage = min(floor, 4)"
   bottleneck_formula: "min(mandatory_scores, key=mandatory_scores.get)"
+  record_version_formula: "**rcs_version:** `v6.2`"
   clarify_formula: "need_clarify = mandatory_scores[bottleneck_slot] < 3"
   stages:
     1: { name: "Случайный" }

@@ -41,7 +41,7 @@ else
     echo "FAIL: shipped skill and rubric disagree"; failures=$((failures + 1))
 fi
 must_fail "answer replaced" "$SKILL" 's/1 — В основном интуитивно/1 — Не знаю/' "slots cp.wld"
-must_fail "answer extended" "$SKILL" 's/(5 — Строю свои модели[^\n]*)/$1 и ещё/' "slots cp.int"
+must_fail "answer extended" "$SKILL" 's/(3 — Различаю роли[^\n]*)/$1 и ещё/' "slots cp.int"
 must_fail "question commented out" "$SKILL" 's/(\*\*Вопрос 3.*?```.*?```)/<!-- $1 -->/s' "slots cp.skl"
 must_fail "mastery not mandatory" "$SKILL" 's/(.*\x27cp\.wld\x27, )\x27cp\.skl\x27, /$1/s' "MANDATORY_SLOTS"
 must_fail "clarifying threshold" "$SKILL" 's/(\[bottleneck_slot\] <) 3/$1 5/' "need_clarify"
