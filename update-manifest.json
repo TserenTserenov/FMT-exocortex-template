@@ -629,7 +629,11 @@
     },
     {
       "path": ".claude/skills/diagnose/SKILL.md",
-      "sha256": "c671770f231b6967d6cfc71b39f10fc3734eae0fa422ae55b62faa1eaf023d43"
+      "sha256": "35d57d684b41f47c283a499f2cd57f4ece704f80903f44822ecb380dbaee33f4"
+    },
+    {
+      "path": ".claude/skills/diagnose/evidence-review.md",
+      "sha256": "d37d5bba03cf073d761012f914d12abbb0e45e7627b6a2fca3719192b67a8081"
     },
     {
       "path": ".claude/skills/discovery-session/SKILL.md",
@@ -1093,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "072089d3b5c1871f4427da43697d6ab6e127628915a9d7cccd04970e5b2bee84"
+      "sha256": "40c0ac2dd5c6bf8077d700fb1f42be819c29e0316ad792a753713ad57318a9b2"
     },
     {
       "path": "CLAUDE.md",
@@ -1337,7 +1341,7 @@
     },
     {
       "path": "docs/skills-catalog.md",
-      "sha256": "9cf28d0f72f967eb1b183e458c8b1214e9b97f8daf218847ccbde16b7244dc0a"
+      "sha256": "b38393e82ffa78af1a40016ad0fba469e736c501583cb5f808600c37363c0739"
     },
     {
       "path": "docs/state-axes-registry.yaml",
@@ -2737,7 +2741,7 @@
     },
     {
       "path": "scripts/generate-diagnose-skill.py",
-      "sha256": "508d1da83ba3287d9a43b9d55bb3dbd0ce086a9fad0ce59dbfa051656efcde5e"
+      "sha256": "ad2919f41bfec573a0bcaaa423d680c0802f54e0a93ff6de3c8351076511bbbd"
     },
     {
       "path": "scripts/generate-executor-catalog.py",
@@ -3281,7 +3285,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "ee5855d208b64a8567eb4d3d4c076afe3e5436a2f375e471c681e00cac1d2617"
+      "sha256": "7b78d987f460eff0406682eb1ef8cef13872341fa9137ba41232845841f41222"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3825,7 +3829,7 @@
     },
     {
       "path": "shared/rubrics/form-089.yaml",
-      "sha256": "2c272b39ddd44df57c5585f766c688263ab6d2d023eb93a07b0db07f23328a4a"
+      "sha256": "76a94d08e44756be0a50bb0778bfa8758cc174ff05e7f9b06bea5b7729447a5f"
     },
     {
       "path": "translation/en-doc-style.md",
@@ -4037,6 +4041,7 @@
     "scripts/tests/test_day_open_week_sync_patch.py",
     "scripts/tests/test_delivery_content.py",
     "scripts/tests/test_delivery_formal.py",
+    "scripts/tests/test_diagnose_rubric_check.sh",
     "scripts/tests/test_dispatcher_dsh_executor.py",
     "scripts/tests/test_dry_run_gate.py",
     "scripts/tests/test_dsh_skills_install.sh",
