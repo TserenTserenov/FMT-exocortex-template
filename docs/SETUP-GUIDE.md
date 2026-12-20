@@ -1,96 +1,96 @@
-# Installing IWE: A Step-by-Step Guide
+# IWE Installation: A Step-by-Step Guide
 
 > This guide takes you from a clean computer to a working IWE setup in 30–60 minutes.
-> It applies to macOS and Linux. On Windows, some commands work in Git Bash, but sessions require WSL2. See the limitations below.
+> It covers macOS and Linux. On Windows, some commands work in Git Bash, but sessions require WSL2. See the limitations below.
 > Not sure what to change for your platform? → **[PORTABILITY.md](PORTABILITY.md)**
 >
-> **Source of truth:** `DP.IWE.002` (Pack). If this file and the Pack disagree, the Pack takes precedence.
+> **Source of truth:** `DP.IWE.002` (Pack). If this file and the Pack disagree, follow the Pack.
 > Via Aisystant MCP: `knowledge_search("IWE template installation")`.
 >
-> **Need the short version?** → [QUICK-START.md](QUICK-START.md) (15 minutes if Git, Node.js, and the CLI are already installed). This guide covers the full installation from scratch.
+> **Need the short version?** → [QUICK-START.md](QUICK-START.md) (15 minutes if Git, Node.js, and the CLI are already installed). This guide covers a full installation from scratch.
 
-## Where you are and where you are going
+## Where You Are and Where You Are Going
 
-The platform grants access by tier (`DP.ARCH.002`), from T0 (no account) to T4 (Creation, IWE). If you already use the bot, you are at T1–T3. This guide takes you to **T4**, where you get a personal workspace with AI agents.
+The Platform provides access by tier (`DP.ARCH.002`), from T0 (no account) to T4 (Creation, IWE). If you already use the bot, you are at T1–T3. This guide takes you to **T4**, where you get a personal workspace with AI agents.
 
 | Tier | What you get | How to get there |
 |-----|---------|-------------|
 | **T1: Start** | @aist_me_bot: knowledge base search and marathons | `/start` in Telegram |
-| **T2: Learning** | + Programs, guides, and schedule | Subscribe to a program |
+| **T2: Learning** | + Programs, guides, and schedules | Subscribe to a program |
 | **T3: Personalization** | + Personalized answers and a Digital Twin | `/twin` in the bot |
 | **T4: Creation (IWE)** | + Claude Code, Strategist, Git, and your own knowledge bases | **This guide** |
 
-> You keep everything you build up at T1–T3: your Digital Twin, profile, and progress. T4 adds capabilities without replacing the existing ones.
+> You keep everything you build up at T1–T3: your Digital Twin, Profile, and Progress. T4 adds capabilities without replacing the ones you already have.
 
-## What you get
+## What You Get
 
-- **Claude Code** — an AI assistant that knows your goals, tasks, and methodology. It retains context between sessions
-- **Strategist** (AI agent) — prepares a day plan every morning and a weekly summary on Sundays
-- **Extractor** (AI agent, available later) — extracts knowledge from sessions and adds it to the knowledge base
-- **Synchronizer** (available later) — schedules agents and sends Telegram notifications
-- **DS-strategy** — your personal strategy hub, a private GitHub repository
-- **Personal Guide** — an optional development path based on your goals and context
+- **Claude Code** — an AI assistant that knows your goals, tasks, and methodology. It keeps context between sessions
+- **Strategist** (AI agent) — prepares a daily plan each morning and a weekly summary on Sundays
+- **Extractor** (AI agent, optional later) — extracts Knowledge from sessions into the knowledge base
+- **Synchronizer** (optional later) — schedules agents and sends Telegram notifications
+- **DS-strategy** — your personal strategy hub, in a private GitHub repository
+- **Personal Guide** — an optional development path built from your goals and context
 - **Telegram notes** — send a thought to the bot and it goes into your planning system
 
-### Installation stages
+### Stage Map
 
-| Stage | What | Time | On first installation |
+| Stage | What | Time | First installation |
 |------|-----|-------|---------------------|
 | **0** | Preparation (Git, Node, Claude Code) | 15–20 min | **Required** |
-| **1** | IWE installation | ~5 min | **Required** |
+| **1** | Install IWE | ~5 min | **Required** |
 | **2** | First strategy session | ~30 min | **Required** |
 | **2a** | Personal Guide | 10–20 min | Can wait |
 | **3** | Telegram notes | 5 min | Can wait |
 | **4** | WakaTime (time tracking) | 10 min | Can wait |
 | **5** | Google Calendar | 10 min | Can wait |
-| **6** | Video integration | 5 min | Can wait |
-| **7** | Agent Workspace (agent data) | 10 min | When you have more than two agents |
+| **6** | Video Integration | 5 min | Can wait |
+| **7** | Agent Workspace (agent data) | 10 min | When you have more than 2 agents |
 
-> **Minimum to get started:** Stages 0 → 1 → 2. You can add everything else at any time. Ask Claude to *“set up the calendar”* or *“connect my video recordings.”*
+> **Minimum to get started:** Stages 0 → 1 → 2. Add the rest at any time. Ask Claude *“Set up my calendar”* or *“Connect my video recordings.”*
 >
-> **Kimi as a second agent:** If you want to use Kimi Code alongside Claude in IWE, see [`docs/KIMI-SETUP.md`](KIMI-SETUP.md).
+> **Kimi as a second agent:** To use Kimi Code in IWE alongside Claude, see [`docs/KIMI-SETUP.md`](KIMI-SETUP.md).
 
-## How to open a terminal
+## How to Open a Terminal
 
-Run all commands in this guide in a **terminal**, an application where you enter text commands.
+Run all commands in this guide in a **terminal**, a program where you enter text commands.
 
 **macOS:**
 - Press `Cmd + Space` (Spotlight) → type `Terminal` → press Enter
 - Or: Finder → Applications → Utilities → Terminal
 
 **Windows:**
-- Install [Git for Windows](https://git-scm.com/download/win) (the default options are fine)
-- Open **Git Bash**: Start → type `Git Bash` → press Enter. Sessions require WSL2. For details, see [§ 0.0 “Windows: Git Bash and WSL2”](#00-windows-git-bash-and-wsl2)
+- Install [Git for Windows](https://git-scm.com/download/win) using the default options
+- Open **Git Bash**: Start → type `Git Bash` → press Enter. Sessions require WSL2. See [§ 0.0 “Windows: Git Bash and WSL2”](#00-windows-git-bash-and-wsl2)
 
 **Linux:**
 - `Ctrl + Alt + T` (on most distributions)
 
-> The terminal shows a line such as `username@computer:~$`. This is the command prompt. Type a command and press Enter.
+> The terminal shows a line like `username@computer:~$`. This is the prompt. Type a command and press Enter.
 
 ## Stage 0: Preparation (15–20 min)
 
-If you already have Git, Node.js, GitHub CLI, and Claude Code CLI, go to [Stage 1](#stage-1-install-iwe-5-min).
+If you already have Git, Node.js, GitHub CLI, and Claude Code CLI, skip to [Stage 1](#stage-1-install-iwe-5-min).
 
-> **⚠ Network restrictions (Russia and similar regions).** Some downloads below (GitHub, npm, Homebrew) may not be directly accessible. Common options include a VPN, a system proxy, or `torify <command>` for a single command, such as `torify curl ...` or `torify git clone ...`. For `npm` and `brew`, `torify` is not always enough. You often need to configure the package manager’s proxy or registry separately. If a step fails, check for network restrictions before troubleshooting the error.
+> **⚠ Network restrictions (Russia and similar regions).** Some downloads below (GitHub, npm, Homebrew) may not be available directly. Common alternatives include a VPN, a system proxy, or `torify <command>` for a single command, such as `torify curl ...` or `torify git clone ...`. For `npm` and `brew`, `torify` may not be enough. These tools often need their own proxy or package registry settings. If a step fails, check for network restrictions before troubleshooting the error.
 
 ### 0.0 Windows: Git Bash and WSL2
 
-Git Bash works for some preparation commands and scripts. In native Git Bash, `session-guard.sh` stops before opening a session because its Unix `fcntl` lock is unavailable. To work with sessions, run IWE inside **WSL2**. No end-to-end test has verified a full Windows installation and update yet.
+Git Bash works for some preparation commands and Scripts. In native Git Bash, `session-guard.sh` stops before Opening because the Unix `fcntl` lock is unavailable. Run IWE inside **WSL2** to work with sessions. Full installation and updates on Windows do not yet have end-to-end test coverage.
 
-> **Commits in Git Bash.** If the `session-open-gate.sh` hook blocks commits, a person can temporarily disable the check with `session_open_gate_skip_until: YYYY-MM-DD` in `params.yaml` (up to 30 days ahead; see `params.yaml.example` and `docs/PLATFORM-COMPAT.md`). A person sets this key, not an agent. An agent with write access can extend it, so periodically check `params.yaml` and `.iwe-runtime/session-open-gate-skip.log`.
+> **Commits in Git Bash.** If the `session-open-gate.sh` Hook blocks commits, a person can temporarily skip the check by setting `session_open_gate_skip_until: YYYY-MM-DD` in `params.yaml` (up to 30 days ahead; see `params.yaml.example` and `docs/PLATFORM-COMPAT.md`). A person sets the key, not an agent. An agent with write access can extend it, so review `params.yaml` and `.iwe-runtime/session-open-gate-skip.log` periodically.
 
-1. **Git for Windows** — download it from [git-scm.com](https://git-scm.com/download/win) and install it. The default options are fine. It includes **Git Bash** for some preparation commands.
-2. **Native Git Bash for individual commands:** Set up the Windows tools as described below. For sessions, skip these installers and complete Stages 0 and 1 inside the WSL2 Linux terminal. This includes installing Node.js, GitHub CLI, and Claude Code CLI, and running `setup.sh`.
+1. **Git for Windows** — download it from [git-scm.com](https://git-scm.com/download/win) and install it using the default options. It includes **Git Bash** for individual preparation commands.
+2. **Native Git Bash for individual commands:** Set up the Windows tools as shown below. For sessions, skip these installers and complete Stages 0 and 1 inside the WSL2 Linux terminal. This includes installing Node.js, GitHub CLI, and Claude Code CLI and running `setup.sh`.
    - Node.js — use the LTS installer from [nodejs.org](https://nodejs.org/).
-   - GitHub CLI — use the installer from [cli.github.com](https://cli.github.com/) or run `winget install --id GitHub.cli` from a regular PowerShell window to install it system-wide.
-   - Claude Code CLI — use `npm install -g @anthropic-ai/claude-code`, as on macOS and Linux. Git Bash can run `npm` if Node.js is on PATH.
-3. **Automatic Claude Code hooks** call `.sh` files through the system shell. Having `bash` in `PATH` does not replace WSL2 for hooks that call `session-guard.sh`.
-4. **Local automation (Strategist and Extractor without human involvement)** — Windows does not have `launchd` or `systemd`. The closest equivalent is Windows Task Scheduler. See the example in [“Automatic wake and sleep prevention”](#automatic-wake-and-sleep-prevention) below. A simpler option is to run tasks in the cloud through GitHub Actions. It works regardless of your OS and does not require your computer to stay on.
-5. **For sessions, install WSL2** (`wsl --install` in PowerShell as administrator) and follow the installation steps inside the WSL2 Linux terminal. This path has not yet passed an end-to-end test on Windows.
+   - GitHub CLI — use the installer from [cli.github.com](https://cli.github.com/) or run `winget install --id GitHub.cli` from regular PowerShell for a system-wide installation.
+   - Claude Code CLI — run `npm install -g @anthropic-ai/claude-code`, the same command as on macOS or Linux. Git Bash can run `npm` if Node.js is on `PATH`.
+3. **Automatic Claude Code Hooks** run `.sh` files through the system shell. Having `bash` on `PATH` does not replace WSL2 for Hooks that call `session-guard.sh`.
+4. **Local automation (Strategist and Extractor without human input)** — Windows does not have `launchd` or `systemd`. The closest equivalent is Windows Task Scheduler. See the example in [“Automatic Wake and Sleep Prevention”](#automatic-wake-and-sleep-prevention) below. GitHub Actions provides a simpler cloud option with no local tasks. It works independently of your OS, and you do not need to leave your computer on.
+5. **For sessions, install WSL2** (`wsl --install` in PowerShell as administrator) and follow the installation steps in the WSL2 Linux terminal. This path does not yet have confirmed end-to-end test coverage on Windows.
 
-> **Test coverage.** CI on `windows-latest` tests the Strategist lock in Git Bash (#1030) and checks that `session-guard.sh` stops early without writing to canonical state (#1032). It does not yet test full installation and updates through Git Bash or the end-to-end WSL2 path.
+> **Test coverage.** CI on `windows-latest` checks the Strategist lock in Git Bash (#1030) and checks that `session-guard.sh` stops early without writing to canonical state (#1032). Full installation and updates in Git Bash and the end-to-end WSL2 path remain untested.
 
-### 0.1 Homebrew (macOS only)
+### 0.1 Homebrew (macOS Only)
 
 Homebrew is a package manager for macOS. It lets you install the other tools with one command each. Skip this step if you already have it.
 
@@ -99,11 +99,11 @@ In the terminal:
 # Check whether Homebrew is installed
 brew --version
 
-# Install if missing
+# Install if needed
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/Homebrew/install/HEAD/install.sh)"
 ```
 
-After installation, Homebrew may ask you to run a command to set PATH. Copy and run it.
+After installation, Homebrew may ask you to run a command to set up `PATH`. Copy and run it.
 
 ### 0.2 Git
 
@@ -138,9 +138,9 @@ brew install node
 # curl -fsSL https://deb.nodesource.com/setup_20.x | sudo -E bash - && sudo apt install -y nodejs
 ```
 
-### 0.4 GitHub CLI and account
+### 0.4 GitHub CLI and Account
 
-GitHub CLI (`gh`) lets you work with GitHub from the terminal. The installer uses it to create repositories and copy the template.
+GitHub CLI (`gh`) lets you work with GitHub from the terminal. The installer uses it to create repositories and copy the Template.
 
 **GitHub account:** If you do not have one, sign up at [github.com](https://github.com/signup).
 
@@ -156,31 +156,31 @@ brew install gh
 # https://cli.github.com/ — installation instructions
 ```
 
-Sign in to GitHub (one-time setup):
+Sign in to GitHub once:
 ```bash
 gh auth login
 # Select: GitHub.com → HTTPS → Login with a web browser
-# The browser opens → sign in to your GitHub account
+# When the browser opens, sign in to your GitHub account
 ```
 
-Check your sign-in status:
+Check:
 ```bash
 gh auth status
 # Expected: ✓ Logged in to github.com as <username>
 ```
 
-**If you cannot sign in through the browser** (`Login with a web browser`), choose `Paste an authentication token` instead. This option does not open a browser. `gh` waits for you to paste a token:
+**If you cannot sign in through the browser** (`Login with a web browser`), choose `Paste an authentication token` instead. This option does not open a browser. `gh` waits for an existing token:
 
 1. Open `https://github.com/settings/tokens` in your browser.
-2. Create a **classic** token with at least the `repo` and `workflow` scopes. Select the separate `Tokens (classic)` tab or link because the page opens on fine-grained tokens by default. The `workflow` scope lets you push changes to `.github/workflows` in the template fork. A classic token is simpler for this setup because the required scopes are clear. Do not restrict the token to specific repositories: `setup.sh` creates new ones.
+2. Create a **classic** token. Select the separate `Tokens (classic)` tab or link if the page opens on fine-grained tokens. Grant at least `repo` and `workflow` so the Template fork can push `.github/workflows`. A classic token is simpler for this setup because the required permissions are clear. Do not limit it to specific repositories: `setup.sh` creates new ones.
 3. Copy the token and paste it into the terminal when `gh auth login` prompts you.
-4. Check with `gh auth status` as above.
+4. Run `gh auth status` as shown above to check.
 
 ### 0.5 Claude Code CLI
 
 Claude Code is an AI agent that runs in the terminal or in VS Code. It reads files, runs commands, and helps you plan and write code.
 
-It requires an Anthropic subscription. Start with **Claude Pro** ($20/month). If you need higher usage limits, choose **Claude Max** (~$100/month).
+Claude Code requires an Anthropic subscription. Start with **Claude Pro** ($20/month). If you need higher limits, use **Claude Max** (~$100/month).
 
 In the terminal:
 ```bash
@@ -191,54 +191,53 @@ npm install -g @anthropic-ai/claude-code
 claude --version
 ```
 
-On first launch, Claude Code asks you to sign in to your Anthropic account. Follow the terminal instructions.
+The first time you run Claude Code, it asks you to sign in to your Anthropic account. Follow the instructions in the terminal.
 
-### 0.5b Cost optimization: Choose a model
+### 0.5b Cost Optimization: Choose a Model
 
-Claude Code lets you choose a model for each task. Choose the right model to make the most of your subscription allowance:
+Claude Code lets you choose a model for each task. Choosing the right model saves subscription usage:
 
 | Model | Verification class | When to use it | Cost |
 |--------|-------------------|-------------------|-----------|
-| **Opus** | open-loop, problem-framing | Architecture, complex code, strategy, changes across multiple systems | High |
+| **Opus** | open-loop, problem-framing | Architecture, complex code, strategy, Changes across multiple systems | High |
 | **Sonnet** | closed-loop | Routine tasks, single-file edits, content writing | Medium |
-| **Haiku** | trivial | Renaming, updating links, formatting, finding files, cron agents | Low |
+| **Haiku** | trivial | Renaming, link updates, Formatting, finding files, cron agents | Low |
 
-To switch models in Claude Code, enter `/model` and select one. Use Haiku for automated tasks such as Strategist and Extractor runs. It uses about 80% less of your allowance than Opus.
+To switch models in Claude Code, enter `/model` and choose a model. Use Haiku for automated tasks such as Strategist and Extractor runs. It uses about 80% less of your allowance than Opus.
 
-> **How it works — two scenarios:**
-> - **Use a different model for the whole session:** During Opening, Claude identifies the verification class. If the task is trivial or closed-loop and the current model is more capable than necessary, Claude says: *“I recommend switching to [Haiku/Sonnet] with `/model`. I cannot switch automatically.”* You make the switch yourself.
-> - **Handle a separate task within a session:** If a trivial task comes up mid-session, Claude delegates it to a sub-agent on a cheaper model. The main session continues. Delegation only goes down (Opus→Sonnet/Haiku, Sonnet→Haiku). To switch up, use `/model`.
+> **How this works in two scenarios:**
+> - **Use a different model for the whole session:** During Opening, Claude identifies the Verification class. If the task is trivial or closed-loop and the current model is more than you need, Claude says: *“I recommend switching to [Haiku/Sonnet] with `/model`. I cannot switch automatically.”* You switch the model yourself.
+> - **Delegate a single task within a session:** If a trivial task comes up mid-session, Claude delegates it to a sub-agent on a cheaper model. The main session continues. Delegation only goes to a cheaper model (Opus → Sonnet/Haiku, Sonnet → Haiku). To switch up, use `/model`.
 >
-> **Tip:** On Claude Pro ($20/month), use Haiku for routine tasks such as morning plans, file searches, and trivial edits. Reserve Opus for architectural decisions and complex code.
+> **Tip:** On Claude Pro ($20/month), use Haiku for routine work such as morning plans, file searches, and trivial edits. Save Opus for Architecture decisions and complex code.
 
-### 0.6 VS Code (recommended)
+### 0.6 VS Code (Recommended)
 
-VS Code is a graphical code editor. It puts your repositories, files, terminal, and AI assistant in one window. You can edit repositories from different projects in a single Claude Code session. **Without VS Code**, you can still work in the terminal, but you do not see everything at a glance.
+VS Code is a graphical code editor. You can see your repositories, files, terminal, and AI assistant in one window and edit repositories from different projects in one session. **Without VS Code**, you can still work in the terminal, but you do not get the same visual overview.
 
-- Download and install: [code.visualstudio.com](https://code.visualstudio.com/)
+- Download and install VS Code: [code.visualstudio.com](https://code.visualstudio.com/)
 - Open VS Code → press `Cmd+Shift+X` (macOS) or `Ctrl+Shift+X` (Windows/Linux) → search for “Claude Code” → select Install
 
-If you use Obsidian, open only the separate `DS-strategy` governance
-repository as a vault. IWE does not support opening its root (`~/IWE`) as an
-Obsidian vault. Large technical Markdown files such as `FPF/FPF-Spec.md` can
-freeze the indexer and leave a blank screen. Open the full workspace in
-VS Code. Do not link technical repositories into the governance vault with
-symbolic links.
+If you use Obsidian, open only the `DS-strategy` governance repository as a
+vault. The IWE root (`~/IWE`) is not supported as an Obsidian vault. Large
+technical Markdown files such as `FPF/FPF-Spec.md` can stall the indexer and
+leave a blank screen. Open the full workspace in VS Code. Do not link
+technical repositories into the governance vault with symbolic links.
 
 ## Stage 1: Install IWE (~5 min)
 
-### 1.1 Create a workspace directory
+### 1.1 Create a Workspace Directory
 
-Create **one directory** on your computer for all current and future repositories. Clone every repository into it: `IWE/`, `DS-strategy/`, `PACK-{domain}/`, `DS-{projects}/`, and others. `CLAUDE.md` also goes at the root of this directory. The default is `~/IWE`:
+Create **one directory** on your computer for all current and future repositories. Clone all repositories there, including `IWE/`, `DS-strategy/`, `PACK-{domain}/`, and `DS-{projects}/`. `CLAUDE.md` also goes at the root of this directory. The default is `~/IWE`:
 
 ```bash
 mkdir -p ~/IWE
 cd ~/IWE
 ```
 
-> **Important:** You can choose any name, but keep all repositories in one place. Claude Code relies on this structure. We recommend `~/IWE`.
+> **Important:** You can use any directory name, but keep all repositories in one place. Claude Code relies on this layout. We recommend `~/IWE`.
 
-### 1.2 Fork the template and run setup
+### 1.2 Fork the Template and Run Setup
 
 In the terminal:
 
@@ -246,7 +245,7 @@ In the terminal:
 # Make sure you are in the workspace directory
 cd ~/IWE
 
-# Fork the template to your GitHub account and clone it
+# Fork the Template to your GitHub account and clone it
 gh repo fork iwesys/IWE --clone
 cd IWE
 
@@ -254,35 +253,35 @@ cd IWE
 bash setup.sh
 ```
 
-> **Preview without making changes:** `bash setup.sh --dry-run`
+> **Preview without running setup:** `bash setup.sh --dry-run`
 
-The script asks:
+The Script prompts you for:
 
 | Prompt | What to enter | Example |
 |--------|-----------|--------|
 | GitHub username | Your GitHub username | `ivan-petrov` |
 | Workspace directory | Your workspace directory | Press Enter to use the detected directory |
-| Claude CLI path | Path to claude | Press Enter to use the detected path |
-| Strategist launch hour (UTC) | Hour when the Strategist runs | `4` (= 7:00 MSK, 8:00 in Almaty) |
-| Timezone description | Local time description | `7:00 MSK` |
+| Claude CLI path | Path to `claude` | Press Enter to use the detected path |
+| Strategist launch hour (UTC) | The hour when the Strategist starts | `4` (= 7:00 MSK, 8:00 in Almaty) |
+| Timezone description | A time label | `7:00 MSK` |
 
-The script performs six steps:
-1. Inserts your details into the files (name, paths, time zone)
+The Script performs six steps:
+1. Fills in your details in the files: name, paths, and time zone
 2. Installs `CLAUDE.md`, the rules for Claude Code
-3. Installs `memory/`, the working memory for Claude Code
+3. Installs `memory/`, the working Memory for Claude Code
 4. Configures permissions (`.claude/settings.local.json`) and displays MCP connection instructions
-5. Configures automatic Strategist runs (launchd on macOS)
+5. Sets up automatic Strategist runs (`launchd` on macOS)
 6. Creates `DS-strategy/`, your private strategy repository on GitHub
 
-### 1.2b Fork visibility and personal data
+### 1.2b Fork Visibility and Personal Data
 
-`gh repo fork` creates a **public** fork. GitHub does not let you make a fork of a public repository private. As a result:
+`gh repo fork` creates a **public** fork. GitHub does not let you make a fork of a public repository private. Keep the following in mind:
 
-- `IWE/` contains platform files (methodology, scripts, examples). Anyone can see what you commit there and push to GitHub;
-- personal data stays **outside** that directory. `memory/` points to Claude Code’s memory (`~/.claude/projects/<slug>/memory`) from your workspace directory. `extensions/` and `params.yaml` live in the workspace directory. Your strategy and memory backup live in the separate private `DS-strategy` repository;
-- the `memory/` and `extensions/` directories inside the template clone contain platform examples, not your data. Do not customize them in place or push personal context to the fork.
+- `IWE/` contains Platform files: methodology, Scripts, and samples. Anyone can see what you commit and push from this directory;
+- keep personal data **outside** this directory. `memory/` lives in Claude Code Memory (`~/.claude/projects/<slug>/memory`), and the workspace directory links to it. `extensions/` and `params.yaml` live in the workspace directory. Your strategy and Memory Backup live in the separate private `DS-strategy` repository;
+- the `memory/` and `extensions/` directories inside the Template clone contain Platform samples, not your personal data. Do not personalize them or push personal context to the fork.
 
-**Need a private template repository?** It cannot be a fork. Make a private copy and keep the original as `upstream`:
+**Need a private Template repository?** It cannot be a fork. Make a private copy and keep the original as `upstream`:
 
 ```bash
 git clone --bare https://github.com/iwesys/IWE.git
@@ -295,22 +294,22 @@ cd IWE
 git remote add upstream https://github.com/iwesys/IWE.git
 ```
 
-What code review shows about private copies (no full run on a private copy yet):
+What the code shows about private copies (no full test run on a private copy):
 
 | Part | What happens |
 |-------|----------------|
-| `update.sh` | Fetches updates from the hard-coded original repository (`UPSTREAM-CONST`), not from your fork or copy. Switching to a copy does not change the update source. One exception: on the release channel, the rollback check runs `git fetch origin <release-commit>` in your clone. If the copy does not have that commit, automatic application with `--yes` stops. An interactive run still works |
-| `scripts/fmt-critical-alert.sh` | A copy has no parent repository, so the script checks the copy’s **own** issue list, which is empty. In this case, “0 (✅ clean)” means “nothing to check,” not “no problems.” If the issue tracker is off, the script exits with “cannot check.” Set `IWE_FMT_REPO=iwesys/IWE` as an environment variable or a line in `.exocortex.env` to make the script check the original repository’s issues |
-| Connecting the template directory to knowledge search (MCP) | Not tested here |
+| `update.sh` | Fetches updates from the hard-coded original address (`UPSTREAM-CONST`), not from your fork or copy. Switching to a copy does not change the update source. One exception: the rollback check in the release channel runs `git fetch origin <release commit>` in your clone. If the copy lacks that commit, automatic application with `--yes` stops. An interactive run still works |
+| `scripts/fmt-critical-alert.sh` | The copy has no parent, so the Script checks **its own** issue list, which is empty. In this case, “0 (✅ clean)” means “nothing to check,” not “no problems.” If the issue tracker is off, the Script exits with “cannot check.” Set `IWE_FMT_REPO=iwesys/IWE` as an environment variable or a line in `.exocortex.env` to check issues in the original repository |
+| Connecting the Template directory to knowledge search (MCP) | Not tested here |
 
-### 1.3 Check the installation
+### 1.3 Check the Installation
 
 In the terminal:
 ```bash
 # This file should exist
 ls ~/IWE/CLAUDE.md
 
-# There should be 10 or more memory files
+# There should be at least 10 Memory files
 ls ~/.claude/projects/*/memory/
 
 # The strategy hub should exist
@@ -320,27 +319,27 @@ ls ~/IWE/DS-strategy/
 launchctl list | grep strategist
 ```
 
-If everything is in place, check the MCP connection (1.3b) and go to Stage 2. You can install additional roles (1.4) later.
+If every check passes, check the MCP connection (1.3b) and continue to Stage 2. You can install the additional Roles (1.4) later.
 
-### 1.3b Connect MCP servers
+### 1.3b Connect MCP Servers
 
-MCP (Model Context Protocol) gives Claude Code access to the platform knowledge base and your personal repositories. Through MCP, Claude can see documents, guides, your Digital Twin, and your own Pack repositories: domain knowledge bases that you build over time.
+MCP (Model Context Protocol) gives Claude Code access to the Platform knowledge base and your personal repositories. Through MCP, Claude can see documents, guides, your Digital Twin, and your own Pack repositories: domain knowledge bases you build over time.
 
-> **Why:** The documentation and Pack entities (`DP.IWE.001`, `DP.ARCH.001`, and others) point to PACK-digital-platform as the source of truth. With MCP, Claude can look up these entities on request and work directly with your personal repositories. Without MCP, you can access the entities only as files on GitHub.
+> **Why:** Documentation and Pack entities such as DP.IWE.001 and DP.ARCH.001 refer to PACK-digital-platform as the source of truth. With MCP, Claude can find these entities on request and work directly with your personal repositories. Without MCP, these entities are available only as files on GitHub.
 
-> The steps below apply to Claude Code via `claude.ai`. For other agents, such as Hermes, see Step 6 in `AGENT-VENDOR-SETUP.md`.
+> The steps below apply to Claude Code through `claude.ai`. For other agents, such as Hermes, see Step 6 in `AGENT-VENDOR-SETUP.md`.
 
 **Connect:**
 
 1. Open https://claude.ai/settings/connectors
-2. Add the MCP server (Aisystant MCP): `https://mcp.aisystant.com/mcp`
+2. Add the Aisystant MCP server: `https://mcp.aisystant.com/mcp`
 3. Restart Claude Code
 
-**How it works:** Claude Code connects to Aisystant MCP through claude.ai connectors. The server brings together the backends (knowledge and digital-twin) and provides tools such as `knowledge_search`, `knowledge_get_document`, `knowledge_feedback`, and `dt_read_digital_twin`.
+**How it works:** Claude Code connects to Aisystant MCP through claude.ai connectors. The server brings together the knowledge and Digital Twin backends and provides tools such as `knowledge_search`, `knowledge_get_document`, `knowledge_feedback`, and `dt_read_digital_twin`.
 
-#### Check the connection
+#### Check the Connection
 
-Open Claude Code in the exocortex directory and enter `/mcp`. The servers should show the status Connected. Then ask:
+Open Claude Code in the Exocortex directory and enter `/mcp`. The servers should show as Connected. Then ask:
 > Find documents about principles
 
 Claude should use `knowledge_search("principles")` and return a list of documents from the knowledge base.
@@ -355,49 +354,49 @@ bash IWE/setup.sh --validate
 | Problem | Solution |
 |----------|---------|
 | `/mcp` shows no servers | Repeat steps 1–3 (claude.ai connectors) |
-| Opening the URL in a browser shows “Not found” | This is expected. MCP uses POST (JSON-RPC), not GET. Check with `/mcp` in Claude Code |
-| Aisystant MCP reports a connection error | Check your internet connection |
-| `--validate` reports errors | Follow the prompts. Add missing keys to `.exocortex.env` |
+| The URL shows “Not found” in a browser | This is expected. MCP uses POST (JSON-RPC), not GET. Check with `/mcp` in Claude Code |
+| Aisystant MCP shows a connection error | Check your internet connection |
+| `--validate` shows errors | Follow the prompts. Add missing keys to `.exocortex.env` |
 
-> **Tip:** `setup.sh --validate` checks ALL categories in one run: environment configuration, required files, extensions, and MCP availability.
+> **Tip:** `setup.sh --validate` checks all categories at once: environment Configuration, required files, extensions, and MCP availability.
 
-### 1.3c Connect your repositories to personal search (optional)
+### 1.3c Connect Your Repositories to Personal Search (Optional)
 
-Step 1.3b gives Claude access to the platform knowledge base. It does not automatically include your repositories (notes, Packs, and work projects). Connect those separately.
+Step 1.3b gives Claude access to the Platform knowledge base. Search does not include your own repositories (notes, Packs, and work projects) until you connect them separately.
 
-**How to connect:** Ask the agent to “connect my GitHub.” It calls `github_connect` and gives you a GitHub sign-in link. If you do not yet have the `aisystant-knowledge` GitHub App installed, the page and the agent give you a second link after you sign in. Follow it to GitHub, select your account and repositories, and select Install. The repositories connect immediately. You do not need to sign in again or configure anything else. The platform indexes only the repositories you explicitly select.
+**How to connect:** Tell the agent “Connect my GitHub.” It calls `github_connect` and gives you a GitHub sign-in link. If you do not have the `aisystant-knowledge` GitHub App, the page and the agent give you a second link after sign-in. Follow it to GitHub, choose your account and repositories, and select Install. The selected repositories connect immediately. You do not need to sign in again or configure anything else. The Platform indexes only what you explicitly select.
 
-If an organization administrator already installs the app for your organization, you do not need to install it again. After you sign in, the agent shows the organization’s repositories, and you choose which ones to connect. You can add a repository later in the installed app settings on GitHub (Settings → Applications → `aisystant-knowledge` → Configure). It connects automatically within a minute or two.
+If your organization administrator already installs the app for the organization, you do not need to install it again. After you sign in, the agent shows the organization repositories, and you choose which ones to connect. To add a repository later, open the installed app settings on GitHub (Settings → Applications → `aisystant-knowledge` → Configure). The repository connects automatically within a minute or two.
 
-> **Privacy:** The contents of selected repositories, including private ones, leave your computer and GitHub. The platform stores them on its server as a search index. This lets you search by meaning, not just by keywords. Do not connect a repository unless you are comfortable with this.
+> **Privacy:** The contents of selected repositories, including private ones, leave your computer and GitHub. The Platform stores them on its server as a search index. This allows search by meaning, not just by keyword. Do not connect a repository unless you agree to this.
 
-Indexing starts automatically after installation. The first pass is usually quick but can take longer for large repositories. After that, each push triggers reindexing without involving your computer.
+Indexing starts automatically after installation. The first pass is usually quick but can take longer for large repositories. After that, each push triggers reindexing without using your local computer.
 
-### 1.4 Install additional roles (later)
+### 1.4 Install Additional Roles (Later)
 
-Setup.sh installs only the Strategist. Install the Extractor and Synchronizer separately once you are comfortable with the basic cycle:
+`setup.sh` installs only the Strategist. Install the Extractor and Synchronizer separately once you know the basic cycle:
 
 In the terminal:
 ```bash
 cd ~/IWE/IWE
 
-# Extractor: extract knowledge from sessions and check the inbox every three hours
+# Extractor: extract Knowledge from sessions and check the inbox every 3 hours
 bash roles/extractor/install.sh
-# The inbox check runs headless. Sign in to the subscription separately once:
+# The inbox check runs headless and requires a separate one-time subscription sign-in:
 bash roles/extractor/scripts/connect.sh
 
-# Synchronizer: central scheduler for agent schedules, notifications, and code-scan
+# Synchronizer: central scheduler for agent schedules, notifications, and code scans
 bash roles/synchronizer/install.sh
 ```
 
-> **Recommendation:** Install the Extractor and Synchronizer later, once you are comfortable with the basic Strategist cycle. For details, see [roles/extractor/README.md](../roles/extractor/README.md) and [roles/synchronizer/README.md](../roles/synchronizer/README.md).
+> **Recommendation:** Install the Extractor and Synchronizer after you learn the basic cycle with the Strategist. See [roles/extractor/README.md](../roles/extractor/README.md) and [roles/synchronizer/README.md](../roles/synchronizer/README.md).
 
-> **Important:** If you install the Synchronizer, it replaces the individual Strategist launchd agents with one scheduler. It runs all roles on schedule from one place.
+> **Important:** Installing the Synchronizer replaces the Strategist’s separate `launchd` agents with a single scheduler. All Roles then run on a schedule from one place.
 
-## Something not working?
+## Something Not Working?
 
-**The agent occasionally reports `PreToolUse hook did not respond before its timeout`:**
-The agent process is short on RAM. This does not indicate a broken template hook (issue [#461](https://github.com/iwesys/IWE/issues/461)). Keep at least 4 GiB of memory available while Claude Code or another agent runs with IWE. Shared servers with multiple users often have less. Check the “Available memory” section for the current level:
+**The agent periodically reports `PreToolUse hook did not respond before its timeout`:**
+The agent process is low on RAM. This does not indicate a fault in the Template Hooks (issue [#461](https://github.com/iwesys/IWE/issues/461)). Keep at least 4 GiB of memory available while running Claude Code or another agent with IWE. Shared servers with multiple users often run short. Check the “Available memory” section:
 ```bash
 bash scripts/iwe-audit.sh
 ```
@@ -418,13 +417,13 @@ mkdir -p ~/.claude/projects/-Users-ivan-IWE/memory
 cp ~/IWE/IWE/memory/*.md ~/.claude/projects/-Users-ivan-IWE/memory/
 ```
 
-**The launchd agent is not loaded:**
+**The `launchd` agent is not loaded:**
 ```bash
 cd ~/IWE/IWE/roles/strategist
 bash install.sh
 ```
 
-**DS-strategy is missing:**
+**`DS-strategy` is missing:**
 ```bash
 cd ~/IWE
 mkdir -p DS-strategy/{current,inbox,docs,archive/wp-contexts,exocortex}
@@ -432,36 +431,36 @@ cd DS-strategy && git init && git add -A && git commit -m "Initial"
 gh repo create $(gh api user -q .login)/DS-strategy --private --source=. --push
 ```
 
-## Restore on a new device (from an exocortex backup)
+## Restore on a New Device (from an Exocortex Backup)
 
-If you already have IWE on one device, you **do not need** to initialize memory from scratch on the new one. `day-close.sh --backup` and the `memory-exocortex-sync.sh` hook keep a mirror of your memory in `DS-strategy/exocortex/`. The mirror goes to GitHub with the governance repository. `restore-from-exocortex.sh` restores it.
+If IWE already runs on another device, do **not** initialize Memory from scratch. `day-close.sh --backup` and the `memory-exocortex-sync.sh` Hook keep a Memory mirror in `DS-strategy/exocortex/`. The mirror goes to GitHub with the governance repository. `restore-from-exocortex.sh` restores it.
 
 **Steps on the new device:**
 
 ```bash
 # 1. Complete Stage 0 as usual (binaries, gh auth, Claude CLI)
-# 2. Create the workspace and clone the template and governance repository (which contains exocortex/)
+# 2. Create the workspace and clone the Template and governance repository (which contains exocortex/)
 mkdir -p ~/IWE && cd ~/IWE
 gh repo fork iwesys/IWE --clone
 git clone https://github.com/<your-username>/DS-strategy.git
 
-# 3. Restore memory from the backup instead of initializing it from scratch
+# 3. Restore Memory from the Backup instead of initializing from scratch
 bash ~/IWE/IWE/scripts/restore-from-exocortex.sh ~/IWE/DS-strategy
-#    --dry-run  — preview without changes
-#    --force    — overwrite a non-empty memory/
+#    --dry-run  — preview without making changes
+#    --force    — overwrite a nonempty memory/
 
-# 4. Restart Claude Code to use the restored memory
+# 4. Restart Claude Code to use the restored Memory
 ```
 
-The script copies `exocortex/*.md|*.yaml` into auto-memory (`~/.claude/projects/<slug>-IWE/memory/`), copies `exocortex/CLAUDE.md` to `~/IWE/CLAUDE.md`, and links `~/IWE/memory` to auto-memory. It leaves a non-empty `memory/` alone unless you specify `--force`, protecting a working installation from accidental overwrites.
+The Script copies `exocortex/*.md|*.yaml` to auto-memory (`~/.claude/projects/<slug>-IWE/memory/`) and `exocortex/CLAUDE.md` to `~/IWE/CLAUDE.md`. It also creates the `~/IWE/memory → auto-memory` symlink. To avoid accidentally overwriting a working installation, it leaves a nonempty `memory/` alone unless you pass `--force`.
 
-## Stage 2: First strategy session (~30 min)
+## Stage 2: First Strategy Session (~30 min)
 
-This is the most important step. Set your goals and create your first plan.
+This is the most important step: set your goals and make your first plan.
 
 **Option A — VS Code (recommended):**
 1. Open VS Code
-2. `File → Open Folder` → choose `~/IWE`
+2. Select `File → Open Folder` → choose `~/IWE`
 3. Open the Claude Code panel: press `Cmd+Shift+P` (macOS) or `Ctrl+Shift+P` (Windows) → type “Claude Code: Open” → press Enter
 
 **Option B — terminal:**
@@ -474,58 +473,62 @@ Tell Claude:
 
 > **“Let us run the first strategy session.”**
 
-Claude reads CLAUDE.md and memory/ and walks you through:
+Claude reads `CLAUDE.md` and `memory/` and guides you through:
 
-1. **Organize what you already have** — Claude groups your projects, notes, and agreements from other chats and reviews them with you. If you have no material of your own, this step is short. If you have a lot, it may take a separate conversation
+1. **Organize existing material** — Claude groups your projects, notes, and commitments from other chats and checks the grouping with you. This step is short if you have no material. A large amount of material may call for a separate conversation
 2. **Set goals** — Who do you want to be in a year? What do you want to learn?
-3. **Identify Dissatisfactions** — What gets in the way? Where is the gap between your current and desired state?
-4. **Create your first WeekPlan** — Set specific tasks and budgets for the week, starting with existing commitments
-5. **Record Work Products in WP-REGISTRY.md and WeekPlan** — Claude adds the Work Products from the session to the registry and the plan
+3. **Identify Dissatisfactions** — What holds you back? Where is the gap between your current and desired state?
+4. **Draft the first WeekPlan** — Set specific tasks and budgets for the week, starting with existing commitments
+5. **Record Work Products in WP-REGISTRY.md and WeekPlan** — Work Products from the session appear in the Registry and plan
 
-**Result:** Completed `DS-strategy/docs/Strategy.md` and `Dissatisfactions.md`, plus your first `WeekPlan` in `DS-strategy/current/`.
+**Result:** A completed `DS-strategy/docs/Strategy.md`, `Dissatisfactions.md`, and your first `WeekPlan` in `DS-strategy/current/`.
 
-### Personal Guide (up to 60 min, experimental and optional)
+### Personal Guide (Up to 60 min, Experimental and Optional)
 
-IWE does not require this step. Skip it until you need a Personal Guide.
-The `/personal-guide-start` command does not ask clarifying questions about
-your goal. It first looks for an already connected `DS-personal-guide`
-repository. If it cannot find one, it creates an external **private** GitHub
-repository named `DS-personal-guide` (`private: true`) in the account you choose.
-It does not move an existing public repository or one you do not own, and it
-does not change its visibility. The full creation process works only in local
-IWE. In the browser, the command stops and asks you to continue on your computer.
-Run it only if you consent to this external change.
+IWE works without this step. Skip it until you need a Personal Guide.
+`/personal-guide-start` does not ask clarifying questions about your goal. It
+first asks for permission to access storage and looks for an existing
+repository, whether connected or not (`DS-personal-development`,
+`DS-personal-guide`, or `personal-guide`). It does not create a duplicate. If
+it confirms that none exists, it creates an external **private** GitHub
+repository called `DS-personal-guide` (`private: true`) in the account you
+choose. If you do not need server-side generation yet, it creates
+`DS-personal-development` instead. The command does not move an existing
+public repository or a repository that belongs to someone else, and it does
+not change its visibility. The full creation flow works only in local IWE.
+In a browser, the command stops and asks you to continue on your computer.
+Run it only if you agree to this external effect.
 
-Before you run it, make sure you have an active Intelligence Engineering
-subscription, GitHub connected in Aisystant MCP, and access to the
-`create_repository` and `github_status` operations. A separate command,
+Before running it, make sure you have an active Intelligence Engineering
+subscription, GitHub connected in Aisystant MCP, and access to
+`create_repository` and `github_status`. A separate command,
 `/personal-guide-render`, fills in the six files. It also requires
-Memory.Derived and the `personal_write` operation. If the server-side renderer
-or those operations are unavailable, setup does not finish. GitHub may already
-contain a private repository without the six completed files. Do not treat
-that repository as a finished Personal Guide.
+Memory.Derived and the `personal_write` Operation. If the server-side renderer
+or these Operations are unavailable, setup does not finish. A private GitHub
+repository may already exist without the six completed files. Do not treat
+this as a finished Personal Guide.
 
-If the command itself does not appear, check for
-`.claude/skills/personal-guide-start/SKILL.md` and restart Claude Code. If the
-command appears but the server operations are unavailable, do not retry it
-without checking. Restore the GitHub and Aisystant MCP connection and the
-renderer first.
+If the command does not appear, check for
+`.claude/skills/personal-guide-start/SKILL.md` and restart Claude Code. If
+the command appears but the server Operations are unavailable, do not rerun
+it without checking. Restore the GitHub and Aisystant MCP connections and
+the renderer first.
 
-## Stage 3: Set up Telegram notes (5 min, optional)
+## Stage 3: Set Up Telegram Notes (5 min, Optional)
 
-To send thoughts to your planning system directly from Telegram:
+To send thoughts to the planning system directly from Telegram:
 
 1. Find **@aist_me_bot** in Telegram
 2. Select `/start`
-3. Sign in with your MIM account. Bot notes are available to MIM participants. See https://aisystant.com for eligibility
+3. Sign in with your MIM account. Telegram notes are available to MIM participants (see https://aisystant.com for terms)
 
 **How to send notes:**
 - Type `.My thought about architecture` (a period followed by text)
-- Or forward a message or reply to it with `.`
+- Or forward or reply to any message with `.`
 
-The note goes into `DS-strategy/inbox/fleeting-notes.md` and waits for your decision. No automatic evening review runs. When you are ready, review the notes in one of three ways: open “Note Review” in the day plan (the short review in Day Open lists notes waiting for a decision); ask in a Claude Code session, “Review my notes using the instructions in `roles/strategist/prompts/note-review.md`” (the agent follows all the steps); or run `bash ~/IWE/IWE/roles/strategist/scripts/strategist.sh note-review` in the terminal (no chat: only `✅proposed` labels and suggestions). The Strategist suggests where each note belongs: task → plan, knowledge → captures, idea → discussion. It removes a note from the inbox and archives it only when you explicitly ask in a live session.
+The note goes to `DS-strategy/inbox/fleeting-notes.md` and waits for your decision. Notes do not get reviewed automatically in the evening. When you are ready, choose one of three ways to review them: open the “Note Review” section of the daily plan (the short review in Day Open lists the notes awaiting a decision); ask Claude Code “Review my notes using `roles/strategist/prompts/note-review.md`” in a session (the agent follows all the steps); or run `bash ~/IWE/IWE/roles/strategist/scripts/strategist.sh note-review` in the terminal (no chat, only `✅proposed` labels and suggestions). The Strategist suggests where each note belongs: task → plan, Knowledge → captures, idea → discussion. It can remove a note from the inbox and archive it only when you tell it to in a live session.
 
-## Stage 4: WakaTime — time tracking (10 min, optional)
+## Stage 4: WakaTime — Time Tracking (10 min, Optional)
 
 WakaTime automatically tracks work time by project, language, and category.
 
@@ -533,25 +536,25 @@ Start Claude Code in VS Code or the terminal and enter:
 
 > **/setup-wakatime**
 
-Claude walks you through the setup:
+Claude guides you through setting up:
 1. wakatime-cli
-2. API key (get it at [wakatime.com/settings/api-key](https://wakatime.com/settings/api-key))
-3. Claude Code hooks
+2. An API key (get one at [wakatime.com/settings/api-key](https://wakatime.com/settings/api-key))
+3. Hooks for Claude Code
 4. Desktop App (optional)
 
-After setup, WakaTime data automatically appears in the morning day plan and the weekly report.
+After setup, the morning plan and weekly report automatically include WakaTime data.
 
-> **Privacy:** WakaTime is a SaaS service (wakatime.com, AWS servers in the US). It sends work **metadata** to the server: project names, file names, languages, branches, and activity time. It does **NOT** send file contents. The CLI is open source ([github.com/wakatime/wakatime-cli](https://github.com/wakatime/wakatime-cli)). The Desktop App is closed source and requests Accessibility permission, which lets it see active windows. If the metadata is sensitive, use the self-hosted alternative [Wakapi](https://github.com/muety/wakapi). wakatime-cli supports a custom `api_url` in `~/.wakatime.cfg`.
+> **Privacy:** WakaTime is a SaaS Service (wakatime.com, AWS servers in the US). It sends work **metadata** to the server: project names, file names, languages, branches, and activity time. It does **not** send file contents. The CLI is open source ([github.com/wakatime/wakatime-cli](https://github.com/wakatime/wakatime-cli)). The Desktop App is closed source and requests Accessibility permission, which lets it see active windows. If the metadata is sensitive, use the self-hosted alternative [Wakapi](https://github.com/muety/wakapi). `wakatime-cli` supports a custom `api_url` in `~/.wakatime.cfg`.
 
-## Stage 5: Google Calendar — today’s events in Day Open (10 min, optional)
+## Stage 5: Google Calendar — Daily Events in Day Open (10 min, Optional)
 
-Connect Google Calendar to see today’s events in the morning plan, create events from Claude Code, and prepare for meetings.
+Connect Google Calendar to see the day’s events in your morning plan, create events from Claude Code, and prepare for meetings.
 
-### Your own calendars for the Secretary
+### Your Own Calendars for the Secretary
 
-On a computer with IWE and a browser, create a [Google desktop application client](https://developers.google.com/workspace/calendar/api/quickstart/python#authorize_credentials_for_a_desktop_application), enable the Calendar API for that project, and download the client file. Keep it outside the repository.
+On a computer with IWE and a browser, create a [Google client for a desktop application](https://developers.google.com/workspace/calendar/api/quickstart/python#authorize_credentials_for_a_desktop_application), enable the Calendar API for the project, and download the client file. Keep it outside the repository.
 
-Run the setup program and the calendar reader from the same up-to-date version of IWE. Create a separate Python environment or use your existing IWE environment. In the command, specify the path to your client file and one `--calendar` argument for each calendar name you choose. Add `--include-primary` for your primary calendar. You can also use this option on its own.
+Run the setup Script and the calendar reader from the same up-to-date IWE version. Create a separate Python environment or use an existing IWE environment. In the command, provide the path to your file and one `--calendar` argument per calendar name. To include your primary calendar, add `--include-primary`. You can also use that option on its own.
 
 ```bash
 python3 -m venv .iwe-runtime/calendar-venv
@@ -559,75 +562,75 @@ source .iwe-runtime/calendar-venv/bin/activate
 python3 -m pip install 'google-auth-oauthlib>=1.6,<2' 'ruamel.yaml>=0.18,<0.19' pyyaml
 bash setup/optional/setup-calendar.sh --choose-calendars \
   --client-secrets /path/to/desktop-client.json \
-  --calendar "My meetings" --calendar "Work deadlines"
+  --calendar "My Meetings" --calendar "Work Deadlines"
 ```
 
-In the browser, sign in to the right Google account and allow the app to read and create calendars. On later runs, the program reuses a calendar if you already own it and the name matches uniquely. If Google lists two matches or someone else owns a calendar with that name, choose a different name.
+In the browser, sign in to the intended Google account and allow the app to read and create calendars. When you run setup again, it uses an existing calendar if you own it and it is the only one with that name. If Google has two matches or someone else owns a calendar with that name, choose a different name.
 
-On every run, specify the full set of calendars IWE can read. The program checks the selected calendars before saving the credentials and the list together. The new credentials and read limit take effect together. If setup stops before saving, the reader continues to use the previous credentials file.
+Each time you run setup, specify the full set of calendars IWE may read. The Script checks the selected calendars before saving the credentials with that list. The new access credentials and read scope take effect together. If setup stops before saving, the reader keeps using the previous credentials file.
 
-If setup stops, run it again with the same credentials file and sign in to the same Google account. The program remembers the account before it saves credentials and reuses calendars it already created. If Google does not confirm creation, the program checks the list first. If the calendar is missing, check in Google before you repeat the command with `--retry-unconfirmed`. To set up a different account, use separate credentials and configuration files.
+If setup stops, run it again with the same credentials file and sign in to the same Google account. The Script remembers the account before saving the credentials and reuses any calendars it already created. If Google does not confirm creation, the Script checks the calendar list first. If the calendar is missing, check in Google before running the command again with `--retry-unconfirmed`. To set up a different account, use separate credentials and Configuration files.
 
-If Google stops refreshing access, repeat setup with `--reauthorize` and sign in to the same account.
+If Google stops refreshing access, rerun setup with `--reauthorize` and sign in to the same account.
 
-After setup, confirm that the selected calendars appear in Google. Add a test meeting and ask the Secretary to show it. To test the reader directly, run `bash scripts/server-calendar.sh --json --tz Asia/Nicosia`, substituting your time zone.
+After setup, check that the selected calendars appear in Google. Add a test meeting and ask the Secretary to show it. To check the reader separately, run `bash scripts/server-calendar.sh --json --tz Asia/Nicosia` with your own time zone.
 
-Setup saves credentials in `~/.secrets/google-calendar` and updates the calendar list in `.iwe-runtime/day-rhythm-config.yaml`. The list in the credentials file limits what the reader can access. The configuration file can narrow that list. An empty list in the configuration leaves only the calendars confirmed in the credentials file. If another IWE program passes its own configuration file, check that it matches your choices. The reader reports when it cannot find compatible sources.
+Setup saves credentials in `~/.secrets/google-calendar` and updates the calendar list in `.iwe-runtime/day-rhythm-config.yaml`. The list in the credentials file sets the maximum read scope. The Configuration file can narrow it. An empty list in the Configuration file leaves only the calendars confirmed in the credentials file. If another IWE program supplies its own Configuration file, check it against your selection. If the reader cannot find a compatible set of sources, it reports the problem.
 
-If you upgrade from an earlier version of the calendar selection tool, rerun setup with the full set of calendars. For a separate test, specify both paths with `--credentials-file` and `--config`. Pass the same credentials file to the reader through `IWE_GOOGLE_CALENDAR_CREDENTIALS_FILE` and the configuration path as the final argument.
+When upgrading from an older version of the calendar selector, rerun setup with the full set of calendars. For a separate test, provide both paths with `--credentials-file` and `--config`. Pass the same credentials file to the reader through `IWE_GOOGLE_CALENDAR_CREDENTIALS_FILE` and pass the Configuration path as the last argument.
 
-### Connect calendar tools to Claude Code
+### Connect Calendar Tools to Claude Code
 
-### What you get
+### What You Get
 
-- **Day Open** shows today’s events in a table, along with free work slots
-- **Create events** — ask Claude Code directly to “schedule a call for Wednesday at 11:00”
-- **Prepare for meetings** — Claude pulls in context from related Work Products
+- **Day Open** shows the day’s events in a table, along with open slots for work
+- **Create events** — ask Claude Code to “Schedule a call for Wednesday at 11:00”
+- **Prepare for meetings** — Claude retrieves context from related Work Products
 
 ### Setup (~1 min)
 
-From the template root, run:
+Run this command from the Template root:
 
 ```bash
 bash setup/optional/setup-calendar.sh
 ```
 
-The script:
-1. Writes OAuth credentials (IWE Shared App) to `.secrets/`
+The Script:
+1. Writes OAuth credentials (Shared App IWE) to `.secrets/`
 2. Creates `.mcp.json` with Calendar MCP settings
-3. Opens your browser → sign in to your Google account → select “Allow”
-4. Prompts you to restart Claude Code and check the connection: **“Show my events for today.”**
+3. Opens the browser → sign in to your Google account → select “Allow”
+4. Prompts you to restart Claude Code and check: **“Show me today’s events”**
 
-> **⚠ Google may show “This app is not verified.”** This is expected. Select “Advanced” → “Go to IWE (unsafe).” Google stops showing this warning once it verifies the app.
+> **⚠ Google may show “This app isn't verified.”** This is expected for the unverified app. Select “Advanced” → “Go to IWE (unsafe).” The warning disappears after Google verifies the app.
 
-### Multiple accounts
+### Multiple Accounts
 
-You can connect multiple Google accounts (work and personal):
+You can connect multiple Google accounts, such as work and personal:
 
 ```
 Claude, connect another Google Calendar account
 ```
 
-Each account gets a nickname (`personal`, `work`) so you can refer to it.
+Each account gets a nickname (`personal`, `work`) that you can use to refer to it.
 
 ### Privacy
 
-The integration uses the Google Calendar API to process calendar data. It stores OAuth tokens locally and sends event contents to the Claude API to generate the day plan. You can hide confidential events (visibility=private).
+The Integration processes calendar data through the Google Calendar API and stores OAuth tokens locally. It sends event contents to the Claude API to generate the daily plan. You can exclude confidential events (`visibility=private`) from the display.
 
-## Stage 6: Video integration — link recordings to Work Products (5 min, optional)
+## Stage 6: Video Integration — Link Recordings to Work Products (5 min, Optional)
 
-If you record meetings in Zoom, Telemost, or Google Meet, Claude can scan recording folders and link videos to Work Products.
+If you record meetings in Zoom, Telemost, or Google Meet, Claude can scan recording directories and link videos to Work Products.
 
-### What you get
+### What You Get
 
-- **Day Open** shows new video recordings and their linked Work Products
-- **Strategy session** — a weekly review of all unprocessed videos
-- **Transcription** → automatic captures and ideas for posts (optional; requires whisper)
+- **Day Open** shows new recordings and links to their Work Products
+- **Strategy Session** includes a weekly Review of all unprocessed videos
+- **Transcription** → automatic captures and ideas for posts (optional, requires whisper)
 
 ### Setup
 
 1. Open `memory/day-rhythm-config.yaml`
-2. List your folders in the `video` section:
+2. In the `video` section, specify your directories:
 
 ```yaml
 video:
@@ -635,28 +638,28 @@ video:
   directories:
     - ~/Documents/Zoom
     - ~/Documents/Telemost
-    # Add your recording folders
+    # Add your recording directories
 ```
 
-3. Check by asking **“Show my video recordings.”** Claude runs `video-scan.sh`
+3. Check by asking **“Show me my video recordings”**. Claude runs `video-scan.sh`
 
-### Where to find recording folders
+### Where to Find the Directories
 
 | App | Typical path (macOS) |
 |------------|----------------------|
 | Zoom | `~/Documents/Zoom` |
-| Yandex Telemost | `~/Documents/Telemost` or `~/Videozapisi Telemost` |
-| Google Meet | Recordings in Google Drive (not local) |
+| Yandex Telemost | `~/Documents/Telemost` or `~/Videozapisi Telemost` (transliterated examples; use the actual path on your Mac) |
+| Google Meet | Recordings are in Google Drive, not on your local disk |
 | OBS | Set the path in OBS → Settings → Output |
 
-### Link recordings to Work Products
+### Link to Work Products
 
-The script links videos to Work Products by file name:
+The Script links videos to Work Products by file name:
 - `WP-73-...mp4` → links to WP-73
-- `2026-03-14-...mp4` → links by date (matches against the calendar)
-- Other files → the script suggests linking them manually
+- `2026-03-14-...mp4` → links by date using calendar events
+- Other recordings → prompts you to link them manually
 
-### Transcription (optional)
+### Transcription (Optional)
 
 For automatic transcription, install [whisper](https://github.com/openai/whisper):
 
@@ -664,7 +667,7 @@ For automatic transcription, install [whisper](https://github.com/openai/whisper
 pip install openai-whisper
 ```
 
-Then enable it in the configuration:
+Then enable it in the Configuration:
 
 ```yaml
 video:
@@ -672,28 +675,28 @@ video:
     enabled: true
 ```
 
-## Stage 7: Agent Workspace — separate storage for agent data (10 min, optional)
+## Stage 7: Agent Workspace — Separate Storage for Agent Data (10 min, Optional)
 
-### Before you decide
+### Read Before You Decide
 
-This is a **deliberate choice**, not a required step. Ask yourself two questions:
+This is a **deliberate choice**, not a required step. Two questions help you decide:
 
 **1. Do you have autonomous agents?**
 
-If you are new to IWE and use Claude Code only in interactive mode, **you do not need this**. All scheduler reports go into `DS-strategy/current/` and `DS-strategy/archive/`. That is enough.
+If you are new to IWE and only use Claude Code interactively, **you do not need this**. The scheduler keeps all reports in `DS-strategy/current/` and `DS-strategy/archive/`. That is enough to get started.
 
-**2. Do agents generate more than 10 files a week?**
+**2. Do your agents generate more than 10 files a week?**
 
-When Scheduler, Scout, Extractor, and other agents run daily, they create dozens of files: scheduler reports, bot QA reports, findings, and draft plans. These automatic commits clutter the Git history of DS-strategy, which should contain only **human decisions** such as plans and approved captures.
+When the Scheduler, Scout, Extractor, and other agents run daily, they create dozens of files: scheduler reports, bot QA reports, findings, and draft plans. These automatic commits clutter the `DS-strategy` Git history, which should contain only **human decisions**, such as plans and approved captures.
 
-### What Agent Workspace gives you
+### What Agent Workspace Adds
 
 | Without Agent Workspace | With Agent Workspace |
 |---------------------|------------------|
-| Everything in DS-strategy | Separate storage for machine-generated output |
-| Mixed Git history | Clean decision history |
+| Everything goes in `DS-strategy` | Machine output goes in a separate repository |
+| Git history mixes decisions and machine output | Git history keeps decisions separate |
 | 1 repository | 2 repositories |
-| Simpler to start | Scales as agent output grows |
+| Easier to start | Scales as agent activity grows |
 
 ### Setup
 
@@ -701,29 +704,29 @@ When Scheduler, Scout, Extractor, and other agents run daily, they create dozens
 bash setup/optional/setup-agent-workspace.sh
 ```
 
-The script creates a private `DS-agent-workspace` GitHub repository with a structure for each agent type. Scheduler scripts such as `daily-report.sh` automatically start writing there when they detect `DS-agent-workspace/.git`.
+The Script creates a private GitHub repository, `DS-agent-workspace`, with a structure for each agent type. Scheduler Scripts such as `daily-report.sh` check for `DS-agent-workspace/.git` and start writing to the new repository automatically.
 
-### When to set it up
+### When to Add It
 
 **Recommended path:**
 1. Start without Agent Workspace (Stages 0–2)
-2. Set up Scheduler (launchd). Reports go to DS-strategy
+2. Connect the Scheduler (`launchd`). Reports go to `DS-strategy`
 3. When you get more than five automatic commits per day, create Agent Workspace
 
-## Automatic wake and sleep prevention
+## Automatic Wake and Sleep Prevention
 
-Agents run on a schedule. If your laptop is asleep, tasks wait for it to wake. Set an automatic wake time so your plan is ready before you get up.
+Agents run on a schedule. If your laptop is asleep, tasks wait until it wakes. Schedule the laptop to wake so your plan is ready before you get up.
 
 **macOS:**
 
 ```bash
-# Wake at 3:55 every day (five minutes before the Strategist)
+# Wake at 3:55 every day (5 minutes before the Strategist)
 sudo pmset repeat wakeorpoweron MTWRFSU 03:55:00
 
-# IMPORTANT: When the laptop is plugged in, Optimized Battery Charging can
-# switch it to the battery power profile. The Mac can then sleep even with
-# the cable connected. Solution:
-sudo pmset -b sleep 0      # Prevent sleep on the battery power profile
+# IMPORTANT: Optimized Battery Charging can switch the Mac to its battery
+# profile even when it is plugged in. The Mac can still sleep on this profile.
+# To prevent this:
+sudo pmset -b sleep 0      # Prevent sleep on the battery profile
 sudo pmset -b standby 0    # Prevent deep standby
 
 # Check: pmset -g custom (sleep=0 in both profiles)
@@ -731,97 +734,97 @@ sudo pmset -b standby 0    # Prevent deep standby
 # Restore sleep: sudo pmset -b sleep 1 && sudo pmset -b standby 1
 ```
 
-> **How it works:** The Mac wakes at 3:55, the scheduler starts at 4:00, and the plan is ready by about 4:20. The scripts automatically keep the Mac awake with `caffeinate -diu`, including on the battery power profile.
+> **How it works:** The Mac wakes at 3:55, the scheduler starts at 4:00, and the plan is ready at about 4:20. The Scripts use `caffeinate -diu` to keep the Mac awake automatically, including on the battery profile.
 >
-> **Charge Limit (recommended):** Instead of Optimized Battery Charging, set a fixed limit (System Settings → Battery → Charge Limit → 80%). This protects the battery without unpredictable power profile changes.
+> **Charge Limit (recommended):** Use a fixed limit instead of Optimized Battery Charging (System Settings → Battery → Charge Limit → 80%). This protects the battery without unexpected power-profile switches.
 
 **Linux:**
 
 ```bash
-# Wake with rtcwake (one-time, usually from cron)
+# Wake with rtcwake (one-time wake, typically scheduled in cron)
 sudo rtcwake -m no -t $(date -d "tomorrow 03:55" +%s)
 
-# Or use a systemd timer (recurring schedule)
+# Or use a systemd timer for a recurring schedule
 # /etc/systemd/system/exocortex-wake.timer
 # [Timer]
 # OnCalendar=*-*-* 03:55:00
 # WakeSystem=true
 # Persistent=true
 
-# Prevent sleep (the scripts do this automatically with systemd-inhibit)
-# Manual check: systemd-inhibit --list
+# Prevent sleep (Scripts do this automatically with systemd-inhibit)
+# Check manually: systemd-inhibit --list
 ```
 
 **Windows (WSL):**
 
 ```powershell
-# Wake through Task Scheduler
+# Wake with Task Scheduler
 schtasks /create /tn "ExocortexWake" /tr "wsl ~/IWE/scripts/scheduler.sh dispatch" /sc daily /st 04:00
 # Prevent sleep: powercfg /change standby-timeout-ac 0
 ```
 
-> **General rule:** `strategist.sh` and `scheduler.sh` automatically prevent sleep while they run (macOS: `caffeinate -diu`, Linux: `systemd-inhibit`). On laptops, you only need to configure **wake** and **OS-level sleep prevention**.
+> **General rule:** `strategist.sh` and `scheduler.sh` automatically prevent sleep while they run (macOS: `caffeinate -diu`, Linux: `systemd-inhibit`). On laptops, you only need to configure **scheduled wake** and **OS-level sleep prevention**.
 
-## What happens next (automatically)
+## What Happens Next (Automatically)
 
-After setup, the system runs on its own:
+After installation, the system runs on its own:
 
-| Time | Agent | What happens | Where to find the result |
+| Time | Agent | What happens | Where the result goes |
 |-------|-------|---------------|---------------|
-| **Morning (Tue–Sun)** | Strategist | Collects yesterday’s commits and creates a day plan | `DS-strategy/current/DayPlan YYYY-MM-DD.md` |
-| **Morning (Mon)** | Strategist | Drafts the weekly plan and prepares the session agenda | `DS-strategy/current/WeekPlan W{N}.md` |
-| **Every three hours** | Extractor* | Checks the inbox (notes, captures) and suggests knowledge to add to a Pack | `DS-strategy/inbox/extraction-reports/` |
-| **Night (00:00)** | Synchronizer* | Code-scan reviews changes in downstream repositories | `DS-strategy/current/CodeScan YYYY-MM-DD.md` |
-| **Night (Sun→Mon)** | Strategist | Week Review summarizes the week | `DS-strategy/current/WeekReport W{N} YYYY-MM-DD.md` |
-| **Morning (06:00)** | Synchronizer* | Daily report summarizes overnight tasks | `DS-agent-workspace/scheduler/reports/` (or `DS-strategy/current/` without Agent Workspace) |
+| **Morning (Tue–Sun)** | Strategist | Collects yesterday’s commits and makes the daily plan | `DS-strategy/current/DayPlan YYYY-MM-DD.md` |
+| **Morning (Mon)** | Strategist | Drafts the weekly plan and the session agenda | `DS-strategy/current/WeekPlan W{N}.md` |
+| **Every 3 hours** | Extractor* | Checks the inbox (notes and captures) and proposes Knowledge for a Pack | `DS-strategy/inbox/extraction-reports/` |
+| **Midnight (00:00)** | Synchronizer* | Runs Code Scan to review Changes in downstream repositories | `DS-strategy/current/CodeScan YYYY-MM-DD.md` |
+| **Overnight (Sun → Mon)** | Strategist | Runs Week Review to summarize the week | `DS-strategy/current/WeekReport W{N} YYYY-MM-DD.md` |
+| **Morning (06:00)** | Synchronizer* | Produces a daily report on overnight tasks | `DS-agent-workspace/scheduler/reports/` (or `DS-strategy/current/` without Agent Workspace) |
 
 > *The Extractor and Synchronizer run only if you install them (Stage 1.4).*
 
-Telegram note review does not run automatically. Start it yourself from the “Note Review” section in the day plan, by asking Claude Code to review your notes in a session, or by running `note-review` in the terminal (see “Run tasks manually” below).
+The system does not review Telegram notes automatically. Start the review yourself from the “Note Review” section of the daily plan, ask Claude Code to review the notes in a session, or run `note-review` in the terminal as shown below.
 
-### Run tasks manually (if needed)
+### Run Manually (If Needed)
 
 In the terminal:
 ```bash
-# Generate a day plan now
+# Generate the daily plan now
 bash ~/IWE/IWE/roles/strategist/scripts/strategist.sh day-plan
 
-# Strategy session (interactive)
+# Run an interactive strategy session
 bash ~/IWE/IWE/roles/strategist/scripts/strategist.sh strategy-session
 
-# Note review: terminal output contains only labels and suggestions.
-# Archive and clear notes only on your request in a Claude Code session.
+# Review notes: the terminal run only adds labels and suggestions.
+# Archive and clear notes only on request in a Claude Code session.
 bash ~/IWE/IWE/roles/strategist/scripts/strategist.sh note-review
 
-# Weekly summary
+# Summarize the week
 bash ~/IWE/IWE/roles/strategist/scripts/strategist.sh week-review
 
-# Extractor: extract knowledge from the current session (use the assembled runtime copy, not the raw file in FMT)
+# Extractor: extract Knowledge from the current session (use the assembled runtime copy, not the raw file in FMT)
 bash "$IWE_RUNTIME/roles/extractor/scripts/extractor.sh" session-close
 
 # Extractor: check the inbox
 bash "$IWE_RUNTIME/roles/extractor/scripts/extractor.sh" inbox-check
 
-# Synchronizer: status of all tasks
+# Synchronizer: show the status of all tasks
 bash ~/IWE/IWE/roles/synchronizer/scripts/scheduler.sh status
 ```
 
-## Daily work: Work Rhythm (ORZ)
+## Daily Work: Three Phases (ORZ)
 
-Each Claude Code session has three stages:
+Each Claude Code session goes through three Phases:
 
-### Opening (automatic)
-Give Claude a task. Claude checks whether it is in the weekly plan. If not, it suggests adding it (WP Gate). It states the role, method, and estimate.
+### Opening (Automatic)
+You assign a task. Claude checks whether it is in the weekly plan. If not, Claude proposes adding it (WP Gate). Claude states the Role, Method, and Assessment.
 
 ### Work
-Claude performs the task. At each Work milestone (a subtask, pattern, or decision), it captures knowledge: *“Capture: [what] → [where].”*
+Claude carries out the task. At each Work milestone (a subtask, pattern, or decision), Claude captures Knowledge: *“Capture: [what] → [where].”*
 
 ### Closing
-Say **“close the session”**. Claude commits, pushes, updates memory, and makes a backup.
+Say **“Close the session”**. Claude commits, pushes, updates Memory, and makes a Backup.
 
 ## Updates
 
-Exocortex template updates include new protocols, improved prompts, skills, scripts, and fixes.
+Updates to the Exocortex Template bring new Protocols, improved prompts, Skills, Scripts, and Fixes.
 
 In the terminal:
 ```bash
@@ -829,109 +832,109 @@ cd ~/IWE/IWE
 bash update.sh
 ```
 
-The script downloads the update manifest from GitHub, compares it with your files, shows a preview of additions and changes, and applies the update after you confirm. Self-update: `update.sh` updates itself every time it runs.
+The Script downloads the update Manifest from GitHub, compares it with your files, and shows what is new or changed. It applies the updates after you confirm. `update.sh` updates itself on every run.
 
 **What updates (platform-space):**
-CLAUDE.md (§1–7), memory/ (protocols and reference materials), role prompts and scripts, hooks, skills, and setup scripts. If role scripts change, the updater automatically reinstalls their launchd agents.
+`CLAUDE.md` (§1–7), `memory/` (Protocols and reference files), Role prompts and Scripts, Hooks, Skills, and setup Scripts. If Role Scripts change, the updater reinstalls the `launchd` agents automatically.
 
-**What stays intact (user-space):**
-- CLAUDE.md — a three-way merge preserves your edits in any section
-- extensions/ — your protocol extensions
-- params.yaml — your protocol settings
-- MEMORY.md — your working memory (Work Products and lessons)
-- DS-strategy/ — plans, strategy, and inbox
-- .secrets/, .mcp.json — integration keys and configuration
-- .claude/settings.local.json — personal permissions
-- personal/ — your files
+**What the updater preserves (user-space):**
+- `CLAUDE.md` — a three-way merge preserves your edits in any section
+- `extensions/` — your Protocol extensions
+- `params.yaml` — your Protocol parameters
+- `MEMORY.md` — your working Memory (Work Products and lessons)
+- `DS-strategy/` — plans, strategy, and inbox
+- `.secrets/`, `.mcp.json` — keys and Integration Configuration
+- `.claude/settings.local.json` — personal permissions
+- `personal/` — your files
 
 
 > Preview available updates without applying them: `bash update.sh --check`
 
-## Security and privacy
+## Security and Privacy
 
 > Full data policy: [DATA-POLICY.md](DATA-POLICY.md) | Canonical description: [DP.D.035](https://github.com/TserenTserenov/PACK-digital-platform/blob/main/pack/digital-platform/01-domain-contract/DP.D.035-data-policy.md)
 
-IWE runs mostly locally. Here is what you need to know about security.
+IWE runs mostly on your computer. Here is what you need to know about security.
 
-### What stays local
+### What Stays Local
 
-| Component | Where it lives | Does it go anywhere else? |
+| Component | Where it lives | Where it goes |
 |-----------|-------------|------------------------|
-| CLAUDE.md, memory/ | Local files | No separate transfer. Claude uses them as context while working |
-| DS-strategy | Private GitHub repository | Only to GitHub (private) |
-| Launch agents (Strategist and others) | Local bash scripts | No |
-| Git repositories | Local and GitHub | Only to GitHub |
+| `CLAUDE.md`, `memory/` | Local files | Only into Claude’s context during work |
+| `DS-strategy` | Private GitHub repository | GitHub only (private) |
+| Launch agents (Strategist and others) | Local Bash Scripts | Nowhere |
+| Git repositories | Local files and GitHub | GitHub only |
 
-### What goes to external servers
+### What Goes to External Servers
 
 | Component | Destination | Data |
 |-----------|------|-------------|
 | **Claude Code** | Anthropic API (US) | Prompts and file contents included in context. [Privacy Policy](https://www.anthropic.com/privacy) |
-| **WakaTime** (optional) | wakatime.com (US) | Metadata: project names, file names, languages, and time. **NOT** file contents |
-| **Aisystant MCP** (knowledge base search) | Platform server (mcp.aisystant.com), OpenRouter (query embedding) | Search query text. This mode does not send your file contents. Connecting your repositories uses a separate mode (see §1.3c) |
-| **Aisystant MCP** (with your repositories connected, §1.3c) | Platform server (mcp.aisystant.com), OpenRouter (content embedding) | Contents of connected repositories, including private ones. The platform uses them to build your personal search index |
+| **WakaTime** (optional) | wakatime.com (US) | Metadata: project names, file names, languages, and time. **No** file contents |
+| **Aisystant MCP** (knowledge base search) | Platform server (mcp.aisystant.com), OpenRouter (query embedding) | Search query text. It does not send your file contents unless you connect your own repositories (see §1.3c) |
+| **Aisystant MCP** (if you connect your own repositories, §1.3c) | Platform server (mcp.aisystant.com), OpenRouter (content embedding) | Contents of connected repositories, including private ones, go to the server to build the personal search index |
 | **GitHub** | github.com (US) | Repository contents |
 
-### Mac security recommendations
+### Mac Security Recommendations
 
-Before you start:
+Before you start, check the following:
 
-1. **Firewall** — make sure it is on: `System Settings → Network → Firewall`
-2. **FileVault** — check disk encryption: `System Settings → Privacy & Security → FileVault`
-3. **SIP** (System Integrity Protection) — keep it enabled. Check with `csrutil status` in Terminal
-4. **.gitignore** — exclude `.env`, `*.key`, `*.pem`, and `credentials.json` in every code repository
-5. **Secrets** — keep API keys in `.env` (excluded by Git) or in a password manager, **never** in code
+1. **Firewall** — turn it on in `System Settings → Network → Firewall`
+2. **FileVault** — enable disk Encryption in `System Settings → Privacy & Security → FileVault`
+3. **SIP** (System Integrity Protection) — leave it enabled. Check with `csrutil status` in Terminal
+4. **.gitignore** — in each code repository, exclude `.env`, `*.key`, `*.pem`, and `credentials.json`
+5. **Secrets** — keep API keys in a Git-ignored `.env` file or a password manager, **never** in code
 
-### What to avoid installing
+### What to Avoid Installing
 
-- Browsers from jurisdictions that compel access to data (check the privacy policy)
+- Browsers from jurisdictions that mandate access to data. Check the privacy policy
 - Closed-source extensions with broad file system access
-- Electron apps with unclear telemetry. Check them with `Little Snitch` or `LuLu` (an open-source firewall)
+- Electron apps with unclear telemetry practices. Check them with `Little Snitch` or `LuLu` (an open-source firewall)
 
-### Self-hosted alternatives
+### Self-Hosted Alternatives
 
 If you work with sensitive data, consider:
 
 | SaaS | Self-hosted alternative |
 |------|------------------------|
-| WakaTime | [Wakapi](https://github.com/muety/wakapi) — a full alternative that runs on your own server |
+| WakaTime | [Wakapi](https://github.com/muety/wakapi) — a full replacement on your own server |
 | GitHub | [Gitea](https://gitea.io/) or [GitLab Self-Managed](https://about.gitlab.com/install/) |
 
-## Frequently asked questions
+## Frequently Asked Questions
 
 **Do I need an Anthropic subscription?**
-Yes, Claude Code requires an Anthropic subscription. Start with **Claude Pro** ($20/month). Choose **Claude Max** (~$100/month) if you need it.
+Yes. Claude Code requires an Anthropic subscription. Start with **Claude Pro** ($20/month). If you need higher limits, use **Claude Max** (~$100/month).
 
-**Can I use Qwen, Perplexity, ChatGPT (chat), or other chatbots?**
-No. Chatbots and search assistants (Qwen chat, Perplexity, routerai.ru, and standard ChatGPT) **do not work for this setup**. They cannot read or write files on your computer or run terminal commands. The exocortex requires an **agentic AI assistant** that works with the file system, runs commands, and retains context between sessions.
+**Can I use Qwen, Perplexity, ChatGPT in chat mode, or another chatbot?**
+No. Chatbots and search assistants such as Qwen chat, Perplexity, routerai.ru, and standard ChatGPT **do not work for this setup**. They cannot read or write files on your computer or run terminal commands. The Exocortex requires an **agentic AI assistant** that can use the file system, run commands, and keep context between sessions.
 
 **What are the alternatives to Claude Code?**
 
 | Alternative | What it is | Price | Models |
 |---|---|---|---|
-| **Cursor** | AI IDE (VS Code replacement) | From $20/month | Claude, GPT, proprietary models |
+| **Cursor** | AI IDE (replaces VS Code) | From $20/month | Claude, GPT, and its own models |
 | **GitHub Copilot** (Agent mode) | VS Code extension | From $10/month | Claude, GPT |
-| **Cline / Roo Code** | VS Code extension (open source) | Free + API key | Any (Claude, GPT, Gemini) |
-| **Aider** | CLI tool (open source) | Free + API key | Any |
+| **Cline / Roo Code** | VS Code extension (open source) | Free + API key | Any model (Claude, GPT, Gemini) |
+| **Aider** | CLI tool (open source) | Free + API key | Any model |
 
-> **Model choice matters:** The exocortex requires a model that can follow multistep protocols, work with 5–10 files at once, and edit reliably. Recommended models: **Claude Opus/Sonnet**, **GPT-4o/o1**, and **Gemini 2.5 Pro**. Less capable models (Qwen, Llama, Mistral) may lose context or skip protocol steps. They work for ordinary coding but do not reliably manage the exocortex.
+> **Model requirements:** The Exocortex needs a model that can follow multi-step Protocols, work with 5–10 files at once, and edit reliably. Recommended models: **Claude Opus/Sonnet**, **GPT-4o/o1**, and **Gemini 2.5 Pro**. Less capable models such as Qwen, Llama, and Mistral may lose context or skip Protocol Steps. They can handle ordinary coding but are less reliable for running the Exocortex.
 
 **Does it work on Windows?**
-Partly. Some commands work in Git Bash (from [Git for Windows](https://git-scm.com/download/win)), but `session-guard.sh` and sessions require WSL2. See [§ 0.0 “Windows: Git Bash and WSL2”](#00-windows-git-bash-and-wsl2). No test has verified the full Windows installation and update process yet.
+Partially. Some commands work in Git Bash (included with [Git for Windows](https://git-scm.com/download/win)), but `session-guard.sh` and sessions require WSL2. See [§ 0.0 “Windows: Git Bash and WSL2”](#00-windows-git-bash-and-wsl2). Full installation and updates on Windows remain untested.
 
-**Can I work without the Strategist?**
-Yes. The Strategist automates morning plans and reviews. Claude Code + CLAUDE.md + memory/ still work without it. You plan manually.
+**Can I use IWE without the Strategist?**
+Yes. The Strategist automates morning plans and Reviews. Claude Code, `CLAUDE.md`, and `memory/` still work without it. You make your plans manually.
 
 **What is a Pack?**
-A Pack is a domain knowledge base. Create one later, once you have enough captures. Start by working with `captures.md` through the Extractor.
+A Pack is a domain knowledge base. Create one once you have enough captures. Start by working with `captures.md` through the Extractor.
 
 **How do I check MCP?**
-Use `/mcp` in Claude Code. The servers should show Connected. Ask “Find documents about principles.” If it does not work, run `bash IWE/setup.sh --validate` to see what failed. See step 1.3b for details.
+Enter `/mcp` in Claude Code. The servers should show as Connected. Ask “Find documents about principles.” If that does not work, run `bash IWE/setup.sh --validate` to identify the problem. See step 1.3b for details.
 
 **Is my data safe?**
-DS-strategy is a private repository. MEMORY.md is a local file. IWE does not publish anything without your knowledge. See [Security and privacy](#security-and-privacy) for details on what goes to external servers such as the Claude API, WakaTime, and GitHub.
+`DS-strategy` is a private repository. `MEMORY.md` is a local file. IWE does not publish anything without your knowledge. To see what goes to external servers such as the Claude API, WakaTime, and GitHub, read [Security and Privacy](#security-and-privacy).
 
-**How do I uninstall it?**
+**How do I uninstall IWE?**
 ```bash
 # Remove launchd agents
 launchctl unload ~/Library/LaunchAgents/com.strategist.morning.plist 2>/dev/null
@@ -952,35 +955,35 @@ rm -rf ~/IWE/IWE
 rm -rf ~/IWE/DS-strategy
 ```
 
-## Next steps
+## Next Steps
 
 | When | What | How |
 |-------|-----|-----|
-| After the first week | Run a strategy session (Mon) | Claude suggests it |
+| After the first week | Run a Monday strategy session | Claude suggests it |
 | After two weeks | Create your first Pack (personal knowledge base) | `claude` → “Help me create my first Pack” |
-| As your work grows | Set up the Extractor (automatic knowledge extraction) | See [roles/extractor/README.md](../roles/extractor/README.md) |
-| If you want | Set up the Synchronizer (Telegram notifications) | See [roles/synchronizer/README.md](../roles/synchronizer/README.md) |
+| As your use grows | Set up the Extractor (automatic Knowledge Extraction) | See [roles/extractor/README.md](../roles/extractor/README.md) |
+| Optional | Connect the Synchronizer (Telegram notifications) | See [roles/synchronizer/README.md](../roles/synchronizer/README.md) |
 
-## Additional resources
+## Additional Resources
 
 **In this repository:**
 
 | Document | What it covers |
 |----------|-------------|
-| [LEARNING-PATH.md](LEARNING-PATH.md) | Full IWE learning path: principles, protocols, agents, Pack, SOTA |
-| [IWE-HELP.md](IWE-HELP.md) | Quick reference (FAQ and glossary), with the same information as the bot |
-| [principles-vs-skills.md](principles-vs-skills.md) | Why skills are not enough: principles and the generative hierarchy |
+| [LEARNING-PATH.md](LEARNING-PATH.md) | The full IWE learning path: principles, Protocols, agents, Pack, and SOTA |
+| [IWE-HELP.md](IWE-HELP.md) | Quick reference (FAQ and glossary) with the same information as the bot |
+| [principles-vs-skills.md](principles-vs-skills.md) | Why Skills are not enough: principles and the generative hierarchy |
 
-**In the Pack (via Aisystant MCP `knowledge_search`):**
+**In the Pack (through Aisystant MCP `knowledge_search`):**
 
 | Entity | What it covers |
 |----------|-------------|
-| `DP.IWE.001` | What IWE is, why it exists, its five architectural views (systems, descriptions, roles, methods, Work Products), tiers, and perimeters |
-| `DP.IWE.002` | Template and installation: prerequisites, cost, roles, Work Rhythm (ORZ), FAQ, and security |
-| `DP.EXOCORTEX.001` | Modular Exocortex: three layers, template-sync, and standard/personal |
+| `DP.IWE.001` | What IWE is and why it exists, five architectural views (Systems, descriptions, Roles, Methods, and Work Products), tiers, and IWE perimeters |
+| `DP.IWE.002` | Template and installation: prerequisites, cost, Roles, ORZ, FAQ, and security |
+| `DP.EXOCORTEX.001` | Modular Exocortex: three layers, template-sync, standard/personal |
 | `DP.ARCH.002` | Tiers T0–T4 + TM1–TM3 + TA1–TA4 + TD1: what each tier offers |
-| `DP.ROLE.001` | Full AI role registry (21 roles) |
+| `DP.ROLE.001` | Full Registry of AI Roles (21 Roles) |
 
-> **Need help?** Ask @aist_me_bot. It searches the platform knowledge base (Pack).
+> **Need help?** Ask @aist_me_bot. It searches the Platform knowledge base (Pack).
 > **Technical problem?** Open an issue: [github.com/aisystant/IWE/issues](https://github.com/iwesys/IWE/issues)
 

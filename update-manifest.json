@@ -917,7 +917,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "abf7f56d2cedc796f6080ef5c04d9f2798222b0dd00a0c9eb83eee654bafcb5a"
+      "sha256": "c53cccdbed84c8c0f89444baf5bbf87a0fa16e20dfb4e28ecedfc03621f15807"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
@@ -937,7 +937,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "7d5563492580ec07d9dae0b6e6bb4d215bd08eab326b3f5297194658148da048"
+      "sha256": "214d490ad665375f6c6d0289bd1a4001b19e137f75cd16d7609deafafcba96e3"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
