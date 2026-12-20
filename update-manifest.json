@@ -629,7 +629,7 @@
     },
     {
       "path": ".claude/skills/diagnose/SKILL.md",
-      "sha256": "35d57d684b41f47c283a499f2cd57f4ece704f80903f44822ecb380dbaee33f4"
+      "sha256": "bb25ec8b958d873c903ed4092fb3552d52b9606cbd238292c2661a2d168febf2"
     },
     {
       "path": ".claude/skills/diagnose/evidence-review.md",
@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "40c0ac2dd5c6bf8077d700fb1f42be819c29e0316ad792a753713ad57318a9b2"
+      "sha256": "b596c1b2ba0ccd6fc745dfe48c65e2c31310c155f647dd639e2cd789f0b36e1b"
     },
     {
       "path": "CLAUDE.md",
@@ -3829,7 +3829,7 @@
     },
     {
       "path": "shared/rubrics/form-089.yaml",
-      "sha256": "76a94d08e44756be0a50bb0778bfa8758cc174ff05e7f9b06bea5b7729447a5f"
+      "sha256": "424137d82f1059d05134c06975773020fc2457f76b8b03b6117cdaa65ec58c4b"
     },
     {
       "path": "translation/en-doc-style.md",
