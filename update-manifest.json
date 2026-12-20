@@ -985,7 +985,7 @@
     },
     {
       "path": "docs/developer/maintaining-skills.md",
-      "sha256": "9745fb73f50390099a19044033dcfe24c6802c0a57229dddb71632a274b44982"
+      "sha256": "a3f03a0debb66a34891af71dc53e679e813945dc1467841b4e4eab2eafcf1fff"
     },
     {
       "path": "docs/developer/proposal-process.md",
@@ -1125,7 +1125,7 @@
     },
     {
       "path": "docs/skills-catalog.md",
-      "sha256": "368fdcea0e88e66007b0310a97ab58b215224089ecc4f82d0621d59cf7e5192d"
+      "sha256": "4ae75b918dee3399cec603340b263c3bdfc09485921d6152eb1df263b0277e77"
     },
     {
       "path": "docs/use-cases/USE-CASES.md",

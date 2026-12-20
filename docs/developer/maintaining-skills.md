@@ -1,9 +1,9 @@
 # Skill Support in FMT
 
-## Adding a new skill
+## Add a New Skill
 
-1. Create the directory `.claude/skills/<name>/`
-2. Write `SKILL.md` with frontmatter:
+1. Create the `.claude/skills/<name>/` directory.
+2. Write `SKILL.md` with this frontmatter:
    ```yaml
    ---
    name: <name>
@@ -16,32 +16,32 @@
      phrases: ["..."]
    ---
    ```
-3. Add the skill to `docs/skills-catalog.md`
-4. Run `python3 scripts/iwe-catalog-list.py` to verify
+3. Add the Skill to `docs/skills-catalog.md`.
+4. Run `python3 scripts/iwe-catalog-list.py` to verify the change.
 
-## Changing diagnose rubrics
+## Update the `diagnose` Rubrics
 
-SoT: `shared/rubrics/form-089.yaml`
+Source of truth: `shared/rubrics/form-089.yaml`
 
 ```bash
 # 1. Edit the YAML
 vim shared/rubrics/form-089.yaml
 
-# 2. Check synchronization (drift detection)
+# 2. Check for drift
 python3 scripts/generate-diagnose-skill.py --check
-# If an error occurs — update SKILL.md manually so the questions match the YAML
+# If the check fails, update SKILL.md manually so the questions match the YAML
 
 # 3. Commit both files together
 git add shared/rubrics/form-089.yaml .claude/skills/diagnose/SKILL.md
 git commit -m "feat(diagnose): update rubrics"
 ```
 
-The pre-commit hook checks synchronization automatically.
+The pull request check runs the drift check automatically. The pre-commit Hook does not run it because it still uses the old Skill name, `diagnose-iwe`.
 
-## Removing a skill
+## Remove a Skill
 
-1. Set `status: deprecated` in SKILL.md
-2. Specify `sunset: "FMT vX.Y"` or `sunset_condition: "..."`
-3. Add an entry to CHANGELOG
-4. Delete the files in the next major release
+1. Set `status: deprecated` in SKILL.md.
+2. Set `sunset: "FMT vX.Y"` or `sunset_condition: "..."`.
+3. Add an entry to CHANGELOG.
+4. Remove the files in the next major Release.
 
