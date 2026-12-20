@@ -46,6 +46,7 @@ must_fail "question commented out" "$SKILL" 's/(\*\*Вопрос 3.*?```.*?```)/
 must_fail "mastery not mandatory" "$SKILL" 's/(.*\x27cp\.wld\x27, )\x27cp\.skl\x27, /$1/s' "MANDATORY_SLOTS"
 must_fail "clarifying threshold" "$SKILL" 's/(\[bottleneck_slot\] <) 3/$1 5/' "need_clarify"
 must_fail "cap of stage 4 removed" "$SKILL" 's/min\(floor, 4\)/floor/' "min(floor, 4)"
+must_fail "clarifying answer without a cap" "$SKILL" 's/min\(answer, 4\)/answer/' "min(answer, 4)"
 must_fail "rubric section removed" "$RUBRIC" 's/self_assessment:.*?\nscoring/scoring/s' "section missing: self_assessment"
 
 [ "$failures" -eq 0 ] || { echo "$failures check(s) failed"; exit 1; }
