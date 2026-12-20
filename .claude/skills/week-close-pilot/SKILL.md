@@ -1,7 +1,7 @@
 ---
 name: week-close-pilot
 description: "Run the pilot-facing Week Close protocol with progress review and carry-over."
-version: 1.0.0
+version: 1.0.1
 layer: L3
 status: active
 browser_safe: false
@@ -20,7 +20,7 @@ runs_on: [claude, kimi, codex]
 ```bash
 IWE_ROOT="${IWE_ROOT:-$HOME/IWE}"
 if [ ! -d "$IWE_ROOT/DS-personal-guide" ]; then
-  echo "⚠️ DS-personal-guide не найден в $IWE_ROOT. Скилл требует DS-personal-guide репозиторий."
+  echo "⚠️ DS-personal-guide не найден в $IWE_ROOT: скилл работает с недельными файлами серверной сборки. Если руководство ведётся в DS-personal-development, второе хранилище не заводи — сборка для него пока не подключена."
   exit 0
 fi
 ```

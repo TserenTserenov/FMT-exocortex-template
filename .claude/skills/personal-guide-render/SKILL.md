@@ -4,7 +4,7 @@ description: Проверяет доступность персональног�
 argument-hint: "[необязательно: дата в формате YYYY-MM-DD, по умолчанию сегодня]"
 experimental: true
 related: [WP-149, personal-guide-start, DP.SC.187]
-version: 2.2.0
+version: 2.2.1
 layer: L1
 status: experimental
 browser_safe: true
@@ -47,7 +47,9 @@ runs_on: [claude, kimi, codex]
 `github_owner_mismatch: true`. Несовпадение аккаунта или отказ в доступе — остановить
 чтение и предложить переподключение. Источник не подключён — предложить подключить
 существующий репозиторий; не считать отсутствие в списке доказательством, что его
-нужно создать заново.
+нужно создать заново. Подключён только `DS-personal-development` — сообщи, что
+серверная сборка пока находит руководство лишь под прежними именами, и не предлагай
+создать второе хранилище.
 
 Прочитай README актуальным вызовом:
 `personal_get_document(source="DS-personal-guide", filename="README.md", include_sha=true)`.
