@@ -6,6 +6,7 @@ set -uo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 SKILL=.claude/skills/diagnose/SKILL.md
 RUBRIC=shared/rubrics/form-089.yaml
+PYTHON3=$(bash "$ROOT/scripts/lib/find-python3.sh") || { echo "FAIL: python3 with PyYAML not found" >&2; exit 1; }
 TMP="$(mktemp -d)" || exit 1
 trap 'rm -rf "$TMP"' EXIT
 failures=0
@@ -25,7 +26,7 @@ must_fail() {
     if cmp -s "$ROOT/$file" "$TMP/$file"; then
         echo "FAIL: $title — the distortion changed nothing"; failures=$((failures + 1)); return
     fi
-    output=$(python3 "$TMP/scripts/generate-diagnose-skill.py" --check 2>&1); rc=$?
+    output=$("$PYTHON3" "$TMP/scripts/generate-diagnose-skill.py" --check 2>&1); rc=$?
     if [ "$rc" -eq 1 ] && [[ "$output" == *"$expected"* ]]; then
         echo "ok: $title"
     else
@@ -34,7 +35,7 @@ must_fail() {
 }
 
 fresh_copy
-if python3 "$TMP/scripts/generate-diagnose-skill.py" --check; then
+if "$PYTHON3" "$TMP/scripts/generate-diagnose-skill.py" --check; then
     echo "ok: shipped skill and rubric agree"
 else
     echo "FAIL: shipped skill and rubric disagree"; failures=$((failures + 1))
