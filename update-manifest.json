@@ -837,7 +837,7 @@
     },
     {
       "path": ".claude/skills/personal-guide-start/SKILL.md",
-      "sha256": "2ba7eaae635910ecd8960875c80a2236724ae0bf44d5562f0e9dc17390f7380b"
+      "sha256": "ad6127eab2406a7b63e9d82a347e8c0e059fa8d7345fd5543598226ee981fcba"
     },
     {
       "path": ".claude/skills/platform-bottleneck/SKILL.md",
@@ -849,7 +849,7 @@
     },
     {
       "path": ".claude/skills/repo-new/SKILL.md",
-      "sha256": "18322284072452440adb0927289563da4a3611c9d2025dfe76d98a6d7658f4be"
+      "sha256": "541894b4334126f84aea7399387e446a033b1e2dcf9a8f824469ceaff44ff810"
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/CLAUDE.md",
@@ -1205,7 +1205,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "34511631b1b78e0baa43b334eb4982c7d9f11b1a36fe44958559b10a02151734"
+      "sha256": "3bab0a3a7bd27f5ee3c478987ddddbd3086526eea8314b31a2b7cd95f5634535"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
