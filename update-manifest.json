@@ -837,7 +837,7 @@
     },
     {
       "path": ".claude/skills/personal-guide-start/SKILL.md",
-      "sha256": "41a1d1790d5452211547d3cfe90c01a6f3c5d6a92401ff960b9957d4fbbd28cd"
+      "sha256": "2ba7eaae635910ecd8960875c80a2236724ae0bf44d5562f0e9dc17390f7380b"
     },
     {
       "path": ".claude/skills/platform-bottleneck/SKILL.md",
@@ -849,7 +849,7 @@
     },
     {
       "path": ".claude/skills/repo-new/SKILL.md",
-      "sha256": "a70051c6ad5bf52dd6166cce096e20e24828929fb9c6b96cc0680c2b14ab26a8"
+      "sha256": "18322284072452440adb0927289563da4a3611c9d2025dfe76d98a6d7658f4be"
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/CLAUDE.md",
@@ -1093,7 +1093,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "14f5f38c38f5297341ce2997dea6f6ef73524b9a51188662658b43968a4319a6"
+      "sha256": "072089d3b5c1871f4427da43697d6ab6e127628915a9d7cccd04970e5b2bee84"
     },
     {
       "path": "CLAUDE.md",
@@ -1129,7 +1129,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "fc12e7fd4453d9e71caa61ff40343a2705ca0fe6f6522dc4b9a6c032d7728df0"
+      "sha256": "2b7bf334adb032d6d40a957e6703270fca336d3737eaabdde4d520ab2ae0d66a"
     },
     {
       "path": "docs/DATA-POLICY.md",
@@ -1185,7 +1185,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "c416d2e9a30dad1874b0cd5b2a9e9c2fec593fb137526c4efc56fb4a1c2cfdc5"
+      "sha256": "da982895afa7ae832bc38f31ba2842427966bff11a91e70bcb74bc64a7f6e66a"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
@@ -1205,7 +1205,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "8991ea0ad9ce4d36f3917512e009b1d9b662468948008297bf69f76fb31d0afe"
+      "sha256": "34511631b1b78e0baa43b334eb4982c7d9f11b1a36fe44958559b10a02151734"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
@@ -3585,7 +3585,7 @@
     },
     {
       "path": "seed/strategy/docs/Routing-Map.md",
-      "sha256": "d49233ed1abc8543362f285c265df8155c7d0469431d5c2db1ca94804639c705"
+      "sha256": "d6329a27dd3330bdbe37a701f5742a6daba3c5552898a37339e752a9e8e8c8bf"
     },
     {
       "path": "seed/strategy/exocortex/agent-fault-profile/.gitignore",
