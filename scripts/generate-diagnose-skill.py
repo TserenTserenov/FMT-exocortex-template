@@ -19,6 +19,18 @@ REPO_ROOT = pathlib.Path(__file__).parent.parent
 YAML_PATH = REPO_ROOT / "shared" / "rubrics" / "form-089.yaml"
 SKILL_PATH = REPO_ROOT / ".claude" / "skills" / "diagnose" / "SKILL.md"
 
+# Sections of the rubric file that hold questions with a 1-5 scale.
+RUBRIC_SECTIONS = {
+    "slots": "Phase 1",
+    "drill_down": "Drill-down",
+    "self_assessment": "Self-assessment",
+}
+
+
+def one_line(text):
+    """Line breaks inside a question are layout, not wording."""
+    return " ".join(text.split())
+
 
 def check():
     if not YAML_PATH.exists():
@@ -34,37 +46,19 @@ def check():
     except yaml.YAMLError as e:
         print(f"ERROR: Invalid YAML in {YAML_PATH}: {e}", file=sys.stderr)
         sys.exit(1)
-    skill_text = SKILL_PATH.read_text(encoding="utf-8")
+    skill_text = one_line(SKILL_PATH.read_text(encoding="utf-8"))
 
     missing = []
+    for section, title in RUBRIC_SECTIONS.items():
+        for slot_key, slot in data.get(section, {}).items():
+            if one_line(slot["question"]) not in skill_text:
+                missing.append(f"{title} question missing: {slot_key}")
+            for val, label in slot["scale"].items():
+                if f"{val} — {one_line(label)}" not in skill_text:
+                    missing.append(f"{title} scale label missing: {slot_key} level {val}")
 
-    # Check phase 1 questions
-    for slot_key, slot in data.get("slots", {}).items():
-        question = slot["question"].strip()
-        if question not in skill_text:
-            missing.append(f"Phase 1 question missing: {slot_key}")
-        # Check scale labels
-        for val, label in slot.get("scale", {}).items():
-            if label not in skill_text:
-                missing.append(f"Scale label missing: {slot_key} level {val}")
-
-    # Check drill-down questions
-    for slot_key, slot in data.get("drill_down", {}).items():
-        question = slot["question"].strip()
-        if question not in skill_text:
-            missing.append(f"Drill-down missing: {slot_key}")
-        for val, label in slot.get("scale", {}).items():
-            if label not in skill_text:
-                missing.append(f"Drill-down scale missing: {slot_key} level {val}")
-
-    # Check scoring formulas
-    scoring = data.get("scoring", {})
-    formulas = [
-        scoring.get("stage_formula", ""),
-        scoring.get("bottleneck_formula", ""),
-    ]
-    for formula in formulas:
-        if formula and formula not in skill_text:
+    for name, formula in data["scoring"].items():
+        if name.endswith("_formula") and one_line(formula) not in skill_text:
             missing.append(f"Formula missing: {formula}")
 
     if missing:

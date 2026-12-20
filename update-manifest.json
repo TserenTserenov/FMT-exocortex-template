@@ -629,7 +629,11 @@
     },
     {
       "path": ".claude/skills/diagnose/SKILL.md",
-      "sha256": "c671770f231b6967d6cfc71b39f10fc3734eae0fa422ae55b62faa1eaf023d43"
+      "sha256": "64cc74dfdb4aa4fdcf3a68cd5141b2f20d815ce8bf82c857e8eded434fa65876"
+    },
+    {
+      "path": ".claude/skills/diagnose/evidence-review.md",
+      "sha256": "629def9662873a2c7c4a16c14af1f186969cc491a356d3c77916c2b7cccda8cd"
     },
     {
       "path": ".claude/skills/discovery-session/SKILL.md",
@@ -1093,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c4b4df670299b2d0e4ad289d875ef503241e9f430defc7c7ddb3737bdc5311d1"
+      "sha256": "da1515860801a0d4b480146803acf09f6dc1e03dd80928c854a5b9d10828f64a"
     },
     {
       "path": "CLAUDE.md",
@@ -1337,7 +1341,7 @@
     },
     {
       "path": "docs/skills-catalog.md",
-      "sha256": "9cf28d0f72f967eb1b183e458c8b1214e9b97f8daf218847ccbde16b7244dc0a"
+      "sha256": "b38393e82ffa78af1a40016ad0fba469e736c501583cb5f808600c37363c0739"
     },
     {
       "path": "docs/state-axes-registry.yaml",
@@ -2737,7 +2741,7 @@
     },
     {
       "path": "scripts/generate-diagnose-skill.py",
-      "sha256": "508d1da83ba3287d9a43b9d55bb3dbd0ce086a9fad0ce59dbfa051656efcde5e"
+      "sha256": "df87cacb1ce76f249667dc00b662e3a1eed9027d9d26ef76102a9723063a2d9f"
     },
     {
       "path": "scripts/generate-executor-catalog.py",
@@ -3825,7 +3829,7 @@
     },
     {
       "path": "shared/rubrics/form-089.yaml",
-      "sha256": "2c272b39ddd44df57c5585f766c688263ab6d2d023eb93a07b0db07f23328a4a"
+      "sha256": "52e9ff69866a33ec0c9d4f330964ccb43b73db26aafad3719c6e8264d870b87b"
     },
     {
       "path": "translation/en-doc-style.md",

@@ -36,7 +36,7 @@ git add shared/rubrics/form-089.yaml .claude/skills/diagnose/SKILL.md
 git commit -m "feat(diagnose): update rubrics"
 ```
 
-Pre-commit hook проверяет синхронность автоматически.
+Запускать вручную: pre-commit hook эту проверку сейчас не вызывает (в нём прежнее имя навыка `diagnose-iwe`).
 
 ## Удаление skill
 
