@@ -629,11 +629,11 @@
     },
     {
       "path": ".claude/skills/diagnose/SKILL.md",
-      "sha256": "64cc74dfdb4aa4fdcf3a68cd5141b2f20d815ce8bf82c857e8eded434fa65876"
+      "sha256": "35d57d684b41f47c283a499f2cd57f4ece704f80903f44822ecb380dbaee33f4"
     },
     {
       "path": ".claude/skills/diagnose/evidence-review.md",
-      "sha256": "629def9662873a2c7c4a16c14af1f186969cc491a356d3c77916c2b7cccda8cd"
+      "sha256": "d37d5bba03cf073d761012f914d12abbb0e45e7627b6a2fca3719192b67a8081"
     },
     {
       "path": ".claude/skills/discovery-session/SKILL.md",
@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "30986a5a6713300b371369e81cbd54d7ede46cb3871cf8e34abbd871e6523221"
+      "sha256": "bbc31fa626ecfa5d7683a9b4c3012904e0e16041016a379801583abe2fe1421f"
     },
     {
       "path": "CLAUDE.md",
@@ -2741,7 +2741,7 @@
     },
     {
       "path": "scripts/generate-diagnose-skill.py",
-      "sha256": "df87cacb1ce76f249667dc00b662e3a1eed9027d9d26ef76102a9723063a2d9f"
+      "sha256": "ad2919f41bfec573a0bcaaa423d680c0802f54e0a93ff6de3c8351076511bbbd"
     },
     {
       "path": "scripts/generate-executor-catalog.py",
@@ -3285,7 +3285,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "ee5855d208b64a8567eb4d3d4c076afe3e5436a2f375e471c681e00cac1d2617"
+      "sha256": "7b78d987f460eff0406682eb1ef8cef13872341fa9137ba41232845841f41222"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3829,7 +3829,7 @@
     },
     {
       "path": "shared/rubrics/form-089.yaml",
-      "sha256": "52e9ff69866a33ec0c9d4f330964ccb43b73db26aafad3719c6e8264d870b87b"
+      "sha256": "76a94d08e44756be0a50bb0778bfa8758cc174ff05e7f9b06bea5b7729447a5f"
     },
     {
       "path": "translation/en-doc-style.md",
@@ -4041,6 +4041,7 @@
     "scripts/tests/test_day_open_week_sync_patch.py",
     "scripts/tests/test_delivery_content.py",
     "scripts/tests/test_delivery_formal.py",
+    "scripts/tests/test_diagnose_rubric_check.sh",
     "scripts/tests/test_dispatcher_dsh_executor.py",
     "scripts/tests/test_dry_run_gate.py",
     "scripts/tests/test_dsh_skills_install.sh",

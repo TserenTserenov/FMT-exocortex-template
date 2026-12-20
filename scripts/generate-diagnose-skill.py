@@ -8,10 +8,11 @@ SKILL.md: содержит рубрики статически (в Шагах 2-
 присутствуют в SKILL.md (drift detection).
 
 Usage:
-  python scripts/generate-diagnose-skill.py --check  # verify sync, exit 1 if stale
+  python3 scripts/generate-diagnose-skill.py --check  # verify sync, exit 1 if stale
 """
 import argparse
 import pathlib
+import re
 import sys
 import yaml
 
@@ -19,17 +20,29 @@ REPO_ROOT = pathlib.Path(__file__).parent.parent
 YAML_PATH = REPO_ROOT / "shared" / "rubrics" / "form-089.yaml"
 SKILL_PATH = REPO_ROOT / ".claude" / "skills" / "diagnose" / "SKILL.md"
 
-# Sections of the rubric file that hold questions with a 1-5 scale.
-RUBRIC_SECTIONS = {
-    "slots": "Phase 1",
-    "drill_down": "Drill-down",
-    "self_assessment": "Self-assessment",
-}
-
-
 def one_line(text):
     """Line breaks inside a question are layout, not wording."""
     return " ".join(text.split())
+
+
+def as_code_block(slot):
+    """A phase 1 question: a fenced block that ends right after the fifth answer."""
+    answers = " ".join(f"{n} — {label}" for n, label in slot["scale"].items())
+    return f"{slot['question']} {answers} ```"
+
+
+def as_table_cell(slot):
+    """A clarifying question: a table cell that ends right after the fifth answer."""
+    answers = " / ".join(f"{n} — {label}" for n, label in slot["scale"].items())
+    return f"«{slot['question']}»<br>{answers} |"
+
+
+# Sections of the rubric file and the way the skill lays their questions out.
+RUBRIC_SECTIONS = {
+    "slots": as_code_block,
+    "drill_down": as_table_cell,
+    "self_assessment": as_table_cell,
+}
 
 
 def check():
@@ -46,16 +59,19 @@ def check():
     except yaml.YAMLError as e:
         print(f"ERROR: Invalid YAML in {YAML_PATH}: {e}", file=sys.stderr)
         sys.exit(1)
-    skill_text = one_line(SKILL_PATH.read_text(encoding="utf-8"))
+    # A question hidden in an HTML comment is not asked, so comments do not count.
+    skill_text = one_line(
+        re.sub(r"<!--.*?-->", "", SKILL_PATH.read_text(encoding="utf-8"), flags=re.DOTALL)
+    )
 
     missing = []
-    for section, title in RUBRIC_SECTIONS.items():
-        for slot_key, slot in data.get(section, {}).items():
-            if one_line(slot["question"]) not in skill_text:
-                missing.append(f"{title} question missing: {slot_key}")
-            for val, label in slot["scale"].items():
-                if f"{val} — {one_line(label)}" not in skill_text:
-                    missing.append(f"{title} scale label missing: {slot_key} level {val}")
+    for section, layout in RUBRIC_SECTIONS.items():
+        if not data.get(section):
+            missing.append(f"Rubric section missing: {section}")
+            continue
+        for slot_key, slot in data[section].items():
+            if one_line(layout(slot)) not in skill_text:
+                missing.append(f"Question or answers differ: {section} {slot_key}")
 
     for name, formula in data["scoring"].items():
         if name.endswith("_formula") and one_line(formula) not in skill_text:
