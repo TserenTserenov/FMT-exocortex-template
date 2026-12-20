@@ -837,7 +837,7 @@
     },
     {
       "path": ".claude/skills/personal-guide-start/SKILL.md",
-      "sha256": "f424af1d6305d0f799349e81763c0b467b02a13794cacabe321c2ee00d9f67c4"
+      "sha256": "41a1d1790d5452211547d3cfe90c01a6f3c5d6a92401ff960b9957d4fbbd28cd"
     },
     {
       "path": ".claude/skills/platform-bottleneck/SKILL.md",
@@ -1185,7 +1185,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "efc888d0d32234fd1f59a84e5679b501db0774cf95628bd44aa335e215817661"
+      "sha256": "c416d2e9a30dad1874b0cd5b2a9e9c2fec593fb137526c4efc56fb4a1c2cfdc5"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
