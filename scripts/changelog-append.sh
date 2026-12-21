@@ -42,20 +42,24 @@ fi
 
 # Find the date of the last named version (skipping [Unreleased])
 last_date=$(grep '## \[[0-9]' "$CHANGELOG" | head -1 | grep -o '[0-9]\{4\}-[0-9]\{2\}-[0-9]\{2\}' || true)
+# No named version: take every commit. A pre-epoch --after date (1969-12-31) is read
+# relative to the current time of day and matched nothing in UTC (CI, 21.12.2026).
+after_args=()
 if [[ -z "$last_date" ]]; then
     echo "⚠️  Не нашёл дату последней версии в CHANGELOG — собираю все коммиты." >&2
-    last_date="1970-01-01"
+    last_date="начала истории"
+else
+    # B2: --after is exclusive — subtract 1 day so as not to lose commits of the release day
+    since_date=$(date -d "$last_date - 1 day" +%Y-%m-%d 2>/dev/null \
+        || date -v-1d -j -f "%Y-%m-%d" "$last_date" +%Y-%m-%d 2>/dev/null \
+        || echo "$last_date")
+    after_args=(--after="$since_date")
 fi
-
-# B2: --after is exclusive — subtract 1 day so as not to lose commits of the release day
-# B4: git -C instead of cd, to not depend on cwd on an IWE_TEMPLATE error
-since_date=$(date -d "$last_date - 1 day" +%Y-%m-%d 2>/dev/null \
-    || date -v-1d -j -f "%Y-%m-%d" "$last_date" +%Y-%m-%d 2>/dev/null \
-    || echo "$last_date")
 # WP-7 Phase 62 item 4: %(trailers:key=Changelog-Tag) extracts the classification (security/
 # migration/behavior/optional) in one pass together with hash+subject — DRR
 # decisions/2026-08/2026-08-10-wp-7-arhgeyt-changelog-klassifikaciya-bez-lts.md.
-commits=$(git -C "$FMT_DIR" log --after="$since_date" \
+# B4: git -C instead of cd, to not depend on cwd on an IWE_TEMPLATE error
+commits=$(git -C "$FMT_DIR" log ${after_args[@]+"${after_args[@]}"} \
     --format='%h%x09%s%x09%(trailers:key=Changelog-Tag,valueonly,separator=%x2c)' 2>/dev/null || true)
 
 if [[ -z "$commits" ]]; then

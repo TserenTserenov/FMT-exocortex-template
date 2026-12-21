@@ -33,7 +33,8 @@ make_repo() {
 }
 
 run_append() {
-    IWE_TEMPLATE="$1" bash "$SCRIPT" >/dev/null 2>&1
+    # UTC: CI time zone, where a pre-epoch --after date matched no commits (21.12.2026)
+    TZ=UTC IWE_TEMPLATE="$1" bash "$SCRIPT" >/dev/null 2>&1
 }
 
 # 1. Повторные запуски держат ровно одну пустую строку перед [Unreleased].
