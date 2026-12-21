@@ -5,7 +5,7 @@ argument-hint: "[необязательно: override домена — knowledge
 experimental: true
 sunset: "после DONE WP-222 (Портной, ~июнь 2026) и WP-149 Ф6 (книга ЛР v3)"
 related: [personal-guide-render, repo-new, WP-245, WP-222, WP-149, WP-527, PD.FORM.089, PD.CAT.003]
-version: 1.5.0
+version: 1.5.1
 layer: L1
 status: active
 browser_safe: false
@@ -50,10 +50,9 @@ runs_on: [claude, kimi, codex]
 
 Этот скилл и `/personal-guide-render` доставляются обычным обновлением IWE.
 В MCP-клиенте общий текст можно получить через
-`personal_load_skill(skill_name="personal-guide-start")` и
-`personal_load_skill(skill_name="personal-guide-render")` (либо опубликованный
-в этом клиенте общий псевдоним `knowledge_load_skill`). Это загрузка инструкции,
-не автоматическое выполнение её шагов.
+`knowledge_load_skill(skill_name="personal-guide-start")` и
+`knowledge_load_skill(skill_name="personal-guide-render")`. Это загрузка
+инструкции, не автоматическое выполнение её шагов.
 
 **Не копировать SKILL.md в `DS-personal-guide/.claude/skills/`.** Не использовать
 `personal_write` или другой транспорт для обхода запрета dotfiles. `lesson`,
