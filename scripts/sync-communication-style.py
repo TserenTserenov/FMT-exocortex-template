@@ -43,7 +43,9 @@ except ImportError:
     sys.exit(1)
 
 # L0 source of truth (Pack) - relative to IWE root
-PACK_BASE_FILE = Path("PACK-digital-platform/pack/digital-platform/02-domain-entities/communication-style-base.md")
+PACK_BASE_FILE = Path(
+    "PACK-digital-platform/pack/digital-platform/02-domain-entities/communication-style-base.md"
+)
 
 # Fallback: FMT copy (if Pack unavailable)
 FMT_BASE_FILE = Path("FMT-exocortex-template/memory/communication-style-base.md")
@@ -108,6 +110,7 @@ def load_downstream_files(script_dir: Path) -> list:
 
     return result
 
+
 def strip_frontmatter(text: str) -> str:
     """Strip YAML frontmatter."""
     if text.startswith("---"):
@@ -126,7 +129,10 @@ def read_base_content(iwe_root: Path) -> str:
 
     fmt_path = iwe_root / FMT_BASE_FILE
     if fmt_path.exists():
-        print(f"WARNING: Pack SoT not found, falling back to FMT copy: {fmt_path}", file=sys.stderr)
+        print(
+            f"WARNING: Pack SoT not found, falling back to FMT copy: {fmt_path}",
+            file=sys.stderr,
+        )
         return strip_frontmatter(fmt_path.read_text(encoding="utf-8"))
 
     print(f"ERROR: L0 base file not found in Pack or FMT", file=sys.stderr)
@@ -152,7 +158,10 @@ def participant_excerpt(l0: str) -> str:
     """
     start = l0.find(BASE_RULES_HEADING)
     if start < 0:
-        print(f"ERROR: section '{BASE_RULES_HEADING}' not found in the style base", file=sys.stderr)
+        print(
+            f"ERROR: section '{BASE_RULES_HEADING}' not found in the style base",
+            file=sys.stderr,
+        )
         sys.exit(1)
     end = l0.find("\n## ", start + len(BASE_RULES_HEADING))
     section = l0[start : end if end >= 0 else len(l0)]
@@ -216,7 +225,9 @@ def generate_hermes_export(l0: str, l1: str, output_path: str) -> None:
     print(f"  HERMES  {output_path} ({len(rules)} rules)")
 
 
-def update_markdown(path: Path, content: str, markers: tuple = (MD_START, MD_END)) -> bool:
+def update_markdown(
+    path: Path, content: str, markers: tuple = (MD_START, MD_END)
+) -> bool:
     """Update markdown file between MD markers."""
     if not path.exists():
         print(f"WARNING: file not found: {path}")
@@ -273,7 +284,6 @@ def extract_between_markers(text: str, start_marker: str, end_marker: str) -> st
 def check_drift(iwe_root: Path, l0_content: str, downstream_files: list) -> int:
     """Check downstream copies against SoT. Returns drift count."""
     l0_hash = hashlib.md5(l0_content.encode()).hexdigest()
-    participant = participant_excerpt(l0_content)
     drift_count = 0
 
     print(f"\nSoT md5: {l0_hash}")
@@ -302,13 +312,17 @@ def check_drift(iwe_root: Path, l0_content: str, downstream_files: list) -> int:
 
         # For l0+l1 files, take only L0 part (before the "---" and "<!-- L1:" of merge_l0_l1)
         if layer_mode == "l0+l1" and "<!-- L1:" in embedded:
-            embedded = embedded.split("<!-- L1:")[0].rstrip().removesuffix("---").rstrip()
+            embedded = (
+                embedded.split("<!-- L1:")[0].rstrip().removesuffix("---").rstrip()
+            )
 
-        reference = participant if layer_mode == "participant" else l0_content
+        reference = content_for(layer_mode, l0_content, "")
         # JS target stores escaped content (see update_js) - compare with escaped
         # reference, otherwise eternal DRIFT (M4, WP-388 F8 review).
         if ftype == "js":
-            reference = reference.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
+            reference = (
+                reference.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
+            )
         expected_hash = hashlib.md5(reference.encode()).hexdigest()
 
         embedded_hash = hashlib.md5(embedded.encode()).hexdigest()
@@ -365,7 +379,11 @@ def main():
     ok_count = 0
     failed = []
 
-    print(f"Syncing L0 ({len(l0)} chars)" + (f" + L1 ({len(l1)} chars)" if l1 else "") + "...")
+    print(
+        f"Syncing L0 ({len(l0)} chars)"
+        + (f" + L1 ({len(l1)} chars)" if l1 else "")
+        + "..."
+    )
 
     for rel_path, ftype, layer_mode in downstream_files:
         path = iwe_root / rel_path
@@ -391,7 +409,11 @@ def main():
 
     print(f"Done: {ok_count} updated, {len(failed)} failed.")
     if failed:
-        print("ERROR: not updated, check the targets in sync-communication-style.yaml: " + ", ".join(failed), file=sys.stderr)
+        print(
+            "ERROR: not updated, check the targets in sync-communication-style.yaml: "
+            + ", ".join(failed),
+            file=sys.stderr,
+        )
     return 1 if failed else 0
 
 
