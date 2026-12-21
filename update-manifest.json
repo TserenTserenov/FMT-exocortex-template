@@ -1089,15 +1089,15 @@
     },
     {
       "path": "AGENTS-agent-blocks.md",
-      "sha256": "8e408b2fbe74144e53eecd3aea6199d7133c30ea0e389a5159a697bf230f1e0d"
+      "sha256": "dd5a6497aba35ed60672383494c5e877f1678a56b605bc67549f1a1e2a8696b5"
     },
     {
       "path": "AGENTS.md",
-      "sha256": "f18c5194ebc8b2c6770f34952ec88a3b6ebb8cbd67529ea9cfe6eeb21b877da0"
+      "sha256": "6e915ce654121b33f75e6cae908acaf6b3f41028a6ab48d8c5b20aeb1e46c901"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c19940a1c795934417a2965aa56a87193ef8acbbaaf9bb19cb82ab7433b2d112"
+      "sha256": "953c779bfcca38e1cd835856b765571d721dfb0c59308c275de05e1490a02801"
     },
     {
       "path": "CLAUDE.md",
