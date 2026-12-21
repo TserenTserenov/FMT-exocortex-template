@@ -79,9 +79,8 @@ Determination basis: `get_user_context()` document_count ≥ 5000 + multiple Pac
 
 ## Coordination Protocol (MCP Gateway)
 
-> Для агентов с доступом к Local Gateway (Claude Code, Kimi). Hermes НЕ имеет MCP Gateway
-> (`acquire_file_lock` / `release_file_lock`) — он использует `terminal` + `patch` напрямую,
-> а при конфликте на push сообщает пилоту.
+> Только если у тебя есть инструменты `acquire_file_lock` и `release_file_lock`; нет их — пропусти раздел.
+> Hermes их не имеет: он использует `terminal` + `patch` напрямую, а при конфликте на push сообщает пилоту.
 
 Before starting any edit task:
 
