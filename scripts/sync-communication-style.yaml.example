@@ -2,17 +2,22 @@
 # Copy as sync-communication-style.yaml and fill in your paths.
 #
 # Fields:
-#   path:  relative to IWE root; the file that holds the COMMUNICATION-STYLE-BASE markers
+#   path:  relative to IWE root; the file that holds the markers of its layer
 #   type:  markdown | js
-#   layer: l0 (base only) | l0+l1 (base + author layer)
+#   layer: l0 (base only) | l0+l1 (base + author layer) | participant
+#          l0 and l0+l1 use the COMMUNICATION-STYLE-BASE markers.
+#          participant writes a short copy of the base rules (no pilot register,
+#          no service marks) between the COMMUNICATION-STYLE-PARTICIPANT markers,
+#          for people who are not pilots of their own IWE (e.g. bot participants).
+#          One file may hold both blocks: list it once per layer.
 
 downstream:
-  # Bot config (replace with your bot repo)
-  - path: "YOUR-BOT-REPO/config/standard_claude.md"
-    type: markdown
-    layer: l0
-
-  # Gateway MCP (replace with your gateway repo)
+  # Gateway MCP (replace with your gateway repo): full rules
   - path: "YOUR-GATEWAY-REPO/src/instructions.ts"
     type: js
     layer: l0
+
+  # Gateway MCP: participant excerpt in the same file
+  - path: "YOUR-GATEWAY-REPO/src/instructions.ts"
+    type: js
+    layer: participant

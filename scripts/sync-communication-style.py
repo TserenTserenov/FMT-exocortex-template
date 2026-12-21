@@ -6,6 +6,8 @@ Three-layer architecture (WP-388 F8, ArchGate 3 June):
   L0 (platform) - PACK-digital-platform/.../communication-style-base.md -> all downstream
   L1 (author)   - author config (--author-style)                        -> author downstream
   L2 (user)     - per-user, not managed by this script
+  participant   - short copy of the L0 base rules for people who are not pilots
+                  of their own IWE (WP-560); own markers, see the yaml example
 
 Source of truth: PACK-digital-platform (ArchGate decision).
 Downstream targets loaded from scripts/sync-communication-style.yaml (author-local, gitignored).
@@ -53,6 +55,28 @@ MD_END = "<!-- COMMUNICATION-STYLE-BASE-END -->"
 # Markers for JS/TS files
 JS_START = "// COMMUNICATION-STYLE-BASE-START"
 JS_END = "// COMMUNICATION-STYLE-BASE-END"
+
+# Markers for the participant excerpt (layer "participant", WP-560): a short copy of
+# the base rules for people who are not pilots of their own IWE (bot participants).
+MD_PARTICIPANT_START = "<!-- COMMUNICATION-STYLE-PARTICIPANT-START -->"
+MD_PARTICIPANT_END = "<!-- COMMUNICATION-STYLE-PARTICIPANT-END -->"
+JS_PARTICIPANT_START = "// COMMUNICATION-STYLE-PARTICIPANT-START"
+JS_PARTICIPANT_END = "// COMMUNICATION-STYLE-PARTICIPANT-END"
+
+MARKERS = {
+    ("markdown", False): (MD_START, MD_END),
+    ("js", False): (JS_START, JS_END),
+    ("markdown", True): (MD_PARTICIPANT_START, MD_PARTICIPANT_END),
+    ("js", True): (JS_PARTICIPANT_START, JS_PARTICIPANT_END),
+}
+
+BASE_RULES_HEADING = "## Базовые правила (все каналы)"
+# Service marks that mean nothing to a participant: decision dates, work product
+# and pattern codes in brackets, distinction references.
+SERVICE_BRACKETS = re.compile(
+    r"\s*\((?:[^()]|\([^()]*\))*(?:решение пилота|РП-?\d|DP\.|FPF|правило регистра|WP-)(?:[^()]|\([^()]*\))*\)"
+)
+DISTINCTION_REF = re.compile(r"\s*Различение: DP\.D\.\d+\.?")
 
 
 def load_downstream_files(script_dir: Path) -> list:
@@ -118,6 +142,44 @@ def read_author_content(author_path: str) -> str:
     return strip_frontmatter(path.read_text(encoding="utf-8"))
 
 
+def participant_excerpt(l0: str) -> str:
+    """Short participant copy of the base rules (layer "participant").
+
+    Keeps the base rules of all channels: each rule's first paragraph and the bullet
+    or table lines right after it (rule 8 kinds, rule 9 dictionary). Drops the
+    elaborations, the pilot register and service marks. Fails loudly when the
+    base-rules section is missing, so a renamed heading never ships an empty copy.
+    """
+    start = l0.find(BASE_RULES_HEADING)
+    if start < 0:
+        print(f"ERROR: section '{BASE_RULES_HEADING}' not found in the style base", file=sys.stderr)
+        sys.exit(1)
+    end = l0.find("\n## ", start + len(BASE_RULES_HEADING))
+    section = l0[start : end if end >= 0 else len(l0)]
+    rules = re.split(r"\n(?=\d+\. \*\*)", section)[1:]
+    kept = []
+    for rule in rules:
+        lines = rule.split("\n")
+        block = [lines[0]]
+        for line in lines[1:]:
+            if not line.strip():
+                continue
+            if not line.startswith(("   - ", "   |")):
+                break
+            block.append(line)
+        kept.append(DISTINCTION_REF.sub("", SERVICE_BRACKETS.sub("", "\n".join(block))))
+    return "\n".join(kept)
+
+
+def content_for(layer_mode: str, l0: str, l1: str) -> str:
+    """Content a target of the given layer receives."""
+    if layer_mode == "participant":
+        return participant_excerpt(l0)
+    if layer_mode == "l0+l1" and l1:
+        return merge_l0_l1(l0, l1)
+    return l0
+
+
 def merge_l0_l1(l0: str, l1: str) -> str:
     """Merge L0 + L1 into single block for author downstream."""
     if not l1:
@@ -154,15 +216,16 @@ def generate_hermes_export(l0: str, l1: str, output_path: str) -> None:
     print(f"  HERMES  {output_path} ({len(rules)} rules)")
 
 
-def update_markdown(path: Path, content: str) -> bool:
+def update_markdown(path: Path, content: str, markers: tuple = (MD_START, MD_END)) -> bool:
     """Update markdown file between MD markers."""
     if not path.exists():
         print(f"WARNING: file not found: {path}")
         return False
 
+    start, end = markers
     text = path.read_text(encoding="utf-8")
-    pattern = f"({re.escape(MD_START)})\\n*.*?\\n*({re.escape(MD_END)})"
-    replacement = f"{MD_START}\n\n{content}\n\n{MD_END}"
+    pattern = f"({re.escape(start)})\\n*.*?\\n*({re.escape(end)})"
+    replacement = f"{start}\n\n{content}\n\n{end}"
     # A function replacement: a plain string would lose backslashes of the content.
     new_text, count = re.subn(pattern, lambda _: replacement, text, flags=re.DOTALL)
 
@@ -175,16 +238,17 @@ def update_markdown(path: Path, content: str) -> bool:
     return True
 
 
-def update_js(path: Path, content: str) -> bool:
+def update_js(path: Path, content: str, markers: tuple = (JS_START, JS_END)) -> bool:
     """Update JS/TS file between JS markers."""
     if not path.exists():
         print(f"WARNING: file not found: {path}")
         return False
 
+    start, end = markers
     text = path.read_text(encoding="utf-8")
     escaped = content.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
-    pattern = f"({re.escape(JS_START)})\\n*.*?\\n*({re.escape(JS_END)})"
-    replacement = f"{JS_START}\n{escaped}\n{JS_END}"
+    pattern = f"({re.escape(start)})\\n*.*?\\n*({re.escape(end)})"
+    replacement = f"{start}\n{escaped}\n{end}"
     # A function replacement: a plain string would lose backslashes of the content.
     new_text, count = re.subn(pattern, lambda _: replacement, text, flags=re.DOTALL)
 
@@ -209,6 +273,7 @@ def extract_between_markers(text: str, start_marker: str, end_marker: str) -> st
 def check_drift(iwe_root: Path, l0_content: str, downstream_files: list) -> int:
     """Check downstream copies against SoT. Returns drift count."""
     l0_hash = hashlib.md5(l0_content.encode()).hexdigest()
+    participant = participant_excerpt(l0_content)
     drift_count = 0
 
     print(f"\nSoT md5: {l0_hash}")
@@ -223,14 +288,12 @@ def check_drift(iwe_root: Path, l0_content: str, downstream_files: list) -> int:
 
         text = path.read_text(encoding="utf-8")
 
-        if ftype == "markdown":
-            embedded = extract_between_markers(text, MD_START, MD_END)
-        elif ftype == "js":
-            embedded = extract_between_markers(text, JS_START, JS_END)
-        else:
+        markers = MARKERS.get((ftype, layer_mode == "participant"))
+        if markers is None:
             print(f"  WARN  {rel_path} (unknown type {ftype})")
             drift_count += 1
             continue
+        embedded = extract_between_markers(text, *markers)
 
         if not embedded:
             print(f"  WARN  {rel_path} (no markers)")
@@ -241,13 +304,12 @@ def check_drift(iwe_root: Path, l0_content: str, downstream_files: list) -> int:
         if layer_mode == "l0+l1" and "<!-- L1:" in embedded:
             embedded = embedded.split("<!-- L1:")[0].rstrip().removesuffix("---").rstrip()
 
+        reference = participant if layer_mode == "participant" else l0_content
         # JS target stores escaped content (see update_js) - compare with escaped
         # reference, otherwise eternal DRIFT (M4, WP-388 F8 review).
         if ftype == "js":
-            expected = l0_content.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
-            expected_hash = hashlib.md5(expected.encode()).hexdigest()
-        else:
-            expected_hash = l0_hash
+            reference = reference.replace("\\", "\\\\").replace("`", "\\`").replace("$", "\\$")
+        expected_hash = hashlib.md5(reference.encode()).hexdigest()
 
         embedded_hash = hashlib.md5(embedded.encode()).hexdigest()
 
@@ -312,24 +374,15 @@ def main():
             failed.append(rel_path)
             continue
 
-        # Select content based on layer
-        if layer_mode == "l0+l1" and l1:
-            content = merge_l0_l1(l0, l1)
-        else:
-            content = l0
-
-        if ftype == "markdown":
-            if update_markdown(path, content):
-                ok_count += 1
-            else:
-                failed.append(rel_path)
-        elif ftype == "js":
-            if update_js(path, content):
-                ok_count += 1
-            else:
-                failed.append(rel_path)
-        else:
+        content = content_for(layer_mode, l0, l1)
+        markers = MARKERS.get((ftype, layer_mode == "participant"))
+        updater = {"markdown": update_markdown, "js": update_js}.get(ftype)
+        if updater is None or markers is None:
             print(f"  WARN  {rel_path} (unknown type {ftype})")
+            failed.append(rel_path)
+        elif updater(path, content, markers):
+            ok_count += 1
+        else:
             failed.append(rel_path)
 
     # Hermes export
