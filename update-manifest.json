@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "541b6531eb5b1047537fbbb9b7941d0b04444da9fe566109bf2c5c7a1b32940a"
+      "sha256": "c19940a1c795934417a2965aa56a87193ef8acbbaaf9bb19cb82ab7433b2d112"
     },
     {
       "path": "CLAUDE.md",
@@ -3237,11 +3237,11 @@
     },
     {
       "path": "scripts/sync-communication-style.py",
-      "sha256": "83f2910a303d71b59c80144abcde83883dc9f12fa649310ee4ee4d8f77274118"
+      "sha256": "0aeefaf72c074bbb71e87478da7b828789d99c04c76ae3fef95ac6abac347a8c"
     },
     {
       "path": "scripts/sync-communication-style.yaml.example",
-      "sha256": "cacc169d7a481e7bc5b86bdb0f0a4d13543f60afcdfc327b6e187558657b14d7"
+      "sha256": "106f1b072a18a8cec7fe43c8365e10686de1f734300c82629dcf933bbf85d7c7"
     },
     {
       "path": "scripts/sync-version-badge.sh",
@@ -4159,6 +4159,7 @@
     "scripts/tests/test_issue_1855_wakatime_env_oauth.py",
     "scripts/tests/test_issue_1855_week_report_date.sh",
     "scripts/tests/test_issue_1915.py",
+    "scripts/tests/test_issue_1918.py",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",
