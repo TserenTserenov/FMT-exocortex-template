@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "953c779bfcca38e1cd835856b765571d721dfb0c59308c275de05e1490a02801"
+      "sha256": "ff710d9a1be7d06e3811b92260bced7d02d86325a4e959bb2cf2b668b369648d"
     },
     {
       "path": "CLAUDE.md",
@@ -1365,7 +1365,7 @@
     },
     {
       "path": "extensions/README.md",
-      "sha256": "cf4466401b7edba68d0d915c91e42bd2727d88adc516deba0e5a79800591c61a"
+      "sha256": "45da9f3e5f2c4d94d98c893da6e97217c4985721a1d9d609d4248dc08796626c"
     },
     {
       "path": "extensions/agent-inbox/README.md",
@@ -1490,6 +1490,22 @@
     {
       "path": "extensions/strategy-cycle/scripts/validate-event.sh",
       "sha256": "c71582df885a2682f0a7280f4c9d92935bad00675e6111cd166a8e62c673cd43"
+    },
+    {
+      "path": "extensions/test-stand/README.md",
+      "sha256": "d50f3e57bbd0dccc9f511bde36c260c30d6f569d9f1b29873e683847526b4c43"
+    },
+    {
+      "path": "extensions/test-stand/guide.json",
+      "sha256": "405740def96b8438fc213bd51b0e61580556dfe8e6f497058496a35570333426"
+    },
+    {
+      "path": "extensions/test-stand/method.json",
+      "sha256": "3cd0a45ea56323961eb61eda9f474d2526175932efb5ecccb01627fd0212fb17"
+    },
+    {
+      "path": "extensions/test-stand/stand.py",
+      "sha256": "f13404101ec2a11e611f2fb66836d3b27f3b1224832539170cdf8ebe0f9cb6d3"
     },
     {
       "path": "generate-manifest.sh",
