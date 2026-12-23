@@ -369,7 +369,7 @@
     },
     {
       "path": ".claude/hooks/wp-gate-reminder.sh",
-      "sha256": "bfae2cd2b0e51b665faa85c0ab37646c40ce918f81e79c8d635fe3c267ef7d78"
+      "sha256": "04661fe359fd1fe5e1927a1126963d1d1aaab13f43ed3ce4e2a531102b8ec225"
     },
     {
       "path": ".claude/lib/behaviour-report.sh",
@@ -541,11 +541,11 @@
     },
     {
       "path": ".claude/skills-catalog.yaml",
-      "sha256": "3103813cd5f331a6784fadf1994c3cecab20d81c867f3b296aa1c4855f1bbdb5"
+      "sha256": "c4a46fe9c19f6478860c8ca62686aca7612ce07bdc88aa13c311c311ba87327a"
     },
     {
       "path": ".claude/skills/SKILL-INDEX.yaml",
-      "sha256": "50290e5a26b6f94074e8c9f1832e6cfd55ec57589274f5a5e51092b7f2f3b545"
+      "sha256": "a788cb3ac519592ee54ee977c59d9e9601eacc33498389c6f624ba7bfdbeb637"
     },
     {
       "path": ".claude/skills/_template/SKILL.md",
@@ -585,7 +585,7 @@
     },
     {
       "path": ".claude/skills/bottleneck-pick/SKILL.md",
-      "sha256": "379b7884cc0bf23a552a39d793ce27461ba6889b3cdb0cd5a13388ff796967e5"
+      "sha256": "48a4259491625418262041007e6aaf90778cadccd4aa5eb4e32b683e20fb4284"
     },
     {
       "path": ".claude/skills/check-secret/SKILL.md",
@@ -769,7 +769,7 @@
     },
     {
       "path": ".claude/skills/onboarding/SKILL.md",
-      "sha256": "e30f43cdaef6b608f6001ee46f5c8905641a9a75375a00954a2da4d7a68264d9"
+      "sha256": "79192e4fb87625701578a35a1a566fe92e14abe39bd3b2fcdbc2a9dd3b428a5c"
     },
     {
       "path": ".claude/skills/org-dev/SKILL.md",
@@ -846,6 +846,10 @@
     {
       "path": ".claude/skills/platform-bottleneck/SKILL.md",
       "sha256": "6deb6e109991309d1d525bdb52e67ddabfbd25b6df2cea03f77a62dcbb4700ab"
+    },
+    {
+      "path": ".claude/skills/practicum-onboarding/SKILL.md",
+      "sha256": "d4f62aefbb133ad002d9779c02c60192cc335a06fb5fefd8f0e07fa6d2dcbf94"
     },
     {
       "path": ".claude/skills/project-analysis/SKILL.md",
@@ -1097,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7e561d233d10615799c275971d3b856a519d79751c1e1e260a8351e097693982"
+      "sha256": "ee2e9e7b7b7ebd1070d58fdd88ac370cd65e250f2d98e71581dc756a32c674e9"
     },
     {
       "path": "CLAUDE.md",
@@ -1249,7 +1253,7 @@
     },
     {
       "path": "docs/learning-path/05-daily-work.md",
-      "sha256": "7efe6266bbdeaa1697c8573c25a2864c8c1e9fe658deb9faf6f8f4476f67a343"
+      "sha256": "c45b162f655832f00a73df1cb31223d16f6c87edbae50ce43b9ffba71671a7d0"
     },
     {
       "path": "docs/learning-path/06-knowledge-pack.md",
@@ -1829,7 +1833,7 @@
     },
     {
       "path": "memory/agent-architecture-framework.md",
-      "sha256": "a8680ca3c1cb0f1181454efa464915ca32e066c90d83292580dffd4e36b6ec4f"
+      "sha256": "aec4cb03090d61817f8bbe54b99ddc471f367ea8d77ffe14128c82b712bc7b63"
     },
     {
       "path": "memory/agent-vendor-connect-pattern.md",
@@ -1857,7 +1861,7 @@
     },
     {
       "path": "memory/distinctions-warm.md",
-      "sha256": "b75ca92417fedad46091dd525fdc931a84ab04fb3412030cb8f9aae9f5316d8a"
+      "sha256": "20dcb424e38e5365287178b5449599508d2e3841d611374afb27460855b08b26"
     },
     {
       "path": "memory/dry-run-contract.md",
@@ -1889,7 +1893,7 @@
     },
     {
       "path": "memory/hooks-design.md",
-      "sha256": "951872ce350cb40e619a095e2d4de282735d81d5a0370256b380b31eded62986"
+      "sha256": "20dc97a4be5fcc60ccdce7d0967e8c8bc8cddb2fc5dd8815c89ae34266f40002"
     },
     {
       "path": "memory/lpf-hypothesis-log.md",
@@ -1905,7 +1909,7 @@
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "e162f37861986a032ad7511c39b2387906189244b28578dd80cf72a156c1ec34"
+      "sha256": "5ed70e3d6ddadf17a02173262abcf8db9ddd5ef9afe2b5da8602c05c2919d969"
     },
     {
       "path": "memory/protocol-dt-integration.md",
@@ -1989,7 +1993,7 @@
     },
     {
       "path": "pack-templates/digital-platform/02-domain-entities/DP.ROLE.NNN-external-session-adapter.md",
-      "sha256": "a2bb27d7fd7e63979c127141728f1fc8746fc47e969b6f126257c19e8e00d203"
+      "sha256": "f20a2576f78a89898df030681c802b658a012bb974583aa5db70736d2ca4491d"
     },
     {
       "path": "pack-templates/digital-platform/04-work-products/DP.WP.NNN-stage-dependency-map.md",
@@ -2005,7 +2009,7 @@
     },
     {
       "path": "pack-templates/digital-platform/08-service-clauses/DP.SC.NNN-external-session-request.md",
-      "sha256": "8ac3334f96da5ad14baae3e1e82cd147b622eefcd686cb452307464d1bceb941"
+      "sha256": "6bb3bbc911df8f4a241343bef85b5d53ecfbe7178b7655f1f9922b436e626f36"
     },
     {
       "path": "requirements.txt",

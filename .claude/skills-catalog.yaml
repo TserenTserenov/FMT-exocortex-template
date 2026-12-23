@@ -415,7 +415,7 @@ skills:
   - id: onboarding
     name: "onboarding"
     description: "Лёгкий онбординг: за один разговор — маленький полезный результат на задаче человека методом из локальной библиотеки (FPF и паки), итог — квитанция «было → стало». Без аккаунта, без подписки, без обращений к MCP с подпиской. Запускай на ЛЮБУЮ реплику нового человека, пока `.claude/scripts/light-onboarding-state.sh status` печатает active (онбординг не пройден, признаков работы в среде ещё нет) — включая «подключилось?», «платно?», вопросы о сервисе и посторонние просьбы; а также по /onboarding и когда человек просит разобрать свою задачу методом."
-    version: 1.1.0
+    version: 1.1.1
     layer: L1
     status: active
     triggers:
@@ -425,6 +425,7 @@ skills:
     invoked_by:
     - CLAUDE.md
     - diagnose
+    - practicum-onboarding
     - onboarding
   - id: org-dev
     name: "org-dev"
@@ -544,6 +545,19 @@ skills:
     depends_on: []
     invoked_by:
     - platform-bottleneck
+  - id: practicum-onboarding
+    name: "practicum-onboarding"
+    description: "Онбординг практикума S1–S3 в IWE. Запускай по просьбе начать онбординг или продолжить подготовку к практикуму. Определи поток, помоги с ближайшей работой и продолжай по записи в новом чате."
+    version: 1.0.0
+    layer: L1
+    status: active
+    triggers:
+      slash:
+        - /practicum-onboarding
+    depends_on: []
+    invoked_by:
+    - practicum-onboarding
+    - onboarding
   - id: project-analysis
     name: "project-analysis"
     description: "Анализ проекта (Аудитор VR.R.002, VR.SC.007): за один проход проверяет проект по блоку «дела и проекты» Чек-листа защиты этапа S0–S3 программы «Личное развитие», ставит уровень со свидетельством по каждому пункту, называет три главных пробела и по каждому даёт направление «роль + метод» (скилл — если есть). Используй, когда участник, наставник или автор просит проверить или проанализировать конкретный проект."
