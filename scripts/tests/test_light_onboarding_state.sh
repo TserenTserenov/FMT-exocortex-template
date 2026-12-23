@@ -112,6 +112,13 @@ for workspace in "$WS" "$WS_FRESH"; do
         hook_ctx "$workspace" "$prompt" | grep -qF '.claude/skills/practicum-onboarding/SKILL.md' \
             || fail "practicum route missing for '$prompt'"
     done
+    for reply in "Хочу закончить черновик письма" "План от 20 декабря у меня есть"; do
+        context=$(hook_ctx "$workspace" "$reply")
+        case "$context" in
+            *"продолжай по навыку practicum-onboarding"*"Для остальных сообщений:"*) ;;
+            *) fail "follow-up must retain the active practicum in the current conversation" ;;
+        esac
+    done
     hook_ctx "$workspace" "Цитата для документа: начнём онбординг S2" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
         && fail "a quoted practicum request must not start onboarding"
 done
