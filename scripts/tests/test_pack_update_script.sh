@@ -585,12 +585,15 @@ agent_case PACK-agent-trailing-space 'mkdir -p ".claude " && printf "{}\n" > ".c
 expect_eq "trailing space: exit 6, HEAD stays" "6 $AGENT_HEAD" "$RC $(head_of PACK-agent-trailing-space)"
 # Red team of rc.2, finding 2, and review of #1929: while the pack holds a link with an agent's name,
 # accepted once, every later change waits for consent - whatever the link leads to and however.
+# A link to an agent-file name is an alias only if a regular file of that name lies next to it.
 for case_ in 'file|CLAUDE.md|printf "fine\n" > notes/guide2.md && ln -s notes/guide2.md CLAUDE.md|printf "evil\n" > notes/guide2.md' \
   'folder|.claude|mkdir -p conf && printf "x\n" > conf/readme.txt && ln -s conf .claude|printf "{}\n" > conf/settings.json' \
   'nested|a/.codex|mkdir -p a/conf && printf "x\n" > a/conf/r.txt && ln -s conf a/.codex|printf "{}\n" > a/conf/hooks.json' \
   'root|.claude|ln -s . .claude|printf "{}\n" > settings.json' \
   'chain|.claude|mkdir -p v1 v2 && printf "x\n" > v1/r.txt && printf "{}\n" > v2/settings.json && ln -s v1 cur && ln -s cur .claude|rm cur && ln -s v2 cur' \
-  'case|.claude|mkdir -p conf && printf "x\n" > conf/r.txt && ln -s CONF .claude|printf "{}\n" > conf/settings.json'; do
+  'case|.claude|mkdir -p conf && printf "x\n" > conf/r.txt && ln -s CONF .claude|printf "{}\n" > conf/settings.json' \
+  'aliasdir|.claude|mkdir -p CLAUDE.md && printf "x\n" > CLAUDE.md/r.txt && ln -s CLAUDE.md .claude|printf "{}\n" > CLAUDE.md/settings.json' \
+  'dangling|.codex|ln -s agents.md .codex|mkdir -p agents.md && printf "{}\n" > agents.md/hooks.json'; do
   IFS='|' read -r kind link first then_ <<EOT
 $case_
 EOT

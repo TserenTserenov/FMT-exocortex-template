@@ -187,26 +187,30 @@ def git(*args):
     return subprocess.run(["git", "-C", repo, *args], capture_output=True, check=True).stdout
 
 
-def tree_links():
-    """Symbolic links of the commit: path -> object id."""
-    links = {}
+def tree_entries():
+    """Symbolic links of the commit (path -> object id) and its regular files."""
+    links, files = {}, set()
     for entry in git("ls-tree", "-r", "-z", rev).split(b"\0"):
         meta, _, path = entry.partition(b"\t")
+        name = path.decode("utf-8", "replace")
         if meta.startswith(b"120000 "):
-            links[path.decode("utf-8", "replace")] = meta.split(b" ")[2].decode()
-    return links
+            links[name] = meta.split(b" ")[2].decode()
+        elif meta.startswith((b"100644 ", b"100755 ")):
+            files.add(name)
+    return links, files
 
 
-def is_alias(link, links):
-    """AGENTS.md -> CLAUDE.md: a link to an agent file of that name next to it, which is no link.
+def is_alias(link, links, files):
+    """AGENTS.md -> CLAUDE.md: a link to a regular agent file of that name next to it.
 
     Its target is checked by its own name, so such a pack needs no consent for its other changes.
+    A target that is a folder, another link or missing is no alias.
     """
     target = git("cat-file", "blob", links[link]).decode("utf-8", "replace")
     if "/" in target or "\\" in target or folded(target) not in NAMES:
         return False
     sibling = link.rsplit("/", 1)[0] + "/" + target if "/" in link else target
-    return sibling not in links
+    return sibling in files
 
 
 if base:
@@ -219,8 +223,8 @@ found = {p for p in changed if is_agent_file(p)}
 # whatever lies behind it, through chains, folder links and case-blind file systems alike. Working out
 # that path from the text is not reliable (red team of rc.2, finding 2; review of #1929): while the
 # commit holds such a link, every change of the update needs consent.
-links = tree_links()
-blanket = sorted(link for link in links if is_agent_file(link) and not is_alias(link, links))
+links, files = tree_entries()
+blanket = sorted(link for link in links if is_agent_file(link) and not is_alias(link, links, files))
 if blanket:
     found.update(changed)
 found = sorted(found)
