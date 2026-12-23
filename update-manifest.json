@@ -584,6 +584,10 @@
       "sha256": "ee1dc321e48b62f036a898a8afd663a20babac9fa3cebf95655fcbf51d08c68a"
     },
     {
+      "path": ".claude/skills/practicum-onboarding/SKILL.md",
+      "sha256": "cdc266d1c79a5f1b723d50ad352f5372c1cd45c4b840ae684525165befdd179c"
+    },
+    {
       "path": ".claude/skills/repo-new/SKILL.md",
       "sha256": "c4790986daf82ffb7d732d7275313d52d9cd4a052b3a417f1e412c0d098c3e64"
     },
