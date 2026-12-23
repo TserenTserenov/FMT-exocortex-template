@@ -81,6 +81,21 @@ class ExtractPoolRowsTest(unittest.TestCase):
         rows = extract_pool_rows(text)
         self.assertEqual([(r.wp, r.hours, r.source, r.direction) for r in rows], [("WP-7", 3.0, "", None)])
 
+    def test_number_as_card_link_is_read(self):
+        # issue #1927: a pool number written as a link to the card (plain or struck
+        # through for a done row) was skipped, so the whole table read as empty.
+        text = ("## План на неделю W52\n\n| 🚦 | # | РП | Бюджет | Статус |\n|---|---|---|---|---|\n"
+                "| 🟡 | [339](../inbox/WP-339/WP-339.md) | **Карточка** | 3h | in_progress |\n"
+                "| ✅ | ~~[12](../inbox/WP-12/WP-12.md)~~ | ~~Готово~~ | 1h | done |\n"
+                "| 🟢 | [WP-40](../inbox/WP-40/WP-40.md) | **Ещё** | 2h | pending |\n")
+        self.assertEqual([(r.wp, r.hours) for r in extract_pool_rows(text)],
+                         [("WP-339", 3.0), ("WP-12", 1.0), ("WP-40", 2.0)])
+
+    def test_link_to_something_else_is_not_a_number(self):
+        text = ("## План на неделю W52\n\n| # | РП | h |\n|---|---|---|\n"
+                "| [см. выше](#top) | **X** | 1 |\n| 7 | **Y** | 2 |\n")
+        self.assertEqual([r.wp for r in extract_pool_rows(text)], ["WP-7"])
+
 
 if __name__ == "__main__":
     unittest.main()

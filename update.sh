@@ -8129,6 +8129,16 @@ for f in "${NEW_FILES[@]}" "${UPDATED_FILES[@]}"; do
     esac
 done
 
+# issue #1917: on Windows (Git Bash) no role is ever scheduled; every update says so, so an
+# install that predates the setup.sh notice learns it too.
+case "$(uname -s)" in
+    MINGW*|MSYS*)
+        echo ""
+        echo "  ⚠ Windows: расписание ролей IWE не установлено (утренний план, подготовка к стратсессии, разбор недели сами не запускаются)."
+        echo "    Как поставить: bash \"$SCRIPT_DIR/scripts/windows-role-schedule.sh\" --workspace \"$WORKSPACE_DIR\""
+        ;;
+esac
+
 if $ROLES_CHANGED && [ "$(uname -s)" != Linux ] && command -v launchctl >/dev/null 2>&1; then
     # issue #768: role installers register real launchd jobs under the
     # current user's real $HOME — a foreign/unowned host-global state must

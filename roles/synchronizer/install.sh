@@ -118,6 +118,11 @@ if [[ "$(uname -s)" == "Linux" ]] || ! command -v launchctl >/dev/null 2>&1; the
         echo "  export TELEGRAM_CHAT_ID=\"your-id\""
         exit 0
     fi
+    # issue #1917: on Windows say loudly that nothing is scheduled and how to schedule it.
+    source "$(cd "$SCRIPT_DIR/../lib" && pwd)/windows-schedule-notice.sh"
+    if iwe_windows_schedule_notice; then
+        exit 0
+    fi
     echo "  ⊠ launchctl not available (non-macOS/Linux), skipping $ROLE_NAME install"
     exit 0
 fi

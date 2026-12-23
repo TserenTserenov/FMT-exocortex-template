@@ -40,7 +40,22 @@ except ImportError:
     print("concept-kind: пропуск (нет модуля PyYAML)", file=sys.stderr)
     sys.exit(0)
 
-ROOT = Path(__file__).resolve().parent.parent
+def _workspace_root() -> Path:
+    """Workspace that holds PACK-digital-platform (issue #1898).
+
+    Same order as artifactor.resolve_iwe_root(): IWE_ROOT, then IWE_WORKSPACE, then the
+    layout of this file. A template clone is recognised by its update-manifest.json, which
+    the workspace root never has, so the Pack is looked for one level above the clone."""
+    explicit = os.environ.get("IWE_ROOT") or os.environ.get("IWE_WORKSPACE")
+    if explicit:
+        return Path(explicit)
+    scripts_parent = Path(__file__).resolve().parent.parent
+    if (scripts_parent / "update-manifest.json").is_file():
+        return scripts_parent.parent
+    return scripts_parent
+
+
+ROOT = _workspace_root()
 REGISTRY = Path(
     os.environ.get(
         "CONCEPT_KINDS_REGISTRY",

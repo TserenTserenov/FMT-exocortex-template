@@ -1057,7 +1057,7 @@
     },
     {
       "path": ".github/workflows/cloud-scheduler.yml",
-      "sha256": "e0da961501933507be60c42d33dcfb964e4543cfc997087eb21809f8ec99d6c5"
+      "sha256": "8af7fced6fb945193dec280f9eac5e78737c20f1224c355299e892d39b26c171"
     },
     {
       "path": ".github/workflows/notify-security.yml",
@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "ff710d9a1be7d06e3811b92260bced7d02d86325a4e959bb2cf2b668b369648d"
+      "sha256": "62b00a0f170b65a5db78a91728b3c8b8f2f3f67bd2137a17655710e1b56e0a99"
     },
     {
       "path": "CLAUDE.md",
@@ -2053,7 +2053,7 @@
     },
     {
       "path": "roles/extractor/install.sh",
-      "sha256": "8c3d7189de6f612a2d5b40322ba7ccf25a1dc1149cb96be62289a50c3b543841"
+      "sha256": "aaa5466d31ea079f1fd814dc6234fc486bf6b85dd9b001a606f778682d78ac47"
     },
     {
       "path": "roles/extractor/prompts/git-diff-feed.md",
@@ -2124,6 +2124,10 @@
       "sha256": "66cc781144c2ffe931024d081c3b229d6316654d17ada429262944bad4148f0c"
     },
     {
+      "path": "roles/lib/windows-schedule-notice.sh",
+      "sha256": "bfc8addfa7e91087077ef617c1651e42af79fa81ae7d8bedb9c54affabcf5422"
+    },
+    {
       "path": "roles/role-boundaries.md",
       "sha256": "948bdd929fdedb40eec27c1bbbf87f6000b31551380b9c9b12638d3f8ba35e98"
     },
@@ -2133,7 +2137,7 @@
     },
     {
       "path": "roles/strategist/install.sh",
-      "sha256": "8ab9bbc5dd67065ff1bae1d2d84671804fc9541eb4743af6db4a8e39b65bb5d4"
+      "sha256": "76c018b31768ced896bcb5ee27ffc7212a6f7d23b53085226e9f5b6796b5a268"
     },
     {
       "path": "roles/strategist/merge-launchd-schedule.py",
@@ -2313,7 +2317,7 @@
     },
     {
       "path": "roles/synchronizer/install.sh",
-      "sha256": "371fdc5c6f8f6908ab202a64daafb28eef21203417b238b1ef75664319886a0e"
+      "sha256": "45dd134b688a68b20d8a4cde1906dec427b486487c14bc2a557ddc781ff77605"
     },
     {
       "path": "roles/synchronizer/role.yaml",
@@ -2453,7 +2457,7 @@
     },
     {
       "path": "scripts/artifactor.py",
-      "sha256": "98e059eb49562b9b3e755a063e3f8908d5091f83975b9efb0b6c4036bcb8de99"
+      "sha256": "4c0c0d855949b508420409062c1bcc617b1fd411e0254d8fa2154ffbd91521c8"
     },
     {
       "path": "scripts/attestation-build-statement.sh",
@@ -2617,7 +2621,7 @@
     },
     {
       "path": "scripts/concept-kind.py",
-      "sha256": "293786adb3a9c46260917b98e387a44162fc7de80008e8f8646d8959e649e958"
+      "sha256": "b64c5056f662dc35b1c7927bf198732536d91eb6dbd754458fa6e461a23cf55f"
     },
     {
       "path": "scripts/config/pipeline-security-whitelist.yaml",
@@ -2689,7 +2693,7 @@
     },
     {
       "path": "scripts/day-open-pipeline.sh",
-      "sha256": "b81047aa6d8a81f094aa0e8e889e04981b4099310f24b48ead9fd1e065a8db0a"
+      "sha256": "d72bb09c0598b403539edd47f8b1651d8514595db586c5c070bcd6c972cea153"
     },
     {
       "path": "scripts/day-open-preflight.sh",
@@ -3053,7 +3057,7 @@
     },
     {
       "path": "scripts/lib/week_pool.py",
-      "sha256": "0c7db55c7f11da85ee82d568f21d296ddd1c9f204d00818fa8b4ecb4ee44a971"
+      "sha256": "8acf1fd7036ed5c476f5ccc62431450b8ee5e74f5107a9882f15fda40e99bacd"
     },
     {
       "path": "scripts/lib/wp-num.sh",
@@ -3572,6 +3576,10 @@
       "sha256": "ba3d0111dda0c8ed8efeb838a26c1214b7506ef294090d53baeff4f4e1d2fff4"
     },
     {
+      "path": "scripts/windows-role-schedule.sh",
+      "sha256": "b220583bddd9de8a664a995f1753984491749d8bec95a4f175be51c8b22cfb6b"
+    },
+    {
       "path": "scripts/wp-inbox-close-gate.sh",
       "sha256": "d26adf6542b9060ac5120949900ac281d5df6bae4e7440a65b6d06c61f57e1dc"
     },
@@ -3653,7 +3661,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
-      "sha256": "ee502c61d815d655d04372265a3b76938505a6a7db7ce3f4201ffa44da9f45ba"
+      "sha256": "9156802bb5775f0309797d0617c5499b009647e0733b476b01e527193f04bcf3"
     },
     {
       "path": "seed/strategy/scripts/day-open-priorities-patch.py",
@@ -3765,7 +3773,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/week_pool.py",
-      "sha256": "643c122898dac41b385793f3c539a41f0a0280075a6d9402ef3185a781b9d2de"
+      "sha256": "8f1db583aed9422927f8f156a2f988301db040f9f94e0b67115fac405561d70c"
     },
     {
       "path": "seed/strategy/scripts/lib/wp_inbox.py",
@@ -3793,7 +3801,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "703a5a5b9ef78ae4b432308586749bfe30ce19fca04a8cfabef3accdda11a12b"
+      "sha256": "9d96889f59d20b3f309fa038b01b82e4e597a54b8a413c01f76eb31ac5a2f8dc"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3853,7 +3861,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "4c25071e9ae8a25e41d0d45804a1a29582553a410174e2f894077588a1bcae44"
+      "sha256": "34536ceeff800f940a1e57ce0eaba97f6ec563e42782cfd2f0f6c0b8d5264a4f"
     }
   ],
   "excluded_paths": [
@@ -3942,8 +3950,10 @@
     "scripts/tests/test-captures-write-lock-840.sh",
     "scripts/tests/test-check-changelog-entry.sh",
     "scripts/tests/test-check-repo-residue.sh",
+    "scripts/tests/test-cloud-health-open-sessions-1925.sh",
     "scripts/tests/test-codex-peer-adapter-chatgpt-app.sh",
     "scripts/tests/test-codex-peer-adapter-orphan-smoke.sh",
+    "scripts/tests/test-concept-kind-root-1898.sh",
     "scripts/tests/test-day-open-delivery-closure.sh",
     "scripts/tests/test-delivered-exec-bit-matches-update.sh",
     "scripts/tests/test-delivery-route-label.sh",
@@ -4007,6 +4017,7 @@
     "scripts/tests/test-update-wp-inbox-decision-delivery.sh",
     "scripts/tests/test-update-write-sites.sh",
     "scripts/tests/test-week-review-delivery-postcondition.sh",
+    "scripts/tests/test-windows-role-schedule-1917.sh",
     "scripts/tests/test-wp-inbox-decision-ask.sh",
     "scripts/tests/test-wp-inbox-padded-folder.sh",
     "scripts/tests/test-wp262-setup-mcp-signin.sh",
