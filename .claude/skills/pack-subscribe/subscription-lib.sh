@@ -198,8 +198,16 @@ def clean(path):
     return path if len(path) <= LIMIT else path[:LIMIT] + "…"
 
 
-# Settings, hooks and other non-Markdown files first: five harmless notes must not hide them.
-found.sort(key=lambda p: (folded(p).endswith(".md"), p))
+# Settings and hooks first, then other non-Markdown files: harmless decoys must not hide them.
+SETTINGS = (".mcp.json", "settings.json", "settings.local.json", "hooks.json", "config.toml", "config.json")
+
+
+def rank(path):
+    name = folded(path.rsplit("/", 1)[-1])
+    return (name not in SETTINGS, name.endswith(".md"), path)
+
+
+found.sort(key=rank)
 shown = "; ".join("«" + clean(p) + "»" for p in found[:SHOW])
 if len(found) > SHOW:
     shown += "; и ещё %d, всего %d" % (len(found) - SHOW, len(found))

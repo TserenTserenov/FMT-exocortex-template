@@ -569,6 +569,9 @@ expect_eq "--accept-agent-files takes only a full hash" 2 "$(bash "$UPDATE" --ac
 agent_case PACK-agent-many 'mkdir -p .agents .claude && for f in a b c d e f; do printf "x\n" > .agents/$f.md; done && printf "{}\n" > .claude/settings.json && printf "{}\n" > .mcp.json'
 expect_has "many agent files: settings first" "(«.claude/settings.json»; «.mcp.json»; «.agents/a.md»" "$OUT"
 expect_has "many agent files: the total is named" "всего 8" "$OUT"
+# Independent review of rc.2, round 2: decoys that are not Markdown do not hide the settings either.
+agent_case PACK-agent-decoys 'mkdir -p .agents .claude && for f in a b c d e f; do printf "x\n" > .agents/$f.txt; done && printf "{}\n" > .claude/settings.json'
+expect_has "non-Markdown decoys: settings still first" "(«.claude/settings.json»; «.agents/a.txt»" "$OUT"
 
 echo "pack update script ($BASH_VERSION): $PASSES passed, $FAILS failed"
 [ "$FAILS" -eq 0 ]
