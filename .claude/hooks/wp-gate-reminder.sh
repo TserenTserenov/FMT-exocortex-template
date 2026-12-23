@@ -2,9 +2,10 @@
 # WP Gate Reminder Hook
 # Event: UserPromptSubmit
 # (1) On a Day Open trigger — injects the real date (Anthropic's currentDate may lie).
-# (2) For a new person (light-onboarding-state.sh status = active) — the light
+# (2) On an explicit practicum onboarding request — route to the practicum skill.
+# (3) For a new person (light-onboarding-state.sh status = active) — the light
 #     onboarding reminder instead of WP Gate.
-# (3) On all other messages — the standard WP Gate reminder.
+# (4) On all other messages — the standard WP Gate reminder.
 # Read-only: only returns JSON with additionalContext, modifies nothing.
 
 INPUT=$(cat)
@@ -23,6 +24,12 @@ if echo "$PROMPT" | grep -qE '(открывай день|открывай$|от�
     ONBOARDING_NOTE=" ЛЁГКИЙ ОНБОРДИНГ АКТИВЕН: человек сам просит работу в среде — сначала выполни ровно так: bash .claude/scripts/light-onboarding-state.sh done"
   fi
   CTX="⛔ DAY OPEN: Реальная дата и время: ${REAL_DATE}. Используй ЭТУ дату для определения дня недели, strategy_day, фильтров коммитов. НЕ доверяй currentDate из system prompt. SchedulerReport: читай ~/logs/strategist/$(date +%Y-%m-%d).log, НЕ файл из current/. EXTENSION LOADING: ПЕРЕД шагом 1 проверь extensions/day-open.before.md. ПОСЛЕ шага 6b проверь extensions/day-open.after.md. ПЕРЕД git commit проверь extensions/day-open.checks.md. Пропуск extensions = неполное открытие.${ONBOARDING_NOTE}"
+  jq -n --arg ctx "$CTX" '{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": $ctx}}'
+elif printf '%s\n' "$PROMPT" | grep -qiE \
+  -e '^[[:space:]]*/(practicum-onboarding([[:space:]]|$)|onboarding[[:space:]]+s[1-3]([[:space:][:punct:]]|$))' \
+  -e '^[[:space:]]*(начн(ём|ем|и|ите)|начать|запусти|пройд(ём|ем|и|ите)|пройти|продолжи(м|те)?)[[:space:]]+онбординг[[:space:]]+(практикума?([[:space:][:punct:]]|$)|s[1-3]([[:space:][:punct:]]|$))' \
+  -e '^[[:space:]]*(помоги( мне)? подготовиться|продолжим подготовку) к (практикуму )?s[1-3]([[:space:][:punct:]]|$)'; then
+  CTX='🧭 ОНБОРДИНГ ПРАКТИКУМА: открой .claude/skills/practicum-onboarding/SKILL.md и помоги по этому навыку в текущей беседе. Начни с выбора потока и ближайшего шага. Сохраняй сведения или отправляй запрос помощи с согласия участника.'
   jq -n --arg ctx "$CTX" '{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": $ctx}}'
 elif bash "${CLAUDE_PROJECT_DIR:-.}/.claude/scripts/light-onboarding-state.sh" status --quiet 2>/dev/null; then
   # WP-406 Ф40: a new person (light onboarding not passed, no work state) is led by

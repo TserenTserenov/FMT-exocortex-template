@@ -50,6 +50,7 @@ mkdir -p "$WS/.claude/state/wp-numbers"
 [ "$(status_of "$WS")" = inactive ] || fail "wp-numbers must make onboarding inactive"
 hook_ctx "$WS" "Что ты умеешь?" | grep -q "WP GATE" || fail "hook must inject WP Gate when work state exists"
 # #1871: the reminder names the open command literally, before the first edit.
+# shellcheck disable=SC2016
 hook_ctx "$WS" "Что ты умеешь?" | grep -qF 'bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" open --wp WP-<номер>' \
     || fail "WP Gate reminder must show the session open command literally (#1871)"
 hook_ctx "$WS" "Что ты умеешь?" | grep -q "Перед первой правкой" \
@@ -102,6 +103,20 @@ hook_ctx "$WS" "открывай день" | grep -q "DAY OPEN" || fail "day-ope
 hook_ctx "$WS" "открывай день" | grep -q "light-onboarding-state.sh done" || fail "day-open for a new person must ask to lift onboarding"
 mkdir -p "$WS/.claude/state/wp-numbers"
 hook_ctx "$WS" "открывай день" | grep -q "ЛЁГКИЙ ОНБОРДИНГ" && fail "day-open with work state must not mention onboarding"
+
+# 7a. Explicit practicum requests use the same route before and after the light onboarding.
+for workspace in "$WS" "$WS_FRESH"; do
+    for prompt in "Начнём онбординг S2" "Продолжим подготовку к S2" \
+        "Помоги мне подготовиться к практикуму S3." "Пройди онбординг практикума" \
+        "/onboarding S1" "/practicum-onboarding S2"; do
+        hook_ctx "$workspace" "$prompt" | grep -qF '.claude/skills/practicum-onboarding/SKILL.md' \
+            || fail "practicum route missing for '$prompt'"
+    done
+    hook_ctx "$workspace" "Цитата для документа: начнём онбординг S2" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
+        && fail "a quoted practicum request must not start onboarding"
+done
+hook_ctx "$WS" "/onboarding" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
+    && fail "plain onboarding must retain its existing route"
 
 # 8. Every registry row format create-wp.sh recognises counts as work.
 for row in '| ~~12~~ |' '| **12** |' '| WP-12 |'; do
