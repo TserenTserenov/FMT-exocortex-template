@@ -5,6 +5,7 @@
 # in the working tree when the check refused it).
 #
 # Usage: update-pack.sh <pack-folder>
+#        update-pack.sh --accept-agent-files <pack-folder> <commit>
 #        update-pack.sh --migrate <subscriptions-file>
 #
 # Update: fetch the copy's branch from origin into refs/remotes/origin/<branch>, judge that commit
@@ -20,6 +21,13 @@
 # workspace that holds it; a relative folder such as "." is first made absolute, links kept) is
 # refused unchanged, and a commit whose .gitattributes names filter= is
 # not merged (git would run that filter's program from the user's settings; cannot be checked).
+# A commit that adds or changes files an AI agent loads as its own instructions or settings (CLAUDE.md,
+# AGENTS.md, .claude/, .codex/, .mcp.json …, pack_agent_files_refusal) is not merged either: the files
+# are listed with the commit's hash and the user decides. --accept-agent-files <folder> <commit> is that
+# decision, given by the user after seeing the list (WP-529, 0.44: finding 1 of the 0.43 rc.3 red
+# team): only that very commit is merged, and the full list of its agent files is printed. When the
+# author has pushed another commit meanwhile, the consent does not cover it: code 6 again with the new
+# list and hash (independent review of rc.2, finding 2).
 #
 # --migrate: the subscriptions file that /pack-subscribe wrote before this script existed holds a
 # session-start block that pulls first and checks after. One such block whose bytes (LF line ends)
@@ -34,8 +42,10 @@
 # Exit, update: 0 updated or already current, the copy passes the check; 1 НЕ ИСПОЛЬЗОВАТЬ - a link out
 #               of the pack in the new commit (not applied) or in the copy on disk; 3 the new commit
 #               cannot be judged (not applied); 4 not updated (no copy, not on a branch, local edits,
-#               no network, rewritten history, state changed meanwhile, not a subscribed pack); 2 usage.
-#               A commit whose .gitattributes names a filter is code 3 (cannot be judged).
+#               no network, rewritten history, state changed meanwhile, not a subscribed pack); 2 usage;
+#               6 not applied: the new commit brings files of agent instructions or settings, waits
+#               for the user's consent to that commit (--accept-agent-files <folder> <commit>). A commit whose .gitattributes names a
+#               filter is code 3 (cannot be judged).
 # Exit, migrate: 0 nothing to do or replaced (a line says so); 5 a block that pulls is left as it is
 #               for the user (a line says why); 2 usage, or the file cannot be read or rewritten (a
 #               line says why).
@@ -54,7 +64,7 @@ TEMPLATE="$SELF_DIR/templates/subscriptions-extension.md"
 NO_PULL="Не выполнять git pull, git merge или git reset в папке пака, даже если git status это предлагает; обновлять только этим скриптом (.claude/skills/pack-subscribe/update-pack.sh)."
 
 usage() {
-  echo "usage: update-pack.sh <pack-folder> | --migrate <subscriptions-file>" >&2
+  echo "usage: update-pack.sh <pack-folder> | --accept-agent-files <pack-folder> <commit> | --migrate <subscriptions-file>" >&2
   exit 2
 }
 
@@ -193,9 +203,9 @@ disk_check() {
   return 1
 }
 
-# update <dir>: the update itself; returns the exit code described above.
+# update <dir> [<accepted commit>]: the update itself; returns the exit code described above.
 update() {
-  local dir="$1" name workspace branch head target status out rc count why
+  local dir="$1" accepted="${2:-}" name workspace branch head target status out rc count why
   # The folder as an absolute path without "." or "..", links kept (cd -L): "update-pack.sh ." from
   # inside a pack names the pack and its workspace, not "." and a workspace inside the pack (red team
   # of the pre-cut fix, L2); a pack folder that is a link keeps the workspace it is linked from.
@@ -270,6 +280,19 @@ update() {
     disk_check "$name" "$dir" || return 1
     return 3
   fi
+  why=$(pack_agent_files_refusal "$dir" "$target" "$head")
+  rc=$?
+  if [ "$rc" -eq 1 ] && [ "$accepted" != "$target" ]; then
+    [ -z "$accepted" ] || echo "${name}: согласие было дано на коммит ${accepted}, а у автора пака теперь ${target} — согласие на него не распространяется"
+    echo "${name}: не обновлён — ${why}. Коммит ${target}. Копия осталась на прежнем коммите. Показать пользователю этот список; только если он согласен получить эти файлы от автора пака, обновить: bash .claude/skills/pack-subscribe/update-pack.sh --accept-agent-files <папка пака> ${target}. ${NO_PULL}"
+    disk_check "$name" "$dir" || return 1
+    return 6
+  fi
+  if [ "$rc" -ne 0 ] && [ "$rc" -ne 1 ]; then
+    echo "${name}: не обновлён — ${why}; без проверки не обновляю, копия осталась на прежнем коммите. ${NO_PULL}"
+    disk_check "$name" "$dir" || return 1
+    return 3
+  fi
   # The check took time: the copy must still be where it was judged from. --no-autostash makes git
   # refuse an overlapping edit made meanwhile instead of stashing it.
   if [ "$(git -C "$dir" rev-parse --verify --quiet HEAD)" != "$head" ] \
@@ -280,6 +303,10 @@ update() {
   fi
   count=$(git -C "$dir" rev-list --count "${head}..${target}" 2>/dev/null) || count="?"
   echo "${name}: обновлён, новых коммитов: ${count}"
+  if [ "$rc" -eq 1 ]; then
+    # The user consented to this commit: the full list of what came, not the first five.
+    echo "${name}: с согласия пользователя получены файлы указаний и настроек для ИИ-агентов: $(pack_agent_files "$dir" "$target" "$head" 1000)"
+  fi
   # The judged tree is on disk now; a link the status above does not show (an ignored file) is not.
   disk_check "$name" "$dir" || return 1
   return 0
@@ -289,6 +316,15 @@ case "${1:-}" in
   --migrate)
     [ "$#" -eq 2 ] || usage
     migrate "$2"
+    exit $?
+    ;;
+  --accept-agent-files)
+    [ "$#" -eq 3 ] || usage
+    case "$2" in '' | -*) usage ;; esac
+    # Only a full commit hash, the one the refusal line printed.
+    case "$3" in *[!0-9a-f]*) usage ;; esac
+    [ "${#3}" -eq 40 ] || [ "${#3}" -eq 64 ] || usage
+    update "$2" "$3"
     exit $?
     ;;
   '' | -*) usage ;;

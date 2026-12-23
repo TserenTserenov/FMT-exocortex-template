@@ -165,7 +165,7 @@
     },
     {
       "path": ".claude/hooks/pull-on-touch.sh",
-      "sha256": "902fe708a30af1ebf142a8abb9af9bb0ca035a3a17dc26bf7f10d402cc199b99"
+      "sha256": "2e961ec6be945cd848ef98f8d8ac82a4f12b894d8812956e3f521aa258101fde"
     },
     {
       "path": ".claude/hooks/residency-gate-init.sh",
@@ -793,11 +793,11 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/SKILL.md",
-      "sha256": "4ce7a30cbd4b348d1589b1065cc5a510e750bc26a29d257e7524f974a827b0f0"
+      "sha256": "c6b1e9e929cd185ee68328931a867a2867879adf5081a45c858412a496fb18b7"
     },
     {
       "path": ".claude/skills/pack-subscribe/catalog.py",
-      "sha256": "39e0523f5d4641133713a5da300d0b881ab2ea7f505b59e6e399a17b720feafb"
+      "sha256": "5ce0ec29b2a695bd0b24a9309fcc6c53e4c657583bd900106b8827c0605279b9"
     },
     {
       "path": ".claude/skills/pack-subscribe/check-pack-symlinks.sh",
@@ -809,19 +809,19 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/subscription-lib.sh",
-      "sha256": "29144a6cf03a4af2e9739c98a58cbf57a41d8e0ebd47503affa2dc54bb0b221d"
+      "sha256": "7d6bee6037ef203580aec633a2d37bee4b5fc50ddbbf00c64f6643d74a9538de"
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriber-memo.md",
-      "sha256": "5237ee689f2dba4e4c5988ac425f0bc2397355bc2ec036a1683f303527a58591"
+      "sha256": "d4b4226452bd69215c6057a213d83dbdc2bcf6b631341fb8fe63a9873c6206a7"
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriptions-extension.md",
-      "sha256": "6703577fe550b08a5450560c61ff857061bfd25817e6791553ecbab9e2fb103e"
+      "sha256": "0b18b135a0bd6b706dd0d9cb324215e954d8cc33c5a5f7d809f8992436b3ddf1"
     },
     {
       "path": ".claude/skills/pack-subscribe/update-pack.sh",
-      "sha256": "1f07fdf69bd0980c7766d9c494299de9346ac6aa795630e92e04617af44fbd46"
+      "sha256": "ae83a0db05032c74310fbebddff9cd79e7a785343fb64693a1ddf1001839a875"
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
@@ -1073,7 +1073,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "931f556e30e2ea2150bb7252a5ffac8950eed783b8d9d858c1e08bdebb50d2f6"
+      "sha256": "2cc7d78f3eaa2342aca8de5ace4e6f7616c0cfbddfb0d2bc348567447c7d92c2"
     },
     {
       "path": ".gitignore",
@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "722a719ca5bfd4d34300527a80bab15dd067433f13a26915d72f4cbf5bd9c3c5"
+      "sha256": "ef97894c38f0d97a2c41d5199510d012b48e1b575ebd0d743bfaf621add3992d"
     },
     {
       "path": "CLAUDE.md",
@@ -3853,7 +3853,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "4c25071e9ae8a25e41d0d45804a1a29582553a410174e2f894077588a1bcae44"
+      "sha256": "768a8ee97017f62659c91a3734b4e8ad6e45a9ca3866001713f45e2f29049f8d"
     }
   ],
   "excluded_paths": [
@@ -4013,6 +4013,7 @@
     "scripts/tests/test-wp529-043-rollback-keeps-codex-settings.sh",
     "scripts/tests/test-wp529-043-rollback-restores-governance-hooks.sh",
     "scripts/tests/test-wp529-043-setup-rerun-keeps-own-files.sh",
+    "scripts/tests/test-wp529-044-rollback-drops-retired-hook-settings.sh",
     "scripts/tests/test-wp529-f261-changelog-append-fields.sh",
     "scripts/tests/test-wp529-f261-release-branch-base.sh",
     "scripts/tests/test-wp529-f261-rollback-by-installed-version.sh",
