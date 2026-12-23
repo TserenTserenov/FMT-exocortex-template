@@ -793,7 +793,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/SKILL.md",
-      "sha256": "c6b1e9e929cd185ee68328931a867a2867879adf5081a45c858412a496fb18b7"
+      "sha256": "3eac67ed84a732fcd32b9f9bf718a9cd625ab251132474ce0c3c4964a24fa421"
     },
     {
       "path": ".claude/skills/pack-subscribe/catalog.py",
@@ -809,7 +809,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/subscription-lib.sh",
-      "sha256": "14c400a6dc826f6cf32a8744d2557cb89a750ce4a8f2d79e02eb0b40c1793643"
+      "sha256": "47bbf1017686925c238ca030a4372e108533bd91ab7e405f3cb720decd6a2fc8"
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriber-memo.md",
@@ -821,7 +821,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/update-pack.sh",
-      "sha256": "ae83a0db05032c74310fbebddff9cd79e7a785343fb64693a1ddf1001839a875"
+      "sha256": "5a4d876cba91319786a9c1954ed755b763e0734737ba581e4c935c3dba28b3ce"
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "5ab2567a0ee050b3a1c2f6a6cbe7bcc733485e3a7d9f86a1897315112e2f0597"
+      "sha256": "c4aa04c10e1b5f1f1e07ee4e963d41bde00ba2cd4b3b88b197e83650a4e541e4"
     },
     {
       "path": "CLAUDE.md",

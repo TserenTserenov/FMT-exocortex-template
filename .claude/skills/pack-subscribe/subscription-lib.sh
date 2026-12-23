@@ -118,7 +118,7 @@ PY
 # pack_agent_files_refusal <dir> <commit> [<base>] [<shown>]: silent and true when the commit brings no
 # file that an AI agent reads as its own instructions or settings. Otherwise prints why and returns 1 -
 # such files, listed (at most <shown>, default 50; settings and other non-Markdown files first, then
-# the total), or 2 - cannot check. A file changed behind a link with an agent's name counts as well.
+# the total), or 2 - cannot check. While the commit holds a link with an agent's name, every change counts.
 #
 # Finding 1 of the 0.43 rc.3 red team (P2, promised for 0.44): a pack is knowledge to read, but its
 # author could ship CLAUDE.md, AGENTS.md, rules, skills, hooks and settings (.claude/settings.json with
@@ -188,41 +188,25 @@ def git(*args):
 
 
 def tree_links():
-    """Symbolic links of the commit: path -> target as written, both as text."""
+    """Symbolic links of the commit: path -> object id."""
     links = {}
     for entry in git("ls-tree", "-r", "-z", rev).split(b"\0"):
         meta, _, path = entry.partition(b"\t")
         if meta.startswith(b"120000 "):
-            oid = meta.split(b" ")[2].decode()
-            links[path.decode("utf-8", "replace")] = git("cat-file", "blob", oid).decode("utf-8", "replace")
+            links[path.decode("utf-8", "replace")] = meta.split(b" ")[2].decode()
     return links
 
 
-def resolved(path, links):
-    """The path a link leads to inside the pack, following links in its parts; None if it leaves."""
-    parts, seen = path.split("/"), 0
-    i = 0
-    while i < len(parts):
-        head = "/".join(parts[: i + 1])
-        if head in links and seen < 40:
-            seen += 1
-            target = links[head]
-            if target.startswith("/"):
-                return None
-            new = []
-            for part in parts[:i] + target.split("/") + parts[i + 1 :]:
-                if part in ("", "."):
-                    continue
-                if part == "..":
-                    if not new:
-                        return None
-                    new.pop()
-                else:
-                    new.append(part)
-            parts, i = new, 0
-            continue
-        i += 1
-    return "/".join(parts)
+def is_alias(link, links):
+    """AGENTS.md -> CLAUDE.md: a link to an agent file of that name next to it, which is no link.
+
+    Its target is checked by its own name, so such a pack needs no consent for its other changes.
+    """
+    target = git("cat-file", "blob", links[link]).decode("utf-8", "replace")
+    if "/" in target or "\\" in target or folded(target) not in NAMES:
+        return False
+    sibling = link.rsplit("/", 1)[0] + "/" + target if "/" in link else target
+    return sibling not in links
 
 
 if base:
@@ -231,16 +215,14 @@ else:
     listed = git("ls-tree", "-r", "-z", "--name-only", rev)
 changed = [raw.decode("utf-8", "replace") for raw in listed.split(b"\0") if raw]
 found = {p for p in changed if is_agent_file(p)}
-# A link with an agent's name already in the copy turns a change behind it into a change of agent
-# files: CLAUDE.md -> guide.md, .claude -> conf (red team of rc.2, finding 2).
+# A link with an agent's name (CLAUDE.md -> guide.md, .claude -> conf, .claude -> .) lets the agent read
+# whatever lies behind it, through chains, folder links and case-blind file systems alike. Working out
+# that path from the text is not reliable (red team of rc.2, finding 2; review of #1929): while the
+# commit holds such a link, every change of the update needs consent.
 links = tree_links()
-for link in (path for path in links if is_agent_file(path)):
-    target = resolved(link, links)
-    if target is None:
-        continue
-    for path in changed:
-        if path == target or path.startswith(target + "/"):
-            found.add(path + " (через ссылку " + link + ")")
+blanket = sorted(link for link in links if is_agent_file(link) and not is_alias(link, links))
+if blanket:
+    found.update(changed)
 found = sorted(found)
 if not found:
     sys.exit(0)
@@ -265,6 +247,8 @@ found.sort(key=rank)
 shown = "; ".join("«" + clean(p) + "»" for p in found[:SHOW])
 if len(found) > SHOW:
     shown += "; и ещё %d, всего %d" % (len(found) - SHOW, len(found))
+if blanket:
+    shown += "; в паке есть ссылка с именем файла или папки агента («%s»), поэтому согласия требует любое изменение пака" % clean(blanket[0])
 print(shown)
 sys.exit(1)
 PY

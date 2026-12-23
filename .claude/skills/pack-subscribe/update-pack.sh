@@ -304,7 +304,7 @@ update() {
   count=$(git -C "$dir" rev-list --count "${head}..${target}" 2>/dev/null) || count="?"
   echo "${name}: обновлён, новых коммитов: ${count}"
   if [ "$rc" -eq 1 ]; then
-    # The user consented to this commit: the full list of what came, not the first five.
+    # The user consented to this commit: the full list of what came, not the first fifty.
     echo "${name}: с согласия пользователя получены файлы указаний и настроек для ИИ-агентов: $(pack_agent_files "$dir" "$target" "$head" 1000)"
   fi
   # The judged tree is on disk now; a link the status above does not show (an ignored file) is not.
