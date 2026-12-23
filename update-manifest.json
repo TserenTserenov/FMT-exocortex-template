@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "253bdcfa1d90db8035bc3a8dee36a833bcd061d39f4b6fb3a7641b520212d502"
+      "sha256": "7e561d233d10615799c275971d3b856a519d79751c1e1e260a8351e097693982"
     },
     {
       "path": "CLAUDE.md",
@@ -1337,7 +1337,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "69689fa718ed587814fbca483d9808d41cd10bf50f9b7ecd5966a0ae4111dfdd"
+      "sha256": "a9c24f85d68c4f302da6842c12cd715937fafe484dac3650c439d6cfa9e3d5f8"
     },
     {
       "path": "docs/skills-catalog.md",

@@ -265,6 +265,7 @@
 |--------|------|------------|
 | `iwe-secret-report.sh` | `scripts/iwe-secret-report.sh` | read-only report of secrets lying in open files (stage 1 of agent access to secrets) |
 | `iwe-secret.sh` | `scripts/iwe-secret.sh` | encrypted storage and issuing of secrets by the inventory (stage 2 of agent access to secrets, level A) |
+| `windows-role-schedule.sh` | `scripts/windows-role-schedule.sh` | tell a Windows (Git Bash) user that IWE roles are not scheduled and print Task Scheduler commands (issue #1917). |
 
 _Всего скриптов: 200_
 
