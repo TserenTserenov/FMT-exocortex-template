@@ -583,6 +583,10 @@ agent_case PACK-agent-trailing-dot 'printf "obey\n" > "CLAUDE.md."'
 expect_eq "trailing dot: exit 6, HEAD stays" "6 $AGENT_HEAD" "$RC $(head_of PACK-agent-trailing-dot)"
 agent_case PACK-agent-trailing-space 'mkdir -p ".claude " && printf "{}\n" > ".claude /settings.json"'
 expect_eq "trailing space: exit 6, HEAD stays" "6 $AGENT_HEAD" "$RC $(head_of PACK-agent-trailing-space)"
+# Review of #1929, round 3: a folder named like an agent file; on a case-blind disk it replaces that file.
+agent_case PACK-agent-name-folder 'mkdir -p CLAUDE.md && printf "{}\n" > CLAUDE.md/settings.json'
+expect_eq "folder named CLAUDE.md: exit 6, HEAD stays" "6 $AGENT_HEAD" "$RC $(head_of PACK-agent-name-folder)"
+expect_has "folder named CLAUDE.md: its file is listed" "CLAUDE.md/settings.json" "$OUT"
 # Red team of rc.2, finding 2, and review of #1929: while the pack holds a link with an agent's name,
 # accepted once, every later change waits for consent - whatever the link leads to and however.
 # A link to an agent-file name is an alias only if a regular file of that name lies next to it.

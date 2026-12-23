@@ -180,7 +180,8 @@ def folded(part):
 def is_agent_file(path):
     parts = [folded(p) for p in path.split("/")]
     # Every part: the last one too, since a link or a submodule named .claude is that folder.
-    return parts[-1] in NAMES or parts[-1].endswith(SUFFIXES) or any(p in FOLDERS for p in parts)
+    # A folder named like an agent file counts too: on a case-blind disk claude.md/ replaces CLAUDE.md.
+    return parts[-1].endswith(SUFFIXES) or any(p in FOLDERS or p in NAMES for p in parts)
 
 
 def git(*args):
