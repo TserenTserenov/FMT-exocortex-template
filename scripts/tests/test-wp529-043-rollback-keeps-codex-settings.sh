@@ -46,7 +46,8 @@ if ! grep -q "^codex_hooks_merge_entries() {" "$FUNCS"; then
   cat "$CODEX_REPORT_LIB" >> "$FUNCS"
 fi
 # Helpers of the finding-B fix; an older update.sh has none of them, and the test then shows its result.
-for fn in retired_template_copy prepare_retired_codex_hooks restore_own_codex_hooks keep_own_codex_config; do
+for fn in retired_template_copy prepare_retired_codex_hooks restore_own_codex_hooks keep_own_codex_config \
+  settings_without_retired_hooks drop_settings_hooks_of_retired_files; do
   extract "$fn" >> "$FUNCS"
 done
 # The top-level move loop of Step 5, as written in update.sh.
