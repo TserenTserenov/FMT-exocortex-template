@@ -585,7 +585,7 @@
     },
     {
       "path": ".claude/skills/bottleneck-pick/SKILL.md",
-      "sha256": "379b7884cc0bf23a552a39d793ce27461ba6889b3cdb0cd5a13388ff796967e5"
+      "sha256": "48a4259491625418262041007e6aaf90778cadccd4aa5eb4e32b683e20fb4284"
     },
     {
       "path": ".claude/skills/check-secret/SKILL.md",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "01a665a06b0c556aa40fdb8a1806c9e0a36b813acb4334086a1a0e5c333570a5"
+      "sha256": "7ec7a64761e53f8e40086cc931ec6b34a429603542432613f7ddf3d776c0e16c"
     },
     {
       "path": "CLAUDE.md",
@@ -1253,7 +1253,7 @@
     },
     {
       "path": "docs/learning-path/05-daily-work.md",
-      "sha256": "7efe6266bbdeaa1697c8573c25a2864c8c1e9fe658deb9faf6f8f4476f67a343"
+      "sha256": "c45b162f655832f00a73df1cb31223d16f6c87edbae50ce43b9ffba71671a7d0"
     },
     {
       "path": "docs/learning-path/06-knowledge-pack.md",
@@ -1833,7 +1833,7 @@
     },
     {
       "path": "memory/agent-architecture-framework.md",
-      "sha256": "a8680ca3c1cb0f1181454efa464915ca32e066c90d83292580dffd4e36b6ec4f"
+      "sha256": "aec4cb03090d61817f8bbe54b99ddc471f367ea8d77ffe14128c82b712bc7b63"
     },
     {
       "path": "memory/agent-vendor-connect-pattern.md",
@@ -1861,7 +1861,7 @@
     },
     {
       "path": "memory/distinctions-warm.md",
-      "sha256": "b75ca92417fedad46091dd525fdc931a84ab04fb3412030cb8f9aae9f5316d8a"
+      "sha256": "20dcb424e38e5365287178b5449599508d2e3841d611374afb27460855b08b26"
     },
     {
       "path": "memory/dry-run-contract.md",
@@ -1893,7 +1893,7 @@
     },
     {
       "path": "memory/hooks-design.md",
-      "sha256": "951872ce350cb40e619a095e2d4de282735d81d5a0370256b380b31eded62986"
+      "sha256": "20dc97a4be5fcc60ccdce7d0967e8c8bc8cddb2fc5dd8815c89ae34266f40002"
     },
     {
       "path": "memory/lpf-hypothesis-log.md",
@@ -1909,7 +1909,7 @@
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "e162f37861986a032ad7511c39b2387906189244b28578dd80cf72a156c1ec34"
+      "sha256": "5ed70e3d6ddadf17a02173262abcf8db9ddd5ef9afe2b5da8602c05c2919d969"
     },
     {
       "path": "memory/protocol-dt-integration.md",
@@ -1993,7 +1993,7 @@
     },
     {
       "path": "pack-templates/digital-platform/02-domain-entities/DP.ROLE.NNN-external-session-adapter.md",
-      "sha256": "a2bb27d7fd7e63979c127141728f1fc8746fc47e969b6f126257c19e8e00d203"
+      "sha256": "f20a2576f78a89898df030681c802b658a012bb974583aa5db70736d2ca4491d"
     },
     {
       "path": "pack-templates/digital-platform/04-work-products/DP.WP.NNN-stage-dependency-map.md",
@@ -2009,7 +2009,7 @@
     },
     {
       "path": "pack-templates/digital-platform/08-service-clauses/DP.SC.NNN-external-session-request.md",
-      "sha256": "8ac3334f96da5ad14baae3e1e82cd147b622eefcd686cb452307464d1bceb941"
+      "sha256": "6bb3bbc911df8f4a241343bef85b5d53ecfbe7178b7655f1f9922b436e626f36"
     },
     {
       "path": "requirements.txt",
