@@ -1367,7 +1367,7 @@ if $CORE_ONLY; then
 elif ! setup_roles_supported; then
     echo "[5/6] Автоматизация... пропущена: нет ни launchd (macOS), ни Linux"
     case "$(uname -s)" in
-        MINGW*|MSYS*)
+        MINGW*|MSYS*|CYGWIN*)
             # issue #1917: role installers cannot schedule on Windows either, so the old
             # "install the roles by hand" advice led nowhere; print Task Scheduler commands.
             bash "$TEMPLATE_DIR/scripts/windows-role-schedule.sh" --workspace "$WORKSPACE_DIR" \

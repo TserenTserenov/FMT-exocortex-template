@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "62b00a0f170b65a5db78a91728b3c8b8f2f3f67bd2137a17655710e1b56e0a99"
+      "sha256": "253bdcfa1d90db8035bc3a8dee36a833bcd061d39f4b6fb3a7641b520212d502"
     },
     {
       "path": "CLAUDE.md",
@@ -1169,7 +1169,7 @@
     },
     {
       "path": "docs/PLATFORM-COMPAT.md",
-      "sha256": "1abb679869c51c0a6afd42f7c1ea6b82e374f72bd767c26642617b047e7da80d"
+      "sha256": "1c89ad704ae3c522c8eacd7d0d6fd4e23f6e70f9832783572e4729dd204b3c3b"
     },
     {
       "path": "docs/PORTABILITY.md",
@@ -2125,7 +2125,7 @@
     },
     {
       "path": "roles/lib/windows-schedule-notice.sh",
-      "sha256": "bfc8addfa7e91087077ef617c1651e42af79fa81ae7d8bedb9c54affabcf5422"
+      "sha256": "5b8dafb293c13b9994afc8967569c22f1bb7311c2c46ab2fb518fb352d664eea"
     },
     {
       "path": "roles/role-boundaries.md",
@@ -2457,7 +2457,7 @@
     },
     {
       "path": "scripts/artifactor.py",
-      "sha256": "4c0c0d855949b508420409062c1bcc617b1fd411e0254d8fa2154ffbd91521c8"
+      "sha256": "4dd9bae256bd15acc5eb4e1f557fb62ed5580cbc3b4318f9adec285fb60c63d6"
     },
     {
       "path": "scripts/attestation-build-statement.sh",
@@ -3057,7 +3057,7 @@
     },
     {
       "path": "scripts/lib/week_pool.py",
-      "sha256": "8acf1fd7036ed5c476f5ccc62431450b8ee5e74f5107a9882f15fda40e99bacd"
+      "sha256": "0880709f2035e724a4ab5458cf2902e93bc093fac987bfdcb79b65cdd08f6ee1"
     },
     {
       "path": "scripts/lib/wp-num.sh",
@@ -3305,7 +3305,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "7b78d987f460eff0406682eb1ef8cef13872341fa9137ba41232845841f41222"
+      "sha256": "e072f70e7218a5368bfe1f24d362ba1cbc46d98d7685bf230ee82e78891ae8ff"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3577,7 +3577,7 @@
     },
     {
       "path": "scripts/windows-role-schedule.sh",
-      "sha256": "b220583bddd9de8a664a995f1753984491749d8bec95a4f175be51c8b22cfb6b"
+      "sha256": "3d7a88870f7b6b91d68e338a2ae199ac88e024f21bb853bf98796ec347f1b801"
     },
     {
       "path": "scripts/wp-inbox-close-gate.sh",
@@ -3773,7 +3773,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/week_pool.py",
-      "sha256": "8f1db583aed9422927f8f156a2f988301db040f9f94e0b67115fac405561d70c"
+      "sha256": "bccbe819c599c47c88de8fdb7a72483288d2edf89e42450deda407672613b7d5"
     },
     {
       "path": "seed/strategy/scripts/lib/wp_inbox.py",
@@ -3801,7 +3801,7 @@
     },
     {
       "path": "setup.sh",
-      "sha256": "9d96889f59d20b3f309fa038b01b82e4e597a54b8a413c01f76eb31ac5a2f8dc"
+      "sha256": "f32e73f7846a429ad27c922201db4a36e9438bec65f8487e8808571f55c7730f"
     },
     {
       "path": "setup/build-runtime.sh",
@@ -3861,7 +3861,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "34536ceeff800f940a1e57ce0eaba97f6ec563e42782cfd2f0f6c0b8d5264a4f"
+      "sha256": "1264712b401fe0043c7e78c8d48d19838d113ab45b14c61cd93047b0fbe76293"
     }
   ],
   "excluded_paths": [

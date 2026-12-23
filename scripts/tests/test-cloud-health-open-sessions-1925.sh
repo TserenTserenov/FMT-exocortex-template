@@ -8,6 +8,8 @@ set -uo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 WF="$ROOT/.github/workflows/cloud-scheduler.yml"
+# The workflow runs on ubuntu; `date -d yesterday` is GNU date.
+date -d yesterday >/dev/null 2>&1 || { echo "  SKIP: needs GNU date"; exit 0; }
 TMP=$(mktemp -d)
 trap 'rm -rf "$TMP"' EXIT
 fail=0

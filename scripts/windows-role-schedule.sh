@@ -30,13 +30,22 @@ done
 [ -n "$WORKSPACE" ] || { echo "windows-role-schedule: workspace unknown (set IWE_WORKSPACE or pass --workspace)" >&2; exit 2; }
 RUNTIME="${IWE_RUNTIME:-$WORKSPACE/.iwe-runtime}"
 
-# Paths go inside single quotes for bash and inside double quotes for schtasks: a quote
-# character of either kind in a path cannot be carried through both layers safely.
+# Paths go inside single quotes for bash and inside double quotes for schtasks. cmd.exe
+# does not know the \" escape, so the inner part of /TR is outside cmd's quotes: a quote,
+# a cmd operator (& | < > ^ ( ) !) or a %VAR% in a path would be run or expanded by cmd.
 for value in "$WORKSPACE" "$RUNTIME" "$BASH_EXE"; do
     case "$value" in
-        *"'"*|*'"'*) echo "windows-role-schedule: path contains a quote, print the commands by hand: $value" >&2; exit 3 ;;
+        *"'"*|*'"'*|*'&'*|*'|'*|*'<'*|*'>'*|*'^'*|*'%'*|*'('*|*')'*|*'!'*)
+            echo "windows-role-schedule: path contains a character cmd.exe would interpret, create the tasks by hand: $value" >&2
+            exit 3 ;;
     esac
 done
+
+# The tasks may already be there (the person ran the commands earlier).
+if command -v schtasks >/dev/null 2>&1 && MSYS_NO_PATHCONV=1 schtasks /Query /TN 'IWE\synchronizer-dispatch' >/dev/null 2>&1; then
+    echo "✅ Windows: расписание ролей IWE поставлено (задание IWE\\synchronizer-dispatch есть в Планировщике)."
+    exit 0
+fi
 
 # Task Scheduler rejects a /TR value longer than 261 characters.
 TR_LIMIT=261
@@ -44,7 +53,9 @@ TR_LIMIT=261
 # One schtasks line. $1 task name, $2 schedule flags, $3 role script relative to the runtime, $4 its argument.
 task_line() {
     local inner tr
-    inner=". '$WORKSPACE/.iwe-paths' 2>/dev/null; exec bash '$RUNTIME/$3' $4"
+    # No redirection here: cmd.exe would take `2>` as its own. Non-interactive bash reports a
+    # missing .iwe-paths and goes on.
+    inner=". '$WORKSPACE/.iwe-paths'; exec bash '$RUNTIME/$3' $4"
     tr="\"$BASH_EXE\" -lc \"$inner\""
     if [ "${#tr}" -gt "$TR_LIMIT" ]; then
         echo "   ⚠ команда задания «$1» длиннее ${TR_LIMIT} знаков (${#tr}), Windows её не примет;"

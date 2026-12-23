@@ -30,6 +30,24 @@ while IFS= read -r line; do
 done < <(printf '%s\n' "$out" | grep '^schtasks /Create ')
 pass "/TR values checked against 261"
 
+# 2a. cmd.exe toggles quoting on every `"` and knows no \" escape: outside its quotes no
+# cmd operator may appear, or cmd runs it itself (a `2>/dev/null` there broke the command).
+outside_quotes_clean() { # $1 = one command line; fails on & | < > ^ % outside cmd quotes
+    local line=$1 inq=0 i ch
+    for (( i = 0; i < ${#line}; i++ )); do
+        ch=${line:i:1}
+        if [ "$ch" = '"' ]; then inq=$((1 - inq)); continue; fi
+        if [ "$inq" -eq 0 ]; then
+            case "$ch" in '&'|'|'|'<'|'>'|'^'|'%') return 1 ;; esac
+        fi
+    done
+    return 0
+}
+while IFS= read -r line; do
+    outside_quotes_clean "$line" || fail_test "cmd.exe would interpret an operator outside quotes: $line"
+done < <(printf '%s\n' "$out" | grep '^schtasks /Create ')
+pass "no cmd.exe operator outside quotes"
+
 # 3. A path too long for /TR gets a manual instruction instead of a broken command.
 long="/c/$(printf 'x%.0s' $(seq 1 150))/IWE"
 out=$(env -u IWE_RUNTIME bash "$HINT" --workspace "$long" 2>&1)
@@ -44,6 +62,13 @@ q=$(printf '/c/Work/o%sneil/IWE' "'")
 env -u IWE_RUNTIME bash "$HINT" --workspace "$q" >/dev/null 2>&1; rc=$?
 [ "$rc" -eq 3 ] && pass "quote in path: refused (exit 3)" || fail_test "quote in path: expected exit 3, got $rc"
 
+# 4a. cmd.exe operators and %VAR% in a path are refused the same way.
+for bad in '/c/A&B/IWE' '/c/100%/IWE' '/c/x(y)/IWE' '/c/a>b/IWE'; do
+    env -u IWE_RUNTIME bash "$HINT" --workspace "$bad" >/dev/null 2>&1; rc=$?
+    [ "$rc" -eq 3 ] || fail_test "path $bad: expected exit 3, got $rc"
+done
+pass "cmd.exe operators in path: refused (exit 3)"
+
 # 5. Missing workspace: exit 2.
 env -u IWE_WORKSPACE bash "$HINT" >/dev/null 2>&1; rc=$?
 [ "$rc" -eq 2 ] && pass "no workspace: exit 2" || fail_test "no workspace: expected exit 2, got $rc"
@@ -54,6 +79,18 @@ case "$(uname -s)" in
     *) out=$(bash -c 'source "$1"; iwe_windows_schedule_notice; echo "rc=$?"' _ "$NOTICE" 2>&1)
        [ "$out" = "rc=1" ] && pass "notice helper declines off Windows" || fail_test "notice helper off Windows: $out" ;;
 esac
+
+# 6a. Tasks already in Task Scheduler (schtasks faked): says so, prints no commands.
+SCHT=$(mktemp -d)
+printf '#!/bin/sh\nexit 0\n' > "$SCHT/schtasks"
+chmod +x "$SCHT/schtasks"
+out=$(PATH="$SCHT:$PATH" bash "$HINT" --workspace "/c/Work Area/IWE" 2>&1)
+if printf '%s\n' "$out" | grep -q 'расписание ролей IWE поставлено' && ! printf '%s\n' "$out" | grep -q '^schtasks /Create '; then
+    pass "tasks already present: reported, no commands"
+else
+    fail_test "tasks already present: $out"
+fi
+rm -rf "$SCHT"
 
 # 7. On Windows (uname faked as Git Bash) the helper prints the notice and returns 0.
 FAKE=$(mktemp -d)

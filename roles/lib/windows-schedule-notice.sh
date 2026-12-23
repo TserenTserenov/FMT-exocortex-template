@@ -6,7 +6,7 @@
 
 iwe_windows_schedule_notice() {
     case "$(uname -s)" in
-        MINGW*|MSYS*) ;;
+        MINGW*|MSYS*|CYGWIN*) ;;
         *) return 1 ;;
     esac
     local lib_dir hint
@@ -15,7 +15,8 @@ iwe_windows_schedule_notice() {
     hint="$lib_dir/../../scripts/windows-role-schedule.sh"
     [ -f "$hint" ] || hint="${IWE_TEMPLATE:-}/scripts/windows-role-schedule.sh"
     if [ -f "$hint" ]; then
-        bash "$hint" || echo "  ⚠ подсказка по расписанию Windows не напечаталась (код $?): $hint" >&2
+        bash "$hint" ${IWE_WORKSPACE:+--workspace "$IWE_WORKSPACE"} \
+            || echo "  ⚠ подсказка по расписанию Windows не напечаталась (код $?): bash \"$hint\" --workspace <папка IWE>" >&2
     else
         echo "  ⚠ Windows: расписание ролей IWE НЕ установлено, подсказки нет (не найден windows-role-schedule.sh)." >&2
     fi

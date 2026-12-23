@@ -273,7 +273,7 @@ def missing_registry_refusal() -> str | None:
     return (
         f"в копии пака нет реестра понятий ({registry}): копия {PACK_ROOT_REL} устарела или "
         "неполная (файл есть в паке с 23.10.2026). Обнови пак "
-        f"(`git -C {pack_dir} pull`); если копия не связана с git, возьми файл "
+        f"(`git -C \"{pack_dir}\" pull`); если копия не связана с git, возьми файл "
         "pack/digital-platform/concept-kinds-registry.yaml из авторского пака. До этого РП "
         "регистрируется только с --registry-waiver и причиной в карточке"
     )

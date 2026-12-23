@@ -86,10 +86,11 @@ class ExtractPoolRowsTest(unittest.TestCase):
         # through for a done row) was skipped, so the whole table read as empty.
         text = ("## План на неделю W52\n\n| 🚦 | # | РП | Бюджет | Статус |\n|---|---|---|---|---|\n"
                 "| 🟡 | [339](../inbox/WP-339/WP-339.md) | **Карточка** | 3h | in_progress |\n"
-                "| ✅ | ~~[12](../inbox/WP-12/WP-12.md)~~ | ~~Готово~~ | 1h | done |\n"
+                "| ✅ | ~~[12](../inbox/WP-12/WP-12.md)~~ | ~~**Готово**~~ | ~~1h~~ | ~~done~~ |\n"
                 "| 🟢 | [WP-40](../inbox/WP-40/WP-40.md) | **Ещё** | 2h | pending |\n")
-        self.assertEqual([(r.wp, r.hours) for r in extract_pool_rows(text)],
-                         [("WP-339", 3.0), ("WP-12", 1.0), ("WP-40", 2.0)])
+        self.assertEqual([(r.wp, r.title, r.hours, r.status) for r in extract_pool_rows(text)],
+                         [("WP-339", "Карточка", 3.0, "in_progress"), ("WP-12", "Готово", 1.0, "done"),
+                          ("WP-40", "Ещё", 2.0, "pending")])
 
     def test_link_to_something_else_is_not_a_number(self):
         text = ("## План на неделю W52\n\n| # | РП | h |\n|---|---|---|\n"
