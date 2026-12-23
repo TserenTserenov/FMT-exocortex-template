@@ -993,7 +993,7 @@
     },
     {
       "path": "docs/developer/proposal-process.md",
-      "sha256": "d7abb2916378af78f95b29f7f96f2c8a0452761757b1597a12456847f221cc39"
+      "sha256": "b5f8568cb5845885e7e62396aaf5946068f8ba4945ea0fd2b2c87bc4834e46c9"
     },
     {
       "path": "docs/developer/release-audit-log.md",
@@ -1033,7 +1033,7 @@
     },
     {
       "path": "docs/learning-path/05-daily-work.md",
-      "sha256": "f4b3438c790c2b3ac3794c75cb8df48b68b48f2cb59423982c3de68ff6e0161b"
+      "sha256": "1df4c8740a266e938cad7d511aa92c59e613e92dfd1be0e270fcd26051e18b33"
     },
     {
       "path": "docs/learning-path/06-knowledge-pack.md",

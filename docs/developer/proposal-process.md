@@ -1,79 +1,80 @@
 # Developer Proposal Process
 
-> For T4+ IWE developers (Andrey, Natalya, and other staff members) who have their own ideas for Platform development. Linked from [developer-guide.md](developer-guide.md) — a separate route, not a station in the general six-station Pipeline.
+> For T4+ IWE developers (in-house Platform developers) who have an idea for improving the Platform. The link from [developer-guide.md](developer-guide.md) leads to a separate route, not a station in the standard six-station pipeline.
 
-## Scope — Difference From Service Access
+## Scope — how this differs from connecting to Services
 
-This file covers the proposal and acceptance of **ideas** for IWE development: Template and Platform Repositories without production secrets.
+This document covers how to propose and accept **ideas** for improving IWE. It applies to the Template and Platform Repositories and does not cover production secrets.
 
-Connecting to **platform services** with real credentials (live tokens, databases, production) is a separate route: the owner of the specific service grants minimum access and accepts the result through their own procedure. If a proposed idea goes beyond IWE Repositories and involves secrets or production access, the route switches to the service owner's procedure — this file does not replace it.
+Connecting to **Platform Services** with live access (production tokens, databases, or production Environments) follows a separate route. The Service owner grants the minimum access and accepts the result under their own procedure. If an idea extends beyond the IWE Repositories and involves secrets or production access, follow the Service owner's procedure instead.
 
-## Step 1 — Proposing an Idea
+## Step 1 — Propose an idea
 
-The developer submits an idea as an issue using the [`Developer Proposal`](../../.github/ISSUE_TEMPLATE/developer_proposal.md) Template — opens a new issue in the Repository and selects that Template from the list. It contains the same fields described below:
+The developer opens a new issue in the Repository and selects the [`Developer Proposal`](../../.github/ISSUE_TEMPLATE/developer_proposal.md) Template from the list. The Template contains the following fields:
 
-1. **Artifact** — what is being proposed, in one phrase.
-2. **Why** — what problem or dissatisfaction it solves.
-3. **Materials** — which Packs, Repositories, or access credentials will likely be needed. "Unknown" is acceptable — the pilot will clarify during approval.
-4. **Assessment** — a rough estimate of the work volume.
-5. **Definition of done** — how we will know it is complete: a test, an example result, or a manual verification Scenario.
+1. **Artifact** — what you propose, in one sentence.
+2. **Why** — what Problem or Dissatisfaction the proposal addresses.
+3. **Materials** — which Packs, Repositories, or permissions you expect to need. You can say "I do not know." The pilot clarifies this during approval.
+4. **Assessment** — a rough estimate of the amount of work.
+5. **Completion criterion** — how to tell whether the work is done: a test, an example of the result, or a manual check.
 
-Without the fifth field, the pilot cannot quickly evaluate acceptance — it is required, even if the wording is a draft at this Stage.
+The fifth field is mandatory, even if the wording is preliminary. Without it, the pilot cannot quickly judge whether to accept the result.
 
-## Step 2 — Approval and Materials
+## Step 2 — Approval and materials
 
-Final approval of an idea always comes from the pilot personally. An idea consumes the pilot's Priority and working materials, so this decision is not fully automated: the pilot approves, rejects, or requests clarification.
+The pilot always makes the final decision personally. An idea competes with the pilot's other priorities and uses their working materials, so the process does not fully automate this decision. The pilot approves, rejects, or asks for clarification.
 
-Upon approval, the pilot grants read-only access to the required materials:
+If the pilot approves the idea, they grant read-only access to the required materials:
 
-- **Packs** — the same mechanism that `/pack-subscribe` uses for external subscribers (clone read-only, mark in CLAUDE.md, include in search scope), but **not the same access channel**. Internal Platform Packs (`PACK-digital-platform`, `PACK-verification`, `PACK-autonomous-agents`, `PACK-agent-rules`) are not issued to external subscribers at all — they are specifically needed by IWE developers for code work, and access to them for a T4+ developer is free, by the pilot's decision at the idea approval Stage. The paid subscription model (see the WP on Pack subscription) is for external content consumers, not for the internal team.
-- **Repositories** — read access to the target Repository, if the developer does not already have it.
+- **Packs** — use the same mechanism that `/pack-subscribe` uses for external subscribers (clone with read-only access, note the Pack in CLAUDE.md, and include it in the search scope), but **not the same access channel**. External subscribers do not receive access to internal Platform Packs (`PACK-digital-platform`, `PACK-verification`, `PACK-autonomous-agents`, `PACK-agent-rules`). IWE developers need these Packs to work on the code. The pilot can grant T4+ developers access at no charge when approving an idea. The paid subscription model (see the Work Product on Pack subscriptions) is for external content consumers, not the internal team.
+- **Repositories** — grant read access to the target Repository if the developer does not already have it.
 
 ## Step 3 — Work
 
-The developer completes the work according to the definition of done in the issue. If a discrepancy between reality and the original plan is discovered along the way, report it to the pilot — do not fix it silently (the same Drift Reporting rule that applies to agents).
+The developer works to meet the completion criterion in the issue. If the work reveals a discrepancy between the original plan and what is actually happening, tell the pilot rather than fixing it silently. The same Drift Reporting rule applies to agents.
 
 ## Step 4 — Acceptance
 
-The completed work arrives as a Pull Request. The pilot Reviews it against the definition of done stated in the issue when the idea was proposed, then either merges it or returns it with a comment.
+The developer submits the completed work as a Pull Request. The pilot reviews it against the completion criterion in the original issue, then merges it or returns it with feedback.
 
-## External Developer / Candidate
+## External developer or candidate
 
-Steps 1–4 above are written for staff T4+ developers. The same route works for an outside person — an external developer or candidate who is not part of the team. This is not the "external subscriber" who, in Step 2, is not issued internal Platform Packs at all (paid model WP-532) — this is a separate channel: one-time access for a single approved idea, not a content subscription.
+Steps 1–4 above apply to in-house T4+ developers. The same route also works for someone outside the team: an external developer or a candidate. This person is not an external subscriber under the paid model in WP-532. As Step 2 explains, those subscribers do not receive access to internal Platform Packs. This is a separate channel: a one-time access grant for one specific approved idea, not a content subscription.
 
-**Difference from Step 2 for T4+:** the pilot grants access not to "all materials needed for the work in general," but strictly to the Packs and Repositories listed in the issue — the minimum set for this idea, nothing more.
+**How this differs from Step 2 for T4+:** The pilot grants access only to the Packs and Repositories listed in the issue, not to all materials that might be useful. The list covers only what the idea requires.
 
-**Mandatory conditions before granting access** (recorded by the pilot at approval in Step 2):
+**Requirements before granting access** (the pilot records these during approval in Step 2):
 
-- The pilot personally approves disclosure of each Pack and remains responsible for subsequently revoking Repository access.
-- The identity of the external participant is confirmed — a real name and a previously used communication channel, not anonymous.
-- The participant agrees not to share materials with third parties and not to use them outside of work on the approved idea.
-- Access is limited to the duration of work on the idea in the issue — it is not indefinite.
-- For each Pack, the pilot decides separately whether to grant full access or only a sanitized excerpt — there is no default general rule.
+- The pilot personally approves disclosure of each Pack and remains responsible for revoking Repository access afterward.
+- The pilot verifies the external participant's identity using their real name and a communication channel they have used before. Anonymous participants do not qualify.
+- The participant agrees not to share materials with third parties or use them outside the work on the approved idea.
+- Access lasts only for the duration of the work on the idea in the issue. It is not open-ended.
+- For each Pack, the pilot decides whether to grant access to the full Pack or provide only a sanitized excerpt. There is no default.
 
-**Important note on revoking access:** revoking Repository permissions blocks access to future changes, but does not delete the read-only copy the participant has already made locally — this is a limitation of read-only access itself, not a gap in this process. The conditions above (do not share / do not use materials outside the idea) are the only protection beyond the revocation itself.
+**Important note on revocation:** Revoking Repository permissions cuts off access to future changes. It does not remove a read-only copy already on the participant's disk. This is a limitation of read-only access itself, not a gap in this process. Beyond revocation itself, the only safeguard is the participant's agreement not to share the materials or use them outside the approved work.
 
-**Open question:** whether a separate legal document (e.g., an NDA) is required for such access — no such policy exists yet. The decision on the first real case rests with the pilot; this route does not replace that decision and does not imply one automatically.
+**Open question:** Does this access require a separate legal document, such as an NDA? No policy exists yet. The pilot decides when the first real case arises. This process neither replaces that decision nor assumes a document is required.
 
-**Letter to the participant:** see the message Template — [`external-developer-letter.md`](external-developer-letter.md).
+**Letter to the participant:** Use the access message Template in [`external-developer-letter.md`](external-developer-letter.md).
 
-## When This Grows Into a Separate WP
+## When this becomes a separate Work Product
 
-This route is not a permanent queue management system — it is a lightweight process for individual proposals. Signs that it is time to create a separate WP:
+This route is a lightweight process for individual proposals, not a permanent queue management System. Move it into a separate Work Product when any of these conditions applies:
 
-- Recurring delegation cases appear (not one-off proposals).
-- A dedicated owner is needed for the idea or access queue.
+- Delegation becomes recurring rather than limited to one-off proposals.
+- The proposal queue or access grants need a dedicated owner.
 - The WP Gate itself needs to change.
 
-Until that point, the route remains part of the developer guide, not a separate system.
+Until then, the route remains part of the developer guide rather than a separate System.
 
-## Details To Be Clarified Through Use
+## What to clarify as the process is tested
 
-The first live case has not yet been completed — the details below are intentionally left open:
+The process has yet to run through its first real case. These details remain open:
 
-- Checking a proposed idea for overlap with an already open pilot WP.
-- The pilot's response time for a proposal.
+- How to check whether a proposed idea overlaps with one of the pilot's open Work Products.
+- How long the pilot has to respond to a proposal.
 
 ## Source
 
-The route was designed in a Peer partner session with Codex (DP.SC.154), consensus reached in 3 turns with no escalations.
+This route comes from a peer Session with Codex (DP.SC.154): consensus in three turns with no escalation.
+
