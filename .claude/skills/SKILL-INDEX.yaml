@@ -16,6 +16,11 @@
 # through MCP tools only, flip it back and note why.
 
 skills:
+  - name: practicum-onboarding
+    browser: true
+    keywords: ["онбординг практикума", "онбординг s1", "онбординг s2", "онбординг s3", "подготовиться к практикуму", "продолжим подготовку к"]
+    description: "Start or resume S1–S3 practicum onboarding in the person's IWE."
+
   - name: onboarding
     browser: false
     keywords: ["onboarding", "онбординг", "с чего начать", "что ты умеешь", "разбери мою задачу"]
