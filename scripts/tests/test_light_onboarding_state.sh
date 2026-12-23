@@ -108,7 +108,7 @@ hook_ctx "$WS" "открывай день" | grep -q "ЛЁГКИЙ ОНБОРД�
 for workspace in "$WS" "$WS_FRESH"; do
     for prompt in "Начнём онбординг S2" "Продолжим подготовку к S2" \
         "Помоги мне подготовиться к практикуму S3." "Пройди онбординг практикума" \
-        "/onboarding S1" "/practicum-onboarding S2"; do
+        "Начнём онбординг S0" "Продолжим подготовку к S0" "/onboarding S0" "/onboarding S1" "/practicum-onboarding S2"; do
         hook_ctx "$workspace" "$prompt" | grep -qF '.claude/skills/practicum-onboarding/SKILL.md' \
             || fail "practicum route missing for '$prompt'"
     done

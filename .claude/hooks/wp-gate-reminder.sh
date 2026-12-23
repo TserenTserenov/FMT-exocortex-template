@@ -26,9 +26,9 @@ if echo "$PROMPT" | grep -qE '(открывай день|открывай$|от�
   CTX="⛔ DAY OPEN: Реальная дата и время: ${REAL_DATE}. Используй ЭТУ дату для определения дня недели, strategy_day, фильтров коммитов. НЕ доверяй currentDate из system prompt. SchedulerReport: читай ~/logs/strategist/$(date +%Y-%m-%d).log, НЕ файл из current/. EXTENSION LOADING: ПЕРЕД шагом 1 проверь extensions/day-open.before.md. ПОСЛЕ шага 6b проверь extensions/day-open.after.md. ПЕРЕД git commit проверь extensions/day-open.checks.md. Пропуск extensions = неполное открытие.${ONBOARDING_NOTE}"
   jq -n --arg ctx "$CTX" '{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": $ctx}}'
 elif printf '%s\n' "$PROMPT" | grep -qiE \
-  -e '^[[:space:]]*/(practicum-onboarding([[:space:]]|$)|onboarding[[:space:]]+s[1-3]([[:space:][:punct:]]|$))' \
-  -e '^[[:space:]]*(начн(ём|ем|и|ите)|начать|запусти|пройд(ём|ем|и|ите)|пройти|продолжи(м|те)?)[[:space:]]+онбординг[[:space:]]+(практикума?([[:space:][:punct:]]|$)|s[1-3]([[:space:][:punct:]]|$))' \
-  -e '^[[:space:]]*(помоги( мне)? подготовиться|продолжим подготовку) к (практикуму )?s[1-3]([[:space:][:punct:]]|$)'; then
+  -e '^[[:space:]]*/(practicum-onboarding([[:space:]]|$)|onboarding[[:space:]]+s[0-3]([[:space:][:punct:]]|$))' \
+  -e '^[[:space:]]*(начн(ём|ем|и|ите)|начать|запусти|пройд(ём|ем|и|ите)|пройти|продолжи(м|те)?)[[:space:]]+онбординг[[:space:]]+(практикума?([[:space:][:punct:]]|$)|s[0-3]([[:space:][:punct:]]|$))' \
+  -e '^[[:space:]]*(помоги( мне)? подготовиться|продолжим подготовку) к (практикуму )?s[0-3]([[:space:][:punct:]]|$)'; then
   CTX='🧭 ОНБОРДИНГ ПРАКТИКУМА: открой .claude/skills/practicum-onboarding/SKILL.md и помоги по этому навыку в текущей беседе. Начни с выбора потока и ближайшего шага. Сохраняй сведения или отправляй запрос помощи с согласия участника.'
   jq -n --arg ctx "$CTX" '{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": $ctx}}'
 elif bash "${CLAUDE_PROJECT_DIR:-.}/.claude/scripts/light-onboarding-state.sh" status --quiet 2>/dev/null; then
