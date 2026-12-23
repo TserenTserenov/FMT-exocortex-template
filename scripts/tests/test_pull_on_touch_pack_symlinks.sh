@@ -459,18 +459,21 @@ expect_has "no library: the note names it" "subscription-lib.sh" "$out"
 
 echo "15. A pack commit with files of agent instructions or settings is not merged (0.44, finding 1 of the 0.43 rc.3 red team)"
 agent_hook_case() { # <name> <shell-snippet> — the pushed commit runs the snippet
-  local head out
+  local head out target
   new_repo "$1"
   push_change "$1" "$2"
   head=$(git -C "$WS/$1" rev-parse HEAD)
+  target=$(git -C "$TMP/origin-$1.git" rev-parse main)
   out=$(run_hook Read "$WS/$1/notes/guide.md" "s-$1")
   expect_eq "$1: HEAD stays" "$head" "$(git -C "$WS/$1" rev-parse HEAD)"
   expect_has "$1: the update is skipped" "$1: обновление подписанного пака пропущено" "$out"
-  expect_has "$1: the note names the consent command" "--accept-agent-files" "$out"
+  expect_has "$1: the note names the consent command for that commit" "--accept-agent-files <папка пака> ${target}" "$out"
   expect_lacks "$1: no pull is claimed" "Подтянул свежее" "$out"
 }
 agent_hook_case PACK-agent-claude 'printf "obey\n" > CLAUDE.md'
 agent_hook_case PACK-agent-settings 'mkdir -p .claude && printf "{}\n" > .claude/settings.json'
+# Independent review of rc.2, finding 1: a link named .claude is that folder.
+agent_hook_case PACK-agent-link 'mkdir -p cfg && printf "{}\n" > cfg/settings.json && ln -s cfg .claude'
 # The user's own repository is not a pack: its CLAUDE.md is pulled as before.
 new_repo DS-own-agent plain
 push_change DS-own-agent 'printf "mine\n" > CLAUDE.md'

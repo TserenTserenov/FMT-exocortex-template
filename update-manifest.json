@@ -165,7 +165,7 @@
     },
     {
       "path": ".claude/hooks/pull-on-touch.sh",
-      "sha256": "b6d7a9f84765aae37f1bda8f234a455adcf98c8b941351109cb8f1703ac76abd"
+      "sha256": "2e961ec6be945cd848ef98f8d8ac82a4f12b894d8812956e3f521aa258101fde"
     },
     {
       "path": ".claude/hooks/residency-gate-init.sh",
@@ -793,11 +793,11 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/SKILL.md",
-      "sha256": "a60833c2c78cded3cd899ac6a81b3fcfb4ba02225f661d55142f07e901198310"
+      "sha256": "c6b1e9e929cd185ee68328931a867a2867879adf5081a45c858412a496fb18b7"
     },
     {
       "path": ".claude/skills/pack-subscribe/catalog.py",
-      "sha256": "6f2d23fd7927579b17d776c70025f338821b63c6c3c6271cc10f313fae076ca9"
+      "sha256": "5ce0ec29b2a695bd0b24a9309fcc6c53e4c657583bd900106b8827c0605279b9"
     },
     {
       "path": ".claude/skills/pack-subscribe/check-pack-symlinks.sh",
@@ -809,7 +809,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/subscription-lib.sh",
-      "sha256": "b56a985207f4704c6699bef41dfcf914e0cdf93265b63626abaffc4497b84867"
+      "sha256": "9c0a73a7683f1e9b593828147791f380365876058607a4d98fed0ca30b910e7c"
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriber-memo.md",
@@ -821,7 +821,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/update-pack.sh",
-      "sha256": "f92337bbf391fee96ff4917fc250be84f6f9f7199c8b295f946045913870674f"
+      "sha256": "ae83a0db05032c74310fbebddff9cd79e7a785343fb64693a1ddf1001839a875"
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "702d4644d2038c55a3daa5d0d07c7a71681057b781206a19f0c6c2fc292075db"
+      "sha256": "ef97894c38f0d97a2c41d5199510d012b48e1b575ebd0d743bfaf621add3992d"
     },
     {
       "path": "CLAUDE.md",
@@ -3853,7 +3853,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "25656898197df5708b9690c183887c24e80964d312a278f144d09b2750fa4de0"
+      "sha256": "768a8ee97017f62659c91a3734b4e8ad6e45a9ca3866001713f45e2f29049f8d"
     }
   ],
   "excluded_paths": [

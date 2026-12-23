@@ -166,7 +166,8 @@ pack_check_script() {
 # the commit may be merged; otherwise prints the note for the agent and returns 1.
 # Any failure to judge the commit refuses the update (fail closed). A commit that
 # adds or changes files of agent instructions or settings is never merged here:
-# only update-pack.sh --accept-agent-files, after the user has seen the list.
+# only update-pack.sh --accept-agent-files <folder> <commit>, after the user has
+# seen the list; the consent names this very commit.
 pack_update_refusal() {
     local repo="$1" dir="$2" target="$3" base="$4" script out rc shown why
     # After the fetch the remote-tracking branch already points to the refused
@@ -183,8 +184,14 @@ pack_update_refusal() {
             printf '%s' "${repo}: обновление подписанного пака пропущено — ${why}; копия осталась на прежнем коммите, данные potentially stale. ${no_pull}"
             return 1
         fi
-        why=$(pack_agent_files_refusal "$dir" "$target" "$base") && return 0
-        printf '%s' "${repo}: обновление подписанного пака пропущено — ${why}; копия осталась на прежнем коммите. Показать пользователю этот список; только с его согласия обновить: bash .claude/skills/pack-subscribe/update-pack.sh --accept-agent-files <папка пака>. ${no_pull}"
+        why=$(pack_agent_files_refusal "$dir" "$target" "$base")
+        rc=$?
+        [ "$rc" -eq 0 ] && return 0
+        if [ "$rc" -eq 1 ]; then
+            printf '%s' "${repo}: обновление подписанного пака пропущено — ${why}. Коммит ${target}. Копия осталась на прежнем коммите. Показать пользователю этот список; только с его согласия обновить: bash .claude/skills/pack-subscribe/update-pack.sh --accept-agent-files <папка пака> ${target}. ${no_pull}"
+        else
+            printf '%s' "${repo}: обновление подписанного пака пропущено — ${why}; без проверки не обновляю, копия осталась на прежнем коммите, данные potentially stale. ${no_pull}"
+        fi
         return 1
     fi
     if [ "$rc" -ne 1 ]; then

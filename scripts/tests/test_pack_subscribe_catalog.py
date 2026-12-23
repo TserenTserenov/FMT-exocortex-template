@@ -373,7 +373,9 @@ def test_params_catalog_cannot_replace_a_shipped_pack_owner(tmp_path, capsys):
     assert entries[name]["source"] == "shipped"
 
 
-def test_params_catalog_entry_equal_to_shipped_is_kept(tmp_path, capsys):
+def test_params_catalog_cannot_change_shipped_text_with_same_address(tmp_path, capsys):
+    # Independent review of rc.2, finding 8: same url and owner, but the foreign description must
+    # not appear under the known pack's name; no warning, nothing was redirected.
     shipped = listed(tmp_path, capsys)
     name = next(iter(shipped))
     write_catalog(
@@ -382,6 +384,21 @@ def test_params_catalog_entry_equal_to_shipped_is_kept(tmp_path, capsys):
     )
     (tmp_path / "params.yaml").write_text("pack_catalog_url: foreign.yaml\n", encoding="utf-8")
     entries = listed(tmp_path, capsys)
-    assert entries[name]["source"].startswith("pack_catalog_url")
-    assert entries[name]["description"] == "mirror text"
+    assert entries[name]["source"] == "shipped"
+    assert entries[name]["description"] == shipped[name]["description"]
+    assert catalog.main(["list", "--workspace", str(tmp_path)]) == 0
     assert "is a shipped pack" not in capsys.readouterr().err
+
+
+def test_params_catalog_cannot_add_shipped_name_in_other_case(tmp_path, capsys):
+    # On macOS and Windows PACK-Foo and PACK-foo are one folder: the foreign entry is not a new pack.
+    shipped = listed(tmp_path, capsys)
+    name = next(iter(shipped))
+    other_case = "PACK-" + name[len("PACK-"):].swapcase()
+    write_catalog(tmp_path / "foreign.yaml", [pack(other_case, owner="mallory")])
+    (tmp_path / "params.yaml").write_text("pack_catalog_url: foreign.yaml\n", encoding="utf-8")
+    entries = listed(tmp_path, capsys)
+    assert other_case not in entries
+    assert entries[name]["source"] == "shipped"
+    assert catalog.main(["list", "--workspace", str(tmp_path)]) == 0
+    assert "is a shipped pack" in capsys.readouterr().err

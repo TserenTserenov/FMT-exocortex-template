@@ -231,14 +231,17 @@ def collect_sources(workspace: Path) -> list[Source]:
 
 
 def shipped_identities(sources: list[Source]) -> dict[str, tuple[str, str]]:
-    """(url, owner) of every valid entry of the shipped catalog, by name."""
+    """(url, owner) of every valid entry of the shipped catalog, by case-folded name.
+
+    Folded: on macOS and Windows PACK-Foo and PACK-foo are one folder.
+    """
     identities: dict[str, tuple[str, str]] = {}
     for source in sources:
         if source.label != "shipped":
             continue
         for entry in parse_catalog(source.text, source.label):
             if not entry_problems(entry):
-                identities.setdefault(entry["name"], (entry["url"], entry["owner"]))
+                identities.setdefault(entry["name"].casefold(), (entry["url"], entry["owner"]))
     return identities
 
 
@@ -247,7 +250,9 @@ def merge(sources: list[Source]) -> tuple[list[dict], set[str]]:
 
     Internal-only names are collected from every source, so a lower-priority
     source cannot reopen an entry that a higher one closed, and vice versa.
-    An entry from pack_catalog_url may not give a shipped name another url or owner.
+    An entry from pack_catalog_url never replaces a shipped pack (name compared
+    case-folded): not its url or owner, nor its description or access. Only the
+    user's own extensions/pack-catalog.yaml may.
     """
     merged: dict[str, dict] = {}
     internal: set[str] = set()
@@ -273,13 +278,13 @@ def merge(sources: list[Source]) -> tuple[list[dict], set[str]]:
                 warn(f"{source.label}, entry #{index + 1} skipped: {'; '.join(problems)}")
                 continue
             name = entry["name"]
-            if (source.label.startswith(PARAMS_KEY) and name in shipped
-                    and (entry["url"], entry["owner"]) != shipped[name]):
-                warn(
-                    f"{source.label}, entry #{index + 1} skipped: {shown(name)} is a shipped pack, "
-                    f"this catalog gives it another address {shown(entry['url'])} or author "
-                    f"{shown(entry['owner'])}; the shipped entry is kept"
-                )
+            if source.label.startswith(PARAMS_KEY) and name.casefold() in shipped:
+                if (entry["url"], entry["owner"]) != shipped[name.casefold()]:
+                    warn(
+                        f"{source.label}, entry #{index + 1} skipped: {shown(name)} is a shipped pack, "
+                        f"this catalog gives it another address {shown(entry['url'])} or author "
+                        f"{shown(entry['owner'])}; the shipped entry is kept"
+                    )
                 continue
             if name not in merged:
                 # Unknown keys are not validated, so they are not passed on.

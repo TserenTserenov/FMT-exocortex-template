@@ -27,7 +27,7 @@ done
 grep -q '^drop_settings_hooks_of_retired_files$' "$UPDATE_SH" || fail "update.sh never calls drop_settings_hooks_of_retired_files"
 
 # workspace <dir>: settings.json with the retired platform hook, a hook still on disk, the user's own
-# entry, a wrapper of the retired hook and an unrelated event.
+# entry, a wrapper of the retired hook, an unrelated event and the user's own empty group.
 workspace() {
   mkdir -p "$1/.claude/hooks"
   : > "$1/.claude/hooks/still-here.sh"
@@ -43,7 +43,8 @@ workspace() {
         {"type": "command", "command": "my-wrapper $CLAUDE_PROJECT_DIR/.claude/hooks/iwe-paths-env.sh"}
       ]}
     ],
-    "Stop": [{"hooks": [{"type": "command", "command": "echo own"}]}]
+    "Stop": [{"hooks": [{"type": "command", "command": "echo own"}]}],
+    "PreToolUse": [{"matcher": "mine", "hooks": []}]
   }
 }
 JSON
@@ -83,7 +84,8 @@ import json, sys
 d = json.load(open(sys.argv[1]))
 assert d["permissions"] == {"allow": ["Read"]}
 assert len(d["hooks"]["SessionStart"]) == 1, "the emptied group must go"
-' "$WS/.claude/settings.json" && ok "other keys kept, the emptied group dropped" || fail "settings.json shape changed"
+assert d["hooks"]["PreToolUse"] == [{"matcher": "mine", "hooks": []}], "an own empty group of the user must stay"
+' "$WS/.claude/settings.json" && ok "other keys and the user's empty group kept, the emptied group dropped" || fail "settings.json shape changed"
 [ -f "$WS/.backups/deprecated/run/settings.json.before-retired-hooks" ] \
   && grep -q 'iwe-paths-env.sh' "$WS/.backups/deprecated/run/settings.json.before-retired-hooks" \
   && ok "the file before the change is in the backup" || fail "no backup of settings.json"
@@ -113,6 +115,23 @@ WS="$TMP/ws5"; workspace "$WS"
 before=$(cat "$WS/.claude/settings.json")
 OUT=$( . "$FUNCS"; WORKSPACE_DIR="$WS"; DEPRECATED_BACKUP_DIR="$WS/b"; DEPRECATED_FOUND=(scripts/other.sh); DEPRECATED_TRACKED_KEPT=(); PY_BIN=python3; py_available() { return 0; }; drop_settings_hooks_of_retired_files 2>&1)
 [ "$before" = "$(cat "$WS/.claude/settings.json")" ] && [ -z "$OUT" ] && [ ! -e "$WS/b" ] && ok "untouched, quiet, no backup folder" || fail "changed without a retired hook: $OUT"
+
+echo "6. a settings.json that is a link stays, the line says why"
+WS="$TMP/ws6"; workspace "$WS"
+mv "$WS/.claude/settings.json" "$WS/real-settings.json"
+ln -s ../real-settings.json "$WS/.claude/settings.json"
+before=$(cat "$WS/real-settings.json")
+OUT=$(run "$WS")
+[ "$before" = "$(cat "$WS/real-settings.json")" ] && [ -L "$WS/.claude/settings.json" ] && ok "linked file unchanged" || fail "linked file changed"
+case "$OUT" in *"это ссылка"*".claude/hooks/iwe-paths-env.sh"*) ok "the line says it is a link and names the hook" ;; *) fail "no line: $OUT" ;; esac
+
+echo "7. the backup folder cannot be made: the file stays, the line says why"
+WS="$TMP/ws7"; workspace "$WS"
+: > "$WS/.backups"
+before=$(cat "$WS/.claude/settings.json")
+OUT=$(run "$WS")
+[ "$before" = "$(cat "$WS/.claude/settings.json")" ] && ok "file unchanged without a backup folder" || fail "file changed without a backup"
+case "$OUT" in *"не создана папка резервной копии"*) ok "the line names the backup folder" ;; *) fail "no line: $OUT" ;; esac
 
 echo "retired hook settings ($BASH_VERSION): $FAILS failed"
 [ "$FAILS" -eq 0 ]

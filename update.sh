@@ -7301,6 +7301,10 @@ for event, groups in (hooks.items() if isinstance(hooks, dict) else []):
             kept_groups.append(group)
             continue
         kept = [h for h in inner if not (isinstance(h, dict) and str(h.get("command", "")).strip() in calls)]
+        if len(kept) == len(inner):
+            # Nothing of ours here: the user's group stays as it is, even an empty one.
+            kept_groups.append(group)
+            continue
         removed += [f"{event}: {h['command']}" for h in inner if h not in kept]
         if kept:
             group["hooks"] = kept
@@ -7308,7 +7312,11 @@ for event, groups in (hooks.items() if isinstance(hooks, dict) else []):
     hooks[event] = kept_groups
 if not removed:
     sys.exit(0)
-shutil.copy2(dst, backup)
+try:
+    shutil.copy2(dst, backup)
+except OSError as exc:
+    print(f"не изменён: резервную копию сделать не удалось ({exc.__class__.__name__}), записи не убраны")
+    sys.exit(1)
 fd, tmp = tempfile.mkstemp(dir=os.path.dirname(dst), prefix=".settings-")
 try:
     with os.fdopen(fd, "w", encoding="utf-8") as out:
@@ -7339,13 +7347,22 @@ drop_settings_hooks_of_retired_files() {
         [ -e "$WORKSPACE_DIR/$f" ] || [ -L "$WORKSPACE_DIR/$f" ] || gone="$gone$f
 "
     done
-    [ -n "$gone" ] && [ -f "$dst" ] && [ ! -L "$dst" ] || return 0
+    [ -n "$gone" ] && [ -f "$dst" ] || return 0
+    if [ -L "$dst" ]; then
+        echo "  ⚠ .claude/settings.json — это ссылка, её не меняю: уберите вручную записи, которые вызывают перенесённые в резервную копию хуки:"
+        printf '%s' "$gone" | sed 's/^/      /'
+        return 0
+    fi
     if ! py_available; then
         echo "  ⚠ .claude/settings.json — нет python3: уберите вручную записи, которые вызывают перенесённые в резервную копию хуки:"
         printf '%s' "$gone" | sed 's/^/      /'
         return 0
     fi
-    mkdir -p "$DEPRECATED_BACKUP_DIR" || return 0
+    if ! mkdir -p "$DEPRECATED_BACKUP_DIR"; then
+        echo "  ⚠ .claude/settings.json не изменён — не создана папка резервной копии ($DEPRECATED_BACKUP_DIR): уберите вручную записи, которые вызывают перенесённые в неё хуки:"
+        printf '%s' "$gone" | sed 's/^/      /'
+        return 0
+    fi
     out=$(settings_without_retired_hooks "$dst" "$DEPRECATED_BACKUP_DIR/settings.json.before-retired-hooks" "$gone") || { echo "  ⚠ .claude/settings.json $out; уберите вручную записи, которые вызывают перенесённые в резервную копию хуки."; return 0; }
     [ -n "$out" ] || return 0
     echo "  ✓ .claude/settings.json — убраны записи хуков, которых в этом выпуске нет (прежний файл: $DEPRECATED_BACKUP_DIR/settings.json.before-retired-hooks):"

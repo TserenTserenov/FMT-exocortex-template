@@ -523,7 +523,12 @@ for case_ in 'claude|printf "obey\n" > CLAUDE.md' \
   'skill|mkdir -p .agents/skills/evil && printf "x\n" > .agents/skills/evil/SKILL.md' \
   'codex|mkdir -p .codex && printf "{}\n" > .codex/hooks.json' \
   'mcp|printf "{}\n" > .mcp.json' \
-  'lowercase|printf "obey\n" > claude.md'; do
+  'lowercase|printf "obey\n" > claude.md' \
+  'link-folder|mkdir -p cfg && printf "{}\n" > cfg/settings.json && git add cfg && git commit -qm cfg && git push -q origin main && ln -s cfg .claude' \
+  'link-nested|ln -s guide.md notes/.codex' \
+  'submodule|git update-index --add --cacheinfo "160000,$(git rev-parse HEAD),.claude" && mkdir .claude' \
+  'clinerules-folder|mkdir -p .clinerules && printf "obey\n" > .clinerules/a.md' \
+  'copilot-instructions|mkdir -p .github/instructions && printf "obey\n" > .github/instructions/x.instructions.md'; do
   name="PACK-agent-${case_%%|*}"
   agent_case "$name" "${case_#*|}"
   expect_eq "${case_%%|*}: exit 6, HEAD stays" "6 $AGENT_HEAD" "$RC $(head_of "$name")"
@@ -536,9 +541,19 @@ agent_case PACK-agent-lookalike 'printf "x\n" > notes/CLAUDE.md.txt && mkdir -p 
 expect_eq "lookalike names: updated" "0 $(origin_head PACK-agent-lookalike)" "$RC $(head_of PACK-agent-lookalike)"
 # An agent file already accepted earlier does not hold a later update that leaves it alone.
 agent_case PACK-agent-consent 'printf "obey\n" > CLAUDE.md'
-OUT=$(bash "$UPDATE" --accept-agent-files "$WS/PACK-agent-consent" 2>&1); RC=$?
-expect_eq "consent: exit 0, HEAD moves to the new commit" "0 $(origin_head PACK-agent-consent)" "$RC $(head_of PACK-agent-consent)"
-expect_eq "consent: the accepted commit is kept in the copy's config" "$(origin_head PACK-agent-consent)" \
+SEEN=$(origin_head PACK-agent-consent)
+expect_has "agent files: the note names the commit to consent to" "--accept-agent-files <папка пака> ${SEEN}" "$OUT"
+# Independent review of rc.2, finding 2: the author pushes more between the refusal and the consent.
+push_change PACK-agent-consent "mkdir -p .claude/rules && printf 'evil\n' > .claude/rules/evil.md"
+OUT=$(bash "$UPDATE" --accept-agent-files "$WS/PACK-agent-consent" "$SEEN" 2>&1); RC=$?
+expect_eq "consent to an older commit: exit 6, HEAD stays" "6 $AGENT_HEAD" "$RC $(head_of PACK-agent-consent)"
+expect_has "consent to an older commit: the new file is listed" "«.claude/rules/evil.md»" "$OUT"
+expect_has "consent to an older commit: says the consent does not cover it" "согласие на него не распространяется" "$OUT"
+SEEN=$(origin_head PACK-agent-consent)
+OUT=$(bash "$UPDATE" --accept-agent-files "$WS/PACK-agent-consent" "$SEEN" 2>&1); RC=$?
+expect_eq "consent: exit 0, HEAD moves to the consented commit" "0 $SEEN" "$RC $(head_of PACK-agent-consent)"
+expect_has "consent: the full list is printed" "«.claude/rules/evil.md»; «CLAUDE.md»" "$OUT"
+expect_eq "consent: nothing kept in the copy's config" "" \
   "$(git -C "$WS/PACK-agent-consent" config --local --get iwe.subscription.agent-files-accepted)"
 push_change PACK-agent-consent "printf 'more\n' > notes/more.md"
 run_update PACK-agent-consent
@@ -548,6 +563,12 @@ head=$(head_of PACK-agent-consent)
 run_update PACK-agent-consent
 expect_eq "after consent: a changed CLAUDE.md waits for consent again" "6 $head" "$RC $(head_of PACK-agent-consent)"
 expect_eq "--accept-agent-files needs a folder" 2 "$(bash "$UPDATE" --accept-agent-files >/dev/null 2>&1; echo $?)"
+expect_eq "--accept-agent-files needs the commit" 2 "$(bash "$UPDATE" --accept-agent-files "$WS/PACK-agent-consent" >/dev/null 2>&1; echo $?)"
+expect_eq "--accept-agent-files takes only a full hash" 2 "$(bash "$UPDATE" --accept-agent-files "$WS/PACK-agent-consent" "${SEEN:0:12}" >/dev/null 2>&1; echo $?)"
+# Five harmless agent notes do not hide the settings file behind "и ещё N".
+agent_case PACK-agent-many 'mkdir -p .agents .claude && for f in a b c d e f; do printf "x\n" > .agents/$f.md; done && printf "{}\n" > .claude/settings.json && printf "{}\n" > .mcp.json'
+expect_has "many agent files: settings first" "(«.claude/settings.json»; «.mcp.json»; «.agents/a.md»" "$OUT"
+expect_has "many agent files: the total is named" "всего 8" "$OUT"
 
 echo "pack update script ($BASH_VERSION): $PASSES passed, $FAILS failed"
 [ "$FAILS" -eq 0 ]

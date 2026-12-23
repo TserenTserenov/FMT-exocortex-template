@@ -115,18 +115,21 @@ sys.exit(1)
 PY
 }
 
-# pack_agent_files_refusal <dir> <commit> [<base>]: silent and true when the commit brings no file that
-# an AI agent reads as its own instructions or settings. Otherwise prints why and the files, returns 1.
+# pack_agent_files_refusal <dir> <commit> [<base>] [<shown>]: silent and true when the commit brings no
+# file that an AI agent reads as its own instructions or settings. Otherwise prints why and returns 1 -
+# such files, listed (at most <shown>, default 5; settings and other non-Markdown files first, then the
+# total), or 2 - cannot check.
 #
 # Finding 1 of the 0.43 rc.3 red team (P2, promised for 0.44): a pack is knowledge to read, but its
 # author could ship CLAUDE.md, AGENTS.md, rules, skills, hooks and settings (.claude/settings.json with
 # "Bash(*)", .mcp.json, .codex/hooks.json) and change them silently with an auto-update. With <base>
 # only files the update adds or changes count (base..commit); without it, every file of the commit (the
-# first connect). The caller lets such a commit in only on the user's explicit consent
-# (update-pack.sh --accept-agent-files). Names are matched the way the file systems open them: format
-# characters removed, NFKC, case folded (macOS opens "claude.md" as CLAUDE.md). The paths are the pack
-# author's text: printable characters only, at most five, each cut to 120. No python3, or git cannot
-# list the commit: refused as well (cannot check).
+# first connect). The caller lets such a commit in only on the user's explicit consent to that very
+# commit (update-pack.sh --accept-agent-files <folder> <commit>). Every part of a path counts: a link or
+# a submodule named .claude is itself the folder an agent reads (independent review of rc.2, finding 1).
+# Names are matched the way the file systems open them: format characters removed, NFKC, case folded
+# (macOS opens "claude.md" as CLAUDE.md). The paths are the pack author's text: printable characters
+# only, each cut to 120. No python3, or git cannot list the commit: refused as well (cannot check).
 pack_agent_files_refusal() {
     local files rc
     files=$(pack_agent_files "$@")
@@ -134,29 +137,35 @@ pack_agent_files_refusal() {
     [ "$rc" -eq 0 ] && return 0
     if [ "$rc" -eq 1 ] && [ -n "$files" ]; then
         printf '%s' "в паке есть файлы указаний или настроек для ИИ-агентов (${files}): агент может прочитать их как свои инструкции, а настройки — выполнить; база знаний должна приносить только знание, поэтому без согласия пользователя такой коммит не применяется"
-    else
-        printf '%s' "проверить, есть ли в новом коммите файлы указаний и настроек для ИИ-агентов, не удалось (код ${rc}) — такой коммит не проверить"
+        return 1
     fi
-    return 1
+    printf '%s' "проверить, есть ли в новом коммите файлы указаний и настроек для ИИ-агентов, не удалось (код ${rc}) — такой коммит не проверить"
+    return 2
 }
 
-# pack_agent_files <dir> <commit> [<base>]: exit 0 - none; 1 - the paths on stdout; other - cannot read.
+# pack_agent_files <dir> <commit> [<base>] [<shown>]: exit 0 - none; 1 - the paths on stdout; other -
+# cannot read.
 # (A function of its own: bash 3.2 misparses a here-document inside $(...).)
 pack_agent_files() {
     python3 -I - "$@" 2>/dev/null <<'PY'
 import subprocess, sys, unicodedata
 
-repo, rev, base = (sys.argv[1:] + [""])[:3]
-LIMIT, SHOW = 120, 5
+repo, rev, base, shown_max = (sys.argv[1:] + ["", "", "", ""])[:4]
+LIMIT, SHOW = 120, int(shown_max or 5)
 # Files an agent loads as its own instructions or settings, wherever they lie in the pack.
 NAMES = {
-    "claude.md", "claude.local.md", "agents.md", "agents.override.md", "gemini.md", "qwen.md",
-    ".mcp.json", ".cursorrules", ".windsurfrules", ".clinerules", "copilot-instructions.md",
+    "claude.md", "claude.local.md", "agents.md", "agents.override.md", "agent.md", "gemini.md",
+    "qwen.md", "hermes.md", ".hermes.md", ".mcp.json", ".cursorrules", ".windsurfrules", ".clinerules",
+    ".roorules", ".roomodes", ".goosehints", ".rules", ".aider.conf.yml", "opencode.json",
+    "copilot-instructions.md",
 }
+# Name endings of Copilot instruction, prompt and chat-mode files, wherever they lie.
+SUFFIXES = (".instructions.md", ".prompt.md", ".chatmode.md")
 # Folders whose files an agent loads as settings, skills, rules, hooks or commands.
 FOLDERS = {
     ".claude", ".codex", ".agents", ".kimi", ".kimi-code", ".cursor", ".gemini", ".dsh",
-    ".windsurf", ".continue", ".roo", ".qwen", ".opencode", ".vscode",
+    ".windsurf", ".continue", ".roo", ".qwen", ".opencode", ".vscode", ".clinerules", ".hermes",
+    ".kiro", ".amazonq", ".junie", ".trae", ".zed",
 }
 
 
@@ -167,7 +176,8 @@ def folded(part):
 
 def is_agent_file(path):
     parts = [folded(p) for p in path.split("/")]
-    return parts[-1] in NAMES or any(p in FOLDERS for p in parts[:-1])
+    # Every part: the last one too, since a link or a submodule named .claude is that folder.
+    return parts[-1] in NAMES or parts[-1].endswith(SUFFIXES) or any(p in FOLDERS for p in parts)
 
 
 def git(*args):
@@ -188,9 +198,11 @@ def clean(path):
     return path if len(path) <= LIMIT else path[:LIMIT] + "…"
 
 
+# Settings, hooks and other non-Markdown files first: five harmless notes must not hide them.
+found.sort(key=lambda p: (folded(p).endswith(".md"), p))
 shown = "; ".join("«" + clean(p) + "»" for p in found[:SHOW])
 if len(found) > SHOW:
-    shown += "; и ещё %d" % (len(found) - SHOW)
+    shown += "; и ещё %d, всего %d" % (len(found) - SHOW, len(found))
 print(shown)
 sys.exit(1)
 PY
