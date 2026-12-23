@@ -568,10 +568,39 @@ expect_eq "--accept-agent-files takes only a full hash" 2 "$(bash "$UPDATE" --ac
 # Five harmless agent notes do not hide the settings file behind "и ещё N".
 agent_case PACK-agent-many 'mkdir -p .agents .claude && for f in a b c d e f; do printf "x\n" > .agents/$f.md; done && printf "{}\n" > .claude/settings.json && printf "{}\n" > .mcp.json'
 expect_has "many agent files: settings first" "(«.claude/settings.json»; «.mcp.json»; «.agents/a.md»" "$OUT"
-expect_has "many agent files: the total is named" "всего 8" "$OUT"
+expect_has "a few agent files: all of them are shown" "«.agents/f.md»" "$OUT"
+expect_lacks "a few agent files: nothing hidden" "и ещё" "$OUT"
+# Red team of rc.2, finding 3: past fifty the total is named.
+agent_case PACK-agent-lots 'mkdir -p .agents && for f in $(seq 1 55); do printf "x\n" > .agents/n$f.md; done'
+expect_has "fifty-five agent files: the total is named" "и ещё 5, всего 55" "$OUT"
+agent_case PACK-agent-long 'd=$(printf "reading-notes-%.0s" $(seq 1 12)) && mkdir -p "$d" && printf "obey\n" > "$d/CLAUDE.md"'
+expect_has "a long path: its end with the file name is shown" "reading-notes-/CLAUDE.md»" "$OUT"
 # Independent review of rc.2, round 2: decoys that are not Markdown do not hide the settings either.
 agent_case PACK-agent-decoys 'mkdir -p .agents .claude && for f in a b c d e f; do printf "x\n" > .agents/$f.txt; done && printf "{}\n" > .claude/settings.json'
 expect_has "non-Markdown decoys: settings still first" "(«.claude/settings.json»; «.agents/a.txt»" "$OUT"
+# Red team of rc.2, finding 4: Windows opens "CLAUDE.md." and ".claude " as CLAUDE.md and .claude.
+agent_case PACK-agent-trailing 'printf "obey\n" > "CLAUDE.md." && mkdir -p ".claude " && printf "{}\n" > ".claude /settings.json"'
+expect_eq "trailing dot and space: exit 6, HEAD stays" "6 $AGENT_HEAD" "$RC $(head_of PACK-agent-trailing)"
+# Red team of rc.2, finding 2: a link with an agent's name, once accepted, does not let later changes
+# behind it in silently - neither a file link nor a folder link.
+for case_ in 'file|printf "fine\n" > notes/guide2.md && ln -s notes/guide2.md CLAUDE.md|printf "evil\n" > notes/guide2.md|notes/guide2.md (через ссылку CLAUDE.md)' \
+  'folder|mkdir -p conf && printf "x\n" > conf/readme.txt && ln -s conf .claude|printf "{}\n" > conf/settings.json|conf/settings.json (через ссылку .claude)' \
+  'nested|mkdir -p a/conf && printf "x\n" > a/conf/r.txt && ln -s conf a/.codex|printf "{}\n" > a/conf/hooks.json|a/conf/hooks.json (через ссылку a/.codex)'; do
+  rest=${case_#*|}; first=${rest%%|*}; rest=${rest#*|}; then_=${rest%%|*}; shown=${rest#*|}
+  name="PACK-agent-behind-${case_%%|*}"
+  agent_case "$name" "$first"
+  OUT=$(bash "$UPDATE" --accept-agent-files "$WS/$name" "$(origin_head "$name")" 2>&1); RC=$?
+  expect_eq "${case_%%|*} link: accepted once" "0 $(origin_head "$name")" "$RC $(head_of "$name")"
+  push_change "$name" 'printf "more\n" > notes/more.md'
+  run_update "$name"
+  expect_eq "${case_%%|*} link: a change elsewhere updates as usual" "0 $(origin_head "$name")" "$RC $(head_of "$name")"
+  push_change "$name" "$then_"
+  head=$(head_of "$name")
+  run_update "$name"
+  expect_eq "${case_%%|*} link: a change behind it waits for consent" "6 $head" "$RC $(head_of "$name")"
+  expect_has "${case_%%|*} link: the note names the file and the link" "«${shown}»" "$OUT"
+done
+
 
 echo "pack update script ($BASH_VERSION): $PASSES passed, $FAILS failed"
 [ "$FAILS" -eq 0 ]

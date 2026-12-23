@@ -809,7 +809,7 @@
     },
     {
       "path": ".claude/skills/pack-subscribe/subscription-lib.sh",
-      "sha256": "7d6bee6037ef203580aec633a2d37bee4b5fc50ddbbf00c64f6643d74a9538de"
+      "sha256": "14c400a6dc826f6cf32a8744d2557cb89a750ce4a8f2d79e02eb0b40c1793643"
     },
     {
       "path": ".claude/skills/pack-subscribe/templates/subscriber-memo.md",
@@ -1097,7 +1097,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "ef97894c38f0d97a2c41d5199510d012b48e1b575ebd0d743bfaf621add3992d"
+      "sha256": "5ab2567a0ee050b3a1c2f6a6cbe7bcc733485e3a7d9f86a1897315112e2f0597"
     },
     {
       "path": "CLAUDE.md",

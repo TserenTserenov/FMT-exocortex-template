@@ -117,8 +117,8 @@ PY
 
 # pack_agent_files_refusal <dir> <commit> [<base>] [<shown>]: silent and true when the commit brings no
 # file that an AI agent reads as its own instructions or settings. Otherwise prints why and returns 1 -
-# such files, listed (at most <shown>, default 5; settings and other non-Markdown files first, then the
-# total), or 2 - cannot check.
+# such files, listed (at most <shown>, default 50; settings and other non-Markdown files first, then
+# the total), or 2 - cannot check. A file changed behind a link with an agent's name counts as well.
 #
 # Finding 1 of the 0.43 rc.3 red team (P2, promised for 0.44): a pack is knowledge to read, but its
 # author could ship CLAUDE.md, AGENTS.md, rules, skills, hooks and settings (.claude/settings.json with
@@ -129,7 +129,8 @@ PY
 # a submodule named .claude is itself the folder an agent reads (independent review of rc.2, finding 1).
 # Names are matched the way the file systems open them: format characters removed, NFKC, case folded
 # (macOS opens "claude.md" as CLAUDE.md). The paths are the pack author's text: printable characters
-# only, each cut to 120. No python3, or git cannot list the commit: refused as well (cannot check).
+# only, a long one shown by its last 120 (the file name); trailing dots and spaces are dropped as
+# Windows does. No python3, or git cannot list the commit: refused as well (cannot check).
 pack_agent_files_refusal() {
     local files rc
     files=$(pack_agent_files "$@")
@@ -151,27 +152,29 @@ pack_agent_files() {
 import subprocess, sys, unicodedata
 
 repo, rev, base, shown_max = (sys.argv[1:] + ["", "", "", ""])[:4]
-LIMIT, SHOW = 120, int(shown_max or 5)
+LIMIT, SHOW = 120, int(shown_max or 50)
 # Files an agent loads as its own instructions or settings, wherever they lie in the pack.
 NAMES = {
     "claude.md", "claude.local.md", "agents.md", "agents.override.md", "agent.md", "gemini.md",
     "qwen.md", "hermes.md", ".hermes.md", ".mcp.json", ".cursorrules", ".windsurfrules", ".clinerules",
     ".roorules", ".roomodes", ".goosehints", ".rules", ".aider.conf.yml", "opencode.json",
-    "copilot-instructions.md",
+    "copilot-instructions.md", "warp.md", "crush.md", "soul.md",
 }
 # Name endings of Copilot instruction, prompt and chat-mode files, wherever they lie.
-SUFFIXES = (".instructions.md", ".prompt.md", ".chatmode.md")
+SUFFIXES = (".instructions.md", ".prompt.md", ".chatmode.md", ".agent.md")
 # Folders whose files an agent loads as settings, skills, rules, hooks or commands.
 FOLDERS = {
     ".claude", ".codex", ".agents", ".kimi", ".kimi-code", ".cursor", ".gemini", ".dsh",
     ".windsurf", ".continue", ".roo", ".qwen", ".opencode", ".vscode", ".clinerules", ".hermes",
-    ".kiro", ".amazonq", ".junie", ".trae", ".zed",
+    ".kiro", ".amazonq", ".junie", ".trae", ".zed", ".claude-plugin", ".amp", ".factory", ".augment",
+    ".openhands", ".devcontainer",
 }
 
 
 def folded(part):
     part = "".join(c for c in part if unicodedata.category(c) != "Cf")
-    return unicodedata.normalize("NFKC", part).casefold()
+    # Windows drops trailing dots and spaces: "CLAUDE.md." opens as CLAUDE.md there.
+    return unicodedata.normalize("NFKC", part).casefold().rstrip(". ")
 
 
 def is_agent_file(path):
@@ -184,18 +187,69 @@ def git(*args):
     return subprocess.run(["git", "-C", repo, *args], capture_output=True, check=True).stdout
 
 
+def tree_links():
+    """Symbolic links of the commit: path -> target as written, both as text."""
+    links = {}
+    for entry in git("ls-tree", "-r", "-z", rev).split(b"\0"):
+        meta, _, path = entry.partition(b"\t")
+        if meta.startswith(b"120000 "):
+            oid = meta.split(b" ")[2].decode()
+            links[path.decode("utf-8", "replace")] = git("cat-file", "blob", oid).decode("utf-8", "replace")
+    return links
+
+
+def resolved(path, links):
+    """The path a link leads to inside the pack, following links in its parts; None if it leaves."""
+    parts, seen = path.split("/"), 0
+    i = 0
+    while i < len(parts):
+        head = "/".join(parts[: i + 1])
+        if head in links and seen < 40:
+            seen += 1
+            target = links[head]
+            if target.startswith("/"):
+                return None
+            new = []
+            for part in parts[:i] + target.split("/") + parts[i + 1 :]:
+                if part in ("", "."):
+                    continue
+                if part == "..":
+                    if not new:
+                        return None
+                    new.pop()
+                else:
+                    new.append(part)
+            parts, i = new, 0
+            continue
+        i += 1
+    return "/".join(parts)
+
+
 if base:
     listed = git("diff", "--name-only", "-z", "--no-renames", "--diff-filter=ACMRT", base, rev)
 else:
     listed = git("ls-tree", "-r", "-z", "--name-only", rev)
-found = sorted({p for p in (raw.decode("utf-8", "replace") for raw in listed.split(b"\0") if raw) if is_agent_file(p)})
+changed = [raw.decode("utf-8", "replace") for raw in listed.split(b"\0") if raw]
+found = {p for p in changed if is_agent_file(p)}
+# A link with an agent's name already in the copy turns a change behind it into a change of agent
+# files: CLAUDE.md -> guide.md, .claude -> conf (red team of rc.2, finding 2).
+links = tree_links()
+for link in (path for path in links if is_agent_file(path)):
+    target = resolved(link, links)
+    if target is None:
+        continue
+    for path in changed:
+        if path == target or path.startswith(target + "/"):
+            found.add(path + " (через ссылку " + link + ")")
+found = sorted(found)
 if not found:
     sys.exit(0)
 
 
 def clean(path):
     path = "".join(c if c.isprintable() and c not in "«»" else "?" for c in path)
-    return path if len(path) <= LIMIT else path[:LIMIT] + "…"
+    # The end of a long path carries the file name: keep it.
+    return path if len(path) <= LIMIT else "…" + path[-LIMIT:]
 
 
 # Settings and hooks first, then other non-Markdown files: harmless decoys must not hide them.
