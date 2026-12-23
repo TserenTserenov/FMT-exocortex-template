@@ -136,6 +136,15 @@ jobs:
             cp "docs/assets/orz-cycle.svg" "../en-draft/docs/assets/orz-cycle.svg"
           fi
 
+      - name: Install the adapted practicum onboarding skill
+        # Agent instructions are adapted manually. Put the reviewed English
+        # file in the staging tree before assembly, manifest generation and
+        # the publication checks.
+        run: |
+          target=../en-draft/.claude/skills/practicum-onboarding
+          mkdir -p "$target"
+          cp templates/en-distribution/practicum-onboarding/SKILL.md "$target/SKILL.md"
+
       - name: Assemble the English distribution set (EN_DISTRIBUTION_ASSEMBLE)
         # Pilot decision 2026-11-02 (WP-610): the English version ships only what
         # installation and use need = the update manifest minus guide-kit/. Code is
