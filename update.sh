@@ -7270,6 +7270,88 @@ remove_propagated_copies() {
     return 0
 }
 
+# settings_without_retired_hooks DST BACKUP PATHS — PATHS: the retired hook paths, one per line; removes the entries
+# that call them from DST (a copy goes to BACKUP first), prints the removed entries; 1 with a reason when
+# DST cannot be read or written. (A function of its own: bash 3.2 misparses a here-document inside $(...).)
+settings_without_retired_hooks() {
+    "$PY_BIN" - "$1" "$2" "$3" <<'PY'
+import json, os, shutil, sys, tempfile
+
+dst, backup, listed = sys.argv[1:]
+gone = [line for line in listed.split("\n") if line]
+calls = set()
+for rel in gone:
+    for path in (f"$CLAUDE_PROJECT_DIR/{rel}", f'"$CLAUDE_PROJECT_DIR/{rel}"', f'"$CLAUDE_PROJECT_DIR"/{rel}'):
+        calls.update({path, f"bash {path}", f"sh {path}"})
+try:
+    with open(dst, encoding="utf-8") as handle:
+        data = json.load(handle)
+except (OSError, ValueError) as exc:
+    print(f"не прочитан ({exc.__class__.__name__}), записи не убраны")
+    sys.exit(1)
+removed = []
+hooks = data.get("hooks") if isinstance(data, dict) else None
+for event, groups in (hooks.items() if isinstance(hooks, dict) else []):
+    if not isinstance(groups, list):
+        continue
+    kept_groups = []
+    for group in groups:
+        inner = group.get("hooks") if isinstance(group, dict) else None
+        if not isinstance(inner, list):
+            kept_groups.append(group)
+            continue
+        kept = [h for h in inner if not (isinstance(h, dict) and str(h.get("command", "")).strip() in calls)]
+        removed += [f"{event}: {h['command']}" for h in inner if h not in kept]
+        if kept:
+            group["hooks"] = kept
+            kept_groups.append(group)
+    hooks[event] = kept_groups
+if not removed:
+    sys.exit(0)
+shutil.copy2(dst, backup)
+fd, tmp = tempfile.mkstemp(dir=os.path.dirname(dst), prefix=".settings-")
+try:
+    with os.fdopen(fd, "w", encoding="utf-8") as out:
+        json.dump(data, out, ensure_ascii=False, indent=2)
+        out.write("\n")
+    os.chmod(tmp, os.stat(dst).st_mode & 0o7777)
+    os.replace(tmp, dst)
+except OSError as exc:
+    os.unlink(tmp)
+    print(f"не записан ({exc.__class__.__name__}), записи не убраны")
+    sys.exit(1)
+for line in removed:
+    print(line)
+PY
+}
+
+# drop_settings_hooks_of_retired_files — WP-529, 0.44 (finding 3 of the rc.1 red team): a confirmed
+# rollback moved a retired platform hook (.claude/hooks/iwe-paths-env.sh, new in 0.44) away, but the
+# additive settings merge never removes an entry, so the workspace .claude/settings.json kept calling
+# the missing file and every session start printed "No such file or directory". After the moves, an
+# entry whose command calls exactly one of this run's retired .claude/hooks/ files, now gone from the
+# workspace, is removed (a copy of the file before the change goes to this run's backup). The user's
+# own entries call other commands and stay; an entry that wraps the hook in its own command stays too.
+drop_settings_hooks_of_retired_files() {
+    local dst="$WORKSPACE_DIR/.claude/settings.json" f gone="" out
+    for f in ${DEPRECATED_FOUND[@]+"${DEPRECATED_FOUND[@]}"} ${DEPRECATED_TRACKED_KEPT[@]+"${DEPRECATED_TRACKED_KEPT[@]}"}; do
+        case "$f" in .claude/hooks/*) ;; *) continue ;; esac
+        [ -e "$WORKSPACE_DIR/$f" ] || [ -L "$WORKSPACE_DIR/$f" ] || gone="$gone$f
+"
+    done
+    [ -n "$gone" ] && [ -f "$dst" ] && [ ! -L "$dst" ] || return 0
+    if ! py_available; then
+        echo "  ⚠ .claude/settings.json — нет python3: уберите вручную записи, которые вызывают перенесённые в резервную копию хуки:"
+        printf '%s' "$gone" | sed 's/^/      /'
+        return 0
+    fi
+    mkdir -p "$DEPRECATED_BACKUP_DIR" || return 0
+    out=$(settings_without_retired_hooks "$dst" "$DEPRECATED_BACKUP_DIR/settings.json.before-retired-hooks" "$gone") || { echo "  ⚠ .claude/settings.json $out; уберите вручную записи, которые вызывают перенесённые в резервную копию хуки."; return 0; }
+    [ -n "$out" ] || return 0
+    echo "  ✓ .claude/settings.json — убраны записи хуков, которых в этом выпуске нет (прежний файл: $DEPRECATED_BACKUP_DIR/settings.json.before-retired-hooks):"
+    printf '%s\n' "$out" | sed 's/^/      /'
+}
+
 # Move deprecated files into the run's backup directory
 prepare_retired_codex_hooks
 for i in "${!DEPRECATED_FOUND[@]}"; do
@@ -7288,6 +7370,7 @@ done
 for f in ${DEPRECATED_TRACKED_KEPT[@]+"${DEPRECATED_TRACKED_KEPT[@]}"}; do
     remove_propagated_copies "$f"
 done
+drop_settings_hooks_of_retired_files
 # Clean up empty deprecated directories
 for i in "${!DEPRECATED_FOUND[@]}"; do
     f="${DEPRECATED_FOUND[$i]}"

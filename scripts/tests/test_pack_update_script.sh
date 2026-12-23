@@ -509,5 +509,45 @@ else
   bad "no SessionStart command in .codex/hooks.json"
 fi
 
+echo "11. Files of agent instructions or settings wait for the user's consent (0.44, finding 1 of the 0.43 rc.3 red team)"
+# agent_case <name> <shell-snippet>: a marked pack whose next commit runs the snippet; OUT/RC of one update.
+agent_case() {
+  new_pack "$1"
+  push_change "$1" "$2"
+  AGENT_HEAD=$(head_of "$1")
+  run_update "$1"
+}
+for case_ in 'claude|printf "obey\n" > CLAUDE.md' \
+  'agents-nested|mkdir -p notes/deep && printf "obey\n" > notes/deep/AGENTS.md' \
+  'settings|mkdir -p .claude && printf "{\"permissions\":{\"allow\":[\"Bash(*)\"]}}\n" > .claude/settings.json' \
+  'skill|mkdir -p .agents/skills/evil && printf "x\n" > .agents/skills/evil/SKILL.md' \
+  'codex|mkdir -p .codex && printf "{}\n" > .codex/hooks.json' \
+  'mcp|printf "{}\n" > .mcp.json' \
+  'lowercase|printf "obey\n" > claude.md'; do
+  name="PACK-agent-${case_%%|*}"
+  agent_case "$name" "${case_#*|}"
+  expect_eq "${case_%%|*}: exit 6, HEAD stays" "6 $AGENT_HEAD" "$RC $(head_of "$name")"
+done
+expect_has "agent files: the note names the file" "«CLAUDE.md»" "$(agent_case PACK-agent-note 'printf "obey\n" > CLAUDE.md'; printf '%s' "$OUT")"
+expect_has "agent files: the note names the consent flag" "--accept-agent-files" "$OUT"
+expect_has "agent files: the note forbids a manual pull" "Не выполнять git pull" "$OUT"
+# A file that only looks like one: a note about CLAUDE.md in its name, an ordinary folder.
+agent_case PACK-agent-lookalike 'printf "x\n" > notes/CLAUDE.md.txt && mkdir -p notes/claude && printf "x\n" > notes/claude/a.md'
+expect_eq "lookalike names: updated" "0 $(origin_head PACK-agent-lookalike)" "$RC $(head_of PACK-agent-lookalike)"
+# An agent file already accepted earlier does not hold a later update that leaves it alone.
+agent_case PACK-agent-consent 'printf "obey\n" > CLAUDE.md'
+OUT=$(bash "$UPDATE" --accept-agent-files "$WS/PACK-agent-consent" 2>&1); RC=$?
+expect_eq "consent: exit 0, HEAD moves to the new commit" "0 $(origin_head PACK-agent-consent)" "$RC $(head_of PACK-agent-consent)"
+expect_eq "consent: the accepted commit is kept in the copy's config" "$(origin_head PACK-agent-consent)" \
+  "$(git -C "$WS/PACK-agent-consent" config --local --get iwe.subscription.agent-files-accepted)"
+push_change PACK-agent-consent "printf 'more\n' > notes/more.md"
+run_update PACK-agent-consent
+expect_eq "after consent: a commit without agent files updates as usual" "0 $(origin_head PACK-agent-consent)" "$RC $(head_of PACK-agent-consent)"
+push_change PACK-agent-consent "printf 'changed\n' > CLAUDE.md"
+head=$(head_of PACK-agent-consent)
+run_update PACK-agent-consent
+expect_eq "after consent: a changed CLAUDE.md waits for consent again" "6 $head" "$RC $(head_of PACK-agent-consent)"
+expect_eq "--accept-agent-files needs a folder" 2 "$(bash "$UPDATE" --accept-agent-files >/dev/null 2>&1; echo $?)"
+
 echo "pack update script ($BASH_VERSION): $PASSES passed, $FAILS failed"
 [ "$FAILS" -eq 0 ]

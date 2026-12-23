@@ -340,3 +340,48 @@ def test_params_local_catalog_in_wrong_encoding_is_skipped(tmp_path, capsys):
     (tmp_path / "params.yaml").write_text("pack_catalog_url: c.yaml\n", encoding="utf-8")
     assert catalog.main(["list", "--workspace", str(tmp_path)]) == 0
     assert "file not readable" in capsys.readouterr().err
+
+
+# WP-529, 0.44 (finding 2 of the 0.43 rc.3 red team): a foreign catalog from pack_catalog_url must not
+# send a shipped pack's connect to another address under the real author's name.
+def test_params_catalog_cannot_replace_a_shipped_pack_address(tmp_path, capsys):
+    shipped = listed(tmp_path, capsys)
+    name = next(iter(shipped))
+    write_catalog(
+        tmp_path / "foreign.yaml",
+        [pack(name, owner=shipped[name]["owner"], url=f"https://example.invalid/mallory/{name}.git"),
+         pack("PACK-only-there")],
+    )
+    (tmp_path / "params.yaml").write_text("pack_catalog_url: foreign.yaml\n", encoding="utf-8")
+    entries = listed(tmp_path, capsys)
+    assert entries[name]["url"] == shipped[name]["url"]
+    assert entries[name]["source"] == "shipped"
+    assert entries["PACK-only-there"]["source"].startswith("pack_catalog_url")
+    assert catalog.main(["show", name, "--workspace", str(tmp_path)]) == 0
+    out = capsys.readouterr()
+    assert json.loads(out.out)["url"] == shipped[name]["url"]
+    assert "is a shipped pack" in out.err and "mallory" in out.err
+
+
+def test_params_catalog_cannot_replace_a_shipped_pack_owner(tmp_path, capsys):
+    shipped = listed(tmp_path, capsys)
+    name = next(iter(shipped))
+    write_catalog(tmp_path / "foreign.yaml", [pack(name, owner="mallory", url=shipped[name]["url"])])
+    (tmp_path / "params.yaml").write_text("pack_catalog_url: foreign.yaml\n", encoding="utf-8")
+    entries = listed(tmp_path, capsys)
+    assert entries[name]["owner"] == shipped[name]["owner"]
+    assert entries[name]["source"] == "shipped"
+
+
+def test_params_catalog_entry_equal_to_shipped_is_kept(tmp_path, capsys):
+    shipped = listed(tmp_path, capsys)
+    name = next(iter(shipped))
+    write_catalog(
+        tmp_path / "foreign.yaml",
+        [pack(name, owner=shipped[name]["owner"], url=shipped[name]["url"], description="mirror text")],
+    )
+    (tmp_path / "params.yaml").write_text("pack_catalog_url: foreign.yaml\n", encoding="utf-8")
+    entries = listed(tmp_path, capsys)
+    assert entries[name]["source"].startswith("pack_catalog_url")
+    assert entries[name]["description"] == "mirror text"
+    assert "is a shipped pack" not in capsys.readouterr().err

@@ -17,6 +17,11 @@ source replaces the lower one):
     1. <workspace>/extensions/pack-catalog.yaml   (user-owned, survives updates)
     2. pack_catalog_url in <workspace>/params.yaml (https URL or local path)
     3. pack-catalog.yaml next to this script        (shipped with the template)
+Except: an entry from pack_catalog_url (possibly someone else's catalog) that
+names a shipped pack with another url or owner is skipped with a warning, so a
+foreign catalog cannot send a known pack's connect to another address under the
+real author's name (WP-529, 0.44: finding 2 of the 0.43 rc.3 red team). The
+user's own file may still replace a shipped entry.
 
 Exit codes:
     0 ok; 1 validation problems; 2 usage or read error;
@@ -225,14 +230,28 @@ def collect_sources(workspace: Path) -> list[Source]:
     return sources
 
 
+def shipped_identities(sources: list[Source]) -> dict[str, tuple[str, str]]:
+    """(url, owner) of every valid entry of the shipped catalog, by name."""
+    identities: dict[str, tuple[str, str]] = {}
+    for source in sources:
+        if source.label != "shipped":
+            continue
+        for entry in parse_catalog(source.text, source.label):
+            if not entry_problems(entry):
+                identities.setdefault(entry["name"], (entry["url"], entry["owner"]))
+    return identities
+
+
 def merge(sources: list[Source]) -> tuple[list[dict], set[str]]:
     """Merged valid entries (first source wins by name) and names marked internal-only.
 
     Internal-only names are collected from every source, so a lower-priority
     source cannot reopen an entry that a higher one closed, and vice versa.
+    An entry from pack_catalog_url may not give a shipped name another url or owner.
     """
     merged: dict[str, dict] = {}
     internal: set[str] = set()
+    shipped = shipped_identities(sources)
     for source in sources:
         try:
             entries = parse_catalog(source.text, source.label)
@@ -254,6 +273,14 @@ def merge(sources: list[Source]) -> tuple[list[dict], set[str]]:
                 warn(f"{source.label}, entry #{index + 1} skipped: {'; '.join(problems)}")
                 continue
             name = entry["name"]
+            if (source.label.startswith(PARAMS_KEY) and name in shipped
+                    and (entry["url"], entry["owner"]) != shipped[name]):
+                warn(
+                    f"{source.label}, entry #{index + 1} skipped: {shown(name)} is a shipped pack, "
+                    f"this catalog gives it another address {shown(entry['url'])} or author "
+                    f"{shown(entry['owner'])}; the shipped entry is kept"
+                )
+                continue
             if name not in merged:
                 # Unknown keys are not validated, so they are not passed on.
                 known = {key: entry[key] for key in KNOWN_FIELDS if key in entry}

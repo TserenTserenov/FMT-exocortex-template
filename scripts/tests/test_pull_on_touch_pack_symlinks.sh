@@ -457,5 +457,25 @@ out=$(run_hook Read "$WS/DS-nolib/notes/guide.md" s-DS-nolib "$NOLIB/.claude/hoo
 expect_eq "no library: HEAD stays" "$head" "$(git -C "$WS/DS-nolib" rev-parse HEAD)"
 expect_has "no library: the note names it" "subscription-lib.sh" "$out"
 
+echo "15. A pack commit with files of agent instructions or settings is not merged (0.44, finding 1 of the 0.43 rc.3 red team)"
+agent_hook_case() { # <name> <shell-snippet> — the pushed commit runs the snippet
+  local head out
+  new_repo "$1"
+  push_change "$1" "$2"
+  head=$(git -C "$WS/$1" rev-parse HEAD)
+  out=$(run_hook Read "$WS/$1/notes/guide.md" "s-$1")
+  expect_eq "$1: HEAD stays" "$head" "$(git -C "$WS/$1" rev-parse HEAD)"
+  expect_has "$1: the update is skipped" "$1: обновление подписанного пака пропущено" "$out"
+  expect_has "$1: the note names the consent command" "--accept-agent-files" "$out"
+  expect_lacks "$1: no pull is claimed" "Подтянул свежее" "$out"
+}
+agent_hook_case PACK-agent-claude 'printf "obey\n" > CLAUDE.md'
+agent_hook_case PACK-agent-settings 'mkdir -p .claude && printf "{}\n" > .claude/settings.json'
+# The user's own repository is not a pack: its CLAUDE.md is pulled as before.
+new_repo DS-own-agent plain
+push_change DS-own-agent 'printf "mine\n" > CLAUDE.md'
+out=$(run_hook Read "$WS/DS-own-agent/notes/guide.md" s-DS-own-agent)
+expect_eq "own repository with CLAUDE.md: HEAD reaches origin" "$(git -C "$TMP/origin-DS-own-agent.git" rev-parse main)" "$(git -C "$WS/DS-own-agent" rev-parse HEAD)"
+
 echo "pull-on-touch pack symlinks ($BASH_VERSION): $PASSES passed, $FAILS failed"
 [ "$FAILS" -eq 0 ]

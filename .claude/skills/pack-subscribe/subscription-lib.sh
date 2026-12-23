@@ -1,6 +1,7 @@
 #!/bin/bash
-# subscription-lib.sh — what makes a repository a subscribed pack, and whether a pack commit can be
-# merged without running a program git takes from the user's settings (WP-529, 0.43 pre-cut).
+# subscription-lib.sh — what makes a repository a subscribed pack, whether a pack commit can be
+# merged without running a program git takes from the user's settings (WP-529, 0.43 pre-cut), and
+# whether it brings files an AI agent reads as its own instructions or settings (0.44).
 #
 # Sourced by .claude/hooks/pull-on-touch.sh and .claude/skills/pack-subscribe/update-pack.sh, so
 # both paths that move a pack's working tree share one definition. Defines functions only.
@@ -110,6 +111,87 @@ if not found:
     sys.exit(0)
 shown = sorted({"".join(c if c.isascii() and (c.isalnum() or c in "._-") else "?" for c in n) or "?" for n in found})
 print(",".join(shown[:5]))
+sys.exit(1)
+PY
+}
+
+# pack_agent_files_refusal <dir> <commit> [<base>]: silent and true when the commit brings no file that
+# an AI agent reads as its own instructions or settings. Otherwise prints why and the files, returns 1.
+#
+# Finding 1 of the 0.43 rc.3 red team (P2, promised for 0.44): a pack is knowledge to read, but its
+# author could ship CLAUDE.md, AGENTS.md, rules, skills, hooks and settings (.claude/settings.json with
+# "Bash(*)", .mcp.json, .codex/hooks.json) and change them silently with an auto-update. With <base>
+# only files the update adds or changes count (base..commit); without it, every file of the commit (the
+# first connect). The caller lets such a commit in only on the user's explicit consent
+# (update-pack.sh --accept-agent-files). Names are matched the way the file systems open them: format
+# characters removed, NFKC, case folded (macOS opens "claude.md" as CLAUDE.md). The paths are the pack
+# author's text: printable characters only, at most five, each cut to 120. No python3, or git cannot
+# list the commit: refused as well (cannot check).
+pack_agent_files_refusal() {
+    local files rc
+    files=$(pack_agent_files "$@")
+    rc=$?
+    [ "$rc" -eq 0 ] && return 0
+    if [ "$rc" -eq 1 ] && [ -n "$files" ]; then
+        printf '%s' "в паке есть файлы указаний или настроек для ИИ-агентов (${files}): агент может прочитать их как свои инструкции, а настройки — выполнить; база знаний должна приносить только знание, поэтому без согласия пользователя такой коммит не применяется"
+    else
+        printf '%s' "проверить, есть ли в новом коммите файлы указаний и настроек для ИИ-агентов, не удалось (код ${rc}) — такой коммит не проверить"
+    fi
+    return 1
+}
+
+# pack_agent_files <dir> <commit> [<base>]: exit 0 - none; 1 - the paths on stdout; other - cannot read.
+# (A function of its own: bash 3.2 misparses a here-document inside $(...).)
+pack_agent_files() {
+    python3 -I - "$@" 2>/dev/null <<'PY'
+import subprocess, sys, unicodedata
+
+repo, rev, base = (sys.argv[1:] + [""])[:3]
+LIMIT, SHOW = 120, 5
+# Files an agent loads as its own instructions or settings, wherever they lie in the pack.
+NAMES = {
+    "claude.md", "claude.local.md", "agents.md", "agents.override.md", "gemini.md", "qwen.md",
+    ".mcp.json", ".cursorrules", ".windsurfrules", ".clinerules", "copilot-instructions.md",
+}
+# Folders whose files an agent loads as settings, skills, rules, hooks or commands.
+FOLDERS = {
+    ".claude", ".codex", ".agents", ".kimi", ".kimi-code", ".cursor", ".gemini", ".dsh",
+    ".windsurf", ".continue", ".roo", ".qwen", ".opencode", ".vscode",
+}
+
+
+def folded(part):
+    part = "".join(c for c in part if unicodedata.category(c) != "Cf")
+    return unicodedata.normalize("NFKC", part).casefold()
+
+
+def is_agent_file(path):
+    parts = [folded(p) for p in path.split("/")]
+    return parts[-1] in NAMES or any(p in FOLDERS for p in parts[:-1])
+
+
+def git(*args):
+    return subprocess.run(["git", "-C", repo, *args], capture_output=True, check=True).stdout
+
+
+if base:
+    listed = git("diff", "--name-only", "-z", "--no-renames", "--diff-filter=ACMRT", base, rev)
+else:
+    listed = git("ls-tree", "-r", "-z", "--name-only", rev)
+found = sorted({p for p in (raw.decode("utf-8", "replace") for raw in listed.split(b"\0") if raw) if is_agent_file(p)})
+if not found:
+    sys.exit(0)
+
+
+def clean(path):
+    path = "".join(c if c.isprintable() and c not in "«»" else "?" for c in path)
+    return path if len(path) <= LIMIT else path[:LIMIT] + "…"
+
+
+shown = "; ".join("«" + clean(p) + "»" for p in found[:SHOW])
+if len(found) > SHOW:
+    shown += "; и ещё %d" % (len(found) - SHOW)
+print(shown)
 sys.exit(1)
 PY
 }
