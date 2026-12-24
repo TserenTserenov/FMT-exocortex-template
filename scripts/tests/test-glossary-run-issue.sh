@@ -66,6 +66,11 @@ export FAKE_ASSIGNED=""
 run failure '[]'
 { [ "$RC" = 0 ] && grep -q '::warning::Alert #9' "$TMP/out"; }
 check "login silently dropped by GitHub: the run warns" $?
+
+export FAKE_ASSIGNED="pilot2"
+run failure '[]'
+{ [ "$RC" = 0 ] && grep -q '::warning::Alert #9' "$TMP/out"; }
+check "a longer login is not taken for the requested one: the run warns" $?
 unset FAKE_ASSIGNED
 
 run failure "[$(STATE=closed issue 4 "$T" "$BOT")]"
@@ -75,6 +80,10 @@ check "a closed alert is not reused" $?
 run failure "[$(issue 5 "$T" "$BOT")]"
 { [ "$RC" = 0 ] && has "issues/5/comments" && ! has "title="; }
 check "next failure comments on the open issue" $?
+
+run failure "[$(issue 5 "$T" "$BOT"),$(issue 6 "$T" "$BOT")]"
+{ [ "$RC" = 0 ] && has "issues/5/comments" && [ "$(grep -c . "$TMP/writes")" = 1 ]; }
+check "two open alerts: the failure is recorded once" $?
 
 run failure "[$(issue 5 "$T" stranger),$(issue 6 "$T" "$BOT" pr),$(issue 7 "$T (run 1)" "$BOT")]"
 { [ "$RC" = 0 ] && has "title=$T" && ! has "comments"; }

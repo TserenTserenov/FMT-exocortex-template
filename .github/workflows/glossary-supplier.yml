@@ -10,8 +10,9 @@ name: Glossary Supplier (graph terms snapshot)
 #   (decision D'; enforced by scripts/tests/test_glossary_source.py).
 # - Not started by push: a merged snapshot must not trigger another walk.
 # - Failure (no key, gateway down, control code, completeness, canary, stuck
-#   cursor) = red run, nothing is written; GitHub mails the failure of a
-#   scheduled run. The log carries the reason code only — this repo is public.
+#   cursor) = red run, the snapshot stays as it was; the alert job keeps one open
+#   issue for all failed runs and closes it after the next successful one.
+#   The log carries the reason code only — this repo is public.
 # - The merge request is opened with the canon-sync app token: a request opened
 #   with GITHUB_TOKEN does not start the required checks (release-receipt,
 #   changelog-entry). If the app lacks the pull-request permission the run goes
