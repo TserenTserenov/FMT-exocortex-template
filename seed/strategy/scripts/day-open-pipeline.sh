@@ -1584,6 +1584,9 @@ for _f_rel in current/priorities.yaml docs/WP-REGISTRY.md; do
     echo "  skipped (origin/${GOV_BRANCH} unreadable, e.g. offline): $_f_rel"
   elif cmp -s "$_f_tmp" "$_f_abs"; then
     echo "  already fresh: $_f_rel"
+  elif [ "${PROBE:-false}" = "true" ]; then
+    # issue #1917: --probe promises not to touch the governance tree, so it only reports.
+    echo "  would refresh from origin/${GOV_BRANCH} (probe: not written, this probe plans from the stale local copy): $_f_rel"
   elif cat "$_f_tmp" > "$_f_abs"; then
     echo "  refreshed from origin/${GOV_BRANCH} (local was stale): $_f_rel"
   else

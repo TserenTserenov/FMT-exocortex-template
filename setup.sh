@@ -1366,8 +1366,18 @@ if $CORE_ONLY; then
     echo "[5/6] Автоматизация... пропущена (core mode)"
 elif ! setup_roles_supported; then
     echo "[5/6] Автоматизация... пропущена: нет ни launchd (macOS), ни Linux"
-    echo "  Роли можно поставить вручную: bash $TEMPLATE_DIR/roles/<роль>/install.sh"
-    echo "  См. $TEMPLATE_DIR/roles/ROLE-CONTRACT.md"
+    case "$(uname -s)" in
+        MINGW*|MSYS*|CYGWIN*)
+            # issue #1917: role installers cannot schedule on Windows either, so the old
+            # "install the roles by hand" advice led nowhere; print Task Scheduler commands.
+            bash "$TEMPLATE_DIR/scripts/windows-role-schedule.sh" --workspace "$WORKSPACE_DIR" \
+                || echo "  ⚠ подсказка по расписанию Windows не напечаталась: bash $TEMPLATE_DIR/scripts/windows-role-schedule.sh --workspace $WORKSPACE_DIR"
+            ;;
+        *)
+            echo "  Роли можно поставить вручную: bash $TEMPLATE_DIR/roles/<роль>/install.sh"
+            echo "  См. $TEMPLATE_DIR/roles/ROLE-CONTRACT.md"
+            ;;
+    esac
 else
     echo "[5/6] Installing roles..."
 

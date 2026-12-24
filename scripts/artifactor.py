@@ -257,6 +257,28 @@ def load_concept_kinds():
     return module
 
 
+def missing_registry_refusal() -> str | None:
+    """Refusal text when the Pack is installed but its concept-kinds registry file is absent.
+
+    Issue #1898: a personal copy of PACK-digital-platform without
+    concept-kinds-registry.yaml used to surface as a bare FileNotFoundError.
+    The lock stays closed (pilot decision 27.10); the text names the cause and the way
+    out instead. None when CONCEPT_KINDS_REGISTRY is set or the file is there."""
+    if os.environ.get("CONCEPT_KINDS_REGISTRY"):
+        return None
+    pack_dir = os.path.join(resolve_iwe_root(), PACK_ROOT_REL)
+    registry = os.path.join(pack_dir, "pack", "digital-platform", "concept-kinds-registry.yaml")
+    if os.path.isfile(registry):
+        return None
+    return (
+        f"в копии пака нет реестра понятий ({registry}): копия {PACK_ROOT_REL} устарела или "
+        "неполная (файл есть в паке с 23.10.2026). Обнови пак "
+        f"(`git -C \"{pack_dir}\" pull`); если копия не связана с git, возьми файл "
+        "pack/digital-platform/concept-kinds-registry.yaml из авторского пака. До этого РП "
+        "регистрируется только с --registry-waiver и причиной в карточке"
+    )
+
+
 def name_words(name: str) -> list[str]:
     """Слова всего названия в нижнем регистре. Знаки препинания, скобки и кавычки слова
     не скрывают: голову ищет pick_head, а не обрезка по запятой."""
@@ -385,6 +407,9 @@ def check_registry(result: dict, title: str | None = None, ai: dict | None = Non
         os.path.join(resolve_iwe_root(), PACK_ROOT_REL)
     ):
         return 0, f"no-pack {PACK_ROOT_REL} не установлен — сверка названия с реестром понятий пропущена"
+    refusal = missing_registry_refusal()
+    if refusal:
+        return 4, refusal
     try:
         ck = load_concept_kinds()
         data, digest = ck.load()
@@ -528,6 +553,9 @@ def registry_status() -> tuple[int, str]:
         os.path.join(resolve_iwe_root(), PACK_ROOT_REL)
     ):
         return 0, f"no-pack {PACK_ROOT_REL} не установлен — сверка названия с реестром понятий будет пропущена"
+    refusal = missing_registry_refusal()
+    if refusal:
+        return 4, refusal
     try:
         ck = load_concept_kinds()
         data, _ = ck.load()

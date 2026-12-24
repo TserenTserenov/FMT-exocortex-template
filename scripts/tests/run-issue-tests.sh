@@ -26,6 +26,9 @@ export PYTHONUSERBASE
 fail=0
 ran=0
 ADDITIONAL_ISSUE_TESTS=(
+    "scripts/tests/test-cloud-health-open-sessions-1925.sh"
+    "scripts/tests/test-windows-role-schedule-1917.sh"
+    "scripts/tests/test-concept-kind-root-1898.sh"
     "scripts/tests/test_secret_report.sh"
     "scripts/tests/test_iwe_secret.sh"
     "scripts/tests/test-wp262-setup-mcp-signin.sh"

@@ -61,6 +61,21 @@ for rel in scripts/day-open-pipeline.sh seed/strategy/scripts/day-open-pipeline.
     fail "stale file not restored exactly: $out"
   fi
 
+  # issue #1917: --probe reports a stale input but leaves the tree exactly as it was,
+  # tracked files and untracked ones alike.
+  printf 'week: STALE\n' > "$R/gov/current/priorities.yaml"
+  git -C "$R/gov" commit -q -am "local stale commit"
+  status_before=$(git -C "$R/gov" status --porcelain --untracked-files=all)
+  out=$(DS_STRATEGY="$R/gov" GOV_BRANCH=main PROBE=true bash "$LOOP" 2>&1)
+  status_after=$(git -C "$R/gov" status --porcelain --untracked-files=all)
+  if [ "$(cat "$R/gov/current/priorities.yaml")" = "week: STALE" ] && [ -z "$status_before" ] && [ -z "$status_after" ] \
+     && printf '%s' "$out" | grep -qF 'would refresh from origin/main (probe: not written, this probe plans from the stale local copy): current/priorities.yaml'; then
+    ok "--probe reports a stale input and writes nothing (#1917)"
+  else
+    fail "--probe touched the tree or did not report: before=[$status_before] after=[$status_after] out=$out"
+  fi
+  git -C "$R/gov" reset -q --hard origin/main
+
   printf 'keep me\n' > "$R/gov/docs/WP-REGISTRY.md"
   out=$(run_loop no-such-branch)
   if [ "$(cat "$R/gov/docs/WP-REGISTRY.md")" = "keep me" ] && printf '%s' "$out" | grep -qF 'skipped (origin/no-such-branch unreadable'; then
