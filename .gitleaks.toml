@@ -27,3 +27,12 @@ paths = [
 regexes = [
   '''^SECRET_BYPASS_(STATE|REASON|REMAINING|JQ|MAX_TTL)=("absent"|""|0|900)$''',
 ]
+
+# A made-up nonce in the peer adapter test. Both the file and the literal must match: the
+# same value elsewhere, or another value in that file, still trips the scan (WP-529 Ф291).
+[[rules]]
+id = "generic-api-key"
+[[rules.allowlists]]
+condition = "AND"
+paths = ['''^scripts/tests/test-peer-adapter-lock-and-classification\.sh$''']
+regexes = ['''^0123456789abcdefabcdef0123456789$''']
