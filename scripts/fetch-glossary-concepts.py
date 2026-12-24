@@ -14,6 +14,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import urllib.request
 from collections.abc import Callable
@@ -173,6 +174,46 @@ def fetch_payload(post: Transport) -> dict:
     raise FetchError(f"снимок неполный после {MAX_ATTEMPTS} обходов: {last_error}")
 
 
+def public_reason(exc: Exception) -> str:
+    """Name a failed walk for the public run summary without echoing gateway text or closed-source data.
+
+    Control codes are listed in this public file, and row counts are the visible side the snapshot
+    passport already publishes; anything else is reduced to the exception class.
+    """
+    text = str(exc)
+    for code in CONTROLS:
+        if f"контрольный код {code} виден" in text:
+            return f"control-visible:{code}"
+        if f"контрольный код {code} не виден" in text:
+            return f"control-missing:{code}"
+        if f"контрольный код {code}:" in text:
+            return f"control-changed:{code}"
+    incomplete = re.search(r"строк (\d+) вместо (\d+), публикуемых (\d+) вместо (\d+)", text)
+    if incomplete:
+        rows, expected, publishable, expected_publishable = incomplete.groups()
+        return f"incomplete: rows {rows} of {expected}, publishable {publishable} of {expected_publishable}"
+    gateway = re.search(r"ошибка шлюза \(код (-?\d+|нет)\)", text)
+    if gateway:
+        return f"gateway-error:{gateway.group(1)}"
+    for needle, tag in (
+        ("шлюз отказал", "gateway-refused"),
+        ("курсор обхода", "cursor"),
+        ("обход не закончился", "page-ceiling"),
+        ("версии правил", "rules-version"),
+    ):
+        if needle in text:
+            return tag
+    return f"{type(exc).__name__}:unclassified"
+
+
+def report_public_reason(exc: Exception) -> None:
+    """The workflow keeps this script's output off the public log; the step summary gets the reason tag."""
+    summary = os.environ.get("GITHUB_STEP_SUMMARY")
+    if summary:
+        with open(summary, "a", encoding="utf-8") as handle:
+            handle.write(f"Glossary walk failed: {public_reason(exc)}\n")
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Обход concept_list для выгрузки снимка терминов")
     parser.add_argument("--output", required=True, type=Path)
@@ -185,6 +226,7 @@ def main(argv: list[str] | None = None) -> int:
         payload = fetch_payload(http_transport(token))
     except (FetchError, OSError, KeyError, ValueError) as exc:
         print(f"fetch-glossary-concepts: {exc}", file=sys.stderr)
+        report_public_reason(exc)
         return 2
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")

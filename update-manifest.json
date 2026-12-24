@@ -369,7 +369,7 @@
     },
     {
       "path": ".claude/hooks/wp-gate-reminder.sh",
-      "sha256": "7710c2f76f049d32b8ff1a9e59f462634d7b6511f08e9970d27a219f3207894c"
+      "sha256": "620bb17dc357185f02bf8160264d30caa9749dea5b6475eeca1345e68bdaecb5"
     },
     {
       "path": ".claude/lib/behaviour-report.sh",
@@ -541,7 +541,7 @@
     },
     {
       "path": ".claude/skills-catalog.yaml",
-      "sha256": "fd1ca4fd9959d363d932e063c3936de228c46d10eda4053d19ff35485cb8ec1f"
+      "sha256": "af195e418972c0ae94d58dc9c6121bffe05bac88a83b3198c878bd0844e89efd"
     },
     {
       "path": ".claude/skills/SKILL-INDEX.yaml",
@@ -849,7 +849,7 @@
     },
     {
       "path": ".claude/skills/practicum-onboarding/SKILL.md",
-      "sha256": "1f6a153918a15bb48fd3f2b3cc585ff80bab8cbae15dd1694fa44da0909d7fe4"
+      "sha256": "487dd91f16a85af7b84640e50f9ba19c9e70aceaeb377ca9ab62923ae237133e"
     },
     {
       "path": ".claude/skills/project-analysis/SKILL.md",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f9c6853f2b9aa1e39d84e45366804e044cd3444e9a6d6f7c73219729469e1b4b"
+      "sha256": "1751afb59ca97751a70504647c82cac0fa2570d902baae971e96fdfbc409149e"
     },
     {
       "path": "CLAUDE.md",
@@ -1137,7 +1137,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "419a000922d3053a86c5a4f5f3bb3768754522f4b244650ec1cccc2971d1d5c3"
+      "sha256": "2c22734332ede494600bb9592df06b0df9fcfe1abe15c813c6dfef152086d2cc"
     },
     {
       "path": "docs/DATA-POLICY.md",
@@ -2749,7 +2749,7 @@
     },
     {
       "path": "scripts/exocortex-publish.sh",
-      "sha256": "13ec09c883164f558038f04844813d1b056f90c1b40042dead48133ab9d94451"
+      "sha256": "aa54d930ceae7fb595256b3e8270b8d51dd876fee10c515871e1e3bae19f5248"
     },
     {
       "path": "scripts/external-tracker.py",
@@ -3333,7 +3333,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "d9d9f9fb087ff652cc2c59a3340af04156c9e777a1e2a7ab9a1c71d05fd2fd11"
+      "sha256": "43454f482d78cbdf140a15ef5921b2185bb50539719e3742c380433755764d73"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3988,6 +3988,7 @@
     "scripts/tests/test-delivery-route-label.sh",
     "scripts/tests/test-detectors.sh",
     "scripts/tests/test-ds-publish.sh",
+    "scripts/tests/test-exocortex-publish-empty-dirs-1937.sh",
     "scripts/tests/test-extractor-subscription-env.sh",
     "scripts/tests/test-hook-dayplan-validator.sh",
     "scripts/tests/test-i18n.sh",

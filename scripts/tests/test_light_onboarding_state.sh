@@ -108,9 +108,18 @@ hook_ctx "$WS" "открывай день" | grep -q "ЛЁГКИЙ ОНБОРД�
 for workspace in "$WS" "$WS_FRESH"; do
     for prompt in "Помоги пройти онбординг S2." "Помоги мне пройти онбординг S3" "Начнём онбординг S2" "Продолжим подготовку к S2" \
         "Помоги мне подготовиться к практикуму S3." "Пройди онбординг практикума" \
+        "Помоги мне пройти онбординг на S0" "Помоги мне пройти онбординг на S1" \
+        "Помоги мне пройти онбординг на S2" "Помоги мне пройти онбординг на S3" \
+        "Помоги мне пройти онбординг на С2" "Помоги пройти онбординг к практикуму S3" \
+        "Привет! Помоги мне пройти онбординг S1" "Доброе утро! Помоги пройти онбординг на S2" \
+        "Помоги, пожалуйста, пройти онбординг на S2" "Пожалуйста, помоги мне пройти онбординг на S1" \
+        "«Помоги мне пройти онбординг на S2»" "Помоги  мне  пройти онбординг на S2" \
+        "Давай пройдём онбординг на S2" "Хочу пройти онбординг на S3" "Продолжим подготовку к С1." \
         "Начнём онбординг S0" "Продолжим подготовку к S0" "/onboarding S0" "/onboarding S1" "/practicum-onboarding S2"; do
         hook_ctx "$workspace" "$prompt" | grep -qF '.claude/skills/practicum-onboarding/SKILL.md' \
             || fail "practicum route missing for '$prompt'"
+        (export LC_ALL=C; hook_ctx "$workspace" "$prompt") | grep -qF '.claude/skills/practicum-onboarding/SKILL.md' \
+            || fail "practicum route missing for '$prompt' under LC_ALL=C"
     done
     for reply in "Хочу закончить черновик письма" "План от 20 декабря у меня есть"; do
         context=$(hook_ctx "$workspace" "$reply")
@@ -121,9 +130,34 @@ for workspace in "$WS" "$WS_FRESH"; do
     done
     hook_ctx "$workspace" "Цитата для документа: начнём онбординг S2" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
         && fail "a quoted practicum request must not start onboarding"
+    for prompt in "Помоги пройти онбординг на новой работе" "Помоги пройти онбординг на практикуме по йоге" \
+        "Помоги подготовиться к с1 экзамену" "Начни онбординг для с0 клиента" "Запусти онбординг по S3"; do
+        hook_ctx "$workspace" "$prompt" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
+            && fail "'$prompt' must not start the practicum route"
+    done
 done
 hook_ctx "$WS" "/onboarding" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
     && fail "plain onboarding must retain its existing route"
+
+# 7b. The skill carries the checklists itself: the source repository is closed to participants.
+#     The browser client cuts a tool result at 16000 characters; 15000 leaves a margin.
+#     Both languages must have the same table rows in every checklist.
+python3 - "$ROOT" <<'PY' || fail "practicum checklists are missing, too long or differ between languages"
+import re
+import sys
+
+rows = {}
+for name in (".claude/skills", "templates/en-distribution"):
+    with open(f"{sys.argv[1]}/{name}/practicum-onboarding/SKILL.md", encoding="utf-8") as f:
+        text = f.read()
+    if len(text) >= 15000:
+        sys.exit(f"{name}: {len(text)} characters")
+    sections = dict(re.findall(r"(?ms)^### (S[0-3])\n(.*?)(?=^##)", text))
+    rows[name] = {code: len(re.findall(r"(?m)^\|", body)) for code, body in sections.items()}
+first, second = rows.values()
+if sorted(first) != ["S0", "S1", "S2", "S3"] or first != second or not all(first.values()):
+    sys.exit(f"checklist rows: {rows}")
+PY
 
 # 8. Every registry row format create-wp.sh recognises counts as work.
 for row in '| ~~12~~ |' '| **12** |' '| WP-12 |'; do
