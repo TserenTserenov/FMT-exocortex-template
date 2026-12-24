@@ -243,7 +243,7 @@ _gb_main() {
   [[ -z "$owner_pid" || "$owner_pid" =~ ^[1-9][0-9]*$ ]] \
     || { echo "session-guard: --owner-pid должен быть положительным PID" >&2; exit 1; }
 
-  local root="${IWE_ROOT:-$HOME/IWE}" dir file
+  local root="$IWE_ROOT" dir file
   dir="$root/.iwe-runtime/sessions"
   mkdir -p "$dir"
   file="$dir/${agent}-housekeeping-${reason}.open"
@@ -360,11 +360,24 @@ if [ "${1:-}" = whoami ]; then
   exit 0
 fi
 
+# issue #1894: an unset IWE_ROOT fell back to $HOME/IWE, so on a machine whose workspace
+# lives elsewhere (and another install sits in $HOME/IWE) marks landed in the other tree.
+# One rule for the guard and every reader of its marks: scripts/lib/common.sh
+# iwe_semaphore_root (IWE_ROOT, IWE_WORKSPACE, .exocortex.env, the layout of this
+# install; $HOME/IWE last). Resolved before the Git Bash branch, which writes marks too.
+if [ -z "${IWE_ROOT:-}" ]; then
+  IWE_ROOT=$(_l="$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"; [ -f "$_l" ] && . "$_l" && iwe_semaphore_root) || IWE_ROOT=""
+  IWE_ROOT="${IWE_ROOT:-$HOME/IWE}"
+  # Children (isolate-push, canon-reconcile-published, hooks of nested git) read
+  # IWE_WORKSPACE first: give them the same workspace instead of their $HOME/IWE default.
+  [ -n "${IWE_WORKSPACE:-}" ] || export IWE_WORKSPACE="$IWE_ROOT"
+fi
+export IWE_ROOT
+
 case "$(uname -s)" in
   MINGW*|MSYS*) _gb_main "$@" ;;
 esac
 
-IWE_ROOT="${IWE_ROOT:-$HOME/IWE}"
 SESSION_GUARD_SELF="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd -P)/$(basename "${BASH_SOURCE[0]}")"
 # issue #266: hardcoded "DS-strategy" broke every template user whose
 # governance repo is named "DS-strategy" (the shipped default — see create-wp.sh).

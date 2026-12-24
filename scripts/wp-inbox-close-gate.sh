@@ -24,6 +24,12 @@
 # Compatible: bash 3.2+
 
 set -uo pipefail
+# issue #1894: same workspace as session-guard.sh (scripts/lib/common.sh iwe_semaphore_root).
+_SEM_ROOT="${IWE_ROOT:-}"
+if [ -z "$_SEM_ROOT" ]; then
+  _SEM_ROOT=$(_l="$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"; [ -f "$_l" ] && . "$_l" && iwe_semaphore_root) || _SEM_ROOT=""
+  _SEM_ROOT="${_SEM_ROOT:-$HOME/IWE}"
+fi
 
 ZERO_SHA=0000000000000000000000000000000000000000
 INBOX_RE='^inbox/WP-[0-9]+/INBOX\.md$'
@@ -125,7 +131,7 @@ sender_hint() {
   local top sem own changed num
   top=$(git rev-parse --show-toplevel 2>/dev/null) || return 0
   sem=$(grep -lxE "(isolated_worktree|governance_worktree): ${top}" \
-        "${IWE_ROOT:-$HOME/IWE}"/.iwe-runtime/sessions/*.open 2>/dev/null | head -1)
+        "$_SEM_ROOT"/.iwe-runtime/sessions/*.open 2>/dev/null | head -1)
   [ -n "$sem" ] || return 0
   own=$(sed -nE 's/^wp: *WP-?([0-9]+).*/\1/p' "$sem" | head -1)
   [ -n "$own" ] || return 0

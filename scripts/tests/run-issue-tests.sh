@@ -30,6 +30,7 @@ ADDITIONAL_ISSUE_TESTS=(
     "scripts/tests/test-windows-role-schedule-1917.sh"
     "scripts/tests/test-concept-kind-root-1898.sh"
     "scripts/tests/test-session-guard-auto-isolate-1896.sh"
+    "scripts/tests/test-session-guard-iwe-root-1894.sh"
     "scripts/tests/test_secret_report.sh"
     "scripts/tests/test_iwe_secret.sh"
     "scripts/tests/test-wp262-setup-mcp-signin.sh"
