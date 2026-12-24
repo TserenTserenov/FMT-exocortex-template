@@ -825,7 +825,7 @@
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
-      "sha256": "2a49cf368063f9fc3e4be35b8c2fcc38647abae09050029587f63a1e069bb44c"
+      "sha256": "de534e2d35edd5a87133690e6302d5066056356409d5827ae4dd3f996f74f57e"
     },
     {
       "path": ".claude/skills/peer-fanout/SKILL.md",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "cca8181653e346abb5a438ab624e80220700fa473eee1933de6c17a3bbf86931"
+      "sha256": "0562237ea336f0744ae8d36520a8091e4d765dae11c4c9f1e03114d6843b0f38"
     },
     {
       "path": "CLAUDE.md",
@@ -1921,7 +1921,7 @@
     },
     {
       "path": "memory/protocol-open.md",
-      "sha256": "2fc28714fdc6e49a9c0aac309f2ef9b0373c4beaec1ef821a2356bb74331dca2"
+      "sha256": "c877216fc57bbfa3b562d033e073ee4a591e0e8b4372118146135fa0bce68db1"
     },
     {
       "path": "memory/protocol-work.md",
@@ -2949,7 +2949,7 @@
     },
     {
       "path": "scripts/kimi-standalone-preflight.sh",
-      "sha256": "deffe73a1c818b2e3b69de7e32356d55ca802c76f4861cf7c6dfdd7c51c1133d"
+      "sha256": "75e4d7228768f1bbda5c7e04e2974f467504f36d7f0f16d580f141d3a240de9a"
     },
     {
       "path": "scripts/kimi-whisper-safe.sh",
@@ -3205,7 +3205,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "2da88d74227d0e95b672c739ee07ec848fae1693aad1542c71dac8d1f0dd38d5"
+      "sha256": "d9e848f5e361a410126bd80f2bb298760cb5a68738002b62bd5e5c39962550f3"
     },
     {
       "path": "scripts/session-manifest-write.sh",
