@@ -173,8 +173,10 @@ snapshot_published_recently() {
 
 cmd_status() {
   if ! snapshot_published_recently; then
-    local last_ok; last_ok=$(status_get last_ok)
-    echo "снимок памяти не опубликован дольше ${STALE_HOURS} ч (последняя успешная публикация: ${last_ok:-никогда}); снимок сохранён, повтор при следующем запуске"
+    local last_ok last_reason=""
+    last_ok=$(status_get last_ok)
+    [ "$(status_get result)" = fail ] && last_reason=$(status_get reason)
+    echo "снимок памяти не опубликован дольше ${STALE_HOURS} ч (последняя успешная публикация: ${last_ok:-никогда})${last_reason:+; причина последней попытки: ${last_reason}}; снимок сохранён, повтор при следующем запуске"
     return 3
   fi
   if [ ! -f "$STATUS_FILE" ]; then
@@ -532,10 +534,31 @@ fetch_tip() {  # <branch>
   }
 }
 
+# prep_git <git args...>: runs one preparation step quietly; on failure keeps the
+# last line of git's output in PREP_ERR for the status file (issue #1937: a bare
+# "could not prepare" hid the cause for three days).
+prep_git() {
+  local out
+  out=$(git "$@" 2>&1) && return 0
+  # Every call is `prep_git -C <dir> <subcommand> ...`: $3 names the step.
+  PREP_ERR="git ${3:-?}: $(printf '%s' "$out" | tail -n 1)"
+  return 1
+}
+
+# Empty directories are invisible to git; after a tracked folder is moved away
+# (inbox/WP-N -> archive/) checkout leaves them behind. Git for Windows' clean
+# fails on them (issue #1937), and nothing in a worktree depends on them.
+remove_empty_dirs() {
+  find "$WT" -mindepth 1 -type d -empty ! -path "$WT/.git" ! -path "$WT/.git/*" -delete 2>/dev/null || true
+}
+
 # Creates or reuses the isolated worktree; on return it sits on a clean $TIP_REF.
+# On failure PREP_ERR names the step and git's message.
 prepare_worktree() {
   local canon_common wt_common
-  canon_common=$(cd "$CANON" && cd "$(git rev-parse --git-common-dir)" && pwd -P) || return 1
+  PREP_ERR=""
+  canon_common=$(cd "$CANON" && cd "$(git rev-parse --git-common-dir)" && pwd -P) \
+    || { PREP_ERR="не найден общий каталог git у $CANON"; return 1; }
   if [ -e "$WT/.git" ]; then
     wt_common=$( (cd "$WT" && cd "$(git rev-parse --git-common-dir 2>/dev/null)" && pwd -P) 2>/dev/null) || wt_common=""
     if [ "$wt_common" != "$canon_common" ]; then
@@ -549,12 +572,13 @@ prepare_worktree() {
   fi
   if [ ! -e "$WT" ]; then
     git -C "$CANON" worktree prune >/dev/null 2>&1 || true
-    mkdir -p "$(dirname "$WT")" || return 1
-    git -C "$CANON" worktree add --quiet --detach "$WT" "$TIP_REF" >/dev/null 2>&1 || return 1
+    mkdir -p "$(dirname "$WT")" || { PREP_ERR="не удалось создать каталог $(dirname "$WT")"; return 1; }
+    prep_git -C "$CANON" worktree add --quiet --detach "$WT" "$TIP_REF" || return 1
   fi
-  git -C "$WT" checkout --quiet --force --detach "$TIP_REF" >/dev/null 2>&1 || return 1
-  git -C "$WT" reset --quiet --hard "$TIP_REF" >/dev/null 2>&1 || return 1
-  git -C "$WT" clean -ffdq >/dev/null 2>&1 || return 1
+  prep_git -C "$WT" checkout --quiet --force --detach "$TIP_REF" || return 1
+  prep_git -C "$WT" reset --quiet --hard "$TIP_REF" || return 1
+  remove_empty_dirs
+  prep_git -C "$WT" clean -ffdq || return 1
 }
 
 publish_once() {
@@ -568,7 +592,7 @@ publish_once() {
   branch=$(resolve_branch)
 
   err=$(fetch_tip "$branch") || { write_status fail "fetch origin/$branch не удался: $err"; return 1; }
-  prepare_worktree || { write_status fail "не удалось подготовить изолированную копию $WT"; return 1; }
+  prepare_worktree || { write_status fail "не удалось подготовить изолированную копию $WT: $PREP_ERR"; return 1; }
   bash "$SELF" _apply "$WT" || { write_status fail "не удалось перенести снимок в изолированную копию"; return 1; }
 
   git -C "$WT" add --all -- exocortex >/dev/null 2>&1 || { write_status fail "git add exocortex/ не удался"; return 1; }
