@@ -11,6 +11,8 @@
 #   T7: hot-budget sum over threshold is detectable (issue #228)
 #   T8: build-runtime.sh does not clobber an edited params.yaml (issue #327)
 #   T9: .mcp.json migration preserves a third-party server like ext-figma (issue #335)
+#   T9b: method-library connection follows the person's decision: added when accepted, not
+#        re-added after removal, decline and params respected, third-party servers kept (WP-608 F38)
 #   T10: CLAUDE.md fallback-merge (no .base) never silently drops §8/§9 edits (issue #336)
 #   T11: protocol-artifact-validate.sh DayPlan checks (multiplier/mandatory/budget, issue #328)
 #   T12: day-close.sh memory backup descends into memory/ subfolders (issue #343)
@@ -532,6 +534,201 @@ if [ "$T9_WIRED_DEL" -ge 1 ] && [ "$T9_WIRED_ADD" -ge 1 ]; then
     pass "T9: update.sh Step 6c still preserves existing servers (not a whole-file overwrite)"
 else
     fail "T9: update.sh Step 6c no longer matches the preserve-then-merge shape this test verified"
+fi
+
+# ============================================================================
+# T9b: method library connection follows the person's decision (WP-608 F38)
+# ============================================================================
+echo "--- T9b: method-library is added only by decision, never re-added, third-party servers kept ---"
+
+T9B_HELPER="$TEMPLATE_DIR/scripts/method-library-connection.py"
+T9B_PY=$("$TEMPLATE_DIR/scripts/lib/find-python3.sh" --stdlib-only 2>/dev/null) || T9B_PY=python3
+T9B_BLOCK=$(awk '/# BEGIN-TESTABLE: method-library-connection$/{f=1; next} /# END-TESTABLE: method-library-connection$/{f=0} f' "$TEMPLATE_DIR/update.sh")
+if [ -z "$T9B_BLOCK" ] || [ ! -f "$T9B_HELPER" ]; then
+    fail "T9b: method-library-connection block or helper not found"
+else
+    eval "$T9B_BLOCK"
+    # t9b_ws <name> <mcp-json> [state-decision] — a fresh fake workspace
+    t9b_ws() {
+        local ws="$TEST_WS/t9b-$1"
+        mkdir -p "$ws/.claude/state"
+        printf '%s\n' "$2" > "$ws/.mcp.json"
+        [ -n "${3:-}" ] && printf '{"version": 1, "decision": "%s"}\n' "$3" > "$ws/.claude/state/method-library.json"
+        echo "$ws"
+    }
+    # t9b_has <ws> <jq-like python expr over d> — evaluate an assertion on .mcp.json
+    t9b_has() {
+        python3 - "$1/.mcp.json" "$2" <<'PY'
+import json, sys
+d = json.load(open(sys.argv[1], encoding="utf-8"))["mcpServers"]
+sys.exit(0 if eval(sys.argv[2]) else 1)
+PY
+    }
+    t9b_decision() { "$T9B_PY" "$T9B_HELPER" status --workspace "$1"; }
+    T9B_GW='"iwe-knowledge": {"type": "http", "url": "https://mcp.aisystant.com/mcp"}'
+    T9B_FIGMA='"ext-figma": {"type": "http", "url": "http://127.0.0.1:3845/mcp"}'
+    T9B_LIB='"method-library": {"type": "http", "url": "https://open.aisystant.com/mcp"}'
+    T9B_HDR='"iwe-knowledge": {"type": "http", "url": "https://mcp.aisystant.com/mcp", "headers": {"X-IWE-Method-Library": "direct"}}'
+    HAS_LIB="'method-library' in d"
+    HAS_HDR="d['iwe-knowledge'].get('headers', {}).get('X-IWE-Method-Library') == 'direct'"
+    HAS_FIGMA="'ext-figma' in d"
+
+    # Accepted in the interactive question (empty answer = default yes): added with the header.
+    ws=$(t9b_ws ask "{\"mcpServers\": {$T9B_GW, $T9B_FIGMA}}")
+    printf '\n' | "$T9B_PY" "$T9B_HELPER" reconcile --mode update --interactive --workspace "$ws" >/dev/null
+    if t9b_has "$ws" "$HAS_LIB and $HAS_HDR and $HAS_FIGMA" && [ "$(t9b_decision "$ws")" = accepted ]; then
+        pass "T9b: accepted in the question → library added, header on iwe-knowledge, ext-figma kept"
+    else
+        fail "T9b: accepted in the question did not add the library with the header"
+    fi
+
+    # Non-interactive update with no decision: not added, the command to add is printed.
+    ws=$(t9b_ws quiet "{\"mcpServers\": {$T9B_GW, $T9B_FIGMA}}")
+    PY_BIN="$T9B_PY"; py_available() { true; }; AUTO_YES=true; MCP_CREATED_FROM_TEMPLATE=false
+    out=$(method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" 2>&1)
+    if ! t9b_has "$ws" "$HAS_LIB or $HAS_HDR" && printf '%s' "$out" | grep -q 'accept --workspace' \
+       && [ "$(t9b_decision "$ws")" = not_asked ]; then
+        pass "T9b: non-interactive update without a decision does not add the library and prints how to"
+    else
+        fail "T9b: non-interactive update without a decision changed .mcp.json or printed no command"
+    fi
+
+    # Removed after "accepted": recorded as declined and not added back, also on the next run.
+    ws=$(t9b_ws removed "{\"mcpServers\": {$T9B_HDR, $T9B_FIGMA}}" accepted)
+    method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" >/dev/null 2>&1
+    method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" >/dev/null 2>&1
+    if ! t9b_has "$ws" "$HAS_LIB or $HAS_HDR" && t9b_has "$ws" "$HAS_FIGMA" && [ "$(t9b_decision "$ws")" = declined ]; then
+        pass "T9b: library removed after acceptance → declined, not re-added, header dropped, ext-figma kept"
+    else
+        fail "T9b: a removed library came back or the decision was not recorded as declined"
+    fi
+
+    # Declined, and .mcp.json recreated from the template: the template's library is removed.
+    ws=$(t9b_ws declined "{\"mcpServers\": {$T9B_HDR, $T9B_LIB, $T9B_FIGMA}}" declined)
+    MCP_CREATED_FROM_TEMPLATE=true
+    method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" >/dev/null 2>&1
+    MCP_CREATED_FROM_TEMPLATE=false
+    if ! t9b_has "$ws" "$HAS_LIB or $HAS_HDR" && t9b_has "$ws" "$HAS_FIGMA" && [ "$(t9b_decision "$ws")" = declined ]; then
+        pass "T9b: stored decline is respected when the file comes from the template"
+    else
+        fail "T9b: stored decline ignored for a file written from the template"
+    fi
+
+    # method_library: false in params.yaml is an explicit decline even with the server present.
+    ws=$(t9b_ws params "{\"mcpServers\": {$T9B_HDR, $T9B_LIB, $T9B_FIGMA}}" accepted)
+    printf 'author_mode: false\nmethod_library: false\n' > "$ws/params.yaml"
+    method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" >/dev/null 2>&1
+    if ! t9b_has "$ws" "$HAS_LIB or $HAS_HDR" && t9b_has "$ws" "$HAS_FIGMA" && [ "$(t9b_decision "$ws")" = declined ]; then
+        pass "T9b: method_library: false in params.yaml removes the library and records declined"
+    else
+        fail "T9b: method_library: false in params.yaml was not honoured"
+    fi
+
+    # Accepted and present without the header (e.g. after the gateway migration): header added.
+    ws=$(t9b_ws header "{\"mcpServers\": {$T9B_GW, $T9B_LIB, $T9B_FIGMA}}" accepted)
+    method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" >/dev/null 2>&1
+    if t9b_has "$ws" "$HAS_LIB and $HAS_HDR and $HAS_FIGMA"; then
+        pass "T9b: connected library gets X-IWE-Method-Library: direct on iwe-knowledge"
+    else
+        fail "T9b: header not added to iwe-knowledge for a connected library"
+    fi
+
+    # Without python: nothing is added, the message says the library is not connected.
+    ws=$(t9b_ws nopy "{\"mcpServers\": {$T9B_GW}}")
+    py_available() { false; }
+    out=$(method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" 2>&1)
+    if ! t9b_has "$ws" "$HAS_LIB" && printf '%s' "$out" | grep -q 'не подключена'; then
+        pass "T9b: without python nothing is added and the message matches the file"
+    else
+        fail "T9b: without python the step changed .mcp.json or misreported it: $out"
+    fi
+
+    # Without python a stored decline still holds: jq removes the entry and the header.
+    ws=$(t9b_ws nopydecl "{\"mcpServers\": {$T9B_HDR, $T9B_LIB, $T9B_FIGMA}}" declined)
+    out=$(method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" 2>&1)
+    if command -v jq >/dev/null 2>&1; then
+        if ! t9b_has "$ws" "$HAS_LIB or $HAS_HDR" && t9b_has "$ws" "$HAS_FIGMA"; then
+            pass "T9b: without python a stored decline removes the library and the header via jq"
+        else
+            fail "T9b: without python a stored decline was ignored: $out"
+        fi
+    fi
+    py_available() { true; }
+
+    # A corrupt state file after a decline is not consent: a file without the library stays so.
+    ws=$(t9b_ws corrupt "{\"mcpServers\": {$T9B_GW, $T9B_LIB, $T9B_FIGMA}}")
+    printf '{broken' > "$ws/.claude/state/method-library.json"
+    printf '{"mcpServers": {%s}}\n' "$T9B_GW" > "$ws/old.json"
+    "$T9B_PY" "$T9B_HELPER" observe --workspace "$ws" --mcp "$ws/old.json" >/dev/null 2>&1
+    "$T9B_PY" "$T9B_HELPER" reconcile --mode install --from-template --workspace "$ws" >/dev/null 2>&1
+    if ! t9b_has "$ws" "$HAS_LIB" && [ "$(t9b_decision "$ws")" = declined ]; then
+        pass "T9b: corrupt state + earlier file without the library → stays declined on reinstall"
+    else
+        fail "T9b: corrupt state became consent on reinstall"
+    fi
+    ws=$(t9b_ws corrupt2 "{\"mcpServers\": {$T9B_GW, $T9B_LIB}}")
+    printf '{broken' > "$ws/.claude/state/method-library.json"
+    "$T9B_PY" "$T9B_HELPER" reconcile --mode install --from-template --workspace "$ws" >/dev/null 2>&1
+    if ! t9b_has "$ws" "$HAS_LIB"; then
+        pass "T9b: corrupt state alone never turns into an automatic acceptance"
+    else
+        fail "T9b: corrupt state was accepted automatically"
+    fi
+
+    # params.yaml spellings: False, "false", no, indented.
+    for t9b_val in 'method_library: False' 'method_library: "false"' 'method_library: no' '  method_library: false  # off'; do
+        ws=$(t9b_ws "params-$RANDOM" "{\"mcpServers\": {$T9B_HDR, $T9B_LIB}}" accepted)
+        printf '%s\n' "$t9b_val" > "$ws/params.yaml"
+        method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" >/dev/null 2>&1
+        if t9b_has "$ws" "$HAS_LIB" || [ "$(t9b_decision "$ws")" != declined ]; then
+            fail "T9b: params.yaml '$t9b_val' not read as a decline"
+        fi
+    done
+    pass "T9b: params.yaml decline accepts False, \"false\", no and indentation"
+
+    # The library under another server name counts as connected: no second entry.
+    ws=$(t9b_ws othername "{\"mcpServers\": {$T9B_GW, \"my-lib\": {\"type\": \"http\", \"url\": \"https://open.aisystant.com/mcp/\"}}}")
+    printf '\n' | "$T9B_PY" "$T9B_HELPER" reconcile --mode update --interactive --workspace "$ws" >/dev/null
+    if t9b_has "$ws" "'my-lib' in d and not $HAS_LIB and $HAS_HDR" && [ "$(t9b_decision "$ws")" = accepted ]; then
+        pass "T9b: the library URL under another name is treated as connected, no second entry"
+    else
+        fail "T9b: a second library entry was added next to the person's own"
+    fi
+
+    # The "already in .mcp.json" notice is shown once.
+    ws=$(t9b_ws once "{\"mcpServers\": {$T9B_HDR, $T9B_LIB}}")
+    first=$(method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" 2>&1)
+    second=$(method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" 2>&1)
+    if printf '%s' "$first" | grep -q 'уже в .mcp.json' && ! printf '%s' "$second" | grep -q 'OpenAI'; then
+        pass "T9b: the notice about a library already in .mcp.json is printed once"
+    else
+        fail "T9b: the notice repeats on every update"
+    fi
+
+    # decline with a symlinked .mcp.json: the decision is kept, the file failure reported.
+    ws=$(t9b_ws symlink "{\"mcpServers\": {$T9B_HDR, $T9B_LIB}}")
+    mv "$ws/.mcp.json" "$ws/real.json" && ln -s real.json "$ws/.mcp.json"
+    out=$("$T9B_PY" "$T9B_HELPER" decline --workspace "$ws" 2>&1); rc=$?
+    if [ "$rc" -ne 0 ] && [ "$(t9b_decision "$ws")" = declined ] && printf '%s' "$out" | grep -q 'не изменён'; then
+        pass "T9b: decline over a symlinked .mcp.json keeps the decision and reports the file"
+    else
+        fail "T9b: decline over a symlink lost the decision or hid the failure: rc=$rc $out"
+    fi
+    unset -f py_available method_library_connection t9b_ws t9b_has t9b_decision
+    unset PY_BIN AUTO_YES MCP_CREATED_FROM_TEMPLATE
+fi
+
+# Wiring: the step is called after the gateway migration and before the mcp-user.json merge,
+# and never in check mode.
+T9B_L_MIGR=$(grep -n '^# === Step 6c: Migrate workspace' "$TEMPLATE_DIR/update.sh" | head -1 | cut -d: -f1)
+T9B_L_CALL=$(grep -n '    method_library_connection "\$WORKSPACE_DIR" "\$MCP_WORKSPACE"' "$TEMPLATE_DIR/update.sh" | head -1 | cut -d: -f1)
+T9B_L_MERGE=$(grep -n '^# Merge extensions/mcp-user.json into workspace .mcp.json' "$TEMPLATE_DIR/update.sh" | head -1 | cut -d: -f1)
+if [ -n "$T9B_L_MIGR" ] && [ -n "$T9B_L_CALL" ] && [ -n "$T9B_L_MERGE" ] \
+   && [ "$T9B_L_MIGR" -lt "$T9B_L_CALL" ] && [ "$T9B_L_CALL" -lt "$T9B_L_MERGE" ] \
+   && sed -n "$((T9B_L_CALL - 1))p" "$TEMPLATE_DIR/update.sh" | grep -q 'CHECK_ONLY'; then
+    pass "T9b: update.sh calls the step between the gateway migration and the mcp-user.json merge"
+else
+    fail "T9b: method library step wiring moved (migration=$T9B_L_MIGR call=$T9B_L_CALL merge=$T9B_L_MERGE)"
 fi
 
 # ============================================================================
