@@ -19,12 +19,14 @@ PRACTICUM_CONTINUATION='Если человек отвечает на вопро
 
 # Pieces of the practicum request. Cyrillic letters are spelled as (П|п), not [Пп] or -i:
 # under LC_ALL=C grep neither folds their case nor matches them inside a bracket.
-# "С" is also accepted in Cyrillic: it looks the same and is typed without switching layout.
-PRACTICUM_START='^[[:space:]]*(((П|п)ривет|(З|з)дравствуй(те)?|(Д|д)обрый день)[[:punct:][:space:]]+)?'
-PRACTICUM_VERB='((Н|н)ачн(ём|ем|и|ите)|(Н|н)ачать|(З|з)апусти|(П|п)ройд(ём|ем|и|ите)|(П|п)ройти|(П|п)омоги(те)?( мне)? пройти|(П|п)родолжи(м|те)?)'
-PRACTICUM_LINK='((на|для|к|по)[[:space:]]+)?((практикум(а|у|е)?|поток(а|у|е)?)[[:space:]]+)?'
-PRACTICUM_CODE='(s|с|С)[0-3]'
-PRACTICUM_END='([[:space:][:punct:]]|$)'
+# The Cyrillic "С" looks like the Latin one and is typed without switching layout, but
+# "С1" is also a language level, so it counts only when no other word follows it.
+SP='[[:space:]]+'
+PRACTICUM_START="^[[:space:]]*(\"|«|„|“)?(((П|п)ривет|(З|з)дравствуй(те)?|(Д|д)обр(ый|ое|ого)${SP}(день|дня|утро|вечер))[[:punct:][:space:]]+)?((П|п)ожалуйста,?${SP})?((Д|д)авай(те)?${SP}|(Х|х)очу${SP})?"
+PRACTICUM_HELP="(П|п)омоги(те)?(,?${SP}пожалуйста,?)?(${SP}мне)?(,?${SP}пожалуйста,?)?${SP}"
+PRACTICUM_VERB="((Н|н)ачн(ём|ем|и|ите)|(Н|н)ачать|(З|з)апусти|(П|п)ройд(ём|ем|и|ите)|(П|п)ройти|${PRACTICUM_HELP}пройти|(П|п)родолжи(м|те)?)"
+PRACTICUM_LINK="((на|для|к)${SP})?((практикум(а|у|е)?|поток(а|у|е)?)${SP})?"
+PRACTICUM_CODE='(s[0-3]([[:space:][:punct:]]|»|“|$)|(с|С)[0-3][[:space:]]*([[:punct:]]|»|“|$))'
 
 # Day Open → inject the real date + WP Gate
 if echo "$PROMPT" | grep -qE '(открывай день|открывай$|открой день)'; then
@@ -39,8 +41,8 @@ if echo "$PROMPT" | grep -qE '(открывай день|открывай$|от�
   jq -n --arg ctx "$CTX" '{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": $ctx}}'
 elif printf '%s\n' "$PROMPT" | grep -qiE \
   -e '^[[:space:]]*/(practicum-onboarding([[:space:]]|$)|onboarding[[:space:]]+s[0-3]([[:space:][:punct:]]|$))' \
-  -e "${PRACTICUM_START}${PRACTICUM_VERB}[[:space:]]+онбординг[[:space:]]+${PRACTICUM_LINK}(практикум(а|у|е)?|${PRACTICUM_CODE})${PRACTICUM_END}" \
-  -e "${PRACTICUM_START}((П|п)омоги( мне)? подготовиться|(П|п)родолжим подготовку) к (практикуму )?${PRACTICUM_CODE}${PRACTICUM_END}"; then
+  -e "${PRACTICUM_START}${PRACTICUM_VERB}${SP}онбординг${SP}(практикума?([[:space:][:punct:]]|»|$)|${PRACTICUM_LINK}${PRACTICUM_CODE})" \
+  -e "${PRACTICUM_START}(${PRACTICUM_HELP}подготовиться|(П|п)родолжим${SP}подготовку)${SP}к${SP}(практикуму${SP})?${PRACTICUM_CODE}"; then
   CTX='🧭 ОНБОРДИНГ ПРАКТИКУМА: открой .claude/skills/practicum-onboarding/SKILL.md и помоги по этому навыку в текущей беседе. Используй названный практикум. Веди по одному пункту его чек-листа. Сохраняй сведения или отправляй запрос помощи с согласия участника.'
   jq -n --arg ctx "$CTX" '{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": $ctx}}'
 elif bash "${CLAUDE_PROJECT_DIR:-.}/.claude/scripts/light-onboarding-state.sh" status --quiet 2>/dev/null; then
