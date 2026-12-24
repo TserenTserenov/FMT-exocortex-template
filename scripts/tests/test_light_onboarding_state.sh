@@ -106,7 +106,7 @@ hook_ctx "$WS" "открывай день" | grep -q "ЛЁГКИЙ ОНБОРД�
 
 # 7a. Explicit practicum requests use the same route before and after the light onboarding.
 for workspace in "$WS" "$WS_FRESH"; do
-    for prompt in "Начнём онбординг S2" "Продолжим подготовку к S2" \
+    for prompt in "Помоги пройти онбординг S2." "Помоги мне пройти онбординг S3" "Начнём онбординг S2" "Продолжим подготовку к S2" \
         "Помоги мне подготовиться к практикуму S3." "Пройди онбординг практикума" \
         "Начнём онбординг S0" "Продолжим подготовку к S0" "/onboarding S0" "/onboarding S1" "/practicum-onboarding S2"; do
         hook_ctx "$workspace" "$prompt" | grep -qF '.claude/skills/practicum-onboarding/SKILL.md' \
