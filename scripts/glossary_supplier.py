@@ -411,6 +411,45 @@ def add_changelog_entry(text: str, pr: int) -> str:
     return "".join(lines[: changed_at + 1] + ["\n", entry] + lines[changed_at + 1 :])
 
 
+# Fixed tags for a public run log: the message itself may carry an unpublished name or code.
+_PUBLIC_REASONS = (
+    ("канарейки нет на входе", "canary-missing"),
+    ("канарейка попала", "canary-included"),
+    ("противоречивые имена у кода", "code-contradiction"),
+    ("несколько версий", "rules-versions"),
+    ("не осталось ни одной", "nothing-public"),
+    ("пустой список строк", "empty-walk"),
+    ("отметки снимка", "no-as-of"),
+    ("lists «", "local-duplicate"),
+    ("conflicting English names; resolve", "graph-homonym-vs-local"),
+    ("remove it from the local glossary", "local-repeats-graph"),
+    ("differs from graph", "local-differs-from-graph"),
+    ("glossary.tier_by_level", "unknown-level"),
+    ("eligible input code missing", "eligible-code-missing"),
+    ("does not match the snapshot passport", "passport-mismatch"),
+)
+# Reject reasons of the exporter (classify_row) are a closed vocabulary of field names and tokens.
+_REJECT_REASON = re.compile(r"^строка (.*): ([a-z][a-z_:,-]*)$", re.S)
+_PUBLIC_CODE = re.compile(r"[\w-]+(?:\.[\w-]+)+")
+
+
+def public_reason(exc: Exception) -> str:
+    """Name the failure for the public log without echoing any part of the input."""
+    text = str(exc)
+    reject = _REJECT_REASON.match(text)
+    if isinstance(exc, EXPORTER.SnapshotError) and reject:
+        code, reason = reject.groups()
+        # classify_row checks the English name only after the row passed every public filter
+        # (status, level, domain, kind, publishable): its code would be in the public snapshot.
+        if reason.startswith("english:") and _PUBLIC_CODE.fullmatch(code):
+            return f"row-rejected:{reason} code={code}"
+        return f"row-rejected:{reason}"
+    for needle, tag in _PUBLIC_REASONS:
+        if needle in text:
+            return tag
+    return f"{type(exc).__name__}:unclassified"
+
+
 def _cmd_refresh(args: argparse.Namespace) -> int:
     try:
         payload = json.loads(args.input.read_text(encoding="utf-8"))
@@ -449,6 +488,7 @@ def _cmd_refresh(args: argparse.Namespace) -> int:
             # Exporter/loader exceptions may contain the raw name or code of an unpublished concept.
             print(
                 "glossary-supplier: refresh failed; no run coverage can be published",
+                f"(reason: {public_reason(exc)})",
                 file=sys.stderr,
             )
         return 2
