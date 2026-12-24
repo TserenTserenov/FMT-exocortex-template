@@ -8,7 +8,8 @@ set -uo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
 TMP=$(mktemp -d)
-trap 'rm -rf "$TMP"' EXIT
+LIVE=$(mktemp -d)
+trap 'rm -rf "$TMP" "$LIVE"' EXIT
 
 fail=0
 pass() { echo "  ✅ PASS: $*"; }
@@ -17,7 +18,7 @@ fail_test() { echo "  ❌ FAIL: $*" >&2; fail=1; }
 # Workspace in a non-default place: template clone plus installed hooks.
 # A second install sits in $HOME/IWE.
 WS="$TMP/work/IWE"
-mkdir -p "$WS/FMT-exocortex-template" "$WS/.claude" "$TMP/home/IWE/.iwe-runtime/sessions"
+mkdir -p "$WS/FMT-exocortex-template" "$WS/.claude" "$TMP/IWE/.iwe-runtime/sessions"
 cp -R "$ROOT/scripts" "$WS/FMT-exocortex-template/"
 cp "$ROOT/update-manifest.json" "$WS/FMT-exocortex-template/"
 cp -R "$ROOT/.claude/hooks" "$WS/.claude/"
@@ -25,7 +26,7 @@ WS=$(cd "$WS" && pwd -P)
 HID="test-1894-$$"
 
 clean_env=(env -u IWE_ROOT -u IWE_WORKSPACE -u IWE_SCRIPTS -u IWE_FROZEN_CANONICAL_PATH -u IWE_DIR
-           HOME="$TMP/home" IWE_AGENT=claude-code CLAUDE_CODE_SESSION_ID="$HID")
+           HOME="$TMP" IWE_AGENT=claude-code CLAUDE_CODE_SESSION_ID="$HID")
 guard() { # $1 = extra env assignment or "-"; remaining: guard arguments
     local extra=$1; shift
     local envs=("${clean_env[@]}")
@@ -42,7 +43,7 @@ gate() { # commit gate installed in the workspace, IWE_ROOT unset; prints its ex
 # 1. No variables: the mark lands in the clone's workspace, not in $HOME/IWE.
 guard - open --housekeeping day-close --agent claude-code
 if [ -f "$(mark "$WS")" ]; then pass "unset IWE_ROOT: mark in the clone's workspace"; else fail_test "unset IWE_ROOT: no mark in $WS"; fi
-if [ -e "$(mark "$TMP/home/IWE")" ]; then fail_test "unset IWE_ROOT: mark leaked into \$HOME/IWE"; else pass "unset IWE_ROOT: \$HOME/IWE untouched"; fi
+if [ -e "$(mark "$TMP/IWE")" ]; then fail_test "unset IWE_ROOT: mark leaked into \$HOME/IWE"; else pass "unset IWE_ROOT: \$HOME/IWE untouched"; fi
 
 # 2. The commit gate of this workspace sees that mark (before the fix it looked in $HOME/IWE).
 got=$(gate)
@@ -73,23 +74,23 @@ cp "$ROOT/scripts/session-guard.sh" "$SOLO/scripts/"
 (cd "$TMP" && "${clean_env[@]}" IWE_ROOT="$TMP/solo-root" bash "$SOLO/scripts/session-guard.sh" \
     open --housekeeping day-close --agent claude-code >/dev/null 2>&1)
 if [ -f "$(mark "$TMP/solo-root")" ]; then pass "guard without lib/: explicit IWE_ROOT kept"; else fail_test "guard without lib/: mark not in IWE_ROOT"; fi
-[ -e "$(mark "$TMP/home/IWE")" ] && fail_test "guard without lib/: mark leaked into \$HOME/IWE" || pass "guard without lib/: \$HOME/IWE untouched"
+[ -e "$(mark "$TMP/IWE")" ] && fail_test "guard without lib/: mark leaked into \$HOME/IWE" || pass "guard without lib/: \$HOME/IWE untouched"
 
 # 4c. The issue's own path: skills call ${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh, so
 #     with the variables unset the guard of the OTHER install runs. Working in this workspace,
 #     the mark still lands here and this workspace's commit gate sees it.
-mkdir -p "$TMP/home/IWE/scripts"
-cp -R "$ROOT/scripts/." "$TMP/home/IWE/scripts/"
-(cd "$WS" && "${clean_env[@]}" bash "$TMP/home/IWE/scripts/session-guard.sh" \
+mkdir -p "$TMP/IWE/scripts"
+cp -R "$ROOT/scripts/." "$TMP/IWE/scripts/"
+(cd "$WS" && "${clean_env[@]}" bash "$TMP/IWE/scripts/session-guard.sh" \
     open --housekeeping day-close --agent claude-code >/dev/null 2>&1)
-if [ -f "$(mark "$WS")" ] && [ ! -e "$(mark "$TMP/home/IWE")" ]; then
+if [ -f "$(mark "$WS")" ] && [ ! -e "$(mark "$TMP/IWE")" ]; then
     pass "guard of the other install, run from this workspace: mark here"
 else
     fail_test "guard of the other install: mark not in this workspace"
 fi
 got=$(gate)
 [ "$got" = 0 ] && pass "guard of the other install: this workspace's commit gate sees the mark" || fail_test "guard of the other install: gate exit $got"
-(cd "$WS" && "${clean_env[@]}" bash "$TMP/home/IWE/scripts/session-guard.sh" \
+(cd "$WS" && "${clean_env[@]}" bash "$TMP/IWE/scripts/session-guard.sh" \
     close --housekeeping day-close --agent claude-code >/dev/null 2>&1)
 
 # 4d. A stale WORKSPACE_DIR in the workspace .exocortex.env does not split guard and gate.
@@ -112,6 +113,19 @@ got=$(printf '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"},"se
     | (cd "$WS" && "${clean_env[@]}" IWE_WORKSPACE="$OTHER" bash "$WS/.claude/hooks/session-open-gate.sh" >/dev/null 2>&1); echo $?)
 [ "$got" = 0 ] && pass "IWE_WORKSPACE: the commit gate looks in the same workspace" || fail_test "IWE_WORKSPACE: gate exit $got"
 guard IWE_WORKSPACE="$OTHER" close --housekeeping day-close --agent claude-code
+
+# 4f. A run with a substituted HOME (as tests do) never writes outside that HOME, even when
+#     it starts inside a real workspace: here LIVE stands for an install outside the HOME.
+mkdir -p "$LIVE/.iwe-runtime/sessions"
+(cd "$LIVE" && "${clean_env[@]}" bash "$WS/FMT-exocortex-template/scripts/session-guard.sh" \
+    open --housekeeping day-close --agent claude-code >/dev/null 2>&1)
+if [ ! -e "$(mark "$LIVE")" ] && [ -f "$(mark "$WS")" ]; then
+    pass "substituted HOME: nothing written into a workspace outside it"
+else
+    fail_test "substituted HOME: mark in LIVE=$([ -e "$(mark "$LIVE")" ] && echo yes || echo no)"
+fi
+(cd "$LIVE" && "${clean_env[@]}" bash "$WS/FMT-exocortex-template/scripts/session-guard.sh" \
+    close --housekeeping day-close --agent claude-code >/dev/null 2>&1)
 
 # 5. The shared rule from the template clone, called outside any workspace, falls back to
 #    the layout of the library: the workspace of the clone.

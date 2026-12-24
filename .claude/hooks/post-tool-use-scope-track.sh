@@ -103,7 +103,7 @@ if [ -z "${IWE_ROOT:-}" ]; then
   _hook_ws=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd -P) || _hook_ws=""
   for _hook_lib in "$_hook_ws/scripts/lib/common.sh" "$_hook_ws/FMT-exocortex-template/scripts/lib/common.sh"; do
     [ -n "$_hook_ws" ] && [ -f "$_hook_lib" ] || continue
-    IWE_ROOT=$(. "$_hook_lib" && iwe_semaphore_root) || IWE_ROOT=""
+    IWE_ROOT=$(. "$_hook_lib" && iwe_semaphore_root 2>/dev/null) || IWE_ROOT=""
     [ -n "$IWE_ROOT" ] && break
   done
   if [ -z "$IWE_ROOT" ]; then
