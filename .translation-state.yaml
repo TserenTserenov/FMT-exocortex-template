@@ -1,5 +1,109 @@
-files_translated: []
-last_run_utc: '2026-12-23T21:35:54Z'
-last_synced_sha: 691f09659042e4fd625e1e7864d9a78c8f95da6c
+files_translated:
+- docs/PLATFORM-COMPAT.md
+- docs/scripts-catalog.md
+last_run_utc: '2026-12-24T06:35:57Z'
+last_synced_sha: 6d6ea72fdaa1188881efb26a911270ea204f2cbb
 schema_version: 1
-unapproved_terms: []
+unapproved_terms:
+- file: docs/PLATFORM-COMPAT.md
+  source: local-glossary
+  term_en: Constraint
+  term_ru: Ограничение
+- file: docs/PLATFORM-COMPAT.md
+  source: local-glossary
+  term_en: Profile
+  term_ru: Профиль
+- file: docs/PLATFORM-COMPAT.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/PLATFORM-COMPAT.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/PLATFORM-COMPAT.md
+  source: local-glossary
+  term_en: Environment
+  term_ru: Среда
+- file: docs/PLATFORM-COMPAT.md
+  source: local-glossary
+  term_en: Hook
+  term_ru: Хук
+- file: docs/PLATFORM-COMPAT.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/PLATFORM-COMPAT.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/PLATFORM-COMPAT.md
+  found_as: платформы
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: docs/PLATFORM-COMPAT.md
+  found_as: протоколе
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: docs/PLATFORM-COMPAT.md
+  found_as: работы
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/PLATFORM-COMPAT.md
+  source: model
+  term_en: 'Role scheduling in Git Bash (issue #1917).'
+  term_ru: 'Расписание ролей в Git Bash (issue #1917).'
+- file: docs/PLATFORM-COMPAT.md
+  source: model
+  term_en: 'Commits in Git Bash (issue #1281).'
+  term_ru: 'Коммиты в Git Bash (issue #1281).'
+- file: docs/PLATFORM-COMPAT.md
+  source: model
+  term_en: Sessions without a Work Product are read-only (WP-7 F274, pilot decision
+    dated 2026-10-29).
+  term_ru: Сессии без РП — только чтение (WP-7 Ф274, решение пилота 29.10.2026).
+- file: docs/PLATFORM-COMPAT.md
+  source: model
+  term_en: Sleep prevention
+  term_ru: Предотвращение сна
+- file: docs/PLATFORM-COMPAT.md
+  source: model
+  term_en: not
+  term_ru: не используется
+- file: docs/PLATFORM-COMPAT.md
+  source: model
+  term_en: Waking a laptop
+  term_ru: Пробуждение ноутбука
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Work Product
+  term_ru: Рабочий продукт
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/scripts-catalog.md
+  found_as: знания
+  source: local-glossary
+  term_en: Knowledge
+  term_ru: Знание
+- file: docs/scripts-catalog.md
+  found_as: работы
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа

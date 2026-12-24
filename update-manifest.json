@@ -901,7 +901,7 @@
     },
     {
       "path": "docs/PLATFORM-COMPAT.md",
-      "sha256": "104e2fa4d02c1f6b7cddbdfce6320169b8a82729db59102d7f3c91dadfd0a1f3"
+      "sha256": "2fb651db28dfaddc2994a666ad18d1ab27088ed9ded1e3d9d7eb0ab217718d0b"
     },
     {
       "path": "docs/PORTABILITY.md",
@@ -1125,7 +1125,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "dbb8ed7b74d5e436d898bfe5e717cdd5e3db5659db81ae400854664e1878e321"
+      "sha256": "879b98ba5056a4431b3780ff827d0991f0d83344a0c79d7cb21649252d4afade"
     },
     {
       "path": "docs/skills-catalog.md",
