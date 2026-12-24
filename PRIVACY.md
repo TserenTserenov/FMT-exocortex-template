@@ -30,4 +30,4 @@ Anthropic не использует данные API для обучения м�
 
 ## Вопросы
 
-По вопросам приватности — **aisystant@gmail.com**. По уязвимостям — см. [SECURITY.md](SECURITY.md).
+По вопросам приватности — **support@system-school.ru**. По уязвимостям — см. [SECURITY.md](SECURITY.md).
