@@ -9,7 +9,7 @@ status: active
 browser_safe: true
 triggers:
   slash: [/practicum-onboarding]
-  phrases: ["Помоги пройти онбординг S2", "help me go through S2 onboarding", "start S0 onboarding", "start S1 onboarding", "start S2 onboarding", "start S3 onboarding", "practicum onboarding", "help me prepare for the practicum", "continue preparing for S2"]
+  phrases: ["help me go through S2 onboarding", "start S0 onboarding", "start S1 onboarding", "start S2 onboarding", "start S3 onboarding", "practicum onboarding", "help me prepare for the practicum", "continue preparing for S2"]
 routing:
   executor: sonnet
   deterministic: false
@@ -23,7 +23,7 @@ runs_on: [claude, kimi, codex]
 
 ## When to use this skill
 
-Use it when someone asks to start or resume their own preparation for S0, S1, S2, or S3. Examples include "Let's start S2 onboarding," "Help me prepare for the S2 practicum," and "Let's continue preparing for S2." Respond in the participant's language and begin work in the current conversation. A request such as «Помоги пройти онбординг S2» is enough to start. Follow the named practicum’s checklist, one question at a time. If the assignment or checklist is unavailable, ask for the relevant excerpt. Mark what the participant has shown and add any remaining work to their existing weekly plan.
+Use it when someone asks to start or resume their own preparation for S0, S1, S2, or S3. Examples include "Let's start S2 onboarding," "Help me prepare for the S2 practicum," and "Let's continue preparing for S2." Respond in the participant's language and begin work in the current conversation. A request such as "Help me go through S2 onboarding" is enough to start. Follow the named practicum’s checklist, one question at a time. If the assignment or checklist is unavailable, ask for the relevant excerpt. Mark what the participant has shown and add any remaining work to their existing weekly plan.
 
 ## Steps
 
