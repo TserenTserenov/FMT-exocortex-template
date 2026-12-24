@@ -1,119 +1,80 @@
 files_translated:
-- CODE_OF_CONDUCT.md
-- SECURITY.md
-- PRIVACY.md
-last_run_utc: '2026-12-24T11:33:19Z'
-last_synced_sha: 7aacd846fb8c267bdbb4360bec7da9de27675aca
+- docs/inter-agent-handoff.md
+last_run_utc: '2026-12-24T12:12:02Z'
+last_synced_sha: d347054ed4033e13796a8ff1a640e2f239c69025
 schema_version: 1
 unapproved_terms:
-- file: CODE_OF_CONDUCT.md
+- file: docs/inter-agent-handoff.md
   source: local-glossary
-  term_en: Fix
-  term_ru: Исправление
-- file: CODE_OF_CONDUCT.md
-  found_as: инциденте
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/inter-agent-handoff.md
   source: local-glossary
-  term_en: Incident
-  term_ru: Инцидент
-- file: CODE_OF_CONDUCT.md
-  found_as: опыта
+  term_en: Iteration
+  term_ru: Итерация
+- file: docs/inter-agent-handoff.md
   source: local-glossary
-  term_en: Experience
-  term_ru: Опыт
-- file: CODE_OF_CONDUCT.md
-  found_as: среды
+  term_en: Skill
+  term_ru: Навык
+- file: docs/inter-agent-handoff.md
   source: local-glossary
-  term_en: Environment
-  term_ru: Среда
-- file: CODE_OF_CONDUCT.md
-  source: model
-  term_en: 'Community Impact:'
-  term_ru: 'Воздействие на сообщество:'
-- file: CODE_OF_CONDUCT.md
-  source: model
-  term_en: 'Consequence:'
-  term_ru: 'Последствие:'
-- file: SECURITY.md
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/inter-agent-handoff.md
   source: local-glossary
-  term_en: pipeline
-  term_ru: Конвейер
-- file: SECURITY.md
-  source: local-glossary
-  term_en: Review
-  term_ru: Ревью
-- file: SECURITY.md
-  source: local-glossary
-  term_en: Service
-  term_ru: Сервис
-- file: SECURITY.md
-  found_as: репозитории
-  source: local-glossary
-  term_en: Repository
-  term_ru: Репозиторий
-- file: SECURITY.md
-  found_as: среде
-  source: local-glossary
-  term_en: Environment
-  term_ru: Среда
-- file: SECURITY.md
-  found_as: шаблона
+  term_en: Session
+  term_ru: Сессия
+- file: docs/inter-agent-handoff.md
   source: local-glossary
   term_en: Template
   term_ru: Шаблон
-- file: SECURITY.md
-  source: model
-  term_en: Your machine is the trust boundary.
-  term_ru: Граница доверия — ваша машина.
-- file: SECURITY.md
-  source: model
-  term_en: Keep secrets local.
-  term_ru: Секреты — только локально.
-- file: SECURITY.md
-  source: model
-  term_en: trusts upstream.
-  term_ru: доверяет upstream.
-- file: SECURITY.md
-  source: model
-  term_en: The publishing pipeline previously rewrote commit history.
-  term_ru: История конвейера публикации переписывалась.
-- file: SECURITY.md
-  source: model
-  term_en: External LLM calls send Prompt content.
-  term_ru: Внешние LLM-вызовы.
-- file: PRIVACY.md
+- file: docs/inter-agent-handoff.md
   source: local-glossary
-  term_en: Profile
-  term_ru: Профиль
-- file: PRIVACY.md
-  source: local-glossary
-  term_en: Repository
-  term_ru: Репозиторий
-- file: PRIVACY.md
-  source: local-glossary
-  term_en: Service
-  term_ru: Сервис
-- file: PRIVACY.md
-  source: local-glossary
-  term_en: Template
-  term_ru: Шаблон
-- file: PRIVACY.md
-  found_as: работы
+  term_en: Step
+  term_ru: Шаг
+- file: docs/inter-agent-handoff.md
   source: local-glossary
   term_en: Work
   term_ru: Работа
-- file: PRIVACY.md
+- file: docs/inter-agent-handoff.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/inter-agent-handoff.md
+  found_as: протоколу
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: docs/inter-agent-handoff.md
+  found_as: репозиторию
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: docs/inter-agent-handoff.md
   source: model
-  term_en: View your data
-  term_ru: Просмотр
-- file: PRIVACY.md
+  term_en: bridge file
+  term_ru: файл-мост
+- file: docs/inter-agent-handoff.md
   source: model
-  term_en: Delete your data
-  term_ru: Удаление
-- file: PRIVACY.md
+  term_en: Safeguards for the receiving agent.
+  term_ru: Защита у принимающего агента.
+- file: docs/inter-agent-handoff.md
   source: model
-  term_en: Export your data
-  term_ru: Экспорт
-- file: PRIVACY.md
+  term_en: Where to resume.
+  term_ru: Источник продолжения
+- file: docs/inter-agent-handoff.md
   source: model
-  term_en: Withdraw consent
-  term_ru: Отзыв согласия
+  term_en: 'Prompt for the receiving agent:'
+  term_ru: 'Фраза принимающему агенту:'
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: A separate Session.
+  term_ru: Своя сессия.
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: Do not clear the unavailable agent’s marker.
+  term_ru: Отметку недоступного агента не снимай.
+- file: docs/inter-agent-handoff.md
+  source: model
+  term_en: Day Open and Day Close.
+  term_ru: День.

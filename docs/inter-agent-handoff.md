@@ -1,34 +1,34 @@
 # Inter-Agent Handoff: Kimi ↔ Claude Code
 
-> Role: architectural pattern WP-207 H6
-> Scope: context transfer between agents in different VS Code windows and continuing work when the sending agent is unavailable
+> Role: architectural pattern WP-207 H6  
+> Scope: transferring context between agents in different VS Code windows and resuming work when the sending agent is unavailable  
 > Status: active
 
 ## Problem
 
-When using two agents in different VS Code windows (Kimi in one, Claude in the other), context is not transferred automatically. Each window is an isolated Session.
+When you use two agents in separate VS Code windows (Kimi in one and Claude in the other), they do not share context automatically. Each window runs an isolated Session.
 
-## Three Handoff Methods (by reliability)
+## Three handoff methods (with reliability ratings)
 
-| # | Method | When | Reliability |
-|---|--------|-------|-----------|
-| 1 | **Git-commits + Co-Authored-By** | Task >30 min, multiple phases | ⭐⭐⭐⭐⭐ |
-| 2 | **`.handoff.md` bridge file** | Fast Iteration 5–15 min | ⭐⭐⭐⭐ |
-| 3 | **Branch-based relay** | Complex tasks, multiple agents | ⭐⭐⭐⭐⭐ |
+| # | Method | When to use it | Reliability |
+|---|--------|----------------|-------------|
+| 1 | **Git commits + Co-Authored-By** | Tasks that take more than 30 minutes and span several Phases | ⭐⭐⭐⭐⭐ |
+| 2 | **`.handoff.md` bridge file** | Quick Iterations of 5–15 minutes | ⭐⭐⭐⭐ |
+| 3 | **Branch-based relay** | Complex tasks that involve several agents | ⭐⭐⭐⭐⭐ |
 
 ## `.handoff.md` Template
 
-Placed at the IWE root (`~/IWE/.handoff.md`). Lifetime ≤4 hours — stale handoffs are dangerous.
+Place the file at the IWE root (`~/IWE/.handoff.md`). Keep it for no more than 4 hours. Stale handoffs are unsafe.
 
 ```markdown
 # Handoff: [WP-XXX]
-## From: [Agent] ([role]) — [date/time]
-- **Context:** what was done, why this path was chosen
+## From: [Agent] ([Role]) — [date/time]
+- **Context:** what you did and why you chose this approach
 - **Decision:** final decision / ADR / commit
-- **Constraints:** what does NOT work, what to watch out for
-- **Next step:** concrete action for the receiving agent
+- **Constraints:** what does NOT work and what to watch for
+- **Next Step:** specific action for the receiving agent
 
-## To: [Agent] ([role])
+## To: [Agent] ([Role])
 - [ ] Step 1
 - [ ] Step 2
 ```
@@ -41,10 +41,10 @@ git commit -m "feat: ..." \
   --trailer "Co-Authored-By: Kimi <noreply@moonshot.ai>"
 ```
 
-## Default Workflow
+## Default workflow
 
 ```
-Claude (assessment / archgate / think)
+Claude (Assessment / archgate / think)
   → git commit --trailer "Co-Authored-By: Claude ..."
   → Kimi reads git log / .handoff.md
   → Kimi (implementation / coding / tests)
@@ -52,22 +52,22 @@ Claude (assessment / archgate / think)
   → Claude reads diff → verify
 ```
 
-## Sending Agent Unavailable (ban, limit, failure)
+## The sending agent is unavailable (ban, limit, or failure)
 
-The unavailable agent can no longer write the `.handoff.md` note, so continuation depends entirely on what was recorded outside the chat:
+An unavailable agent cannot write a `.handoff.md` note. Resume from what the agent records outside the chat:
 
-0. **Protection at the receiving agent.** Codex applies IWE checks only after two permissions: project trust and checks trust (`/hooks`), launched from the working directory — `docs/CHATGPT-CODEX-SETUP.md`, "Protective checks". Without these, Codex runs and saves edits without IWE checks (only its own sandbox Constraints apply).
-1. **Continuation source** — the "Remaining" section and open phases of the Work Product card, then `git log` on the Strategy Repository. If the unavailable agent had an open Session, its unpublished edits are in its separate copy until closing (the path is the `isolated_worktree` line in its entry in `.iwe-runtime/sessions/`): read `git -C <path> status` and `git -C <path> log` before continuing; if there is no such line (Session without a separate copy), its uncommitted edits are in the main Strategy Repository — check `git status` there. The unavailable agent's chat history is not carried over.
-2. **Phrase for the receiving agent:** "Read AGENTS.md, open the Work Product card WP-N, section 'Remaining', and continue from the next Step."
-3. **Own Session.** The receiving agent opens a Session under its own name using the opening Protocol: `session-guard.sh open --wp WP-N --task "..." --agent <codex|kimi> --isolate`. Verify what the guard considers it: `session-guard.sh whoami` (the `agent:` line must show its name; if the `resolution` line shows `ambiguous`, the agent is running inside another agent and does not own the entries). Kimi has no conversation number: before launching, set `export IWE_AGENT=kimi` in the terminal, otherwise the guard will treat it as `claude-code`.
-4. **Do not remove the unavailable agent's entry.** The guard will allow it (removal is by agent name; only day service entries with `--only-own-harness` check the conversation number), but doing so removes someone else's unfinished work. The receiving agent's work is not blocked by another agent's entry: the commit check (`session-open-gate.sh`) only looks at entries belonging to its own agent. The entry will be closed by its agent using the closing Protocol when it returns.
-5. **Day.** The receiving agent performs Day Open and Day Close using the `day-open` and `day-close` Skills. It performs the closing verification without an assistant and with a clean context via the fallback path (`day-close`, Step 11) using a verifier from a different provider; if only an agent from the same provider is available, the verdict (when `--closer` is specified, as in the Skill command) is marked as weakly independent — inform the person of this. Kimi has no conversation number, so the Skill does not remove its own Day Close service entry (Step 10d); after closing, remove it with the command `session-guard.sh close --housekeeping day-close --agent kimi`.
+0. **Safeguards for the receiving agent.** Codex enables IWE checks only after you grant two permissions: trust the project and trust the checks (`/hooks`). Start Codex from the working directory. See “Safety Checks” in `docs/CHATGPT-CODEX-SETUP.md`. Without both permissions, Codex works and saves edits without IWE checks. Only its own sandbox restrictions apply.
+1. **Where to resume.** Start with the “Remaining” section and the open Phases of the Work Product card. Then check `git log` in the strategy Repository. If the unavailable agent has an open Session, its unpublished edits stay in its separate copy until the Session closes. Find the path in the `isolated_worktree` line of its marker under `.iwe-runtime/sessions/`. Check `git -C <path> status` and `git -C <path> log` before you continue. If there is no such line, the Session has no separate copy. Check `git status` in the main strategy Repository for the agent’s uncommitted edits. The unavailable agent’s chat history does not transfer.
+2. **Prompt for the receiving agent:** “Read AGENTS.md, open the Work Product card for WP-N, and continue from the next Step in the ‘Remaining’ section.”
+3. **A separate Session.** The receiving agent follows the Opening Protocol to open a Session under its own name: `session-guard.sh open --wp WP-N --task "..." --agent <codex|kimi>`. Run the command from the workspace root or the strategy Repository. The guard automatically opens a separate copy of the strategy Repository (#1896). Run `session-guard.sh whoami` to check which agent the guard identifies. The `agent:` line must show the receiving agent’s name. If the `resolution` line shows `ambiguous`, the agent is running inside another agent and does not own the markers. Kimi has no conversation ID of its own. Run `export IWE_AGENT=kimi` in the terminal before starting Kimi. Otherwise, the guard identifies it as `claude-code`.
+4. **Do not clear the unavailable agent’s marker.** The guard allows it because it clears markers by agent name. Only day housekeeping markers cleared with `--only-own-harness` require a matching conversation ID. Clearing another agent’s marker removes the record of its unfinished work. That marker does not block the receiving agent: the commit check (`session-open-gate.sh`) looks only at markers for the agent making the commit. When the unavailable agent returns, it clears its own marker by following the Closing Protocol.
+5. **Day Open and Day Close.** The receiving agent follows the `day-open` and `day-close` Skills. If no helper with a fresh context is available for Day Close Verification, the agent uses the fallback in `day-close`, Step 11, with a Verifier from a different provider. If only an agent from the same provider is available, the verdict carries a weak independence label when you pass `--closer` as shown in the Skill command. Tell the person about that limitation. Kimi has no conversation ID, so the Skill does not clear its Day Close housekeeping marker (Step 10d). After Day Close, clear the marker with `session-guard.sh close --housekeeping day-close --agent kimi`.
 
-What was verified in live trials (Codex 0.169, WP-592, 30.11, one-time installation, permissions granted by trial flags): using the phrase from item 2, Codex opened a Session under its own name and completed a Step from the card (no commit was made in this trial); Day Open and Day Close were completed with its own entry, but the closing verification found gaps: some due to the trial installation (no remote Repository, Linear, WakaTime), others were unexecuted Protocol items (repeat verification by Claude: 12 of 26 items not completed). No clean Day Close in Codex has occurred yet. Item 4 on commit checking is based on the check code — no foreign entry was present in the trial. Not verified for Kimi Code.
+Live test results (Codex 0.169, WP-592, 30 November, one-off installation, permissions granted through test flags): The prompt in item 2 led Codex to open a Session under its own name and complete a Step from the card. The test did not include a commit. Codex ran Day Open and Day Close through to the end with its own marker, but Day Close Verification found omissions. Some came from the test setup, which had no remote Repository, Linear, or WakaTime. Others came from skipped Protocol items: a second Verification by Claude found that 12 of 26 items were incomplete. Codex has not yet demonstrated a clean Day Close. Item 4’s claim about the commit check comes from reading the check’s code. The test did not include a marker from another agent. Kimi Code remains untested.
 
 ## Constraints
 
-- **Lock collision:** both agents through MCP gateway → `acquire_file_lock` is required
-- **Context window:** `.handoff.md` ≤150 lines (Sawtooth compression — WP-207 P3)
-- **Freshness:** handoff expires within hours → mandatory probe before starting
+- **Lock collision:** If both agents use the MCP gateway, they must use `acquire_file_lock`.
+- **Context window:** Keep `.handoff.md` to 150 lines or fewer (Sawtooth compression — WP-207 P3).
+- **Freshness:** A handoff goes stale within hours. Run a probe before starting work.
 
