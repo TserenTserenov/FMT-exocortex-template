@@ -582,6 +582,47 @@ frozen_checkout_match() {
   return 0
 }
 
+# issue #1896: canonical governance checkout to auto-isolate for a WP open, or nothing.
+# Prints the governance repo path when the governance repo is a separate git repository
+# under the freeze and the caller stands in the workspace root (git repository or not),
+# under it outside the isolated-copy store, or in the canonical governance checkout itself.
+# Prints nothing in every other case: another repository, an isolated copy, no freeze on
+# the governance repo, a relative IWE_ROOT (the caller is about to cd).
+auto_isolate_governance_target() {
+  [ "${#FROZEN_CANONICAL_PATHS[@]}" -gt 0 ] || return 0
+  case "$IWE_ROOT" in /*) ;; *) return 0 ;; esac
+  local here top top_real root_real gov gov_real gov_top gov_top_real store_real frozen frozen_real gov_frozen=false
+  root_real=$(realpath "$IWE_ROOT" 2>/dev/null) || return 0
+  gov="$IWE_ROOT/$GOV_REPO"
+  gov_real=$(realpath "$gov" 2>/dev/null) || return 0
+  gov_top="$(git -C "$gov" rev-parse --show-toplevel 2>/dev/null || true)"
+  [ -n "$gov_top" ] || return 0
+  gov_top_real=$(realpath "$gov_top" 2>/dev/null) || return 0
+  # Separate repository: its own top level, not a folder of the root checkout.
+  [ "$gov_top_real" = "$gov_real" ] || return 0
+  for frozen in "${FROZEN_CANONICAL_PATHS[@]}"; do
+    frozen_real=$(realpath "$frozen" 2>/dev/null || echo "$frozen")
+    [ "$frozen_real" = "$gov_real" ] && gov_frozen=true
+  done
+  $gov_frozen || return 0
+  top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+  if [ -n "$top" ]; then
+    top_real=$(realpath "$top" 2>/dev/null) || return 0
+    if [ "$top_real" = "$gov_real" ] || [ "$top_real" = "$root_real" ]; then
+      printf '%s\n' "$gov"
+    fi
+    return 0
+  fi
+  # The workspace root is not a git repository: decide by the real working directory.
+  here=$(pwd -P)
+  store_real=$(realpath "$IWE_ROOT/.iwe-runtime/isolated-worktrees" 2>/dev/null \
+    || echo "$root_real/.iwe-runtime/isolated-worktrees")
+  case "$here/" in
+    "$store_real"/*) ;;
+    "$root_real"/*) printf '%s\n' "$gov" ;;
+  esac
+}
+
 resolve_isolate_push_script() {
   # issue #1578: the template ships isolate-push.sh next to this script
   # (FMT-exocortex-template/scripts/), which neither of the first two
@@ -2059,6 +2100,47 @@ if [ "$CMD" = "open" ]; then
 
   [ -z "$WP" ] && fail "--wp обязателен для open" 2
 
+  # issue #1896: with the default freeze (the governance repo and the workspace root) a
+  # session opened from the workspace root had no way to commit to the governance repo:
+  # plain open was refused, and --isolate isolated the root, whose checkout does not
+  # contain the separate governance repository. A WP session writes its card into the
+  # governance repo, so open goes there and isolates it itself, the way the author's guard
+  # does since WP-561 F103. Only for a WP open without --isolate / --canonical-owner / --force, only
+  # from the workspace root or the frozen canonical governance checkout (real paths); any other
+  # repository keeps the old behaviour. Runs before SESSION_ID, the freeze gate and the
+  # isolate block; an unreachable origin is refused there with an offline hint.
+  # --force keeps the plain freeze behaviour (the caller isolates the current repository
+  # on purpose with --isolate). Re-entry: this conversation's own live session with the same
+  # WP and slug that already has an isolated copy reuses its session id, so the isolate
+  # block's re-entry path returns that copy. A semaphore without an isolated copy, or one
+  # opened by another conversation, is not re-entry: a fresh copy is opened, never a
+  # direct session on the frozen canonical checkout.
+  if [ "${ISOLATE_FLAG:-0}" != "1" ] && [ -z "${CANONICAL_OWNER:-}" ] && [ "${FORCE_FLAG:-0}" != "1" ]; then
+    _ai_target=$(auto_isolate_governance_target)
+    if [ -n "$_ai_target" ]; then
+      cd "$_ai_target" || fail "open: не удалось перейти в хранилище стратегии $_ai_target" 1
+      _ai_reuse=""
+      if [ -n "${SLUG:-}" ] && [ -z "$SESSION_ID_ARG" ]; then
+        while IFS= read -r _ai_sem; do
+          [ -f "$_ai_sem" ] || continue
+          [ "$(grep "^wp: " "$_ai_sem" | cut -d' ' -f2-)" = "$WP" ] || continue
+          [ "$(grep "^slug: " "$_ai_sem" | cut -d' ' -f2-)" = "$SLUG" ] || continue
+          grep -q '^isolated_worktree: ' "$_ai_sem" || continue
+          lease_valid "$_ai_sem" || continue
+          _caller_owns_record "$_ai_sem" "$AGENT" || continue
+          _ai_reuse=$(sed -n 's/^session_id: //p' "$_ai_sem" | head -1)
+          [ -n "$_ai_reuse" ] && break
+        done < <(find "$SESSION_DIR" -name "${AGENT}-*.open" -type f 2>/dev/null)
+      fi
+      ISOLATE_FLAG=1
+      if [ -n "$_ai_reuse" ]; then
+        SESSION_ID_ARG="$_ai_reuse"
+      elif [ -z "${IWE_SESSION_TRANSITION_FD:-}" ] && [ -z "${IWE_SESSION_TRANSITION_TARGET:-}" ]; then
+        printf 'session-guard: хранилище стратегии под заморозкой — открываю для него отдельную копию сам (как --isolate): %s\n' "$_ai_target" >&2
+      fi
+    fi
+  fi
+
   # WP-518: creating a WP and starting work are different decisions. The new card
   # creator writes `hypothesis_relation: unclassified` until the pilot has chosen the
   # meaning of the work within the bets loop. Such a WP can be registered and
@@ -2173,7 +2255,11 @@ if [ "$CMD" = "open" ]; then
   _ensure_session_transition_lock "$SEM_FILE" "$SESSION_ID"
   if [ -e "$SEM_FILE" ] || [ -L "$SEM_FILE" ]; then
     if [ "${ISOLATE_FLAG:-0}" = "1" ]; then
-      : # re-entry: isolate block verifies worktree identity and allowlist
+      # re-entry: isolate block verifies worktree identity and allowlist. A stable session
+      # id must not turn an open for another WP or slug into "re-entry" (issue #1896 review).
+      [ "$(grep "^wp: " "$SEM_FILE" | cut -d' ' -f2-)" = "$WP" ] \
+        && [ "$(grep "^slug: " "$SEM_FILE" | cut -d' ' -f2-)" = "${SLUG:-$WP}" ] \
+        || fail "open: session_id '$SESSION_ID' уже открыт для другого РП или slug; повтори с тем же --wp и --slug или с новым идентификатором" 1
     else
       fail "open: exact session_id '$SESSION_ID' уже открыт; существующий семафор не изменён" 1
     fi
@@ -2207,13 +2293,16 @@ if [ "$CMD" = "open" ]; then
           [ -f "$EXISTING_SEM" ] || continue
           [ "$(grep "^wp: " "$EXISTING_SEM" | cut -d' ' -f2-)" = "$WP" ] || continue
           [ "$(grep "^slug: " "$EXISTING_SEM" | cut -d' ' -f2-)" = "$SLUG" ] || continue
+          # A session that works in an isolated copy is not a licence to write into the
+          # frozen canon (issue #1896 review: --force from another conversation).
+          grep -q '^isolated_worktree: ' "$EXISTING_SEM" && continue
           lease_valid "$EXISTING_SEM" || continue
           REENTRY_OK=true
           break
         done < <(find "$SESSION_DIR" -name "${AGENT}-*.open" -type f 2>/dev/null)
       fi
       if ! $REENTRY_OK; then
-        fail "этот checkout ($ACTUAL_CWD_TOPLEVEL) под freeze — прямая запись не разрешена. Используй --isolate или --canonical-owner <reason>." 1
+        fail "этот checkout ($ACTUAL_CWD_TOPLEVEL) под freeze — прямая запись не разрешена. Используй --isolate (для отдельной копии хранилища стратегии запускай из $IWE_ROOT/$GOV_REPO) или --canonical-owner <reason>." 1
       fi
     fi
   fi
@@ -2276,7 +2365,20 @@ if [ "$CMD" = "open" ]; then
       ISOLATE_DIRTY_ENTRIES+=("$isolate_status_entry")
     done < <(git -C "$ISOLATE_BASE_DIR" status --porcelain -z --untracked-files=all 2>/dev/null)
     if [ "${#ISOLATE_DIRTY_ENTRIES[@]}" -gt 0 ]; then
-      if [ "$ISOLATE_SEM_EXISTS" = "1" ]; then
+      ISOLATE_BASE_REAL="$(realpath "$ISOLATE_BASE_DIR" 2>/dev/null || echo "$ISOLATE_BASE_DIR")"
+      ISOLATE_ON_FROZEN_PATH=0
+      for isolate_frozen_path in "${FROZEN_CANONICAL_PATHS[@]+"${FROZEN_CANONICAL_PATHS[@]}"}"; do
+        if [ "$ISOLATE_BASE_REAL" = "$(realpath "$isolate_frozen_path" 2>/dev/null || echo "$isolate_frozen_path")" ]; then
+          ISOLATE_ON_FROZEN_PATH=1
+          break
+        fi
+      done
+      if [ "$ISOLATE_ON_FROZEN_PATH" -eq 1 ]; then
+        # A frozen canonical checkout is never this session's workspace: its uncommitted
+        # changes belong to nobody in this session and do not flow into the copy, on the
+        # first open and on re-entry alike (issue #1896 review: re-entry from a dirty canon).
+        echo "⚠️  --isolate: канонический чекаут грязный (${#ISOLATE_DIRTY_ENTRIES[@]} путей) — отдельная копия их не наследует (ожидаемо)." >&2
+      elif [ "$ISOLATE_SEM_EXISTS" = "1" ]; then
         ISOLATE_ALLOWLIST=$(grep '^file: ' "$ISOLATE_EXISTING_SEM" | sed 's/^file: //' | sort -u)
         ISOLATE_UNEXPECTED_DIRTY=""
         for isolate_status_entry in "${ISOLATE_DIRTY_ENTRIES[@]}"; do
@@ -2290,18 +2392,7 @@ if [ "$CMD" = "open" ]; then
           fail "--isolate: re-entry сессии $SESSION_ID — грязные пути вне allowlist этой сессии:$ISOLATE_UNEXPECTED_DIRTY" 1
         fi
       else
-        ISOLATE_BASE_REAL="$(realpath "$ISOLATE_BASE_DIR" 2>/dev/null || echo "$ISOLATE_BASE_DIR")"
-        ISOLATE_ON_FROZEN_PATH=0
-        for isolate_frozen_path in "${FROZEN_CANONICAL_PATHS[@]+"${FROZEN_CANONICAL_PATHS[@]}"}"; do
-          if [ "$ISOLATE_BASE_REAL" = "$(realpath "$isolate_frozen_path" 2>/dev/null || echo "$isolate_frozen_path")" ]; then
-            ISOLATE_ON_FROZEN_PATH=1
-            break
-          fi
-        done
-        if [ "$ISOLATE_ON_FROZEN_PATH" -eq 0 ]; then
-          fail "--isolate: в ($ISOLATE_BASE_DIR) есть незакоммиченные изменения — это уже не канон под freeze; закоммить/застэшь до вложенного isolate" 1
-        fi
-        echo "⚠️  --isolate: канонический чекаут грязный (${#ISOLATE_DIRTY_ENTRIES[@]} путей) — new worktree не унаследует их (ожидаемо)." >&2
+        fail "--isolate: в ($ISOLATE_BASE_DIR) есть незакоммиченные изменения — это уже не канон под freeze; закоммить/застэшь до вложенного isolate" 1
       fi
     fi
 

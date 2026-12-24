@@ -141,7 +141,7 @@
     },
     {
       "path": ".claude/hooks/post-tool-use-scope-track.sh",
-      "sha256": "e965e7f620b580e777a39b60283a030057d6507f51fd2f9630121c2a6fdc805c"
+      "sha256": "e6dbccf1464d50b3aba6adccc3dc1d1ac1379bf91b1ae0b933ad7b5b7814cac9"
     },
     {
       "path": ".claude/hooks/precompact-checkpoint.sh",
@@ -213,7 +213,7 @@
     },
     {
       "path": ".claude/hooks/session-open-gate.sh",
-      "sha256": "f963e4752286fe4295816fba8b01153670b2f3b34669ba189e1e0f48a422f5e2"
+      "sha256": "ffd72a39c8f3974d53bf7529fc56e636263916b4c95ba34ec94a04d1ccba334a"
     },
     {
       "path": ".claude/hooks/session-start-hooks-bootstrap.sh",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "8232dac46a6dc3bd8d230c4cc476c0dfff1ef183f6292d578c60410186b18fd5"
+      "sha256": "ac9051c8c4810494086d6bbde72072e0e2214d545cc9d0ecdd2d237f37f88f47"
     },
     {
       "path": "CLAUDE.md",
@@ -1233,7 +1233,7 @@
     },
     {
       "path": "docs/inter-agent-handoff.md",
-      "sha256": "a712d82b536e64abfdbff5af6c0cea26785c1ecca7e5a63bdda5f9e26c8e1f81"
+      "sha256": "1f04fdfb33e25b694e1aa7fc92056386770773faeb78a713cff64254f6099d54"
     },
     {
       "path": "docs/learning-path/01-what-is-iwe.md",
@@ -1921,7 +1921,7 @@
     },
     {
       "path": "memory/protocol-open.md",
-      "sha256": "da6832c8873a21721365d507a1b0700ee61715eedfad060607c10dd312fff8aa"
+      "sha256": "c877216fc57bbfa3b562d033e073ee4a591e0e8b4372118146135fa0bce68db1"
     },
     {
       "path": "memory/protocol-work.md",
@@ -2437,7 +2437,7 @@
     },
     {
       "path": "scripts/agent-heartbeat.sh",
-      "sha256": "bd19b64b4bbd848431bb5f25216ae88533702adc7e27d2ad196605ca5cc1041c"
+      "sha256": "4a56c1acc074bf2fa22aae9fe4f6589a0cb0123fb62427782192df436a4a03e1"
     },
     {
       "path": "scripts/agent-status-report.sh",
@@ -2933,7 +2933,7 @@
     },
     {
       "path": "scripts/kimi-auto-heartbeat.sh",
-      "sha256": "70076fcad5901ad3d056ab2bb1f9cb2e33075990105daf6bbe26968c7f645b9f"
+      "sha256": "c7f1ecaec8d41c5db5f3f86925fb7b7f8db5a3129f98898cf28d85216fbb6ce2"
     },
     {
       "path": "scripts/kimi-compaction-watchdog.sh",
@@ -2945,15 +2945,15 @@
     },
     {
       "path": "scripts/kimi-peer-adapter.sh",
-      "sha256": "878256bff84b12b74035a35e84438e2755e654593977c28ddaf8651f1c287d00"
+      "sha256": "97ba91abd56c2d581ccc0d4b705b836f7d2ab911b7102191cafccc986d0c879c"
     },
     {
       "path": "scripts/kimi-session-watchdog.sh",
-      "sha256": "38de46b74f5adc8a50a3c9872ecce5709335fe4a3af49c8b68bad54b458c8757"
+      "sha256": "107c099263e991b9ea79b252ddb4bc52cafcf6c27ec373788b7101ab73f008e5"
     },
     {
       "path": "scripts/kimi-standalone-preflight.sh",
-      "sha256": "c6c7e447172216a9bd64970d9bc98005d8c9e1a753deeb49e9ecda9e2dc130d7"
+      "sha256": "75e4d7228768f1bbda5c7e04e2974f467504f36d7f0f16d580f141d3a240de9a"
     },
     {
       "path": "scripts/kimi-whisper-safe.sh",
@@ -2965,7 +2965,7 @@
     },
     {
       "path": "scripts/lib/common.sh",
-      "sha256": "4e7f7e21e9ebc4ddcf6b2da81470b499aa5318a001ee94eef8bf509553cf80be"
+      "sha256": "b64dadc6ddf1dbf53caebe0c3b2b7737aed20d32e10d35f9004a3f5e98ddcbb4"
     },
     {
       "path": "scripts/lib/compact_dashboard.py",
@@ -3209,7 +3209,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "ffeaba99a2510d538cbde20f596a3a2f050d4e922b34194ca5ebb95c426b3d12"
+      "sha256": "af4228c604d56b5a34d4450884ceb6ecee4f9513bddba18e300a67e0a58dffc8"
     },
     {
       "path": "scripts/session-manifest-write.sh",
@@ -3313,7 +3313,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "bd406ef2d813251836674b272259d191f8dcadd8f15bc4e5f4332ad0d5f0e28d"
+      "sha256": "c91692dea0dfd6e67498c0ec18e1525dc638e5ea4606d3bceee04d83f4809371"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3589,7 +3589,7 @@
     },
     {
       "path": "scripts/wp-inbox-close-gate.sh",
-      "sha256": "bba855e32619bfa6685005a8a701bc2f7932cd34a854c56849c5335a7209b535"
+      "sha256": "d26adf6542b9060ac5120949900ac281d5df6bae4e7440a65b6d06c61f57e1dc"
     },
     {
       "path": "scripts/wp-inbox.sh",
@@ -3717,7 +3717,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/common.sh",
-      "sha256": "b6a7875bd6b4531b1057305511f8c914ac13b4430498e3cc5d5374197c332c95"
+      "sha256": "c63c230dd3cb1810e84e05b1466d51a7b255d2f56950fbdafd70efa2d3b3dd1f"
     },
     {
       "path": "seed/strategy/scripts/lib/compact_dashboard.py",
@@ -3991,7 +3991,7 @@
     "scripts/tests/test-route-task.sh",
     "scripts/tests/test-rt4-copied-files-no-install-placeholders.sh",
     "scripts/tests/test-scheduler-interval-slack.sh",
-    "scripts/tests/test-session-guard-iwe-root-1894.sh",
+    "scripts/tests/test-session-guard-auto-isolate-1896.sh",
     "scripts/tests/test-session-guard-yaml-task-escaping.sh",
     "scripts/tests/test-session-prep-leftover-changes.sh",
     "scripts/tests/test-setup-extractor-feeders-linux-env.sh",

@@ -65,7 +65,7 @@ fi
 if [ -z "$SEM_FILE" ]; then
   echo "ERROR: Kimi standalone session is NOT OPEN${WANT_WP:+ for $WANT_WP}${WANT_SLUG:+ (slug $WANT_SLUG)}${WANT_ID:+ (id $WANT_ID)}." >&2
   echo "Another conversation's semaphore does not count: open your own first:" >&2
-  echo "  bash \"\${IWE_SCRIPTS:-\$HOME/IWE/scripts}/session-guard.sh\" open --wp ${WANT_WP:-WP-N} --task \"...\" --agent kimi --isolate" >&2
+  echo "  bash \"\${IWE_SCRIPTS:-\$HOME/IWE/scripts}/session-guard.sh\" open --wp ${WANT_WP:-WP-N} --task \"...\" --agent kimi" >&2
   exit 1
 fi
 
