@@ -104,7 +104,7 @@ else
     fail "T2a: rc=$RC status=[$(cat "$STATUS" 2>/dev/null)] out=[$OUT]"
 fi
 if [ ! -e "$WT/inbox/WP-029" ] && [ ! -e "$WT/inbox" ]; then
-    pass "T2b: the empty folders left in the worktree are removed"
+    pass "T2b: no card folder is left in the worktree after the move (on Linux git removes it itself; T3 covers what Git for Windows leaves)"
 else
     fail "T2b: left in worktree: $(find "$WT/inbox" 2>/dev/null | head -n 3 | tr '\n' ' ')"
 fi
@@ -137,10 +137,16 @@ else
     fail "T4b: st_rc=$ST_RC out=[$ST_OUT]"
 fi
 
-# --- T5: a successful run afterwards does not carry the old reason into the warning ---
+# --- T5: after a successful run, a stale warning carries no old failure reason ---
+# A newer snapshot that is not published yet makes the warning fire while the
+# status file holds result=ok and the old reason text is gone.
 OUT=$(run_env bash "$PUBLISHER" run 2>&1); RC=$?
+sleep 1
+echo "memory five" > "$MEM/MEMORY.md"
+run_env bash "$PUBLISHER" snapshot >/dev/null 2>&1
 ST_OUT=$(run_env IWE_EXOCORTEX_PUBLISH_STALE_HOURS=0 bash "$PUBLISHER" status 2>&1)
-if [ "$RC" -eq 0 ] && [ "$(origin_file exocortex/MEMORY.md)" = "memory four" ] && ! printf '%s' "$ST_OUT" | grep -q 'причина последней попытки'; then
+if [ "$RC" -eq 0 ] && [ "$(origin_file exocortex/MEMORY.md)" = "memory four" ] \
+   && printf '%s' "$ST_OUT" | grep -q 'не опубликован дольше' && ! printf '%s' "$ST_OUT" | grep -q 'причина последней попытки'; then
     pass "T5: after a successful retry the warning carries no stale failure reason"
 else
     fail "T5: rc=$RC out=[$ST_OUT]"
