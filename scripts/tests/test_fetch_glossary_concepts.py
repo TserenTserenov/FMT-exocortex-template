@@ -41,10 +41,8 @@ def concept(id_, code, name_en, publishable, **extra):
 
 def control_rows():
     return [
-        concept(1, "ZP.1", "Axiomaticity", True),
         concept(2, "U.Entity", "Entity", True),
         concept(3, "ECO.FM.001", "ECO.FM.001", True),
-        concept(4, "MIM.M.024", None, False),
         concept(5, "ECO.PRIN.001", "Intelligence Development Ecosystem Principles", True),
     ]
 
@@ -88,12 +86,12 @@ class FakeGateway:
 
 def test_payload_walks_all_pages_and_renames_name_to_name_ru(monkeypatch):
     monkeypatch.setattr(MOD, "PAGE_LIMIT", 2)
-    rows = control_rows() + [concept(6, "DP.M.1", "Method", True)]
+    rows = control_rows() + [concept(6, "DP.M.1", "Method", True), concept(7, "DP.M.2", "Role", True)]
     gateway = FakeGateway(rows, [stats_for(rows)])
     result = MOD.fetch_payload(gateway)
     assert gateway.list_calls == 3
-    assert [r["code"] for r in result["rows"]] == ["ZP.1", "U.Entity", "ECO.FM.001", "MIM.M.024", "ECO.PRIN.001", "DP.M.1"]
-    assert result["rows"][0]["name_ru"] == "Понятие 1"
+    assert [r["code"] for r in result["rows"]] == ["U.Entity", "ECO.FM.001", "ECO.PRIN.001", "DP.M.1", "DP.M.2"]
+    assert result["rows"][0]["name_ru"] == "Понятие 2"
     assert all("name" not in r for r in result["rows"])
     assert result["as_of"] == "2026-11-01T20:00:00.000Z"
 
@@ -102,7 +100,7 @@ def test_payload_carries_graph_counters_for_the_passport():
     rows = control_rows()
     result = MOD.fetch_payload(FakeGateway(rows, [stats_for(rows)]))
     # Only what the public filter lets through: totals would reveal the size of the closed sources.
-    assert result["graph_stats"] == {"visible_concepts": len(rows), "visible_publishable": 4}
+    assert result["graph_stats"] == {"visible_concepts": len(rows), "visible_publishable": 3}
     assert "hidden_by_closed_sources_count" not in json.dumps(result)
 
 
@@ -156,8 +154,16 @@ def test_walk_is_repeated_when_graph_changed_between_attempts(monkeypatch):
 
 def test_changed_control_row_stops_without_payload():
     rows = control_rows()
-    rows[0] = concept(1, "ZP.1", "Axiom", True)
-    with pytest.raises(MOD.FetchError, match="ZP.1"):
+    rows[0] = concept(2, "U.Entity", "Entity v2", True)
+    with pytest.raises(MOD.FetchError, match="U.Entity"):
+        MOD.fetch_payload(FakeGateway(rows, [stats_for(rows)]))
+
+
+@pytest.mark.parametrize("code", ["ZP.1", "MIM.M.024"])
+def test_hidden_control_seen_stops(code):
+    # Both stay hidden by the owner decision of 2026-12-24 (WP-596 Ф16): seeing one means the allow-list changed.
+    rows = control_rows() + [concept(9, code, "Name", True)]
+    with pytest.raises(MOD.FetchError, match=code):
         MOD.fetch_payload(FakeGateway(rows, [stats_for(rows)]))
 
 
@@ -169,7 +175,7 @@ def test_control_visible_in_graph_but_absent_in_etalon_stops():
 
 def test_unexpected_rules_version_stops():
     rows = control_rows()
-    rows[1] = concept(2, "U.Entity", "Entity", True, name_en_publishable_rules_version="name-en-publishable/2")
+    rows[0] = concept(2, "U.Entity", "Entity", True, name_en_publishable_rules_version="name-en-publishable/2")
     with pytest.raises(MOD.FetchError, match="версии правил"):
         MOD.fetch_payload(FakeGateway(rows, [stats_for(rows)]))
 
