@@ -132,7 +132,8 @@ iwe_semaphore_root() {
       dir=$(dirname "$dir")
     done
     guess=$(iwe_resolve_root 2>/dev/null) || guess=""
-    guess=$(cd "$guess" 2>/dev/null && pwd -P) || guess=""
+    # cd "" succeeds and stays put: an empty guess must not become the working directory.
+    [ -n "$guess" ] && guess=$(cd "$guess" 2>/dev/null && pwd -P) || guess=""
     case "$guess/" in "$home_real"/?*) printf '%s\n' "$guess"; return 0 ;; esac
   fi
   printf '%s\n' "$HOME/IWE"

@@ -133,6 +133,13 @@ got=$(cd "$TMP" && "${clean_env[@]}" bash -c '. "$1" && iwe_semaphore_root' _ "$
 [ "$got" = "$WS" ] && pass "iwe_semaphore_root: clone layout gives the workspace" || fail_test "iwe_semaphore_root: got '$got'"
 
 uses_rule() { awk '!/^[[:space:]]*#/ && /iwe_semaphore_root/ { found = 1 } END { exit !found }' "$1"; }
+# 5b. A library whose location names no install, called from a folder in HOME without
+#     markers: the last resort $HOME/IWE, not the working directory.
+mkdir -p "$TMP/tools/a/b/lib" "$TMP/proj/sub"
+cp "$ROOT/scripts/lib/common.sh" "$TMP/tools/a/b/lib/"
+got=$(cd "$TMP/proj/sub" && "${clean_env[@]}" bash -c '. "$1" && iwe_semaphore_root' _ "$TMP/tools/a/b/lib/common.sh")
+[ "$got" = "$TMP/IWE" ] && pass "unknown library layout: \$HOME/IWE, not the working directory" || fail_test "unknown library layout: got '$got'"
+
 # 6. Every script that reads the marks uses the shared rule, none keeps the bare $HOME/IWE default.
 for f in session-guard.sh kimi-peer-adapter.sh kimi-standalone-preflight.sh kimi-auto-heartbeat.sh \
          agent-heartbeat.sh kimi-session-watchdog.sh wp-inbox-close-gate.sh; do

@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "6d279bb71fb2fc0d6c809ea57ccf230e7e506ae09f3d47b1dc473dbdd44f0363"
+      "sha256": "321957078301f09bcbbaddcbaa47ee69cbbd81af5b1f81ec33c9dc89e95e5d19"
     },
     {
       "path": "CLAUDE.md",
@@ -2961,7 +2961,7 @@
     },
     {
       "path": "scripts/lib/common.sh",
-      "sha256": "cff78bfda084cf4114b957bf0c6c0bfd93be69f8781106b4935b70ee35c40bfa"
+      "sha256": "4e7f7e21e9ebc4ddcf6b2da81470b499aa5318a001ee94eef8bf509553cf80be"
     },
     {
       "path": "scripts/lib/compact_dashboard.py",
