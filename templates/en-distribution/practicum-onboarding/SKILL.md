@@ -3,7 +3,7 @@ name: practicum-onboarding
 description: "Onboard participants in S0-S3 in their IWE. Start or resume preparation when asked. Identify the cohort, help with the next piece of work, and use the saved record in a new chat."
 argument-hint: "[S0, S1, S2 or S3]"
 related: [WP-406, WP-522, WP-608]
-version: 1.3.0
+version: 1.4.0
 layer: L1
 status: active
 browser_safe: true
@@ -23,32 +23,42 @@ runs_on: [claude, kimi, codex]
 
 ## When to use this skill
 
-Use it when someone asks to start or resume their own preparation for S0, S1, S2, or S3. Examples include "Let's start S2 onboarding," "Help me prepare for the S2 practicum," and "Let's continue preparing for S2." Respond in the participant's language and begin work in the current conversation. A request such as "Help me go through S2 onboarding" is enough to start. Follow the named practicum’s checklist, one question at a time. The S0-S3 checklists are below, so no file is needed to start. Begin with the first row of "What is already in place". If the participant attaches their cohort assignment and it differs from the checklist, follow the assignment. Mark what the participant has shown and add any remaining work to their existing weekly plan.
+A request to start or resume one's own preparation for S0-S3: "Help me go through S2 onboarding," "Let's continue preparing for S2." No file is needed. Respond in the participant's language, including the checklist rows. If their cohort assignment is attached and differs from the checklist below, follow the assignment.
 
 ## Steps
 
-1. **Identify the practicum.** Use the name the participant gives, an attached assignment, or an enrollment record they supplied here or explicitly asked you to read from a named source. If the choice is unclear, ask which practicum they mean. Establish the cohort independently of the participant's mastery stage.
-2. **Start with the participant’s record.** When the message or attached assignment is sufficient for the next step, work from it. Do not look up the account, profile, connected sources or personal documents. On a return visit, take the first unfinished item. If more is needed, ask for a short excerpt or explicit permission to read the specific source. Take the requirements from the checklist below.
-3. **Work through the three parts of the checklist.** Ask for the date of the next meeting if the participant has not named it. Part 1: the table "What is already in place", from the first row, one row at a time. Part 2: the table "What will be needed"; help with whatever can be done now. Part 3: put the missing items and the first-week work products into the participant's weekly plan. Then help them take a first 10-20 minute step on the first row of the plan. On S0 everything can be kept in a note without AI. On S1-S3 an equivalent example from work can replace the previous practicum. If all of part 1 is confirmed, move on to part 2.
-4. **Save a point to resume.** Return a short record in the chat: cohort, completed work, evidence source, next action, and due date. If the participant approves a write and specifies where, update the record there. Returning the record in chat requires no storage discovery. The programme’s guidance card can use that same record on return. Read personal checklist facts only on the participant’s explicit request for that source and within their authorized scope.
-5. **Help reach the mentor.** On S1-S3, suggest sending the essay privately to the mentor. For a mentored S2 cohort, also ask which items the participant has already shared and, as each is ready, suggest agreeing the project paragraph with the mentor, and showing the relevant rows of their weekly plan with the main work product and deadline. Independent learners keep these results for themselves. Continue while awaiting a reply. When the participant asks for a mentor’s help, suggest sharing only the cohort, the current step, and the obstacle. If their IWE supports sending on their behalf, send after they approve it. Otherwise help them contact their mentor through the available cohort channel right away. Confirm delivery when the sending service reports success.
+1. **Identify the practicum** from the request, an attached assignment or the record. If unclear, ask only for the number. The stage does not define the cohort. **Asked to continue, or a record is attached: go straight to step 5, do not start the list again.** Asked to start: step 2.
+2. **Start: show the whole checklist in the first reply.** Do not check the account, profile or repositories before that. Print every row of both tables of the practicum as one continuously numbered list, `☐ 1. **Name** - what is needed, briefly`, under the headings "What is already in place" and "What will be needed"; then the first-week work products. Ask for an answer by numbers: in place, missing, not sure, and for the date of the next meeting. In the last line offer to find their Personal Development repository, with earlier marks or for new ones. Go item by item only after the list.
+3. **Work through the answer.** `✅` a case or trial was shown; `◐` in place by their word, no case yet; `☐` missing; `—` a deliberate refusal. For `◐` rows ask for one short case each, then help with the gaps, items due before the start first. One question at a time. After each change show the count "N of M ready" (only `✅` count) and the next item; the whole list on request.
+4. **Remember the marks.** Use the record template at the end. If there is a repository and the person agrees, keep the record there (see "Repository") and after the first save offer to move the materials. Otherwise return it in the chat to be pasted into a new one.
+5. **Return: resume from the record.** If it is attached, work from it and search for nothing. If not, the request to continue is permission to find it: list the files of the Personal Development repository and read `onboarding-SN.md`, no other personal files; if not found, ask them to paste it; no record anywhere: show the whole list and restore the marks from their words. Show the list with marks and take the first open item.
+6. **Build the plan.** Put the missing items and first-week work products into the weekly plan and help with a first 10-20 minute step.
+7. **Help reach the mentor.** On S1-S3 suggest sending the essay privately to the mentor. In an S2 cohort also agree the project paragraph and show the plan rows with the main product and deadline. Preparation continues while waiting. Independent learners keep the results. For the mentor's help suggest naming the cohort, step and obstacle; send only after approval.
+
+## Repository
+
+One private GitHub repository for the whole path. Look for it after the person agrees.
+
+- **Find it.** Names: `DS-personal-development`, formerly `DS-personal-guide` and `personal-guide`; among connected sources and in the IWE folder. One: continue in it. Several: ask which. Not connected: offer to connect it. A failed search is not absence: create nothing.
+- **None: offer to create it.** First ask them to check their GitHub repository list for the three names; absence not confirmed: do not create. With explicit consent create a private `DS-personal-development` (in a terminal, through `/personal-guide-start`); `DS-personal-guide` if the daily guide build is needed now. Before connecting GitHub say IWE gets access to the whole repository; wait for a separate yes. No tool to create it: GitHub → New repository → this name → Private, then connect it to IWE. Refused: the record stays in the chat.
+- **Before writing** make sure the repository is private and nobody else has access, or ask the owner. If it is not private or others have access, do not write: say what becomes visible to whom and wait for a decision. Keep the record in `SN/onboarding-SN.md` (for S2, `S2/onboarding-S2.md`), or in the practicum folder that already exists. If the file exists, read it first, show the earlier marks and continue from it, erasing nothing. Read the file back and say where it is. Saving failed: return the record in the chat marked "saving not confirmed".
+- **Offer to move the practicum materials** into the same folder: essays, slides, meeting transcripts, assignments, notes. Ask what they have, move what they choose. Write text yourself. Slides: the person uploads them on GitHub (Add file, up to 25 MB) or gives a link to record. Never store group meeting audio or video, or links to them: they stay on the host's Google Drive. Transcripts include other people: first ask whether the cohort allows a personal copy; if not or unclear, save only the person's own notes.
 
 ## Rules
 
-- Three parts, 20-40 minutes each: "What is already in place", "What will be needed", "List of work products". The participant can stop at any time. Aim to finish before the first working meeting; if it has passed, treat this as catch-up.
-- A row is closed by a trial or a shown case: what was done, what came out, for whom, when. No case: mark "missing" and move on. A gap is not a grade and does not decide admission.
-- Each "missing" becomes a row in the participant's weekly plan or a deliberate refusal. Keep at most three rows before the meeting and date the rest later.
-- Put first whatever is still missing of the items due before the start: the stage, on S1-S3 the essay, on S3 the mentor's confirmation. Missing items and first-week work products together stay within the list size given for the practicum. Compare the list with the person's available time; they decide what to postpone.
-- Record the stage with its date, source and status: self-assessed, confirmed by calculation or by the mentor. Never change it yourself.
-- Do not ask for the results of the practicum itself now; they belong in the plan with a date.
-- The person writes the essay and the work products. Ask questions and help clarify. Never ask for passwords or keys. Do not suggest posting personal matters in the cohort chat.
-- If they do not have the link to the MIM bot at hand, the host will give it.
-- No IWE yet: suggest iwe.system-school.ru and signing in with the MIM account. If that fails, note where they stopped and suggest writing to the host.
-- Onboarding is complete when, in a new chat, the person finds or attaches the record, takes the next step and saves the result.
+- Stop at any time. Aim for the first working meeting; later is catch-up.
+- A gap is not a grade and does not decide admission. Keep at most three missing rows before the meeting, date the rest; they decide which.
+- Put first what is due before the start: the stage, on S1-S3 the essay, on S3 the mentor's confirmation.
+- An equivalent example from work can replace the previous practicum. On S0 a note without AI is enough.
+- Record the stage with date, source and status (self-assessed, calculated, mentor). Never change it yourself.
+- Do not ask for the practicum's own results now: plan them with a date.
+- The person writes the essay and products, you ask questions. Never ask for passwords or keys. Do not suggest posting personal matters in the cohort chat.
+- The host gives the MIM bot link. No IWE yet: suggest iwe.system-school.ru and the MIM account; if that fails, the host.
+- Onboarding is complete when, in a new chat, the record was found, the next step taken and the result saved.
 
 ## Checklists
 
-<!-- Translated copy of the tables in MimEcoSys/Programs, personal-development/practicums/onboarding.md, commit 268b52d8. Edit the content there, then update the Russian skill and this file. -->
+<!-- Translated from MimEcoSys/Programs, personal-development/practicums/onboarding.md, 268b52d8. Edit there first. -->
 
 ### S0
 
@@ -71,7 +81,7 @@ Use it when someone asks to start or resume their own preparation for S0, S1, S2
 | Time | The first 5-15 minute session is in the schedule |
 | AI, optional | An edit was saved and reopened. Without AI, keep the record in a note |
 
-**Work products in the list:** one, for their own undertaking: its first version. The daily schedule and the note on returning are work within the same row.
+**Work products in the list:** one, for their own undertaking: its first version.
 
 ### S1
 
@@ -153,16 +163,18 @@ Use it when someone asks to start or resume their own preparation for S0, S1, S2
 
 ## Record
 
-Preparation for S_ (onboarding), cohort: ___, next meeting: ___, where this record is kept: ___
+Write it in the participant's language.
 
-| Part | Status | What to record |
-|---|---|---|
-| 1. What is already in place | present / missing, per row | case, date, location |
-| 2. What will be needed | ready / missing, per row | trial, date, location |
-| 3. List of work products | ready / not ready | the list or a link to the plan |
-| Return check | done / not done | step, result, what is next |
-
-Continue from: ___
+```
+# Preparation for SN
+Cohort: … · Meeting: … · Updated: … · Ready: N of M
+- ✅ 1. Name - case, date, location
+- ◐ 2. Name - by their word
+- ☐ 3. Name - what to do, date
+First-week work products: …
+Materials: what, where
+Next: …
+```
 
 <!-- USER-SPACE -->
 <!-- /USER-SPACE -->
