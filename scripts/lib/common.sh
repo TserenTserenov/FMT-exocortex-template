@@ -109,6 +109,17 @@ iwe_md5() {
 
 # iwe_file_mtime_date FILE — date YYYY-MM-DD without mixing the stdout of two
 # incompatible stat implementations. GNU and BSD branches are chosen explicitly (#300).
+# iwe_semaphore_root — workspace root for session marks and runtime state (issue #1894).
+# The guard and every reader of its marks must agree on one directory. IWE_ROOT wins,
+# so a caller that sets it sees no change; then iwe_resolve_root (IWE_WORKSPACE, the
+# workspace .exocortex.env, the layout of this library); $HOME/IWE only as the
+# historical last resort, which put marks into another install when the workspace
+# lives elsewhere and IWE_ROOT was not exported.
+iwe_semaphore_root() {
+  [ -n "${IWE_ROOT:-}" ] && { printf '%s\n' "$IWE_ROOT"; return 0; }
+  iwe_resolve_root 2>/dev/null || printf '%s\n' "$HOME/IWE"
+}
+
 iwe_file_mtime_date() {
   local file="$1" epoch
   if stat --version >/dev/null 2>&1; then

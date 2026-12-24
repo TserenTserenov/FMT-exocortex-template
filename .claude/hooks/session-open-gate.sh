@@ -62,7 +62,19 @@ SCHED_HOUSEKEEPING_REASON='sched-[A-Za-z0-9._-]+'
 
 set -uo pipefail
 
-IWE_ROOT="${IWE_ROOT:-$HOME/IWE}"
+# issue #1894: same workspace as session-guard.sh (scripts/lib/common.sh iwe_semaphore_root):
+# IWE_ROOT, then IWE_WORKSPACE, then the workspace this hook is installed in
+# (<workspace>/.claude/hooks), $HOME/IWE only as the last resort.
+if [ -z "${IWE_ROOT:-}" ]; then
+  _hook_ws=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd -P) || _hook_ws=""
+  if [ -n "${IWE_WORKSPACE:-}" ]; then
+    IWE_ROOT="$IWE_WORKSPACE"
+  elif [ -n "$_hook_ws" ] && { [ -d "$_hook_ws/.iwe-runtime" ] || [ -d "$_hook_ws/FMT-exocortex-template" ]; }; then
+    IWE_ROOT="$_hook_ws"
+  else
+    IWE_ROOT="$HOME/IWE"
+  fi
+fi
 
 INPUT=$(cat)
 [ -z "$INPUT" ] && exit 0

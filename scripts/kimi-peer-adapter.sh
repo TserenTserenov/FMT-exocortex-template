@@ -2333,7 +2333,11 @@ _IWE_ARS="$HOME/IWE/scripts/agent-status-report.sh"
 # a status aid can never become a malformed admission barrier.  The pid lock is
 # acquired first: a rejected duplicate must not overwrite the live owner's
 # beacon or leave a background heartbeat behind.
-IWE_ROOT="${IWE_ROOT:-$HOME/IWE}"
+# issue #1894: same workspace as session-guard.sh (scripts/lib/common.sh iwe_semaphore_root).
+if [ -z "${IWE_ROOT:-}" ]; then
+  IWE_ROOT=$(_l="$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"; [ -f "$_l" ] && . "$_l" && iwe_semaphore_root) || IWE_ROOT=""
+  IWE_ROOT="${IWE_ROOT:-$HOME/IWE}"
+fi
 PEER_HEARTBEAT_DIR="$IWE_ROOT/.iwe-runtime/peer-heartbeats"
 PEER_HEARTBEAT_FILE="$PEER_HEARTBEAT_DIR/kimi-peer-${KIMI_SESSION_ID}.heartbeat"
 PEER_HEARTBEAT_DEV=""

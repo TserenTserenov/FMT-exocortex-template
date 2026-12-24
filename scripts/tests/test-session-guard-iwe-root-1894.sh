@@ -1,0 +1,97 @@
+#!/usr/bin/env bash
+# Regression for issue #1894: with IWE_ROOT unset the guard fell back to $HOME/IWE, so on a
+# machine whose workspace lives elsewhere (and another install sits in $HOME/IWE) the
+# housekeeping mark landed in the other tree. The guard and every reader of its marks now
+# share one rule (scripts/lib/common.sh iwe_semaphore_root): IWE_ROOT, IWE_WORKSPACE, the
+# layout of the install, $HOME/IWE only as the last resort. Temp-only, no network.
+set -uo pipefail
+
+ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
+TMP=$(mktemp -d)
+trap 'rm -rf "$TMP"' EXIT
+
+fail=0
+pass() { echo "  ✅ PASS: $*"; }
+fail_test() { echo "  ❌ FAIL: $*" >&2; fail=1; }
+
+# Workspace in a non-default place: template clone plus installed hooks.
+# A second install sits in $HOME/IWE.
+WS="$TMP/work/IWE"
+mkdir -p "$WS/FMT-exocortex-template" "$WS/.claude" "$TMP/home/IWE/.iwe-runtime/sessions"
+cp -R "$ROOT/scripts" "$WS/FMT-exocortex-template/"
+cp "$ROOT/update-manifest.json" "$WS/FMT-exocortex-template/"
+cp -R "$ROOT/.claude/hooks" "$WS/.claude/"
+WS=$(cd "$WS" && pwd -P)
+HID="test-1894-$$"
+
+clean_env=(env -u IWE_ROOT -u IWE_WORKSPACE -u IWE_SCRIPTS -u IWE_FROZEN_CANONICAL_PATH -u IWE_DIR
+           HOME="$TMP/home" IWE_AGENT=claude-code CLAUDE_CODE_SESSION_ID="$HID")
+guard() { # $1 = extra env assignment or "-"; remaining: guard arguments
+    local extra=$1; shift
+    local envs=("${clean_env[@]}")
+    [ "$extra" = - ] || envs+=("$extra")
+    (cd "$WS" && "${envs[@]}" bash FMT-exocortex-template/scripts/session-guard.sh "$@" >/dev/null 2>&1)
+}
+mark() { echo "$1/.iwe-runtime/sessions/claude-code-housekeeping-day-close.open"; }
+gate() { # commit gate installed in the workspace, IWE_ROOT unset; prints its exit code
+    printf '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"},"session_id":"%s"}' "$HID" \
+        | (cd "$WS" && "${clean_env[@]}" bash "$WS/.claude/hooks/session-open-gate.sh" >/dev/null 2>&1)
+    echo $?
+}
+
+# 1. No variables: the mark lands in the clone's workspace, not in $HOME/IWE.
+guard - open --housekeeping day-close --agent claude-code
+if [ -f "$(mark "$WS")" ]; then pass "unset IWE_ROOT: mark in the clone's workspace"; else fail_test "unset IWE_ROOT: no mark in $WS"; fi
+if [ -e "$(mark "$TMP/home/IWE")" ]; then fail_test "unset IWE_ROOT: mark leaked into \$HOME/IWE"; else pass "unset IWE_ROOT: \$HOME/IWE untouched"; fi
+
+# 2. The commit gate of this workspace sees that mark (before the fix it looked in $HOME/IWE).
+got=$(gate)
+[ "$got" = 0 ] && pass "commit gate: finds the mark in the same workspace" || fail_test "commit gate: exit $got, expected 0"
+guard - close --housekeeping day-close --agent claude-code
+got=$(gate)
+[ "$got" = 2 ] && pass "commit gate: blocks once the mark is closed" || fail_test "commit gate after close: exit $got, expected 2"
+
+# 3. IWE_WORKSPACE wins over the clone layout.
+OTHER="$TMP/other"
+mkdir -p "$OTHER"
+guard IWE_WORKSPACE="$OTHER" open --housekeeping day-close --agent claude-code
+if [ -f "$(mark "$OTHER")" ]; then pass "IWE_WORKSPACE: mark in that workspace"; else fail_test "IWE_WORKSPACE: no mark in $OTHER"; fi
+guard IWE_WORKSPACE="$OTHER" close --housekeeping day-close --agent claude-code
+
+# 4. An explicit IWE_ROOT keeps winning, as before.
+EXPL="$TMP/explicit"
+mkdir -p "$EXPL"
+guard IWE_ROOT="$EXPL" open --housekeeping day-close --agent claude-code
+if [ -f "$(mark "$EXPL")" ]; then pass "IWE_ROOT: mark in that directory"; else fail_test "IWE_ROOT: no mark in $EXPL"; fi
+guard IWE_ROOT="$EXPL" close --housekeeping day-close --agent claude-code
+
+# 4b. A guard copied without its lib/ (tests and old installs do this) keeps an explicit
+#     IWE_ROOT: a failed lookup of the shared rule must not replace it with $HOME/IWE.
+SOLO="$TMP/solo"
+mkdir -p "$SOLO/scripts" "$TMP/solo-root"
+cp "$ROOT/scripts/session-guard.sh" "$SOLO/scripts/"
+(cd "$TMP" && "${clean_env[@]}" IWE_ROOT="$TMP/solo-root" bash "$SOLO/scripts/session-guard.sh" \
+    open --housekeeping day-close --agent claude-code >/dev/null 2>&1)
+if [ -f "$(mark "$TMP/solo-root")" ]; then pass "guard without lib/: explicit IWE_ROOT kept"; else fail_test "guard without lib/: mark not in IWE_ROOT"; fi
+[ -e "$(mark "$TMP/home/IWE")" ] && fail_test "guard without lib/: mark leaked into \$HOME/IWE" || pass "guard without lib/: \$HOME/IWE untouched"
+
+# 5. The shared rule from the template clone resolves to the workspace.
+got=$("${clean_env[@]}" bash -c '. "$1" && iwe_semaphore_root' _ "$WS/FMT-exocortex-template/scripts/lib/common.sh")
+[ "$got" = "$WS" ] && pass "iwe_semaphore_root: clone layout gives the workspace" || fail_test "iwe_semaphore_root: got '$got'"
+
+# 6. Every script that reads the marks uses the shared rule, none keeps the bare $HOME/IWE default.
+for f in session-guard.sh kimi-peer-adapter.sh kimi-standalone-preflight.sh kimi-auto-heartbeat.sh \
+         agent-heartbeat.sh kimi-session-watchdog.sh peer-session-finalize.sh wp-inbox-close-gate.sh; do
+    if grep -q 'iwe_semaphore_root' "$ROOT/scripts/$f" \
+       && ! grep -qE '^[A-Z_]+="\$\{IWE_(ROOT|DIR):-\$HOME/IWE\}"' "$ROOT/scripts/$f"; then
+        pass "reader $f: shared rule"
+    else
+        fail_test "reader $f: still resolves the workspace on its own"
+    fi
+done
+for f in session-open-gate.sh post-tool-use-scope-track.sh; do
+    grep -q 'issue #1894' "$ROOT/.claude/hooks/$f" && ! grep -qE '^IWE_ROOT="\$\{IWE_ROOT:-\$HOME/IWE\}"' "$ROOT/.claude/hooks/$f" \
+        && pass "hook $f: shared rule" || fail_test "hook $f: still resolves the workspace on its own"
+done
+
+exit "$fail"

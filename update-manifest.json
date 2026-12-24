@@ -141,7 +141,7 @@
     },
     {
       "path": ".claude/hooks/post-tool-use-scope-track.sh",
-      "sha256": "e6dbccf1464d50b3aba6adccc3dc1d1ac1379bf91b1ae0b933ad7b5b7814cac9"
+      "sha256": "1f41a6fabe0d54ce4cdebf35115dd52e17f9ab6225fbb8f3b173e93e37a19ad1"
     },
     {
       "path": ".claude/hooks/precompact-checkpoint.sh",
@@ -213,7 +213,7 @@
     },
     {
       "path": ".claude/hooks/session-open-gate.sh",
-      "sha256": "ffd72a39c8f3974d53bf7529fc56e636263916b4c95ba34ec94a04d1ccba334a"
+      "sha256": "614fd89868816c85656dae2cbfe237e8130e172437d5bc6a7cba3f6c5d5888cd"
     },
     {
       "path": ".claude/hooks/session-start-hooks-bootstrap.sh",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "d1d6d2ed18ce030b9aada8d481acf91693df8b4dbac2d7549f0b0a280e9f4815"
+      "sha256": "e81fb2db0fe716a71fab4483773e5dcf45d5a5dcc174a0e9fa20c72f16ae18b3"
     },
     {
       "path": "CLAUDE.md",
@@ -2437,7 +2437,7 @@
     },
     {
       "path": "scripts/agent-heartbeat.sh",
-      "sha256": "4a56c1acc074bf2fa22aae9fe4f6589a0cb0123fb62427782192df436a4a03e1"
+      "sha256": "bd19b64b4bbd848431bb5f25216ae88533702adc7e27d2ad196605ca5cc1041c"
     },
     {
       "path": "scripts/agent-status-report.sh",
@@ -2929,7 +2929,7 @@
     },
     {
       "path": "scripts/kimi-auto-heartbeat.sh",
-      "sha256": "c7f1ecaec8d41c5db5f3f86925fb7b7f8db5a3129f98898cf28d85216fbb6ce2"
+      "sha256": "70076fcad5901ad3d056ab2bb1f9cb2e33075990105daf6bbe26968c7f645b9f"
     },
     {
       "path": "scripts/kimi-compaction-watchdog.sh",
@@ -2941,15 +2941,15 @@
     },
     {
       "path": "scripts/kimi-peer-adapter.sh",
-      "sha256": "97ba91abd56c2d581ccc0d4b705b836f7d2ab911b7102191cafccc986d0c879c"
+      "sha256": "878256bff84b12b74035a35e84438e2755e654593977c28ddaf8651f1c287d00"
     },
     {
       "path": "scripts/kimi-session-watchdog.sh",
-      "sha256": "107c099263e991b9ea79b252ddb4bc52cafcf6c27ec373788b7101ab73f008e5"
+      "sha256": "38de46b74f5adc8a50a3c9872ecce5709335fe4a3af49c8b68bad54b458c8757"
     },
     {
       "path": "scripts/kimi-standalone-preflight.sh",
-      "sha256": "deffe73a1c818b2e3b69de7e32356d55ca802c76f4861cf7c6dfdd7c51c1133d"
+      "sha256": "c6c7e447172216a9bd64970d9bc98005d8c9e1a753deeb49e9ecda9e2dc130d7"
     },
     {
       "path": "scripts/kimi-whisper-safe.sh",
@@ -2961,7 +2961,7 @@
     },
     {
       "path": "scripts/lib/common.sh",
-      "sha256": "b64dadc6ddf1dbf53caebe0c3b2b7737aed20d32e10d35f9004a3f5e98ddcbb4"
+      "sha256": "f3645ff8d76bb2feec66a52dc3978543b4ae71ab29285fff826864b91b2734e3"
     },
     {
       "path": "scripts/lib/compact_dashboard.py",
@@ -3137,7 +3137,7 @@
     },
     {
       "path": "scripts/peer-session-finalize.sh",
-      "sha256": "1c82796e91e7c3a72d854def7eb775d3154147eec1663901d6f312f8f145b8aa"
+      "sha256": "69ecb20c08623f18247f63cca4f4e11f68c8a75dcbc672c504c11790623f5ff2"
     },
     {
       "path": "scripts/pending-phases-sweep.sh",
@@ -3205,7 +3205,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "c7d3351da1b4cfe5fa09ec84caaa36a7a64e898a40e87ddd00ccc263c1592d2d"
+      "sha256": "776e3e84d0befa6c749ad5375f7c7a69c27de56fe3716060962d6409d9d11cac"
     },
     {
       "path": "scripts/session-manifest-write.sh",
@@ -3309,7 +3309,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "e072f70e7218a5368bfe1f24d362ba1cbc46d98d7685bf230ee82e78891ae8ff"
+      "sha256": "bd406ef2d813251836674b272259d191f8dcadd8f15bc4e5f4332ad0d5f0e28d"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3585,7 +3585,7 @@
     },
     {
       "path": "scripts/wp-inbox-close-gate.sh",
-      "sha256": "d26adf6542b9060ac5120949900ac281d5df6bae4e7440a65b6d06c61f57e1dc"
+      "sha256": "bba855e32619bfa6685005a8a701bc2f7932cd34a854c56849c5335a7209b535"
     },
     {
       "path": "scripts/wp-inbox.sh",
@@ -3987,6 +3987,7 @@
     "scripts/tests/test-route-task.sh",
     "scripts/tests/test-rt4-copied-files-no-install-placeholders.sh",
     "scripts/tests/test-scheduler-interval-slack.sh",
+    "scripts/tests/test-session-guard-iwe-root-1894.sh",
     "scripts/tests/test-session-guard-yaml-task-escaping.sh",
     "scripts/tests/test-session-prep-leftover-changes.sh",
     "scripts/tests/test-setup-extractor-feeders-linux-env.sh",
