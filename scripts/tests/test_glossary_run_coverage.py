@@ -202,6 +202,10 @@ def test_public_run_failure_does_not_log_private_input(root, capsys):
 def test_public_reason_never_echoes_input():
     leaked = SUP.GlossaryError("«Тайное имя»: local English name 'X' differs from graph 'Y'; fix it")
     assert SUP.public_reason(leaked) == "local-differs-from-graph"
+    english = SUP.EXPORTER.SnapshotError("строка DP.X.1: english:cyrillic")
+    assert SUP.public_reason(english) == "row-rejected:english:cyrillic code=DP.X.1"
+    early = SUP.EXPORTER.SnapshotError("строка PRIVATE.ROW.1: missing-field:name_en")
+    assert SUP.public_reason(early) == "row-rejected:missing-field:name_en"
     unknown = SUP.SupplierError("strange PRIVATE-CODE.1 state")
     assert SUP.public_reason(unknown) == "SupplierError:unclassified"
 

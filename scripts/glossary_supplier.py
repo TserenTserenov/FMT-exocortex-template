@@ -429,7 +429,8 @@ _PUBLIC_REASONS = (
     ("does not match the snapshot passport", "passport-mismatch"),
 )
 # Reject reasons of the exporter (classify_row) are a closed vocabulary of field names and tokens.
-_REJECT_REASON = re.compile(r"^строка .*: ([a-z][a-z_:,-]*)$", re.S)
+_REJECT_REASON = re.compile(r"^строка (.*): ([a-z][a-z_:,-]*)$", re.S)
+_PUBLIC_CODE = re.compile(r"[\w-]+(?:\.[\w-]+)+")
 
 
 def public_reason(exc: Exception) -> str:
@@ -437,7 +438,12 @@ def public_reason(exc: Exception) -> str:
     text = str(exc)
     reject = _REJECT_REASON.match(text)
     if isinstance(exc, EXPORTER.SnapshotError) and reject:
-        return f"row-rejected:{reject.group(1)}"
+        code, reason = reject.groups()
+        # classify_row checks the English name only after the row passed every public filter
+        # (status, level, domain, kind, publishable): its code would be in the public snapshot.
+        if reason.startswith("english:") and _PUBLIC_CODE.fullmatch(code):
+            return f"row-rejected:{reason} code={code}"
+        return f"row-rejected:{reason}"
     for needle, tag in _PUBLIC_REASONS:
         if needle in text:
             return tag
