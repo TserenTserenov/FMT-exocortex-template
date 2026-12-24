@@ -829,7 +829,7 @@
     },
     {
       "path": "PRIVACY.md",
-      "sha256": "5e240ad82f95734276a36380090b85e37b59d18220d382ac4928ace24ef908d0"
+      "sha256": "c76366b4be52dc95551056f3e73e75748ba4ac76b197c4ae79723763fa25954c"
     },
     {
       "path": "README.md",
@@ -869,7 +869,7 @@
     },
     {
       "path": "docs/DATA-POLICY.md",
-      "sha256": "e32f3107fb02067e4605aaae3bef946294aff1615d7d9a55dd10d3feefdc32e2"
+      "sha256": "dea76af931566a78a60f7d6a749ef6ad5bb2416a4690e361c436a86ec74f0672"
     },
     {
       "path": "docs/DATA-RESIDENCY.md",
@@ -881,7 +881,7 @@
     },
     {
       "path": "docs/IWE-HELP.md",
-      "sha256": "9f6301d7f4d355945d24f17a7b725f38aa97d0ae57eb1acef21e7f6c2bb3af17"
+      "sha256": "e896c7733e321086a037ee5f056743da0c6224a070b3b78f39d7d6155f0b8cba"
     },
     {
       "path": "docs/KIMI-BROWSER-SETUP.md",
@@ -921,7 +921,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "c53cccdbed84c8c0f89444baf5bbf87a0fa16e20dfb4e28ecedfc03621f15807"
+      "sha256": "1511c7911781f688db2dc7f96a2ce04339a28e671eea577e0a59f737f731934e"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
@@ -1077,7 +1077,7 @@
     },
     {
       "path": "docs/onboarding/light-onboarding.md",
-      "sha256": "dbf097007437072932e202be311a2f3599ef7921613b06c4455c66a8b61809a2"
+      "sha256": "e149d0809d6aa7e4f91d67a02f2fbe5ddeab5fde533e0d80b84833a055c354cc"
     },
     {
       "path": "docs/onboarding/onboarding-diagrams.md",
@@ -1125,11 +1125,11 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "d31e67da80726a1bff5542e81a03e144ff617d5d030aa2658e2fa16ecf3a477a"
+      "sha256": "1120a9d6d750b52f0c9aca9c759aac3cbee796d5e7482872b402b3c595e6389f"
     },
     {
       "path": "docs/skills-catalog.md",
-      "sha256": "4ae75b918dee3399cec603340b263c3bdfc09485921d6152eb1df263b0277e77"
+      "sha256": "f10c50e71cc2d9b31eba0d10776867a7eec51baae6bd0fbe74561a2749a91634"
     },
     {
       "path": "docs/use-cases/USE-CASES.md",

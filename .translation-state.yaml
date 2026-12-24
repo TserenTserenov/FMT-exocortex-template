@@ -1,5 +1,1304 @@
-files_translated: []
-last_run_utc: '2026-12-24T13:04:40Z'
-last_synced_sha: 82914bb79c8a51d5bddc675fdcefc084ec62e722
+files_translated:
+- PRIVACY.md
+- docs/DATA-POLICY.md
+- docs/IWE-HELP.md
+- docs/SETUP-GUIDE.md
+- docs/onboarding/light-onboarding.md
+- docs/scripts-catalog.md
+- docs/skills-catalog.md
+last_run_utc: '2026-12-24T13:55:07Z'
+last_synced_sha: 7ac70baaa421d4adf819400a1cb715a9f8d15bcb
 schema_version: 1
-unapproved_terms: []
+unapproved_terms:
+- file: PRIVACY.md
+  source: local-glossary
+  term_en: Profile
+  term_ru: Профиль
+- file: PRIVACY.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: PRIVACY.md
+  source: local-glossary
+  term_en: Service
+  term_ru: Сервис
+- file: PRIVACY.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: PRIVACY.md
+  found_as: методов
+  source: local-glossary
+  term_en: Method
+  term_ru: Метод
+- file: PRIVACY.md
+  found_as: работы
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: PRIVACY.md
+  source: model
+  term_en: View
+  term_ru: Просмотр
+- file: PRIVACY.md
+  source: model
+  term_en: Delete
+  term_ru: Удаление
+- file: PRIVACY.md
+  source: model
+  term_en: Export
+  term_ru: Экспорт
+- file: PRIVACY.md
+  source: model
+  term_en: Withdraw consent
+  term_ru: Отзыв согласия
+- file: docs/DATA-POLICY.md
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: docs/DATA-POLICY.md
+  source: local-glossary
+  term_en: Progress
+  term_ru: Прогресс
+- file: docs/DATA-POLICY.md
+  source: local-glossary
+  term_en: Profile
+  term_ru: Профиль
+- file: docs/DATA-POLICY.md
+  source: local-glossary
+  term_en: Service
+  term_ru: Сервис
+- file: docs/DATA-POLICY.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/DATA-POLICY.md
+  source: local-glossary
+  term_en: Encryption
+  term_ru: Шифрование
+- file: docs/DATA-POLICY.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/DATA-POLICY.md
+  found_as: манифеста
+  source: local-glossary
+  term_en: Manifest
+  term_ru: Манифест
+- file: docs/DATA-POLICY.md
+  found_as: методов
+  source: local-glossary
+  term_en: Method
+  term_ru: Метод
+- file: docs/DATA-POLICY.md
+  found_as: памяти
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/DATA-POLICY.md
+  found_as: репозитория
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: docs/DATA-POLICY.md
+  found_as: сессий
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: 'Version:'
+  term_ru: 'Версия:'
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: 'Date:'
+  term_ru: 'Дата:'
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: 'Full version:'
+  term_ru: 'Полная версия:'
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: T0 No Account
+  term_ru: T0 Без аккаунта
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: T1 Start
+  term_ru: T1 Старт
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: T2 Learning
+  term_ru: T2 Изучение
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: T3 Personalization
+  term_ru: T3 Персонализация
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: T4 Creation (IWE)
+  term_ru: T4 Созидание (IWE)
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: distribution
+  term_ru: дистрибутив
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: hosted Platform
+  term_ru: платформа-хостинг
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: Your machine + your private GitHub Repository
+  term_ru: Ваша машина + ваш приватный GitHub
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: You
+  term_ru: Вы
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: IWE does not have access to your personal files.
+  term_ru: IWE не имеет доступа к вашим личным файлам.
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: A Template fork is not private.
+  term_ru: Форк шаблона — не приватное место.
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: NOT
+  term_ru: НЕ
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: 'No'
+  term_ru: Без
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: does not use API data for training
+  term_ru: не использует данные API для обучения
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: Never
+  term_ru: Никогда
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: Personal Manifest exclusions.
+  term_ru: Личные исключения из манифеста.
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: Take everything with you
+  term_ru: Забрать всё
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: Take your digital twin with you
+  term_ru: Забрать ЦД
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: Erase your data
+  term_ru: Обнулить данные
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: Switch AI vendors
+  term_ru: Сменить AI-вендор
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: Build independently
+  term_ru: Развивать самостоятельно
+- file: docs/DATA-POLICY.md
+  source: model
+  term_en: Secrets
+  term_ru: Секреты
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Architecture
+  term_ru: Архитектура
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Audit
+  term_ru: Аудит
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Roadmap
+  term_ru: Дорожная карта
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Configuration
+  term_ru: Конфигурация
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Method
+  term_ru: Метод
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Subsystem
+  term_ru: Подсистема
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Work Product
+  term_ru: Рабочий продукт
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Registry
+  term_ru: Реестр
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Скилл
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Environment
+  term_ru: Среда
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/IWE-HELP.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/IWE-HELP.md
+  found_as: знания
+  source: local-glossary
+  term_en: Knowledge
+  term_ru: Знание
+- file: docs/IWE-HELP.md
+  found_as: опыта
+  source: local-glossary
+  term_en: Experience
+  term_ru: Опыт
+- file: docs/IWE-HELP.md
+  found_as: оценку
+  source: local-glossary
+  term_en: Assessment
+  term_ru: Оценка
+- file: docs/IWE-HELP.md
+  found_as: предметной области
+  source: local-glossary
+  term_en: Domain
+  term_ru: Предметная область
+- file: docs/IWE-HELP.md
+  found_as: системы
+  source: local-glossary
+  term_en: System
+  term_ru: Система
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Exocortex
+  term_ru: Экзокортекс
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Strategist
+  term_ru: Стратег
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Extractor
+  term_ru: Экстрактор
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Synchronizer
+  term_ru: Синхронизатор
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: ORZ Protocol
+  term_ru: Протокол ОРЗ
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Note-Review
+  term_ru: Разбор заметок
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Working Memory
+  term_ru: Оперативная память
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Reference Memory
+  term_ru: Справочная память
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Role → Method → Work Product
+  term_ru: Роль → Метод → Рабочий продукт
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Systems
+  term_ru: Системы
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Descriptions
+  term_ru: Описания
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Roles
+  term_ru: Роли
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Methods
+  term_ru: Методы
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Work Products
+  term_ru: Рабочие продукты
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: 'Setup time: 30–60 minutes'
+  term_ru: 'Время установки: 30–60 минут'
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: 3 Roles
+  term_ru: 3 роли
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Opening.
+  term_ru: Открытие.
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Work.
+  term_ru: Работа.
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Closing.
+  term_ru: Закрытие.
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Claude Code does not start
+  term_ru: Claude Code не запускается
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: The Strategist does not create a plan
+  term_ru: Стратег не формирует план
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: MEMORY.md does not load
+  term_ru: MEMORY.md не загружается
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: DS-strategy does not exist
+  term_ru: DS-strategy не создан
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: Telegram notes do not arrive
+  term_ru: Заметки не приходят из Telegram
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: MCP does not work (Claude does not search the knowledge base)
+  term_ru: MCP не работает (Claude не ищет по базе)
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: How to set up Telegram notifications
+  term_ru: Как настроить уведомления в Telegram
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: 'When you need a Pack:'
+  term_ru: 'Когда нужен Pack:'
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: 'How to create one:'
+  term_ru: 'Как создать:'
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: After you create the Pack
+  term_ru: После создания Pack
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: 'In this Repository:'
+  term_ru: 'В этом репо:'
+- file: docs/IWE-HELP.md
+  source: model
+  term_en: 'In the Pack (through the Gateway''s ):'
+  term_ru: 'В Pack (через Gateway ):'
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Architecture
+  term_ru: Архитектура
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Knowledge
+  term_ru: Знание
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Component
+  term_ru: Компонент
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Configuration
+  term_ru: Конфигурация
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Manifest
+  term_ru: Манифест
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Method
+  term_ru: Метод
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Operation
+  term_ru: Операция
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Priority
+  term_ru: Приоритет
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Progress
+  term_ru: Прогресс
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Profile
+  term_ru: Профиль
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Review
+  term_ru: Ревью
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Registry
+  term_ru: Реестр
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Service
+  term_ru: Сервис
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Environment
+  term_ru: Среда
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Formatting
+  term_ru: Форматирование
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Hook
+  term_ru: Хук
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Encryption
+  term_ru: Шифрование
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: System
+  term_ru: Система
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/SETUP-GUIDE.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/SETUP-GUIDE.md
+  found_as: верификации
+  source: local-glossary
+  term_en: Verification
+  term_ru: Верификация
+- file: docs/SETUP-GUIDE.md
+  found_as: интеграций
+  source: local-glossary
+  term_en: Integration
+  term_ru: Интеграция
+- file: docs/SETUP-GUIDE.md
+  found_as: навыки
+  source: local-glossary
+  term_en: Skill
+  term_ru: Навык
+- file: docs/SETUP-GUIDE.md
+  found_as: протоколов
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Need the short version?
+  term_ru: Нужна короткая версия?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'T1: Start'
+  term_ru: 'T1: Старт'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'T2: Learning'
+  term_ru: 'T2: Изучение'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'T3: Personalization'
+  term_ru: 'T3: Персонализация'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'T4: Creation (IWE)'
+  term_ru: 'T4: Созидание (IWE)'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: This guide
+  term_ru: Это руководство
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Strategist
+  term_ru: Стратег
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Extractor
+  term_ru: Экстрактор
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Synchronizer
+  term_ru: Синхронизатор
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Personal Guide
+  term_ru: Персональное руководство
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Notes through Telegram
+  term_ru: Заметки через Telegram
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Required
+  term_ru: обязательно
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 2a
+  term_ru: 2а
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Minimum to get started:'
+  term_ru: 'Минимум для старта:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Kimi as a second agent:'
+  term_ru: 'Kimi как второй агент:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: terminal
+  term_ru: терминале
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: ⚠ Network restrictions (Russia and similar regions).
+  term_ru: ⚠ Сетевые ограничения (Россия и похожие регионы).
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Commits in Git Bash.
+  term_ru: Коммиты в Git Bash.
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Native Git Bash for individual commands:'
+  term_ru: 'Нативный Git Bash для отдельных команд:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Automatic Claude Code Hooks
+  term_ru: Автоматические хуки Claude Code
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Local automation (Strategist and Extractor without human input)
+  term_ru: Локальная автоматика (Стратег/Экстрактор без участия человека)
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: For sessions, install WSL2
+  term_ru: Для сессий установи WSL2
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Test coverage.
+  term_ru: Граница проверки.
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'GitHub account:'
+  term_ru: 'GitHub аккаунт:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: If browser sign-in does not work
+  term_ru: Если не получается войти через браузер
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'How it works — two scenarios:'
+  term_ru: 'Как это работает — два сценария:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Use a different model for the whole session:'
+  term_ru: 'Вся сессия на другой модели:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Handle a single task within a session:'
+  term_ru: 'Отдельная задача внутри сессии:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Tip:'
+  term_ru: 'Совет:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Without VS Code
+  term_ru: Без VS Code
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: one folder
+  term_ru: одну папку
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Important:'
+  term_ru: 'Важно:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Preview without making changes:'
+  term_ru: 'Посмотреть без выполнения:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: public
+  term_ru: публичный
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: outside
+  term_ru: вне
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Need a private Template Repository?
+  term_ru: Нужен приватный репозиторий шаблона?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: its own
+  term_ru: свой
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Why:'
+  term_ru: 'Зачем:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Connect:'
+  term_ru: 'Подключение:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Where data goes:'
+  term_ru: 'Куда уходят данные:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Your decision
+  term_ru: Твоё решение
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Decline:'
+  term_ru: 'Отказаться:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Connect later:'
+  term_ru: 'Подключить позже:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'How it works:'
+  term_ru: 'Как работает:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Troubleshooting:'
+  term_ru: 'Диагностика:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Tip:'
+  term_ru: 'Подсказка:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'To connect:'
+  term_ru: 'Как подключить:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Privacy:'
+  term_ru: 'Про приватность:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Recommendation:'
+  term_ru: 'Рекомендация:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'The agent periodically reports :'
+  term_ru: 'Агент периодически пишет :'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'is missing:'
+  term_ru: 'не найден:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Memory is missing:'
+  term_ru: 'Memory не найдена:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'The launchd agent is not loaded:'
+  term_ru: 'launchd не загружен:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'DS-strategy is missing:'
+  term_ru: 'DS-strategy не создан:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: do not need
+  term_ru: не нужно
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Steps on the new device:'
+  term_ru: 'Шаги на новом устройстве:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Option A — VS Code (recommended):'
+  term_ru: 'Вариант А — через VS Code (рекомендуется):'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Option B — terminal:'
+  term_ru: 'Вариант Б — через терминал:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: “Let us run the first Strategy Session.”
+  term_ru: «Проведём первую стратегическую сессию»
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Organizing what you already have
+  term_ru: Разметка того, что уже есть
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Setting goals
+  term_ru: Определение целей
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Dissatisfactions
+  term_ru: Неудовлетворённости
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: First WeekPlan
+  term_ru: Первый WeekPlan
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Recording Work Products in WP-REGISTRY.md and WeekPlan
+  term_ru: Регистрация в WP-REGISTRY.md и WeekPlan
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Result:'
+  term_ru: 'Результат:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: private
+  term_ru: закрытый
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'To send notes:'
+  term_ru: 'Как отправлять заметки:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: metadata
+  term_ru: метаданные
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: not
+  term_ru: НЕ
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Create events
+  term_ru: Создание событий
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Prepare for meetings
+  term_ru: Подготовка к встрече
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: “Show my events for today.”
+  term_ru: «покажи мои события на сегодня»
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: ⚠ Google may show “This app isn't verified”.
+  term_ru: ⚠ Google может показать «This app isn't verified».
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Transcription
+  term_ru: Транскрипция
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: “Show my video recordings.”
+  term_ru: «покажи мои видеозаписи»
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: deliberate choice
+  term_ru: осознанный выбор
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 1. Do you have autonomous agents?
+  term_ru: 1. У тебя есть автономные агенты?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: you do not need this
+  term_ru: тебе это НЕ нужно
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 2. Do your agents generate >10 files per week?
+  term_ru: 2. Агенты генерируют >10 файлов в неделю?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: human decisions
+  term_ru: человеческие решения
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Recommended path:'
+  term_ru: 'Рекомендуемый путь:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'How it works:'
+  term_ru: 'Как это работает:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Charge Limit (recommended):'
+  term_ru: 'Charge Limit (рекомендуется):'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'General rule:'
+  term_ru: 'Общее правило:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: wake
+  term_ru: пробуждение
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: OS-level sleep prevention
+  term_ru: запрет засыпания на уровне ОС
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Morning (Tue–Sun)
+  term_ru: Утро (Вт-Вс)
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Morning (Mon)
+  term_ru: Утро (Пн)
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Every three hours
+  term_ru: Каждые 3 часа
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Midnight (00:00)
+  term_ru: Ночь (00:00)
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Overnight (Sun → Mon)
+  term_ru: Ночь (Вс→Пн)
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Morning (06:00)
+  term_ru: Утро (06:00)
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: “Close the session.”
+  term_ru: «закрывай»
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'What updates (platform-space):'
+  term_ru: 'Что обновляется (platform-space):'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'What stays yours (user-space):'
+  term_ru: 'Что НЕ трогается (user-space):'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Customize Protocols:'
+  term_ru: 'Кастомизация протоколов:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Never
+  term_ru: никогда
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Do I need an Anthropic subscription?
+  term_ru: Нужна ли подписка Anthropic?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Can I use Qwen, Perplexity, ChatGPT (chat), or another chatbot?
+  term_ru: Подойдут ли Qwen, Perplexity, ChatGPT (чат) или другие чат-боты?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: are not suitable
+  term_ru: не подходят
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: agentic AI assistant
+  term_ru: агентного ИИ-ассистента
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: What alternatives to Claude Code are available?
+  term_ru: Какие альтернативы Claude Code?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'Model requirements:'
+  term_ru: 'Важно о модели:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Does it work on Windows?
+  term_ru: Работает ли на Windows?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Can I use it without the Strategist?
+  term_ru: Можно ли без Стратега?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: What is a Pack?
+  term_ru: Что такое Pack?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: How do I verify MCP?
+  term_ru: Как проверить MCP?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Is my data safe?
+  term_ru: Безопасны ли мои данные?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: How do I uninstall?
+  term_ru: Как удалить?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'In this Repository:'
+  term_ru: 'В этом репо:'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: 'In the Pack (through Aisystant MCP ):'
+  term_ru: 'В Pack (через Aisystant MCP ):'
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Need help?
+  term_ru: Нужна помощь?
+- file: docs/SETUP-GUIDE.md
+  source: model
+  term_en: Technical problem?
+  term_ru: Техническая проблема?
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Method
+  term_ru: Метод
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Навык
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Pack
+  term_ru: Пак
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Progress
+  term_ru: Прогресс
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Profile
+  term_ru: Профиль
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Service
+  term_ru: Сервис
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Environment
+  term_ru: Среда
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Nearest action
+  term_ru: Ближайшее действие
+- file: docs/onboarding/light-onboarding.md
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/onboarding/light-onboarding.md
+  found_as: платформы
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: Lightweight Onboarding
+  term_ru: Лёгкий онбординг
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: Who this text is for.
+  term_ru: Кому этот текст.
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: Access modes (for you only; do not relay this to the person).
+  term_ru: Режимы доступа (для тебя, человеку не пересказывать).
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: Promise (DP.SC.168 §1, digital platform Pack).
+  term_ru: Обещание (DP.SC.168 §1, пак цифровой платформы).
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: 'What it is:'
+  term_ru: 'Что это:'
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: 'Whether it costs anything:'
+  term_ru: 'Платно ли:'
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: 'What you collect:'
+  term_ru: 'Что собираете:'
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: The Method Library is unavailable.
+  term_ru: Библиотека методов недоступна.
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: Neither search finds a suitable Method
+  term_ru: Подходящего метода нет и после повторного поиска
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: One of the three required outcomes is missing
+  term_ru: Не хватает одного из трёх итогов
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: The person shares someone else's personal data or secrets.
+  term_ru: Человек принёс чужие личные данные или секреты.
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: 'Task:'
+  term_ru: 'Задача:'
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: 'Method:'
+  term_ru: 'Метод:'
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: 'Before:'
+  term_ru: 'Было:'
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: 'After (in your exact words):'
+  term_ru: 'Стало (вашими словами, дословно):'
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: 'Chosen action:'
+  term_ru: 'Выбранное действие:'
+- file: docs/onboarding/light-onboarding.md
+  source: model
+  term_en: 'How you know it works:'
+  term_ru: 'Признак, что получилось:'
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Work Product
+  term_ru: Рабочий продукт
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/scripts-catalog.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/scripts-catalog.md
+  found_as: знания
+  source: local-glossary
+  term_en: Knowledge
+  term_ru: Знание
+- file: docs/scripts-catalog.md
+  found_as: работы
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Audit
+  term_ru: Аудит
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Верификация
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Method
+  term_ru: Метод
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Peer partner
+  term_ru: Напарник
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Constraint
+  term_ru: Ограничение
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Assessment
+  term_ru: Оценка
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Profile
+  term_ru: Профиль
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Скилл
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Script
+  term_ru: Скрипт
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: docs/skills-catalog.md
+  source: local-glossary
+  term_en: Verifier
+  term_ru: Верификатор
+- file: docs/skills-catalog.md
+  found_as: артефакта
+  source: local-glossary
+  term_en: Artifact
+  term_ru: Артефакт
+- file: docs/skills-catalog.md
+  found_as: конвейера
+  source: local-glossary
+  term_en: pipeline
+  term_ru: Конвейер
+- file: docs/skills-catalog.md
+  found_as: мастерства
+  source: local-glossary
+  term_en: Mastery
+  term_ru: Мастерство
+- file: docs/skills-catalog.md
+  found_as: памяти
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/skills-catalog.md
+  found_as: платформы
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: docs/skills-catalog.md
+  found_as: рабочего продукта
+  source: local-glossary
+  term_en: Work Product
+  term_ru: Рабочий продукт
+- file: docs/skills-catalog.md
+  found_as: ступени мастерства
+  source: local-glossary
+  term_en: Mastery stage
+  term_ru: Ступень мастерства
+- file: docs/skills-catalog.md
+  found_as: шаблона
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/skills-catalog.md
+  found_as: системе
+  source: local-glossary
+  term_en: System
+  term_ru: Система
+- file: docs/skills-catalog.md
+  source: model
+  term_en: IWE Skill Catalog
+  term_ru: Каталог скиллов IWE
+- file: docs/skills-catalog.md
+  source: model
+  term_en: EMOGSSB
+  term_ru: ЭМОГССБ
+- file: docs/skills-catalog.md
+  source: model
+  term_en: R28 Diagnostician
+  term_ru: Диагност R28
+- file: docs/skills-catalog.md
+  source: model
+  term_en: Month Close Protocol
+  term_ru: Протокол закрытия месяца
+- file: docs/skills-catalog.md
+  source: model
+  term_en: VDV cascade
+  term_ru: Каскад ВДВ
+- file: docs/skills-catalog.md
+  source: model
+  term_en: Strategy Session
+  term_ru: Стратегическая сессия
+- file: docs/skills-catalog.md
+  source: model
+  term_en: VDV Skill
+  term_ru: ВДВ-скилл
+- file: docs/skills-catalog.md
+  source: model
+  term_en: Input·Action·Output
+  term_ru: Вход·Действие·Выход
