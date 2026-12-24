@@ -245,3 +245,31 @@ def test_transport_sends_the_machine_token_as_a_bearer_header(monkeypatch):
     assert seen["headers"]["authorization"] == f"Bearer {token}"
     assert "x-iwe-service-auth" not in seen["headers"]
     assert seen["url"] == "https://mcp.aisystant.com/mcp"
+
+
+@pytest.mark.parametrize(
+    ("error", "tag"),
+    [
+        (MOD.FetchError("контрольный код ZP.1 виден через шлюз, а в эталоне его нет"), "control-visible:ZP.1"),
+        (MOD.FetchError("контрольный код U.Entity: ожидалось ('Entity', True), получено ('X', True)"), "control-changed:U.Entity"),
+        (
+            MOD.FetchError("снимок неполный после 3 обходов: строк 5 вместо 6, публикуемых 4 вместо 4"),
+            "incomplete: rows 5 of 6, publishable 4 of 4",
+        ),
+        (MOD.FetchError("knowledge_concept_list: ошибка шлюза (код -32001)"), "gateway-error:-32001"),
+        (KeyError("PRIVATE.CODE.1"), "KeyError:unclassified"),
+    ],
+)
+def test_public_reason_names_the_failure_only(error, tag):
+    assert MOD.public_reason(error) == tag
+
+
+def test_failed_walk_writes_reason_to_step_summary(tmp_path: Path, monkeypatch):
+    summary = tmp_path / "summary.md"
+    monkeypatch.setenv("GITHUB_STEP_SUMMARY", str(summary))
+    monkeypatch.setenv(MOD.TOKEN_ENV, "token")
+    rows = control_rows()
+    rows[0] = concept(2, "U.Entity", "Entity v2", True)
+    monkeypatch.setattr(MOD, "http_transport", lambda token: FakeGateway(rows, [stats_for(rows)]))
+    assert MOD.main(["--output", str(tmp_path / "out.json")]) == 2
+    assert summary.read_text(encoding="utf-8") == "Glossary walk failed: control-changed:U.Entity\n"
