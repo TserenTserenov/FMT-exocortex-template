@@ -32,10 +32,13 @@ RULES_VERSION = "name-en-publishable/1"
 
 # Эталон набора приёмки: код -> (name_en, name_en_publishable) либо None, если в графе его нет.
 CONTROLS: dict[str, tuple[str | None, bool] | None] = {
-    "ZP.1": ("Axiomaticity", True),
+    # ZP.1 and MIM.M.024 are hidden by the gateway allow-list: ZP was never listed (2026-12-14,
+    # knowledge-mcp 3bcf42b) and PACK-MIM was removed by owner decision (2026-12-20, 77ee892).
+    # Owner decision 2026-12-24 (WP-596 Ф16): keep both hidden, so both are absent controls.
+    "ZP.1": None,
     "U.Entity": ("Entity", True),
     "ECO.FM.001": ("ECO.FM.001", True),
-    "MIM.M.024": (None, False),
+    "MIM.M.024": None,
     # ECO.PRIN.001 was absent while the graph stood still (2026-09-04..11-09); it is a public
     # PACK-ecosystem concept and has been indexed since 2026-11-10 (WP-620 Ф3).
     "ECO.PRIN.001": ("Intelligence Development Ecosystem Principles", True),
