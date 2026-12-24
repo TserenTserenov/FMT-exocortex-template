@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "10da98cb8e425053ee9eece8832eb3dedd372afd8e5b2f6214b29a8220ce7408"
+      "sha256": "2a580c6ce8d41b38419be310aac31b28c676a015fde6d89e3f7c3778bbc71b6f"
     },
     {
       "path": "CLAUDE.md",
@@ -2749,7 +2749,7 @@
     },
     {
       "path": "scripts/exocortex-publish.sh",
-      "sha256": "13ec09c883164f558038f04844813d1b056f90c1b40042dead48133ab9d94451"
+      "sha256": "aa54d930ceae7fb595256b3e8270b8d51dd876fee10c515871e1e3bae19f5248"
     },
     {
       "path": "scripts/external-tracker.py",
@@ -3333,7 +3333,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "d9d9f9fb087ff652cc2c59a3340af04156c9e777a1e2a7ab9a1c71d05fd2fd11"
+      "sha256": "43454f482d78cbdf140a15ef5921b2185bb50539719e3742c380433755764d73"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3988,6 +3988,7 @@
     "scripts/tests/test-delivery-route-label.sh",
     "scripts/tests/test-detectors.sh",
     "scripts/tests/test-ds-publish.sh",
+    "scripts/tests/test-exocortex-publish-empty-dirs-1937.sh",
     "scripts/tests/test-extractor-subscription-env.sh",
     "scripts/tests/test-hook-dayplan-validator.sh",
     "scripts/tests/test-i18n.sh",
