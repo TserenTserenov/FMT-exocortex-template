@@ -7685,6 +7685,8 @@ MCP_USER="$WORKSPACE_DIR/extensions/mcp-user.json"
 # Strategy: migrate in-place first (preserving user servers), then fallback to template copy.
 # This preserves any user-added MCP servers that are NOT in extensions/mcp-user.json.
 
+MCP_CREATED_FROM_TEMPLATE=false
+
 if [ -f "$MCP_WORKSPACE" ] && py_available; then
     # issue #402 (defect 2): path via argv, not interpolated — see FILES_MATCH above.
     $PY_BIN -c "
@@ -7730,6 +7732,7 @@ elif [ ! -f "$MCP_WORKSPACE" ] && [ -f "$MCP_TEMPLATE" ]; then
     # start. The same substitution procedure that is already applied to CLAUDE.md.
     if substitute_claude_placeholders "$MCP_TEMPLATE" "$MCP_WORKSPACE"; then
         echo "  ✓ .mcp.json создан из шаблона (Gateway)"
+        MCP_CREATED_FROM_TEMPLATE=true
     else
         echo "  ✗ не удалось создать $MCP_WORKSPACE из шаблона"
     fi
@@ -7868,6 +7871,42 @@ PY
 }
 # END-TESTABLE: drop-dead-railway-mcp
 drop_dead_railway_mcp "$MCP_WORKSPACE" "${ENV_HOME_DIR:-$HOME}"
+
+# === Step 6c2: Method library connection by the person's decision (WP-608 F38) ===
+# The template ships the open method library (method-library, https://open.aisystant.com/mcp)
+# next to the gateway. There is no "added once" mark in this updater, so the decision lives
+# in the person's workspace: .claude/state/method-library.json (not_asked|accepted|declined).
+# scripts/method-library-connection.py applies it: no decision -> an interactive run asks
+# (default yes), a non-interactive one does not add and prints how to; removed after
+# "accepted" -> declined, never re-added; method_library: false in params.yaml -> declined.
+# With the library connected, iwe-knowledge carries X-IWE-Method-Library: direct, so the MIM
+# gateway does not proxy the library a second time. Runs before the mcp-user.json merge:
+# servers the person describes there win.
+# BEGIN-TESTABLE: method-library-connection
+method_library_connection() {
+    local workspace="$1" mcp_file="$2" helper="$3"
+    local -a flags=(--mode update)
+    [ -f "$mcp_file" ] || return 0
+    [ -f "$helper" ] || return 0
+    if ! py_available; then
+        echo "  ⚠ Библиотека методов: python3 не найден, решение о подключении не применено."
+        echo "    Подключить вручную: добавьте в $mcp_file сервер"
+        echo "      \"method-library\": {\"type\": \"http\", \"url\": \"https://open.aisystant.com/mcp\"}"
+        echo "    и в запись iwe-knowledge заголовок \"headers\": {\"X-IWE-Method-Library\": \"direct\"}."
+        return 0
+    fi
+    $MCP_CREATED_FROM_TEMPLATE && flags+=(--from-template)
+    if ! $AUTO_YES && [ -t 0 ]; then
+        flags+=(--interactive)
+    fi
+    $PY_BIN "$helper" reconcile "${flags[@]}" --workspace "$workspace" --mcp "$mcp_file" \
+        || echo "  ⚠ Библиотека методов: решение не применено (причина выше)"
+    return 0
+}
+# END-TESTABLE: method-library-connection
+if ! $CHECK_ONLY; then
+    method_library_connection "$WORKSPACE_DIR" "$MCP_WORKSPACE" "$SCRIPT_DIR/scripts/method-library-connection.py"
+fi
 
 # Merge extensions/mcp-user.json into workspace .mcp.json (always, if both exist)
 if [ -f "$MCP_WORKSPACE" ] && [ -f "$MCP_USER" ]; then

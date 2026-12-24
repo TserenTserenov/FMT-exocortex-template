@@ -66,6 +66,9 @@ MCP (Model Context Protocol) — протокол, через который Cla
 | Сервер | Что даёт | Инструменты |
 |--------|---------|-------------|
 | **iwe-knowledge** (Gateway: `mcp.aisystant.com/mcp`) | Поиск по Pack-репо, руководствам, DS (~5400 документов) + цифровой двойник | `knowledge_search`, `knowledge_get_document`, `knowledge_list_sources`, `dt_read_digital_twin`, `dt_write_digital_twin`, `dt_describe_by_path` |
+| **method-library** (открытая библиотека методов: `open.aisystant.com/mcp`, без входа; подключена по умолчанию) | Подбор метода под затруднение и карточка метода | `search`, `read`, `record_outcome` |
+
+> Библиотека методов: текст запроса поиска метода уходит на сервер библиотеки и его поставщику смыслового поиска (OpenAI); имён и личного не отправлять. Отказ и решение — SETUP-GUIDE §1.3b, «Библиотека методов».
 
 > Поиск по руководствам: `knowledge_search("запрос", source_type="guides")`.
 
@@ -199,6 +202,7 @@ export TELEGRAM_CHAT_ID="your-id"
 | Marp | Инструмент для создания слайдов из Markdown. Workflow: `.md` → предпросмотр (VS Code) → PDF/HTML (`marp --pdf`). Используется для слайдоментов |
 | MCP | Model Context Protocol — доступ Claude Code к внешним базам знаний |
 | iwe-knowledge | Gateway MCP-сервер (`mcp.aisystant.com/mcp`): поиск по Pack, руководствам, DS + цифровой двойник |
+| method-library | Открытая библиотека методов (`open.aisystant.com/mcp`): поиск и карточки методов, без входа |
 
 ---
 

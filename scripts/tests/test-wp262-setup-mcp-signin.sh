@@ -11,7 +11,7 @@ command -v jq >/dev/null 2>&1 || { echo "SKIP: jq not installed"; exit 0; }
 sed -n '/^# === 4c\. /,/^# === 4d\. /p' "$ROOT/setup.sh" > "$TMP/step4c.sh"
 grep -q 'install_workspace_instruction' "$TMP/step4c.sh" || { echo "FAIL: step 4c not found"; exit 1; }
 
-printf '%s\n' '{"mcpServers":{"iwe-knowledge":{"type":"http","url":"https://mcp.aisystant.com/mcp"},"other":{"type":"http","url":"https://example.invalid"}}}' > "$TMP/template.mcp.json"
+printf '%s\n' '{"mcpServers":{"iwe-knowledge":{"type":"http","url":"https://mcp.aisystant.com/mcp","headers":{"X-IWE-Method-Library":"direct"}},"method-library":{"type":"http","url":"https://open.aisystant.com/mcp"},"other":{"type":"http","url":"https://example.invalid"}}}' > "$TMP/template.mcp.json"
 
 FAILED=0
 check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; FAILED=1; fi; }
@@ -19,8 +19,11 @@ check() { if eval "$2"; then echo "PASS: $1"; else echo "FAIL: $1"; FAILED=1; fi
 # run <case> <tier> <token>
 run() {
     local ws="$TMP/$1"
-    mkdir -p "$ws/template" "$ws/workspace" "$ws/home"
+    mkdir -p "$ws/template/scripts/lib" "$ws/workspace" "$ws/home"
     cp "$TMP/template.mcp.json" "$ws/template/.mcp.json"
+    # WP-608 F38: the method library decision is applied by the real helper.
+    cp "$ROOT/scripts/method-library-connection.py" "$ws/template/scripts/"
+    cp "$ROOT/scripts/lib/find-python3.sh" "$ws/template/scripts/lib/"
     env -u IWE_CONFIG HOME="$ws/home" IWE_TIER="$2" IWE_ICT_TOKEN="$3" STEP="$TMP/step4c.sh" \
     TEMPLATE_DIR="$ws/template" WORKSPACE_DIR="$ws/workspace" bash -c '
         set -euo pipefail
@@ -34,6 +37,9 @@ run() {
 }
 
 auth_header() { jq -r '.mcpServers["iwe-knowledge"].headers.Authorization // "none"' "$TMP/$1/workspace/.mcp.json"; }
+has_library() { jq -e '.mcpServers["method-library"]' "$TMP/$1/workspace/.mcp.json" >/dev/null; }
+lib_header() { jq -r '.mcpServers["iwe-knowledge"].headers["X-IWE-Method-Library"] // "none"' "$TMP/$1/workspace/.mcp.json"; }
+decision() { jq -r '.decision' "$TMP/$1/workspace/.claude/state/method-library.json" 2>/dev/null || echo none; }
 
 run t3-no-token T3 ""
 check "T3 without token: browser sign-in" '[ "$(auth_header t3-no-token)" = none ] && grep -q "mode=browser" "$TMP/t3-no-token/workspace/logs/mcp-auth.log"'
@@ -43,6 +49,7 @@ check "T3 without token: no pointer to the closed bot command" '! grep -q "conne
 run t3-token T3 ict_sample
 check "T3 with an issued token: header kept" '[ "$(auth_header t3-token)" = "Bearer ict_sample" ]'
 check "T3 with an issued token: other servers kept" 'jq -e ".mcpServers.other" "$TMP/t3-token/workspace/.mcp.json" >/dev/null'
+check "T3 with an issued token: library header survives the rewrite of iwe-knowledge" '[ "$(lib_header t3-token)" = direct ] && has_library t3-token'
 
 run t1-token T1 ict_sample
 check "T1: token ignored, browser sign-in" '[ "$(auth_header t1-token)" = none ]'
@@ -62,5 +69,27 @@ printf '%s\n' '{"mcpServers":{"iwe-knowledge":{"headers":{"Authorization":"Beare
 run t3-rerun T3 ""
 check "T3 re-run without a configured token: existing file kept" \
     '[ "$(auth_header t3-rerun)" = "Bearer ict_old" ] && jq -e ".mcpServers.mine" "$TMP/t3-rerun/workspace/.mcp.json" >/dev/null && grep -q "mode=kept" "$TMP/t3-rerun/workspace/logs/mcp-auth.log"'
+
+# WP-608 F38: method library on install and re-run.
+check "browser install: library kept, header on iwe-knowledge, decision accepted" \
+    'has_library t3-no-token && [ "$(lib_header t3-no-token)" = direct ] && [ "$(decision t3-no-token)" = accepted ]'
+check "browser install: one-time notice says where search text goes and how to decline" \
+    'grep -q "OpenAI" "$TMP/t3-no-token/out.txt" && grep -q "decline --workspace" "$TMP/t3-no-token/out.txt"'
+
+mkdir -p "$TMP/rerun-declined/workspace/.claude/state"
+printf '%s\n' '{"version": 1, "decision": "declined"}' > "$TMP/rerun-declined/workspace/.claude/state/method-library.json"
+printf '%s\n' '{"mcpServers":{"iwe-knowledge":{"type":"http","url":"https://mcp.aisystant.com/mcp"}}}' > "$TMP/rerun-declined/workspace/.mcp.json"
+run rerun-declined T1 ""
+check "re-run from the template: stored decline removes library and header, other servers kept" \
+    '! has_library rerun-declined && [ "$(lib_header rerun-declined)" = none ] && jq -e ".mcpServers.other" "$TMP/rerun-declined/workspace/.mcp.json" >/dev/null'
+
+mkdir -p "$TMP/rerun-removed/workspace/.claude/state"
+printf '%s\n' '{"version": 1, "decision": "accepted"}' > "$TMP/rerun-removed/workspace/.claude/state/method-library.json"
+printf '%s\n' '{"mcpServers":{"iwe-knowledge":{"type":"http","url":"https://mcp.aisystant.com/mcp"}}}' > "$TMP/rerun-removed/workspace/.mcp.json"
+run rerun-removed T2 ""
+check "re-run from the template: library removed after acceptance is not brought back" \
+    '! has_library rerun-removed && [ "$(decision rerun-removed)" = declined ]'
+
+check "T3 kept file: library not added without a decision" '! has_library t3-rerun && [ "$(decision t3-rerun)" = not_asked -o "$(decision t3-rerun)" = none ]'
 
 exit "$FAILED"

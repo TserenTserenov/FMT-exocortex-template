@@ -3,7 +3,15 @@
 
     "iwe-knowledge": {
       "type": "http",
-      "url": "https://mcp.aisystant.com/mcp"
+      "url": "https://mcp.aisystant.com/mcp",
+      "headers": {
+        "X-IWE-Method-Library": "direct"
+      }
+    },
+
+    "method-library": {
+      "type": "http",
+      "url": "https://open.aisystant.com/mcp"
     }
 
   }
