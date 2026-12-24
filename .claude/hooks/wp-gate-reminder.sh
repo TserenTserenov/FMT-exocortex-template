@@ -17,6 +17,15 @@ PROMPT=$(printf '%s' "$SANITIZED" | jq -r '.prompt // empty' | tr '[:upper:]' '[
 # The current conversation already tells the agent whether the practicum skill is in use.
 PRACTICUM_CONTINUATION='Если человек отвечает на вопрос начатого в этой беседе онбординга практикума, продолжай по навыку practicum-onboarding. Для остальных сообщений:'
 
+# Pieces of the practicum request. Cyrillic letters are spelled as (П|п), not [Пп] or -i:
+# under LC_ALL=C grep neither folds their case nor matches them inside a bracket.
+# "С" is also accepted in Cyrillic: it looks the same and is typed without switching layout.
+PRACTICUM_START='^[[:space:]]*(((П|п)ривет|(З|з)дравствуй(те)?|(Д|д)обрый день)[[:punct:][:space:]]+)?'
+PRACTICUM_VERB='((Н|н)ачн(ём|ем|и|ите)|(Н|н)ачать|(З|з)апусти|(П|п)ройд(ём|ем|и|ите)|(П|п)ройти|(П|п)омоги(те)?( мне)? пройти|(П|п)родолжи(м|те)?)'
+PRACTICUM_LINK='((на|для|к|по)[[:space:]]+)?((практикум(а|у|е)?|поток(а|у|е)?)[[:space:]]+)?'
+PRACTICUM_CODE='(s|с|С)[0-3]'
+PRACTICUM_END='([[:space:][:punct:]]|$)'
+
 # Day Open → inject the real date + WP Gate
 if echo "$PROMPT" | grep -qE '(открывай день|открывай$|открой день)'; then
   REAL_DATE=$(date "+%Y-%m-%d %A %H:%M %Z")
@@ -30,8 +39,8 @@ if echo "$PROMPT" | grep -qE '(открывай день|открывай$|от�
   jq -n --arg ctx "$CTX" '{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": $ctx}}'
 elif printf '%s\n' "$PROMPT" | grep -qiE \
   -e '^[[:space:]]*/(practicum-onboarding([[:space:]]|$)|onboarding[[:space:]]+s[0-3]([[:space:][:punct:]]|$))' \
-  -e '^[[:space:]]*(начн(ём|ем|и|ите)|начать|запусти|пройд(ём|ем|и|ите)|пройти|помоги( мне)? пройти|продолжи(м|те)?)[[:space:]]+онбординг[[:space:]]+(практикума?([[:space:][:punct:]]|$)|s[0-3]([[:space:][:punct:]]|$))' \
-  -e '^[[:space:]]*(помоги( мне)? подготовиться|продолжим подготовку) к (практикуму )?s[0-3]([[:space:][:punct:]]|$)'; then
+  -e "${PRACTICUM_START}${PRACTICUM_VERB}[[:space:]]+онбординг[[:space:]]+${PRACTICUM_LINK}(практикум(а|у|е)?|${PRACTICUM_CODE})${PRACTICUM_END}" \
+  -e "${PRACTICUM_START}((П|п)омоги( мне)? подготовиться|(П|п)родолжим подготовку) к (практикуму )?${PRACTICUM_CODE}${PRACTICUM_END}"; then
   CTX='🧭 ОНБОРДИНГ ПРАКТИКУМА: открой .claude/skills/practicum-onboarding/SKILL.md и помоги по этому навыку в текущей беседе. Используй названный практикум. Веди по одному пункту его чек-листа. Сохраняй сведения или отправляй запрос помощи с согласия участника.'
   jq -n --arg ctx "$CTX" '{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": $ctx}}'
 elif bash "${CLAUDE_PROJECT_DIR:-.}/.claude/scripts/light-onboarding-state.sh" status --quiet 2>/dev/null; then

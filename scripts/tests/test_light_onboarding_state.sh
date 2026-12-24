@@ -108,9 +108,15 @@ hook_ctx "$WS" "открывай день" | grep -q "ЛЁГКИЙ ОНБОРД�
 for workspace in "$WS" "$WS_FRESH"; do
     for prompt in "Помоги пройти онбординг S2." "Помоги мне пройти онбординг S3" "Начнём онбординг S2" "Продолжим подготовку к S2" \
         "Помоги мне подготовиться к практикуму S3." "Пройди онбординг практикума" \
+        "Помоги мне пройти онбординг на S0" "Помоги мне пройти онбординг на S1" \
+        "Помоги мне пройти онбординг на S2" "Помоги мне пройти онбординг на S3" \
+        "Помоги мне пройти онбординг на С2" "Помоги пройти онбординг к практикуму S3" \
+        "Привет! Помоги мне пройти онбординг S1" \
         "Начнём онбординг S0" "Продолжим подготовку к S0" "/onboarding S0" "/onboarding S1" "/practicum-onboarding S2"; do
         hook_ctx "$workspace" "$prompt" | grep -qF '.claude/skills/practicum-onboarding/SKILL.md' \
             || fail "practicum route missing for '$prompt'"
+        (export LC_ALL=C; hook_ctx "$workspace" "$prompt") | grep -qF '.claude/skills/practicum-onboarding/SKILL.md' \
+            || fail "practicum route missing for '$prompt' under LC_ALL=C"
     done
     for reply in "Хочу закончить черновик письма" "План от 20 декабря у меня есть"; do
         context=$(hook_ctx "$workspace" "$reply")
@@ -121,9 +127,21 @@ for workspace in "$WS" "$WS_FRESH"; do
     done
     hook_ctx "$workspace" "Цитата для документа: начнём онбординг S2" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
         && fail "a quoted practicum request must not start onboarding"
+    hook_ctx "$workspace" "Помоги пройти онбординг на новой работе" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
+        && fail "onboarding at a new job must not start the practicum route"
 done
 hook_ctx "$WS" "/onboarding" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
     && fail "plain onboarding must retain its existing route"
+
+# 7b. The skill carries the checklists itself: the source repository is closed to participants.
+#     The browser client cuts a tool result at 16000 characters.
+for skill in .claude/skills/practicum-onboarding/SKILL.md templates/en-distribution/practicum-onboarding/SKILL.md; do
+    for code in S0 S1 S2 S3; do
+        grep -qx "### $code" "$ROOT/$skill" || fail "$skill has no checklist for $code"
+    done
+    size=$(python3 -c 'import sys; print(len(open(sys.argv[1], encoding="utf-8").read()))' "$ROOT/$skill")
+    [ "$size" -lt 16000 ] || fail "$skill has $size characters, the browser limit is 16000"
+done
 
 # 8. Every registry row format create-wp.sh recognises counts as work.
 for row in '| ~~12~~ |' '| **12** |' '| WP-12 |'; do

@@ -369,7 +369,7 @@
     },
     {
       "path": ".claude/hooks/wp-gate-reminder.sh",
-      "sha256": "7710c2f76f049d32b8ff1a9e59f462634d7b6511f08e9970d27a219f3207894c"
+      "sha256": "464d969dd4af3fb78d4b4ac074644b557a04bbbeffc3499503fa22403b83ca15"
     },
     {
       "path": ".claude/lib/behaviour-report.sh",
@@ -541,7 +541,7 @@
     },
     {
       "path": ".claude/skills-catalog.yaml",
-      "sha256": "f3f88cac03837e2216190ba0f23054b4828db5d363c3fa4692e1f6dc7ee6dca3"
+      "sha256": "3b7723c666837b8b0f4bb383a050f5a21f2a1d06538ba63ae7cf62b629d98fcd"
     },
     {
       "path": ".claude/skills/SKILL-INDEX.yaml",
@@ -849,7 +849,7 @@
     },
     {
       "path": ".claude/skills/practicum-onboarding/SKILL.md",
-      "sha256": "1f6a153918a15bb48fd3f2b3cc585ff80bab8cbae15dd1694fa44da0909d7fe4"
+      "sha256": "ee871bf49640ca36edc26ddd8160cd89e7c1384f81c2637cfc9cfc836595004e"
     },
     {
       "path": ".claude/skills/project-analysis/SKILL.md",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e021442e3f0682cf14248e12642657b67d8622cf462496859977f876ed16e207"
+      "sha256": "77275c77c90b71c8f975585186f33649d38e571c6a59483ba049d27d311895aa"
     },
     {
       "path": "CLAUDE.md",
