@@ -3205,7 +3205,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "978cdb80253ef79cd5fbee43d81143b1673007ac9f2d5e5e77f3a4cc16f76ca9"
+      "sha256": "af4228c604d56b5a34d4450884ceb6ecee4f9513bddba18e300a67e0a58dffc8"
     },
     {
       "path": "scripts/session-manifest-write.sh",

@@ -2364,7 +2364,7 @@ if [ "$CMD" = "open" ]; then
         # A frozen canonical checkout is never this session's workspace: its uncommitted
         # changes belong to nobody in this session and do not flow into the copy, on the
         # first open and on re-entry alike (issue #1896 review: re-entry from a dirty canon).
-        echo "⚠️  --isolate: канонический чекаут грязный (${#ISOLATE_DIRTY_ENTRIES[@]} путей) — new worktree не унаследует их (ожидаемо)." >&2
+        echo "⚠️  --isolate: канонический чекаут грязный (${#ISOLATE_DIRTY_ENTRIES[@]} путей) — отдельная копия их не наследует (ожидаемо)." >&2
       elif [ "$ISOLATE_SEM_EXISTS" = "1" ]; then
         ISOLATE_ALLOWLIST=$(grep '^file: ' "$ISOLATE_EXISTING_SEM" | sed 's/^file: //' | sort -u)
         ISOLATE_UNEXPECTED_DIRTY=""
