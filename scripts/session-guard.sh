@@ -569,6 +569,37 @@ frozen_checkout_match() {
   return 0
 }
 
+# issue #1896: canonical governance checkout to auto-isolate for a WP open, or nothing.
+# Prints the governance repo path when the caller stands in the frozen workspace root or in
+# the frozen canonical governance checkout itself and the governance repo is a separate,
+# valid git repository; prints nothing in every other case (another repo, a worktree, no
+# freeze on these paths).
+auto_isolate_governance_target() {
+  local top top_real root_real gov gov_real gov_top gov_top_real frozen frozen_real root_frozen=false gov_frozen=false
+  top="$(git rev-parse --show-toplevel 2>/dev/null || true)"
+  [ -n "$top" ] || return 0
+  top_real=$(realpath "$top" 2>/dev/null) || return 0
+  root_real=$(realpath "$IWE_ROOT" 2>/dev/null) || return 0
+  gov="$IWE_ROOT/$GOV_REPO"
+  gov_real=$(realpath "$gov" 2>/dev/null) || return 0
+  gov_top="$(git -C "$gov" rev-parse --show-toplevel 2>/dev/null || true)"
+  [ -n "$gov_top" ] || return 0
+  gov_top_real=$(realpath "$gov_top" 2>/dev/null) || return 0
+  # Separate repository: its own top level, not a folder of the root checkout.
+  [ "$gov_top_real" = "$gov_real" ] || return 0
+  for frozen in "${FROZEN_CANONICAL_PATHS[@]}"; do
+    frozen_real=$(realpath "$frozen" 2>/dev/null || echo "$frozen")
+    [ "$frozen_real" = "$root_real" ] && root_frozen=true
+    [ "$frozen_real" = "$gov_real" ] && gov_frozen=true
+  done
+  $gov_frozen || return 0
+  if [ "$top_real" = "$gov_real" ]; then
+    printf '%s\n' "$gov"
+  elif [ "$top_real" = "$root_real" ] && $root_frozen; then
+    printf '%s\n' "$gov"
+  fi
+}
+
 resolve_isolate_push_script() {
   # issue #1578: the template ships isolate-push.sh next to this script
   # (FMT-exocortex-template/scripts/), which neither of the first two
@@ -2045,6 +2076,43 @@ if [ "$CMD" = "open" ]; then
   fi
 
   [ -z "$WP" ] && fail "--wp обязателен для open" 2
+
+  # issue #1896: with the default freeze (the governance repo and the workspace root) a
+  # session opened from the workspace root had no way to commit to the governance repo:
+  # plain open was refused, and --isolate isolated the root, whose checkout does not
+  # contain the separate governance repository. A WP session writes its card into the
+  # governance repo, so open goes there and isolates it itself, the way the author's guard
+  # does since WP-561 F103. Only for a WP open without --isolate / --canonical-owner / --force, only
+  # from the frozen root or the frozen canonical governance checkout (real paths); any other
+  # repository keeps the old behaviour. Runs before SESSION_ID, the freeze gate and the
+  # isolate block; an unreachable origin is refused there with an offline hint.
+  # --force keeps the plain freeze behaviour (the caller isolates the current repository
+  # on purpose with --isolate). Re-entry of the agent's own live session (same WP and
+  # slug, valid lease) keeps its semaphore, exactly as the freeze block below allows,
+  # instead of opening a second copy (same rule as the author's guard, WP-561 F103).
+  if [ "${ISOLATE_FLAG:-0}" != "1" ] && [ -z "${CANONICAL_OWNER:-}" ] && [ "${FORCE_FLAG:-0}" != "1" ]; then
+    _ai_target=$(auto_isolate_governance_target)
+    if [ -n "$_ai_target" ]; then
+      cd "$_ai_target" || fail "open: не удалось перейти в хранилище стратегии $_ai_target" 1
+      _ai_reentry=false
+      if [ -n "${SLUG:-}" ]; then
+        while IFS= read -r _ai_sem; do
+          [ -f "$_ai_sem" ] || continue
+          [ "$(grep "^wp: " "$_ai_sem" | cut -d' ' -f2-)" = "$WP" ] || continue
+          [ "$(grep "^slug: " "$_ai_sem" | cut -d' ' -f2-)" = "$SLUG" ] || continue
+          lease_valid "$_ai_sem" || continue
+          _ai_reentry=true
+          break
+        done < <(find "$SESSION_DIR" -name "${AGENT}-*.open" -type f 2>/dev/null)
+      fi
+      if ! $_ai_reentry; then
+        ISOLATE_FLAG=1
+        if [ -z "${IWE_SESSION_TRANSITION_FD:-}" ] && [ -z "${IWE_SESSION_TRANSITION_TARGET:-}" ]; then
+          printf 'session-guard: хранилище стратегии под заморозкой — открываю для него отдельную копию сам (как --isolate): %s\n' "$_ai_target" >&2
+        fi
+      fi
+    fi
+  fi
 
   # WP-518: creating a WP and starting work are different decisions. The new card
   # creator writes `hypothesis_relation: unclassified` until the pilot has chosen the
