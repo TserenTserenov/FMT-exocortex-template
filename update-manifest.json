@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "878a727178dea9d15c3bacdd85bea68873e73961ad23332713ca6410ef77a139"
+      "sha256": "ac9051c8c4810494086d6bbde72072e0e2214d545cc9d0ecdd2d237f37f88f47"
     },
     {
       "path": "CLAUDE.md",
@@ -1233,7 +1233,7 @@
     },
     {
       "path": "docs/inter-agent-handoff.md",
-      "sha256": "a712d82b536e64abfdbff5af6c0cea26785c1ecca7e5a63bdda5f9e26c8e1f81"
+      "sha256": "1f04fdfb33e25b694e1aa7fc92056386770773faeb78a713cff64254f6099d54"
     },
     {
       "path": "docs/learning-path/01-what-is-iwe.md",
@@ -1921,7 +1921,7 @@
     },
     {
       "path": "memory/protocol-open.md",
-      "sha256": "da6832c8873a21721365d507a1b0700ee61715eedfad060607c10dd312fff8aa"
+      "sha256": "c877216fc57bbfa3b562d033e073ee4a591e0e8b4372118146135fa0bce68db1"
     },
     {
       "path": "memory/protocol-work.md",
@@ -2953,7 +2953,7 @@
     },
     {
       "path": "scripts/kimi-standalone-preflight.sh",
-      "sha256": "deffe73a1c818b2e3b69de7e32356d55ca802c76f4861cf7c6dfdd7c51c1133d"
+      "sha256": "75e4d7228768f1bbda5c7e04e2974f467504f36d7f0f16d580f141d3a240de9a"
     },
     {
       "path": "scripts/kimi-whisper-safe.sh",
@@ -3209,7 +3209,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "c7d3351da1b4cfe5fa09ec84caaa36a7a64e898a40e87ddd00ccc263c1592d2d"
+      "sha256": "af4228c604d56b5a34d4450884ceb6ecee4f9513bddba18e300a67e0a58dffc8"
     },
     {
       "path": "scripts/session-manifest-write.sh",
@@ -3313,7 +3313,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "e072f70e7218a5368bfe1f24d362ba1cbc46d98d7685bf230ee82e78891ae8ff"
+      "sha256": "c91692dea0dfd6e67498c0ec18e1525dc638e5ea4606d3bceee04d83f4809371"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3991,6 +3991,7 @@
     "scripts/tests/test-route-task.sh",
     "scripts/tests/test-rt4-copied-files-no-install-placeholders.sh",
     "scripts/tests/test-scheduler-interval-slack.sh",
+    "scripts/tests/test-session-guard-auto-isolate-1896.sh",
     "scripts/tests/test-session-guard-yaml-task-escaping.sh",
     "scripts/tests/test-session-prep-leftover-changes.sh",
     "scripts/tests/test-setup-extractor-feeders-linux-env.sh",
