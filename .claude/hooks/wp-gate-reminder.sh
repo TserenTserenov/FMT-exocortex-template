@@ -43,7 +43,7 @@ elif printf '%s\n' "$PROMPT" | grep -qiE \
   -e '^[[:space:]]*/(practicum-onboarding([[:space:]]|$)|onboarding[[:space:]]+s[0-3]([[:space:][:punct:]]|$))' \
   -e "${PRACTICUM_START}${PRACTICUM_VERB}${SP}онбординг${SP}(практикума?([[:space:][:punct:]]|»|$)|${PRACTICUM_LINK}${PRACTICUM_CODE})" \
   -e "${PRACTICUM_START}(${PRACTICUM_HELP}подготовиться|(П|п)родолжим${SP}подготовку)${SP}к${SP}(практикуму${SP})?${PRACTICUM_CODE}"; then
-  CTX='🧭 ОНБОРДИНГ ПРАКТИКУМА: открой .claude/skills/practicum-onboarding/SKILL.md и помоги по этому навыку в текущей беседе. Используй названный практикум. Веди по одному пункту его чек-листа. Сохраняй сведения или отправляй запрос помощи с согласия участника.'
+  CTX='🧭 ОНБОРДИНГ ПРАКТИКУМА: открой .claude/skills/practicum-onboarding/SKILL.md и помоги по этому навыку в текущей беседе. Используй названный практикум. Первым ответом на просьбу начать покажи весь его чек-лист, дальше веди по одному пункту. Сохраняй сведения или отправляй запрос помощи с согласия участника.'
   jq -n --arg ctx "$CTX" '{"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": $ctx}}'
 elif bash "${CLAUDE_PROJECT_DIR:-.}/.claude/scripts/light-onboarding-state.sh" status --quiet 2>/dev/null; then
   # WP-406 Ф40: a new person (light onboarding not passed, no work state) is led by

@@ -23,7 +23,7 @@ runs_on: [claude, kimi, codex]
 
 ## When to use this skill
 
-A request to start or resume one's own preparation for S0-S3: "Help me go through S2 onboarding," "Let's continue preparing for S2." That is enough, no file is needed. Respond in the participant's language, including the checklist rows. If their cohort assignment is attached and differs from the checklist below, follow the assignment.
+A request to start or resume one's own preparation for S0-S3: "Help me go through S2 onboarding," "Let's continue preparing for S2." No file is needed. Respond in the participant's language, including the checklist rows. If their cohort assignment is attached and differs from the checklist below, follow the assignment.
 
 ## Steps
 
@@ -40,18 +40,18 @@ A request to start or resume one's own preparation for S0-S3: "Help me go throug
 One private GitHub repository for the whole path. Look for it after the person agrees.
 
 - **Find it.** Names: `DS-personal-development`, formerly `DS-personal-guide` and `personal-guide`; among connected sources and in the IWE folder. One: continue in it. Several: ask which. Not connected: offer to connect it. A failed search is not absence: create nothing.
-- **None: offer to create it.** First ask them to check their GitHub repository list for the three names; absence not confirmed: do not create. With explicit consent create a private `DS-personal-development` (in a terminal, through `/personal-guide-start`); `DS-personal-guide` if the daily guide build is needed now. Before connecting GitHub say IWE gets access to the whole repository; wait for a separate yes. No tool to create it: GitHub → New repository → this name → Private, then connect it to IWE. A refusal is fine: the record stays in the chat.
+- **None: offer to create it.** First ask them to check their GitHub repository list for the three names; absence not confirmed: do not create. With explicit consent create a private `DS-personal-development` (in a terminal, through `/personal-guide-start`); `DS-personal-guide` if the daily guide build is needed now. Before connecting GitHub say IWE gets access to the whole repository; wait for a separate yes. No tool to create it: GitHub → New repository → this name → Private, then connect it to IWE. Refused: the record stays in the chat.
 - **Before writing** make sure the repository is private and nobody else has access, or ask the owner. If it is not private or others have access, do not write: say what becomes visible to whom and wait for a decision. Keep the record in `SN/onboarding-SN.md` (for S2, `S2/onboarding-S2.md`), or in the practicum folder that already exists. If the file exists, read it first, show the earlier marks and continue from it, erasing nothing. Read the file back and say where it is. Saving failed: return the record in the chat marked "saving not confirmed".
-- **Offer to move the practicum materials** into the same folder: essays, slides, transcripts and audio of meetings, assignments, notes. Ask what they have, move what they choose. Write text yourself. Audio, video and slides: the person uploads them on GitHub (Add file, up to 25 MB) or gives you a link to record. Meeting audio and transcripts include other people: first ask whether the cohort allows a personal copy; if not or unclear, save only the person's own notes.
+- **Offer to move the practicum materials** into the same folder: essays, slides, meeting transcripts, assignments, notes. Ask what they have, move what they choose. Write text yourself. Slides: the person uploads them on GitHub (Add file, up to 25 MB) or gives a link to record. Never store group meeting audio or video, or links to them: they stay on the host's Google Drive. Transcripts include other people: first ask whether the cohort allows a personal copy; if not or unclear, save only the person's own notes.
 
 ## Rules
 
 - Stop at any time. Aim for the first working meeting; later is catch-up.
 - A gap is not a grade and does not decide admission. Keep at most three missing rows before the meeting, date the rest; they decide which.
 - Put first what is due before the start: the stage, on S1-S3 the essay, on S3 the mentor's confirmation.
-- An equivalent example from work can replace the previous practicum. On S0 everything can be kept in a note without AI.
+- An equivalent example from work can replace the previous practicum. On S0 a note without AI is enough.
 - Record the stage with date, source and status (self-assessed, calculated, mentor). Never change it yourself.
-- Do not ask for the results of the practicum itself now: plan them with a date.
+- Do not ask for the practicum's own results now: plan them with a date.
 - The person writes the essay and products, you ask questions. Never ask for passwords or keys. Do not suggest posting personal matters in the cohort chat.
 - The host gives the MIM bot link. No IWE yet: suggest iwe.system-school.ru and the MIM account; if that fails, the host.
 - Onboarding is complete when, in a new chat, the record was found, the next step taken and the result saved.
