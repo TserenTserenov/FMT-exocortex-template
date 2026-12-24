@@ -16,6 +16,13 @@ REPO = SCRIPTS.parent
 sys.path.insert(0, str(SCRIPTS))
 
 from glossary_source import GlossaryError, load_glossary  # noqa: E402
+# AR.352 guard: validate-template runs this file, and the bot that pushes here cannot edit
+# workflows, so the dictionary check is collected through it.
+sys.path.insert(0, str(Path(__file__).parent))
+from test_no_parallel_dictionaries import (  # noqa: E402, F401
+    test_known_list_is_current,
+    test_no_new_dictionary,
+)
 
 SNAPSHOT_HEADER = "code,term_ru,term_en,level,domain,name_en_status_raw,rules_version\n"
 LOCAL_HEADER = "term_ru,term_en,context,notes,tier\n"

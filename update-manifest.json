@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "12627b246ebbc8e571aa00747f2b2af010fa050ac0e297ebd5b6eaa9d8716862"
+      "sha256": "29321da4548958c424f7daf9319bba9cf1bd26c532f7ad29e9106ae7a3d140b7"
     },
     {
       "path": "CLAUDE.md",
@@ -1341,7 +1341,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "a9c24f85d68c4f302da6842c12cd715937fafe484dac3650c439d6cfa9e3d5f8"
+      "sha256": "f264684b07d318e9d141faa3d06515e379d4b9f4a8b833f7367380cebb0e3398"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -2626,6 +2626,10 @@
     {
       "path": "scripts/concept-kind.py",
       "sha256": "b64c5056f662dc35b1c7927bf198732536d91eb6dbd754458fa6e461a23cf55f"
+    },
+    {
+      "path": "scripts/concept_dictionaries.py",
+      "sha256": "e809b2de1b33ce1a6a06b16099d72f937e4aec23aa128e4a5ff62ab9475ffa66"
     },
     {
       "path": "scripts/config/pipeline-security-whitelist.yaml",
@@ -4293,6 +4297,7 @@
     "scripts/tests/test_manifest_coverage_local.py",
     "scripts/tests/test_memory_bleed_age_batch.sh",
     "scripts/tests/test_mount_readonly_packs.sh",
+    "scripts/tests/test_no_parallel_dictionaries.py",
     "scripts/tests/test_normalize_en_phase_labels.py",
     "scripts/tests/test_notify_optional_gate.sh",
     "scripts/tests/test_pack_subscribe_catalog.py",
