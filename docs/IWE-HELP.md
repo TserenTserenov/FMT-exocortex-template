@@ -68,7 +68,9 @@ MCP (Model Context Protocol) — протокол, через который Cla
 | **iwe-knowledge** (Gateway: `mcp.aisystant.com/mcp`) | Поиск по Pack-репо, руководствам, DS (~5400 документов) + цифровой двойник | `knowledge_search`, `knowledge_get_document`, `knowledge_list_sources`, `dt_read_digital_twin`, `dt_write_digital_twin`, `dt_describe_by_path` |
 | **method-library** (открытая библиотека методов: `open.aisystant.com/mcp`, без входа; подключена по умолчанию) | Подбор метода под затруднение и карточка метода | `search`, `read`, `record_outcome` |
 
-> Библиотека методов: текст запроса поиска метода уходит на сервер библиотеки и его поставщику смыслового поиска (OpenAI); имён и личного не отправлять. Отказ и решение — SETUP-GUIDE §1.3b, «Библиотека методов».
+> Библиотека методов: текст запроса поиска метода уходит на сервер библиотеки и его поставщику смыслового поиска (OpenAI); имён и личного не отправлять; в конце разговора по карточке — анонимный итог без текста беседы. Отказ и решение — SETUP-GUIDE §1.3b, «Библиотека методов».
+>
+> Пока библиотека записана в `.mcp.json`, запись `iwe-knowledge` несёт заголовок `X-IWE-Method-Library: direct`, и шлюз свою копию библиотеки не отдаёт — даже если подключение в клиенте не разрешено или выключено. Вернуть библиотеку через шлюз: `python3 FMT-exocortex-template/scripts/method-library-connection.py decline --workspace .` (убирает запись и заголовок).
 
 > Поиск по руководствам: `knowledge_search("запрос", source_type="guides")`.
 

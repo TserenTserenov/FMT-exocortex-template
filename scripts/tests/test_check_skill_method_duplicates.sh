@@ -2,7 +2,9 @@
 # test_check_skill_method_duplicates.sh — the duplicate guard (WP-608 F38): one entry into each
 # method. Fake skills against a fake snapshot exercise every error class; the real tree must pass;
 # the pre-F38 discovery-session (a full copy of the method's leading) must fail; the snapshot
-# check reports a stale snapshot against a local fake library and skips when offline.
+# check reports a stale snapshot against a local fake library and skips when offline; the pinned
+# snapshot is compared with the live library (skipped with a message when offline).
+# Wired into CI through scripts/tests/run-issue-tests.sh.
 set -uo pipefail
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)
@@ -73,15 +75,24 @@ expect nocard E3 "library-card for an id without a card in the snapshot fails (E
 out=$("$PY" "$CHECK" 2>&1) && pass "the template's own skills pass against the pinned snapshot" \
     || fail "the template's own skills fail: $out"
 
-# The pre-F38 discovery-session held the whole leading of DP.METHOD.053.
-OLD_SKILL=$(git -C "$ROOT" show fec38676:.claude/skills/discovery-session/SKILL.md 2>/dev/null || true)
-if [ -n "$OLD_SKILL" ]; then
-    mkdir -p "$TMP/old/skills/discovery-session"
-    printf '%s\n' "$OLD_SKILL" > "$TMP/old/skills/discovery-session/SKILL.md"
-    expect old E5 "the pre-F38 discovery-session (full copy of the method) fails"
-else
-    echo "  ○ pre-F38 discovery-session not in history (shallow clone) — case skipped"
-fi
+# The pre-F38 discovery-session held the whole leading of DP.METHOD.053 (fixture copy, so the
+# case never depends on git history depth).
+OLD_FIXTURE="$ROOT/scripts/tests/fixtures/discovery-session-pre-f38.SKILL.md"
+mkdir -p "$TMP/old/skills/discovery-session"
+cp "$OLD_FIXTURE" "$TMP/old/skills/discovery-session/SKILL.md"
+expect old E5 "the pre-F38 discovery-session (full copy of the method) fails"
+mkdir -p "$TMP/oldbound/skills/discovery-session"
+sed '0,/^runs_on:/s//method_id: DP.METHOD.053\nmethod_relation: library-card\nruns_on:/' "$OLD_FIXTURE" \
+    > "$TMP/oldbound/skills/discovery-session/SKILL.md"
+expect oldbound E4 "the pre-F38 copy declared as a library-card binding still fails on its steps"
+
+skill numbered binding "$BINDING_FM" $'# Binding\n\n1. Find the card.\n2. Read it.\n3. Write the form to the file.'
+expect numbered ok "a numbered list of environment work without questions passes"
+skill numq binding "$BINDING_FM" $'# Binding\n\n1. Ask «Что вас беспокоило?»\n2. Record.'
+expect numq E4 "a numbered item with a quoted leading question fails (E4)"
+skill sibling binding "$BINDING_FM" $'# Binding\n\nLead by the card.'
+printf '%s\n' '# Notes' '' '## Step 1. Collect worries' > "$TMP/sibling/skills/binding/references.md"
+expect sibling E4 "step headings in a sibling Markdown file of a binding fail (E4)"
 
 # Snapshot check: offline skips with a message, a stale snapshot is an error.
 out=$("$PY" "$REFRESH" --check --snapshot "$TMP/snapshot.json" --url http://127.0.0.1:9/mcp 2>&1); rc=$?
@@ -123,6 +134,19 @@ if [ "$rc" -eq 0 ] && grep -q '"source_id": "PD.METHOD.999"' "$TMP/refreshed.jso
     pass "refresh writes the live card ids and the check then passes"
 else
     fail "refresh did not write the live ids: rc=$rc $out"
+fi
+
+# The pinned snapshot against the live library: a stale id set is an error; without network
+# the script prints a message and the case passes (IWE_SKIP_LIVE_LIBRARY=1 skips it explicitly).
+if [ "${IWE_SKIP_LIVE_LIBRARY:-0}" = 1 ]; then
+    echo "  ○ live library check skipped (IWE_SKIP_LIVE_LIBRARY=1)"
+else
+    out=$("$PY" "$REFRESH" --check 2>&1); rc=$?
+    if [ "$rc" -eq 0 ]; then
+        pass "pinned snapshot vs live library: $(printf '%s' "$out" | head -1)"
+    else
+        fail "pinned snapshot lags behind the library: $out"
+    fi
 fi
 
 exit "$FAILED"

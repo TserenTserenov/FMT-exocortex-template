@@ -9,21 +9,27 @@ person's decision, kept in a small state file in the workspace (never in the tem
 never in params.yaml):
 
     <workspace>/.claude/state/method-library.json
-    {"version": 1, "decision": "not_asked|accepted|declined", "source": "...", "changed": "..."}
+    {"version": 1, "decision": "not_asked|accepted|declined", "source": "...", "notice": 1,
+     "changed": "..."}
 
 Rules (DRR items 1, 2, 8):
   * ``method_library: false`` in params.yaml is an explicit decline.
   * The library removed from .mcp.json after "accepted" counts as a decline: it is never
     added back.
-  * The library present in the person's own .mcp.json counts as "accepted" (the person
-    added it themselves or kept it).
-  * Install (setup.sh writes .mcp.json from the template): a one-time notice, then
-    "accepted" unless the person declined before.
+  * The library present in the person's own .mcp.json (under any server name with the
+    library URL) counts as "accepted" (the person added it themselves or kept it).
+  * First install (setup.sh writes .mcp.json from the template, no file before): a one-time
+    notice, then "accepted" unless the person declined before. A re-run of setup over an
+    existing file behaves like an update.
+  * A corrupt state file is never read as consent: it counts as "not asked" without the
+    automatic acceptances above; an existing .mcp.json without the library keeps it declined.
   * Update with no decision: interactive run asks (default yes); a non-interactive run does
     not add the library and prints how to add it.
   * When the library is in .mcp.json, the ``iwe-knowledge`` entry carries the header
     ``X-IWE-Method-Library: direct`` so the MIM gateway does not proxy the library a second
-    time; without the library the header is removed.
+    time; without the library the header is removed. The header follows the .mcp.json
+    entry, not whether the client really started the server (a refused approval or a
+    disabled server still carries the header): `decline` removes both.
 
 Commands:
   reconcile --workspace DIR --mode install|update|kept [--mcp FILE] [--from-template]
@@ -45,14 +51,19 @@ import sys
 import tempfile
 
 SERVER_NAME = "method-library"
-SERVER_SPEC = {"type": "http", "url": "https://open.aisystant.com/mcp"}
+SERVER_URL = "https://open.aisystant.com/mcp"
+SERVER_SPEC = {"type": "http", "url": SERVER_URL}
 GATEWAY_NAME = "iwe-knowledge"
 HEADER_NAME = "X-IWE-Method-Library"
 HEADER_VALUE = "direct"
 STATE_RELPATH = os.path.join(".claude", "state", "method-library.json")
 STATE_VERSION = 1
+NOTICE_VERSION = 1
 DECISIONS = ("not_asked", "accepted", "declined")
-PARAMS_DECLINE_RE = re.compile(r"^method_library:[ \t]*(false|no|off)[ \t]*(#.*)?$", re.MULTILINE)
+# Tolerant to YAML spellings people write by hand: false/False/"false"/no/off, any indentation.
+PARAMS_DECLINE_RE = re.compile(
+    r"""^[ \t]*method_library[ \t]*:[ \t]*["']?(false|no|off)["']?[ \t]*(#.*)?$""",
+    re.MULTILINE | re.IGNORECASE)
 
 
 class ConfigError(Exception):
@@ -97,18 +108,18 @@ def read_state(workspace):
     except FileNotFoundError:
         return {"version": STATE_VERSION, "decision": "not_asked"}
     except (OSError, ValueError) as exc:
-        # An unreadable decision is not a decision: treat as "not asked" and say so,
-        # rather than adding a connection the person may have refused.
-        print("  ⚠ {}: не удалось прочитать решение о библиотеке методов ({}); считаю «не спрашивали»".format(
+        # An unreadable decision may hide a decline: it is "not asked", but marked corrupt so
+        # nothing below turns it into consent without asking the person.
+        print("  ⚠ {}: не удалось прочитать решение о библиотеке методов ({}); без вашего ответа не подключаю".format(
             path, exc))
-        return {"version": STATE_VERSION, "decision": "not_asked"}
+        return {"version": STATE_VERSION, "decision": "not_asked", "corrupt": True}
     if not isinstance(data, dict) or data.get("decision") not in DECISIONS:
-        print("  ⚠ {}: неизвестное значение решения; считаю «не спрашивали»".format(path))
-        return {"version": STATE_VERSION, "decision": "not_asked"}
+        print("  ⚠ {}: неизвестное значение решения; без вашего ответа не подключаю".format(path))
+        return {"version": STATE_VERSION, "decision": "not_asked", "corrupt": True}
     return data
 
 
-def write_state(workspace, decision, source):
+def write_state(workspace, decision, source, notice=None):
     path = state_path(workspace)
     data = {
         "version": STATE_VERSION,
@@ -116,6 +127,8 @@ def write_state(workspace, decision, source):
         "source": source,
         "changed": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     }
+    if notice:
+        data["notice"] = notice
     os.makedirs(os.path.dirname(path), exist_ok=True)
     atomic_write(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
@@ -176,16 +189,26 @@ def write_mcp(path, data):
     atomic_write(path, json.dumps(data, indent=2, ensure_ascii=False) + "\n")
 
 
+def library_entries(servers):
+    """Names of entries that connect the library: ours, or any other name with its URL."""
+    def is_library(name, cfg):
+        url = cfg.get("url", "") if isinstance(cfg, dict) else ""
+        return name == SERVER_NAME or (isinstance(url, str) and url.rstrip("/") == SERVER_URL)
+    return [name for name, cfg in servers.items() if is_library(name, cfg)]
+
+
 def enforce(data, want):
     """Make .mcp.json match the decision. Returns True when data changed."""
     servers = data["mcpServers"]
     changed = False
-    if want and SERVER_NAME not in servers:
+    present = library_entries(servers)
+    if want and not present:
         servers[SERVER_NAME] = dict(SERVER_SPEC)
         changed = True
-    if not want and SERVER_NAME in servers:
-        del servers[SERVER_NAME]
-        changed = True
+    if not want:
+        for name in present:
+            del servers[name]
+            changed = True
     gateway = servers.get(GATEWAY_NAME)
     if isinstance(gateway, dict):
         headers = gateway.get("headers")
@@ -213,7 +236,10 @@ def observe(workspace, state, data):
         return "declined", "params"
     if data is None:
         return decision, state.get("source", "")
-    present = SERVER_NAME in data["mcpServers"]
+    present = bool(library_entries(data["mcpServers"]))
+    if state.get("corrupt"):
+        # Never consent by default; a file without the library keeps the (likely) decline.
+        return ("not_asked", "corrupt-state") if present else ("declined", "corrupt-state")
     if decision == "accepted" and not present:
         return "declined", "removed-from-mcp-json"
     if decision in ("not_asked", "declined") and present:
@@ -242,6 +268,7 @@ def reconcile(args):
     if data is None:
         print("  ○ {} нет — решение о библиотеке методов не применено".format(mcp_path))
         return 0
+    notice = state.get("notice")
 
     if args.from_template:
         # The template put the library there, not the person: only the stored decision counts.
@@ -251,23 +278,30 @@ def reconcile(args):
             decision, source = state.get("decision", "not_asked"), state.get("source", "")
     else:
         decision, source = observe(workspace, state, data)
-        if decision == "accepted" and source == "found-in-mcp-json":
+        if decision == "accepted" and source == "found-in-mcp-json" and not notice:
             print("  ✓ Библиотека методов уже в .mcp.json — записано как ваше решение «подключена»")
             print_lines(notice_lines(workspace))
+            notice = NOTICE_VERSION
 
     if decision == "not_asked":
-        if args.mode == "install":
+        if args.mode == "install" and not state.get("corrupt"):
             print_lines(notice_lines(workspace))
-            decision, source = "accepted", "install-notice"
+            decision, source, notice = "accepted", "install-notice", NOTICE_VERSION
         elif args.interactive:
             answer = ask(workspace)
+            notice = NOTICE_VERSION
             if answer is True:
-                decision, source = "accepted", "update-question"
+                decision, source = "accepted", "question"
             elif answer is False:
-                decision, source = "declined", "update-question"
+                decision, source = "declined", "question"
         if decision == "not_asked":
-            print("  ○ Библиотека методов не подключена (решения ещё нет). Подключить:")
-            print("    " + manual_command("accept", workspace))
+            present = bool(library_entries(data["mcpServers"]))
+            if present and not args.from_template:
+                print("  ○ Библиотека методов в .mcp.json, решение не записано. Отказаться:")
+                print("    " + manual_command("decline", workspace))
+            else:
+                print("  ○ Библиотека методов не подключена (решения ещё нет). Подключить:")
+                print("    " + manual_command("accept", workspace))
 
     if decision != state.get("decision"):
         if source == "removed-from-mcp-json":
@@ -275,16 +309,25 @@ def reconcile(args):
         elif source == "params":
             print("  ○ method_library: false в params.yaml — библиотека методов не подключается")
 
-    want = decision == "accepted"
+    # not_asked leaves the person's own file as it is; only a file from the template loses
+    # the library until the person answers.
+    if decision == "not_asked" and not args.from_template:
+        want = bool(library_entries(data["mcpServers"]))
+    else:
+        want = decision == "accepted"
+    if (decision != state.get("decision") or source != state.get("source", "")
+            or notice != state.get("notice")) and not (decision == "not_asked" and not notice):
+        # The decision is recorded before the file: a failed write keeps it (and is reported).
+        write_state(workspace, decision, source or args.mode, notice)
     if enforce(data, want):
         write_mcp(mcp_path, data)
         if want:
             print("  ✓ .mcp.json: библиотека методов подключена, шлюзу передан заголовок {}: {}".format(
                 HEADER_NAME, HEADER_VALUE))
-        else:
+        elif decision == "declined":
             print("  ✓ .mcp.json: подключение библиотеки методов убрано по вашему решению")
-    if decision != state.get("decision") or (source and source != state.get("source")):
-        write_state(workspace, decision, source or args.mode)
+        else:
+            print("  ○ .mcp.json: библиотека методов из шаблона не добавлена — решения ещё нет")
     return 0
 
 
@@ -301,10 +344,16 @@ def observe_cmd(args):
 def set_decision(args, want):
     workspace = os.path.abspath(args.workspace)
     mcp_path = args.mcp or os.path.join(workspace, ".mcp.json")
-    data = read_mcp(mcp_path)
-    if data is not None and enforce(data, want):
-        write_mcp(mcp_path, data)
-    write_state(workspace, "accepted" if want else "declined", "manual-command")
+    # The decision is recorded first: a symlinked or unwritable .mcp.json must not lose it.
+    write_state(workspace, "accepted" if want else "declined", "manual-command", NOTICE_VERSION)
+    try:
+        data = read_mcp(mcp_path)
+        if data is not None and enforce(data, want):
+            write_mcp(mcp_path, data)
+    except (ConfigError, OSError) as exc:
+        print("✓ Решение «{}» записано в {}.".format("подключена" if want else "отказ", state_path(workspace)))
+        print("✗ Но .mcp.json не изменён: {}".format(exc))
+        return 1
     if want:
         print("✓ Библиотека методов подключена. Перезапустите ИИ-клиент, чтобы он увидел сервер.")
         if params_declines(workspace):

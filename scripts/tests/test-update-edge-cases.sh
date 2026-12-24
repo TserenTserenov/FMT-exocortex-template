@@ -633,14 +633,86 @@ PY
         fail "T9b: header not added to iwe-knowledge for a connected library"
     fi
 
-    # Without python: no change, a warning with the manual entry.
+    # Without python: nothing is added, the message says the library is not connected.
     ws=$(t9b_ws nopy "{\"mcpServers\": {$T9B_GW}}")
     py_available() { false; }
     out=$(method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" 2>&1)
-    if ! t9b_has "$ws" "$HAS_LIB" && printf '%s' "$out" | grep -q 'open.aisystant.com/mcp'; then
-        pass "T9b: without python the step prints the manual entry and leaves .mcp.json alone"
+    if ! t9b_has "$ws" "$HAS_LIB" && printf '%s' "$out" | grep -q 'не подключена'; then
+        pass "T9b: without python nothing is added and the message matches the file"
     else
-        fail "T9b: without python the step changed .mcp.json or printed no manual entry"
+        fail "T9b: without python the step changed .mcp.json or misreported it: $out"
+    fi
+
+    # Without python a stored decline still holds: jq removes the entry and the header.
+    ws=$(t9b_ws nopydecl "{\"mcpServers\": {$T9B_HDR, $T9B_LIB, $T9B_FIGMA}}" declined)
+    out=$(method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" 2>&1)
+    if command -v jq >/dev/null 2>&1; then
+        if ! t9b_has "$ws" "$HAS_LIB or $HAS_HDR" && t9b_has "$ws" "$HAS_FIGMA"; then
+            pass "T9b: without python a stored decline removes the library and the header via jq"
+        else
+            fail "T9b: without python a stored decline was ignored: $out"
+        fi
+    fi
+    py_available() { true; }
+
+    # A corrupt state file after a decline is not consent: a file without the library stays so.
+    ws=$(t9b_ws corrupt "{\"mcpServers\": {$T9B_GW, $T9B_LIB, $T9B_FIGMA}}")
+    printf '{broken' > "$ws/.claude/state/method-library.json"
+    printf '{"mcpServers": {%s}}\n' "$T9B_GW" > "$ws/old.json"
+    "$T9B_PY" "$T9B_HELPER" observe --workspace "$ws" --mcp "$ws/old.json" >/dev/null 2>&1
+    "$T9B_PY" "$T9B_HELPER" reconcile --mode install --from-template --workspace "$ws" >/dev/null 2>&1
+    if ! t9b_has "$ws" "$HAS_LIB" && [ "$(t9b_decision "$ws")" = declined ]; then
+        pass "T9b: corrupt state + earlier file without the library → stays declined on reinstall"
+    else
+        fail "T9b: corrupt state became consent on reinstall"
+    fi
+    ws=$(t9b_ws corrupt2 "{\"mcpServers\": {$T9B_GW, $T9B_LIB}}")
+    printf '{broken' > "$ws/.claude/state/method-library.json"
+    "$T9B_PY" "$T9B_HELPER" reconcile --mode install --from-template --workspace "$ws" >/dev/null 2>&1
+    if ! t9b_has "$ws" "$HAS_LIB"; then
+        pass "T9b: corrupt state alone never turns into an automatic acceptance"
+    else
+        fail "T9b: corrupt state was accepted automatically"
+    fi
+
+    # params.yaml spellings: False, "false", no, indented.
+    for t9b_val in 'method_library: False' 'method_library: "false"' 'method_library: no' '  method_library: false  # off'; do
+        ws=$(t9b_ws "params-$RANDOM" "{\"mcpServers\": {$T9B_HDR, $T9B_LIB}}" accepted)
+        printf '%s\n' "$t9b_val" > "$ws/params.yaml"
+        method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" >/dev/null 2>&1
+        if t9b_has "$ws" "$HAS_LIB" || [ "$(t9b_decision "$ws")" != declined ]; then
+            fail "T9b: params.yaml '$t9b_val' not read as a decline"
+        fi
+    done
+    pass "T9b: params.yaml decline accepts False, \"false\", no and indentation"
+
+    # The library under another server name counts as connected: no second entry.
+    ws=$(t9b_ws othername "{\"mcpServers\": {$T9B_GW, \"my-lib\": {\"type\": \"http\", \"url\": \"https://open.aisystant.com/mcp/\"}}}")
+    printf '\n' | "$T9B_PY" "$T9B_HELPER" reconcile --mode update --interactive --workspace "$ws" >/dev/null
+    if t9b_has "$ws" "'my-lib' in d and not $HAS_LIB and $HAS_HDR" && [ "$(t9b_decision "$ws")" = accepted ]; then
+        pass "T9b: the library URL under another name is treated as connected, no second entry"
+    else
+        fail "T9b: a second library entry was added next to the person's own"
+    fi
+
+    # The "already in .mcp.json" notice is shown once.
+    ws=$(t9b_ws once "{\"mcpServers\": {$T9B_HDR, $T9B_LIB}}")
+    first=$(method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" 2>&1)
+    second=$(method_library_connection "$ws" "$ws/.mcp.json" "$T9B_HELPER" 2>&1)
+    if printf '%s' "$first" | grep -q 'уже в .mcp.json' && ! printf '%s' "$second" | grep -q 'OpenAI'; then
+        pass "T9b: the notice about a library already in .mcp.json is printed once"
+    else
+        fail "T9b: the notice repeats on every update"
+    fi
+
+    # decline with a symlinked .mcp.json: the decision is kept, the file failure reported.
+    ws=$(t9b_ws symlink "{\"mcpServers\": {$T9B_HDR, $T9B_LIB}}")
+    mv "$ws/.mcp.json" "$ws/real.json" && ln -s real.json "$ws/.mcp.json"
+    out=$("$T9B_PY" "$T9B_HELPER" decline --workspace "$ws" 2>&1); rc=$?
+    if [ "$rc" -ne 0 ] && [ "$(t9b_decision "$ws")" = declined ] && printf '%s' "$out" | grep -q 'не изменён'; then
+        pass "T9b: decline over a symlinked .mcp.json keeps the decision and reports the file"
+    else
+        fail "T9b: decline over a symlink lost the decision or hid the failure: rc=$rc $out"
     fi
     unset -f py_available method_library_connection t9b_ws t9b_has t9b_decision
     unset PY_BIN AUTO_YES MCP_CREATED_FROM_TEMPLATE

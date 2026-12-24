@@ -23,7 +23,9 @@ run() {
     cp "$TMP/template.mcp.json" "$ws/template/.mcp.json"
     # WP-608 F38: the method library decision is applied by the real helper.
     cp "$ROOT/scripts/method-library-connection.py" "$ws/template/scripts/"
-    cp "$ROOT/scripts/lib/find-python3.sh" "$ws/template/scripts/lib/"
+    cp "$ROOT/scripts/lib/find-python3.sh" "$ROOT/scripts/lib/method-library-nopython.sh" "$ws/template/scripts/lib/"
+    # NOPY=1: no python resolver in the template — the jq fallback path.
+    [ "${NOPY:-0}" = 1 ] && rm -f "$ws/template/scripts/lib/find-python3.sh"
     env -u IWE_CONFIG HOME="$ws/home" IWE_TIER="$2" IWE_ICT_TOKEN="$3" STEP="$TMP/step4c.sh" \
     TEMPLATE_DIR="$ws/template" WORKSPACE_DIR="$ws/workspace" bash -c '
         set -euo pipefail
@@ -89,6 +91,23 @@ printf '%s\n' '{"mcpServers":{"iwe-knowledge":{"type":"http","url":"https://mcp.
 run rerun-removed T2 ""
 check "re-run from the template: library removed after acceptance is not brought back" \
     '! has_library rerun-removed && [ "$(decision rerun-removed)" = declined ]'
+
+mkdir -p "$TMP/rerun-not-asked/workspace"
+printf '%s\n' '{"mcpServers":{"iwe-knowledge":{"type":"http","url":"https://mcp.aisystant.com/mcp"}}}' > "$TMP/rerun-not-asked/workspace/.mcp.json"
+run rerun-not-asked T1 ""
+check "re-run over an existing file without a decision: no automatic acceptance, library not added" \
+    '! has_library rerun-not-asked && [ "$(lib_header rerun-not-asked)" = none ] && [ "$(decision rerun-not-asked)" != accepted ]'
+
+mkdir -p "$TMP/nopy-declined/workspace/.claude/state"
+printf '%s\n' '{"version": 1, "decision": "declined"}' > "$TMP/nopy-declined/workspace/.claude/state/method-library.json"
+printf '%s\n' '{"mcpServers":{"iwe-knowledge":{"type":"http","url":"https://mcp.aisystant.com/mcp"}}}' > "$TMP/nopy-declined/workspace/.mcp.json"
+NOPY=1 run nopy-declined T1 ""
+check "no python: stored decline still removes the template library and header (jq)" \
+    '! has_library nopy-declined && [ "$(lib_header nopy-declined)" = none ] && jq -e ".mcpServers.other" "$TMP/nopy-declined/workspace/.mcp.json" >/dev/null'
+
+NOPY=1 run nopy-fresh T1 ""
+check "no python, first install: library kept with the one-time notice, no false claims" \
+    'has_library nopy-fresh && grep -q "OpenAI" "$TMP/nopy-fresh/out.txt" && ! grep -q "Подключить вручную" "$TMP/nopy-fresh/out.txt"'
 
 check "T3 kept file: library not added without a decision" '! has_library t3-rerun && [ "$(decision t3-rerun)" = not_asked -o "$(decision t3-rerun)" = none ]'
 

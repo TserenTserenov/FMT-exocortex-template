@@ -17,11 +17,15 @@ Errors (exit 1):
   E1  method_id without method_relation, or the other way round, or an unknown relation.
   E2  a declared method_id has a library card, but the relation is not library-card.
   E3  relation library-card, but the method_id is not in the snapshot (no such card).
-  E4  a library-card skill holds the method's leading steps. Deterministic rule:
+  E4  a library-card skill holds the method's leading steps. Deterministic rule, applied to
+      the SKILL.md body and to every other Markdown file in the skill directory:
         (a) a Markdown heading that starts with a step/stage word and a number
             (Шаг 1, Step 2, Этап 3, Стадия 1, Stage 2), or
-        (b) three or more quoted questions to the person — «…?» — in the body.
-      Leading questions and numbered steps live in the card, not in the skill.
+        (b) a numbered list item (1. / 1)) that starts with a step/stage word or holds a
+            quoted question to the person («…?»), or
+        (c) three or more quoted questions «…?» in all these files together.
+      Leading questions and numbered steps live in the card, not in the skill. Numbered lists
+      of the environment's own work (find the card, write the file) without questions pass.
   E5  any Markdown file of a skill mentions the id of a library card (from the snapshot) that
       the skill does not declare in method_id. Only dotted ids (DP.METHOD.053, E.13) are
       matched in text: a bare word such as FPF is a common name, not a method number.
@@ -42,6 +46,8 @@ DEFAULT_SNAPSHOT = os.path.join(ROOT, "scripts", "method-library-snapshot.json")
 RELATIONS = ("library-card", "environment-method")
 STEP_HEADING_RE = re.compile(r"^#{1,6}\s+(Шаг|Step|Этап|Стадия|Stage)\s*\d", re.IGNORECASE | re.MULTILINE)
 QUOTED_QUESTION_RE = re.compile(r"«[^«»\n]*\?»")
+NUMBERED_ITEM_RE = re.compile(r"^[ \t]*\d+[.)][ \t]+(.*)$", re.MULTILINE)
+STEP_WORD_RE = re.compile(r"^\**(Шаг|Step|Этап|Стадия|Stage)\s*\d", re.IGNORECASE)
 QUESTION_LIMIT = 3
 
 
@@ -90,6 +96,27 @@ def skill_markdown(skill_dir):
                     yield path, f.read()
 
 
+def leading_steps(name, texts):
+    """E4 findings for a library-card skill; texts are (label, text) pairs."""
+    errors = []
+    questions = []
+    for label, text in texts:
+        heading = STEP_HEADING_RE.search(text)
+        if heading:
+            errors.append("E4 {}: {} держит шаги ведения (заголовок «{}»); шаги — в карточке".format(
+                name, label, text[heading.start():text.find("\n", heading.start())].strip()))
+        for item in NUMBERED_ITEM_RE.findall(text):
+            if STEP_WORD_RE.match(item.strip()) or QUOTED_QUESTION_RE.search(item):
+                errors.append("E4 {}: {} держит нумерованный шаг ведения «{}»; шаги — в карточке".format(
+                    name, label, item.strip()[:80]))
+                break
+        questions.extend(QUOTED_QUESTION_RE.findall(text))
+    if len(questions) >= QUESTION_LIMIT:
+        errors.append("E4 {}: привязка к карточке держит вопросы ведения ({} шт., например {}); вопросы — в карточке".format(
+            name, len(questions), questions[0]))
+    return errors
+
+
 def check_skill(skill_dir, card_ids):
     errors = []
     name = os.path.basename(skill_dir)
@@ -115,14 +142,10 @@ def check_skill(skill_dir, card_ids):
         if missing:
             errors.append("E3 {}: method_relation library-card, но карточки {} нет в снимке библиотеки "
                           "(scripts/method-library-snapshot.json)".format(name, ", ".join(missing)))
-        heading = STEP_HEADING_RE.search(body)
-        if heading:
-            errors.append("E4 {}: привязка к карточке держит шаги ведения (заголовок «{}»); шаги — в карточке".format(
-                name, body[heading.start():body.find("\n", heading.start())].strip()))
-        questions = QUOTED_QUESTION_RE.findall(body)
-        if len(questions) >= QUESTION_LIMIT:
-            errors.append("E4 {}: привязка к карточке держит вопросы ведения ({} шт., например {}); вопросы — в карточке".format(
-                name, len(questions), questions[0]))
+        texts = [("SKILL.md", body)] + [
+            (os.path.relpath(path, skill_dir), text) for path, text in skill_markdown(skill_dir)
+            if os.path.basename(path) != "SKILL.md" or os.path.dirname(path) != skill_dir]
+        errors.extend(leading_steps(name, texts))
 
     for path, text in skill_markdown(skill_dir):
         undeclared = sorted(mentioned_ids(text, card_ids) - declared)

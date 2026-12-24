@@ -7889,10 +7889,16 @@ method_library_connection() {
     [ -f "$mcp_file" ] || return 0
     [ -f "$helper" ] || return 0
     if ! py_available; then
-        echo "  ⚠ Библиотека методов: python3 не найден, решение о подключении не применено."
-        echo "    Подключить вручную: добавьте в $mcp_file сервер"
-        echo "      \"method-library\": {\"type\": \"http\", \"url\": \"https://open.aisystant.com/mcp\"}"
-        echo "    и в запись iwe-knowledge заголовок \"headers\": {\"X-IWE-Method-Library\": \"direct\"}."
+        # Without python: a decline still holds (jq removes the entry), nothing is added.
+        local nopy_lib origin=own
+        nopy_lib="$(dirname "$helper")/lib/method-library-nopython.sh"
+        $MCP_CREATED_FROM_TEMPLATE && origin=template
+        if [ -f "$nopy_lib" ]; then
+            # shellcheck source=scripts/lib/method-library-nopython.sh
+            . "$nopy_lib" && method_library_without_python "$workspace" "$mcp_file" "$origin"
+        else
+            echo "  ⚠ Библиотека методов: нет python3, решение о подключении не применено."
+        fi
         return 0
     fi
     $MCP_CREATED_FROM_TEMPLATE && flags+=(--from-template)

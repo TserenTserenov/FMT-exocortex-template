@@ -1130,21 +1130,40 @@ else
     if [ -f "$_ML_HELPER" ]; then
         _ML_PY=$("$TEMPLATE_DIR/scripts/lib/find-python3.sh" --stdlib-only 2>/dev/null) || _ML_PY=""
     fi
-    method_library_step() {
+    # A re-run over an existing .mcp.json is an update for the decision: no automatic
+    # acceptance, a question only in an interactive run.
+    _ML_HAD_FILE=false
+    [ -f "$MCP_DEST" ] && _ML_HAD_FILE=true
+    _ML_ASK=""
+    if [ -z "${SETUP_CI:-}" ] && [ -t 0 ]; then _ML_ASK=yes; fi
+    # method_library_apply written|kept — after the branch below wrote the file from the
+    # template or kept the person's file.
+    method_library_apply() {
+        local origin
         [ -f "$_ML_HELPER" ] || return 0
+        if [ "$1" = kept ]; then origin=own
+        elif $_ML_HAD_FILE; then origin=template
+        else origin=install
+        fi
         if [ -z "$_ML_PY" ]; then
-            # Only an install from the template puts the library into the file without python.
-            [ "$1" = reconcile ] && [ "${3:-}" = install ] || return 0
-            echo "  ⚠ Не найден python3: решение о библиотеке методов не записано."
-            echo "    В .mcp.json — библиотека методов method-library (https://open.aisystant.com/mcp, без входа)."
-            echo "    Текст поискового запроса уходит на её сервер и в OpenAI; сервер видит сетевой адрес и время."
-            echo "    Отказаться: удалите запись method-library из $MCP_DEST и заголовок X-IWE-Method-Library из iwe-knowledge."
+            # shellcheck source=scripts/lib/method-library-nopython.sh
+            . "$TEMPLATE_DIR/scripts/lib/method-library-nopython.sh" \
+                && method_library_without_python "$WORKSPACE_DIR" "$MCP_DEST" "$origin"
             return 0
         fi
-        "$_ML_PY" "$_ML_HELPER" "$@" --workspace "$WORKSPACE_DIR" \
+        case "$origin" in
+            install)  set -- --mode install --from-template ;;
+            template) set -- --mode update --from-template ${_ML_ASK:+--interactive} ;;
+            own)      set -- --mode kept ${_ML_ASK:+--interactive} ;;
+        esac
+        "$_ML_PY" "$_ML_HELPER" reconcile "$@" --workspace "$WORKSPACE_DIR" \
             || echo "  ⚠ Библиотека методов: решение не применено (причина выше); повторите установку или обновление"
     }
-    [ -f "$MCP_DEST" ] && method_library_step observe
+    # Before the file is rewritten: a library the person removed after accepting is a decline.
+    if $_ML_HAD_FILE && [ -n "$_ML_PY" ]; then
+        "$_ML_PY" "$_ML_HELPER" observe --workspace "$WORKSPACE_DIR" \
+            || echo "  ⚠ Библиотека методов: прежний .mcp.json не прочитан (причина выше)"
+    fi
 
     # New ict_ tokens are no longer issued (WP-262): everyone signs in through the browser.
     # A token issued earlier keeps working, so T3/T4 still honour it when configured:
@@ -1186,7 +1205,7 @@ else
         if $_MCP_MERGE_OK; then
             echo "  ✓ $MCP_DEST → iwe-knowledge (аутентифицирован, tier=$_IWE_TIER), остальные серверы шаблона сохранены"
             echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=ict_token" >> "$_MCP_LOG"
-            method_library_step reconcile --mode install --from-template
+            method_library_apply written
         else
             echo "  ✗ jq error generating .mcp.json (check jq is installed)"
             _MCP_AUTH_INCOMPLETE=true
@@ -1196,7 +1215,7 @@ else
         # An existing T3/T4 file may hold an earlier token that cannot be issued again.
         echo "  ○ $MCP_DEST уже есть — оставлен без изменений (tier=$_IWE_TIER)"
         echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=kept" >> "$_MCP_LOG"
-        method_library_step reconcile --mode kept
+        method_library_apply kept
     # issue #786: a bare cp copied .mcp.json bypassing the placeholder
     # substitution procedure — {{HOME_DIR}} arrived literally, ext-railway could
     # never start. install_workspace_instruction is the same atomic
@@ -1204,7 +1223,7 @@ else
     elif install_workspace_instruction ".mcp.json"; then
         echo "  ✓ $MCP_DEST → iwe-knowledge (браузерный OAuth, tier=$_IWE_TIER)"
         echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) setup tier=$_IWE_TIER mode=browser" >> "$_MCP_LOG"
-        method_library_step reconcile --mode install --from-template
+        method_library_apply written
     else
         # Codex review (2026-09-13): success lines used to be printed
         # unconditionally even when the write failed — a false "success" after
