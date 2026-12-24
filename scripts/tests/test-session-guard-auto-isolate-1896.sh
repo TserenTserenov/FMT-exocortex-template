@@ -55,7 +55,7 @@ guard() {
     shift
     out=$(cd "$cwd" && env -u IWE_ROOT -u IWE_WORKSPACE -u IWE_SCRIPTS -u IWE_FROZEN_CANONICAL_PATH \
         -u IWE_SESSION_ID -u IWE_GOVERNANCE_REPO IWE_ROOT="$WS" HOME="$CASE/home" IWE_AGENT=claude-code \
-        CLAUDE_CODE_SESSION_ID="$CONV" "${extra[@]}" \
+        CLAUDE_CODE_SESSION_ID="$CONV" ${extra[@]+"${extra[@]}"} \
         bash "$WS/FMT-exocortex-template/scripts/session-guard.sh" "$@" 2>&1)
     rc=$?
 }
@@ -127,6 +127,17 @@ guard "$WS" -- open --wp WP-1 --agent claude-code --task t --slug c7
 wt=$(wt_of)
 check "dirty checkout: opened, local change kept, copy from origin" \
     eval '[ "$rc" -eq 0 ] && is_gov_copy "$wt" && grep -q "local edit" "$WS/DS-strategy/inbox/WP-1/WP-1.md" && ! grep -q "local edit" "$wt/inbox/WP-1/WP-1.md"'
+
+# 7b. Re-entry while the canon is dirty: the same copy, the canon's change untouched.
+guard "$WS" -- open --wp WP-1 --agent claude-code --task t --slug c7
+check "dirty checkout, re-entry: same copy, change kept" \
+    eval '[ "$rc" -eq 0 ] && [ "$(wt_of)" = "$wt" ] && grep -q "local edit" "$WS/DS-strategy/inbox/WP-1/WP-1.md"'
+
+# 7c. --force from another conversation does not ride on an isolated session into the canon.
+CONV=conv-forcer
+guard "$WS" -- open --wp WP-1 --agent claude-code --task t --slug c7 --force
+check "--force next to an isolated session: refused, no canonical session" \
+    eval '[ "$rc" -ne 0 ] && ! grep -lq "^governance_worktree: $WS/DS-strategy\$" "$WS"/.iwe-runtime/sessions/claude-code-*.open'
 
 # 8. Unreachable origin: refused, no semaphore, says why.
 new_case offline

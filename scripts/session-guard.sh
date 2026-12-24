@@ -2280,6 +2280,9 @@ if [ "$CMD" = "open" ]; then
           [ -f "$EXISTING_SEM" ] || continue
           [ "$(grep "^wp: " "$EXISTING_SEM" | cut -d' ' -f2-)" = "$WP" ] || continue
           [ "$(grep "^slug: " "$EXISTING_SEM" | cut -d' ' -f2-)" = "$SLUG" ] || continue
+          # A session that works in an isolated copy is not a licence to write into the
+          # frozen canon (issue #1896 review: --force from another conversation).
+          grep -q '^isolated_worktree: ' "$EXISTING_SEM" && continue
           lease_valid "$EXISTING_SEM" || continue
           REENTRY_OK=true
           break
@@ -2349,7 +2352,20 @@ if [ "$CMD" = "open" ]; then
       ISOLATE_DIRTY_ENTRIES+=("$isolate_status_entry")
     done < <(git -C "$ISOLATE_BASE_DIR" status --porcelain -z --untracked-files=all 2>/dev/null)
     if [ "${#ISOLATE_DIRTY_ENTRIES[@]}" -gt 0 ]; then
-      if [ "$ISOLATE_SEM_EXISTS" = "1" ]; then
+      ISOLATE_BASE_REAL="$(realpath "$ISOLATE_BASE_DIR" 2>/dev/null || echo "$ISOLATE_BASE_DIR")"
+      ISOLATE_ON_FROZEN_PATH=0
+      for isolate_frozen_path in "${FROZEN_CANONICAL_PATHS[@]+"${FROZEN_CANONICAL_PATHS[@]}"}"; do
+        if [ "$ISOLATE_BASE_REAL" = "$(realpath "$isolate_frozen_path" 2>/dev/null || echo "$isolate_frozen_path")" ]; then
+          ISOLATE_ON_FROZEN_PATH=1
+          break
+        fi
+      done
+      if [ "$ISOLATE_ON_FROZEN_PATH" -eq 1 ]; then
+        # A frozen canonical checkout is never this session's workspace: its uncommitted
+        # changes belong to nobody in this session and do not flow into the copy, on the
+        # first open and on re-entry alike (issue #1896 review: re-entry from a dirty canon).
+        echo "⚠️  --isolate: канонический чекаут грязный (${#ISOLATE_DIRTY_ENTRIES[@]} путей) — new worktree не унаследует их (ожидаемо)." >&2
+      elif [ "$ISOLATE_SEM_EXISTS" = "1" ]; then
         ISOLATE_ALLOWLIST=$(grep '^file: ' "$ISOLATE_EXISTING_SEM" | sed 's/^file: //' | sort -u)
         ISOLATE_UNEXPECTED_DIRTY=""
         for isolate_status_entry in "${ISOLATE_DIRTY_ENTRIES[@]}"; do
@@ -2363,18 +2379,7 @@ if [ "$CMD" = "open" ]; then
           fail "--isolate: re-entry сессии $SESSION_ID — грязные пути вне allowlist этой сессии:$ISOLATE_UNEXPECTED_DIRTY" 1
         fi
       else
-        ISOLATE_BASE_REAL="$(realpath "$ISOLATE_BASE_DIR" 2>/dev/null || echo "$ISOLATE_BASE_DIR")"
-        ISOLATE_ON_FROZEN_PATH=0
-        for isolate_frozen_path in "${FROZEN_CANONICAL_PATHS[@]+"${FROZEN_CANONICAL_PATHS[@]}"}"; do
-          if [ "$ISOLATE_BASE_REAL" = "$(realpath "$isolate_frozen_path" 2>/dev/null || echo "$isolate_frozen_path")" ]; then
-            ISOLATE_ON_FROZEN_PATH=1
-            break
-          fi
-        done
-        if [ "$ISOLATE_ON_FROZEN_PATH" -eq 0 ]; then
-          fail "--isolate: в ($ISOLATE_BASE_DIR) есть незакоммиченные изменения — это уже не канон под freeze; закоммить/застэшь до вложенного isolate" 1
-        fi
-        echo "⚠️  --isolate: канонический чекаут грязный (${#ISOLATE_DIRTY_ENTRIES[@]} путей) — new worktree не унаследует их (ожидаемо)." >&2
+        fail "--isolate: в ($ISOLATE_BASE_DIR) есть незакоммиченные изменения — это уже не канон под freeze; закоммить/застэшь до вложенного isolate" 1
       fi
     fi
 
