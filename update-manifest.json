@@ -817,7 +817,7 @@
     },
     {
       "path": "CODE_OF_CONDUCT.md",
-      "sha256": "b86479ed1ab393013d3348104004a01b0c0b02febc17570cbf6472351735ac1f"
+      "sha256": "36fd327db60a6754ae0bc20c79e4555f2cdb1253fb8994574912e411cd00cda4"
     },
     {
       "path": "CONTRIBUTING.md",
@@ -829,7 +829,7 @@
     },
     {
       "path": "PRIVACY.md",
-      "sha256": "1c6046558e14efc58d59fd2eb085149372ca0e03b77f118c76d9e52116c1aca3"
+      "sha256": "5e240ad82f95734276a36380090b85e37b59d18220d382ac4928ace24ef908d0"
     },
     {
       "path": "README.md",
@@ -841,7 +841,7 @@
     },
     {
       "path": "SECURITY.md",
-      "sha256": "1334ca8bb44ce0463a62cb7cebee178ddecd3dce50fa236e123dde53be551b7e"
+      "sha256": "b120a47cacb775626fe54e597c785103c612c171b7e1ae69759ff4405117ad99"
     },
     {
       "path": "aisystant-sync-targets.yaml",

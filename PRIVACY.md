@@ -1,33 +1,34 @@
 # Privacy Policy
 
-> A brief summary for GitHub visitors. The full version with details on storage layers and rights is available at [docs/DATA-POLICY.md](docs/DATA-POLICY.md) ([DP.D.035](https://github.com/TserenTserenov/PACK-digital-platform/blob/main/pack/digital-platform/01-domain-contract/DP.D.035-data-policy.md) for technical details).
+> A brief summary for GitHub visitors. For the full policy, including details on storage layers and your rights, see [docs/DATA-POLICY.md](docs/DATA-POLICY.md). For technical details, see [DP.D.035](https://github.com/TserenTserenov/PACK-digital-platform/blob/main/pack/digital-platform/01-domain-contract/DP.D.035-data-policy.md).
 
-## What Is Collected
+## What data we collect
 
-The scope depends on your usage tier — from "nothing" (no account) to a full digital twin (profile, goals, self-assessment, git commits) at the top tier. See the per-tier table at [docs/DATA-POLICY.md §1](docs/DATA-POLICY.md#1-what-data-is-collected).
+The data we collect depends on your usage tier. We collect nothing if you do not have an account. At the highest tier, we collect a full digital twin: your profile, goals, self-assessments, and Git commits. For a breakdown by tier, see [docs/DATA-POLICY.md §1](docs/DATA-POLICY.md#1-what-data-we-collect).
 
-## Where Data Goes (opt-in / External Services)
+## Where your data goes (opt-in / external services)
 
-| Service | What Is Sent | Required |
+| Service | Data sent | When it is sent |
 |---|---|---|
-| **Anthropic API** (Claude) | Prompt + profile + question text | Required for agent operation |
-| **GitHub** | Contents of your repositories | On `push` — under your control |
-| **WakaTime** | Metadata (project, language, time), no file contents | Optional, can be disabled |
-| **MCP iwe-knowledge (Gateway)** | Search query text, no PII | Only when search is used |
+| **Anthropic API** (Claude) | Prompt + profile + question text | Required for the agent to work |
+| **GitHub** | Contents of your repositories | When you `push`, under your control |
+| **WakaTime** | Metadata (project, language, time), but no file contents | Optional; you can turn it off |
+| **MCP iwe-knowledge (Gateway)** | Search query text, without PII | Only when you use search |
 
 Anthropic does not use API data to train models ([API Terms](https://www.anthropic.com/api-terms)).
 
-## What Never Leaves Your Machine
+## What stays on your machine
 
-`memory/`, `extensions/`, `params.yaml`, and all DS-repository context exist only on your computer and in your private GitHub. This template repository (`IWE`) has no access to them. The template fork on GitHub is public: do not place personal files in the fork directory or push them there — see [docs/SETUP-GUIDE.md §1.2b](docs/SETUP-GUIDE.md) for details.
+`memory/`, `extensions/`, `params.yaml`, and all context from your DS repositories exist only on your computer and in your private GitHub repositories. This template repository (`IWE`) has no access to them. Your fork of the template on GitHub is public. Do not put personal files in the fork directory or push them to the fork. For details, see [docs/SETUP-GUIDE.md §1.2b](docs/SETUP-GUIDE.md).
 
-## Your Rights
+## Your rights
 
-- **View** — use the `/mydata` command in the bot
-- **Delete** — send `Delete. {Your name}` in the bot; deletion cascades across all server tables; local files and your private repository remain under your control
-- **Export** — `git clone` at any time; data is stored in open formats (Git, Markdown, YAML)
-- **Withdraw consent** — disable WakaTime, revoke GitHub OAuth, delete local files
+- **View your data** — use the `/mydata` command in the bot.
+- **Delete your data** — enter `Delete. {Your name}` in the bot. Deletion cascades across all server tables. Your local files and private repository remain under your control.
+- **Export your data** — use `git clone` at any time. Your data is stored in open formats (Git, Markdown, YAML).
+- **Withdraw consent** — turn off WakaTime, revoke GitHub OAuth access, and delete local files.
 
 ## Questions
 
-For privacy questions, contact **aisystant@gmail.com**. For security vulnerabilities, see [SECURITY.md](SECURITY.md).
+For privacy questions, contact **support@system-school.ru**. For vulnerabilities, see [SECURITY.md](SECURITY.md).
+

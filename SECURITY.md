@@ -2,26 +2,27 @@
 
 ## Supported Versions
 
-IWE is distributed as a rolling release (`update.sh` pulls the latest template version). Separate LTS branches are not supported — vulnerabilities are fixed in `main` and delivered to all users via the next `update.sh` run.
+IWE follows a rolling release model (`update.sh` pulls the latest version of the Template). We do not maintain separate LTS branches. We fix vulnerabilities in `main` and deliver the fixes to everyone the next time they run `update.sh`.
 
-## Reporting a Vulnerability
+## How to Report a Vulnerability
 
-The primary channel is private: use the **Security → Report a vulnerability** tab in this Repository ([GitHub Private Vulnerability Reporting](https://github.com/iwesys/IWE/security/advisories/new)). Do not open a public Issue for vulnerabilities that have not yet been fixed.
+Use the private reporting channel: **Security → Report a vulnerability** in this Repository ([GitHub Private Vulnerability Reporting](https://github.com/iwesys/IWE/security/advisories/new)). Do not open a public issue for a vulnerability that does not yet have a Fix.
 
-If the private form is unavailable, contact **aisystant@gmail.com**.
+If the private form is unavailable, email **support@system-school.ru**.
 
-Include the following in your report: IWE version (`bash update.sh --check`), reproduction steps, expected and actual behavior, and potential impact. You will receive a response within 1 week. After confirmation, coordinated disclosure follows the release of a fix.
+Include your IWE version (`bash update.sh --check`), steps to reproduce the issue, expected and actual behavior, and potential impact. We respond within one week. If we confirm the vulnerability, we coordinate disclosure after we release a Fix.
 
-## Threat Model: Honest About Trade-offs
+## Threat Model: Security Trade-offs
 
-IWE is not an isolated service. It is a set of scripts and agent instructions that run with your local user's permissions. The following describes real design trade-offs, not a list of guarantees.
+IWE is not an isolated Service. It is a set of Scripts and agent instructions that run with your local user permissions. The following points describe design trade-offs, not guarantees.
 
-- **The trust boundary is your machine.** Claude Code and other agents run under your user account. `.claude/hooks/` and `.claude/scripts/` can execute arbitrary shell commands — treat changes to these directories as code that requires Review (see `CLAUDE.md` §2 p.6, Hooks/Scripts Bypass Gate).
-- **Secrets stay local.** IWE does not store or transmit secrets on your behalf: `.env` is in `.gitignore`, and keys belong in a password manager. A secret leaking from your local Environment is outside the scope of this Repository.
-- **`update.sh` trusts upstream.** Template updates perform a 3-way merge from this Repository. If you operate in a high-security Environment, review commits before running `update.sh` rather than trusting it automatically.
-- **The publication Pipeline history was rewritten.** On 2026-07-09, a bug was found and fixed in the publication Pipeline: a force-push was pulling unrelated commit history into the public distribution. The bug is closed (publication now takes only the file tree, not the history), but this is an example of the publication Pipeline being not just a "mirror" but a separate failure point that we monitor independently.
-- **External LLM calls.** Requests to the Anthropic API and (for the publication Pipeline) to OpenRouter include prompt content. See [docs/DATA-POLICY.md](docs/DATA-POLICY.md) §3 for details.
+- **Your machine is the trust boundary.** Claude Code and other agents run with your account permissions. Scripts and Hooks in `.claude/hooks/` and `.claude/scripts/` can run arbitrary shell commands. Treat changes in these directories as code that requires Review (see `CLAUDE.md` §2, item 6, Hooks/Scripts Bypass Gate).
+- **Keep secrets local.** IWE does not store or transmit secrets for you. `.env` is in `.gitignore`. Keep keys in a password manager. Secret leaks from your local Environment are outside the scope of this Repository.
+- **`update.sh` trusts upstream.** The Template update performs a three-way merge using this Repository. If your Environment has stricter security Requirements, review the commits before running `update.sh` rather than trusting them automatically.
+- **The publishing pipeline previously rewrote commit history.** On 2026-07-09, we found and fixed a publishing pipeline bug that caused a force-push to bring unrelated commit history into the public distribution. The pipeline now publishes only the file tree, not the history. This incident shows why we monitor the publishing pipeline separately: it is a separate point of failure, not just a mirror.
+- **External LLM calls send Prompt content.** Requests to the Anthropic API and, for the publishing pipeline, to OpenRouter include the Prompt content. See [docs/DATA-POLICY.md](docs/DATA-POLICY.md) §3 for details.
 
 ## Dependencies
 
-Report vulnerabilities in dependencies (Python packages in CI, GitHub Actions) through the same channel. `dependabot` and `secret-scanning` are not yet enabled in this Repository (see the open item in the public showcase benchmark).
+Use the same channel to report vulnerabilities in dependencies, including Python packages used in CI and GitHub Actions. This Repository does not yet enable `dependabot` or `secret-scanning` (see the open item in the public showcase benchmark).
+

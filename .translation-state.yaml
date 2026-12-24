@@ -1,5 +1,119 @@
-files_translated: []
-last_run_utc: '2026-12-24T09:30:25Z'
-last_synced_sha: f3bec65f989c29bcf75a6048666acf084d1e5114
+files_translated:
+- CODE_OF_CONDUCT.md
+- SECURITY.md
+- PRIVACY.md
+last_run_utc: '2026-12-24T11:33:19Z'
+last_synced_sha: 7aacd846fb8c267bdbb4360bec7da9de27675aca
 schema_version: 1
-unapproved_terms: []
+unapproved_terms:
+- file: CODE_OF_CONDUCT.md
+  source: local-glossary
+  term_en: Fix
+  term_ru: Исправление
+- file: CODE_OF_CONDUCT.md
+  found_as: инциденте
+  source: local-glossary
+  term_en: Incident
+  term_ru: Инцидент
+- file: CODE_OF_CONDUCT.md
+  found_as: опыта
+  source: local-glossary
+  term_en: Experience
+  term_ru: Опыт
+- file: CODE_OF_CONDUCT.md
+  found_as: среды
+  source: local-glossary
+  term_en: Environment
+  term_ru: Среда
+- file: CODE_OF_CONDUCT.md
+  source: model
+  term_en: 'Community Impact:'
+  term_ru: 'Воздействие на сообщество:'
+- file: CODE_OF_CONDUCT.md
+  source: model
+  term_en: 'Consequence:'
+  term_ru: 'Последствие:'
+- file: SECURITY.md
+  source: local-glossary
+  term_en: pipeline
+  term_ru: Конвейер
+- file: SECURITY.md
+  source: local-glossary
+  term_en: Review
+  term_ru: Ревью
+- file: SECURITY.md
+  source: local-glossary
+  term_en: Service
+  term_ru: Сервис
+- file: SECURITY.md
+  found_as: репозитории
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: SECURITY.md
+  found_as: среде
+  source: local-glossary
+  term_en: Environment
+  term_ru: Среда
+- file: SECURITY.md
+  found_as: шаблона
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: SECURITY.md
+  source: model
+  term_en: Your machine is the trust boundary.
+  term_ru: Граница доверия — ваша машина.
+- file: SECURITY.md
+  source: model
+  term_en: Keep secrets local.
+  term_ru: Секреты — только локально.
+- file: SECURITY.md
+  source: model
+  term_en: trusts upstream.
+  term_ru: доверяет upstream.
+- file: SECURITY.md
+  source: model
+  term_en: The publishing pipeline previously rewrote commit history.
+  term_ru: История конвейера публикации переписывалась.
+- file: SECURITY.md
+  source: model
+  term_en: External LLM calls send Prompt content.
+  term_ru: Внешние LLM-вызовы.
+- file: PRIVACY.md
+  source: local-glossary
+  term_en: Profile
+  term_ru: Профиль
+- file: PRIVACY.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: PRIVACY.md
+  source: local-glossary
+  term_en: Service
+  term_ru: Сервис
+- file: PRIVACY.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: PRIVACY.md
+  found_as: работы
+  source: local-glossary
+  term_en: Work
+  term_ru: Работа
+- file: PRIVACY.md
+  source: model
+  term_en: View your data
+  term_ru: Просмотр
+- file: PRIVACY.md
+  source: model
+  term_en: Delete your data
+  term_ru: Удаление
+- file: PRIVACY.md
+  source: model
+  term_en: Export your data
+  term_ru: Экспорт
+- file: PRIVACY.md
+  source: model
+  term_en: Withdraw consent
+  term_ru: Отзыв согласия
