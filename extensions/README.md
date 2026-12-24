@@ -195,7 +195,7 @@ cp my-extension-pack/extensions/* ~/IWE/extensions/
 
 | Префикс | Кто | Примеры |
 |---------|-----|---------|
-| без префикса | Платформенные (зарезервированы) | `iwe-knowledge` (Gateway, агрегирует knowledge + digital-twin) |
+| без префикса | Платформенные (зарезервированы) | `iwe-knowledge` (Gateway, агрегирует knowledge + digital-twin), `method-library` (открытая библиотека методов; текст запроса поиска уходит на её сервер и в OpenAI; включение и отказ — по вашему решению в `.claude/state/method-library.json`, не через `mcp-user.json`) |
 | `ext-*` | Вендорские | `ext-google-calendar`, `ext-linear`, `ext-slack` |
 | `<ваш префикс>-*` | Ваши MCP | `<ваш-префикс>-notes`, `<ваш-префикс>-obsidian` |
 
