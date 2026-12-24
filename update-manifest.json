@@ -753,7 +753,7 @@
     },
     {
       "path": ".claude/skills/kimi-peer-writer/SKILL.md",
-      "sha256": "19ade3f33419a110db519d775f04c5ccb6036104399c62ebc473e995d4d095f3"
+      "sha256": "b46134bcedf671863ab510a35f18b2257c66a11d9688671b1842d93962982599"
     },
     {
       "path": ".claude/skills/local-llm/SKILL.md",
@@ -825,7 +825,7 @@
     },
     {
       "path": ".claude/skills/peer-conversation/SKILL.md",
-      "sha256": "de534e2d35edd5a87133690e6302d5066056356409d5827ae4dd3f996f74f57e"
+      "sha256": "2a49cf368063f9fc3e4be35b8c2fcc38647abae09050029587f63a1e069bb44c"
     },
     {
       "path": ".claude/skills/peer-fanout/SKILL.md",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7ba8f3aeef576c483db28c3116d898b51e80bf09ddf33e9f33d3c07d20879cb2"
+      "sha256": "8561cfc6eecd5caf32dbbc4d7562af444c9f592d9982f615e0caf0441c1cd8f1"
     },
     {
       "path": "CLAUDE.md",
