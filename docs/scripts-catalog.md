@@ -101,6 +101,7 @@
 | `kimi-auto-heartbeat.sh` | `scripts/kimi-auto-heartbeat.sh` | kimi-auto-heartbeat.sh |
 | `kimi-compaction-watchdog.sh` | `scripts/kimi-compaction-watchdog.sh` | Kimi Compaction Watchdog |
 | `kimi-lock-prepare.sh` | `scripts/kimi-lock-prepare.sh` | one-time preparation of the Kimi peer OAuth lock, only on the human's explicit confirmation (called by setup.sh) |
+| `concept_dictionaries.py` | `scripts/concept_dictionaries.py` | Find dictionaries kept next to the concept graph (rule AR.352 of PACK-agent-rules, WP-620 F6). |
 | `kimi-peer-adapter.sh` | `scripts/kimi-peer-adapter.sh` | kimi-peer-adapter.sh v4 — Kimi adapter for peer-conversation.sh with PII filtering |
 | `kimi-session-watchdog.sh` | `scripts/kimi-session-watchdog.sh` | kimi-session-watchdog.sh |
 | `kimi-standalone-preflight.sh` | `scripts/kimi-standalone-preflight.sh` | kimi-standalone-preflight.sh |
