@@ -18,8 +18,8 @@
 skills:
   - name: practicum-onboarding
     browser: true
-    keywords: ["онбординг практикума", "онбординг s1", "онбординг s2", "онбординг s3", "подготовиться к практикуму", "продолжим подготовку к"]
-    description: "Start or resume S1–S3 practicum onboarding in the person's IWE."
+    keywords: ["онбординг практикума", "онбординг s0", "онбординг s1", "онбординг s2", "онбординг s3", "подготовиться к практикуму", "продолжим подготовку к"]
+    description: "Start or resume S0–S3 practicum onboarding in the person's IWE."
 
   - name: onboarding
     browser: false
