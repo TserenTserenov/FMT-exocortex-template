@@ -95,17 +95,25 @@ print(tool_input.get("file_path", "") or tool_input.get("path", ""))
 [ -n "$HARNESS_SESSION_ID" ] && [ -n "$FILE_PATH" ] || exit 0
 [[ "$HARNESS_SESSION_ID" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]{0,255}$ ]] || exit 0
 
-# issue #1894: same workspace as session-guard.sh (scripts/lib/common.sh iwe_semaphore_root):
-# IWE_ROOT, then IWE_WORKSPACE, then the workspace this hook is installed in
-# (<workspace>/.claude/hooks), $HOME/IWE only as the last resort.
+# issue #1894: same workspace as session-guard.sh: the shared rule iwe_semaphore_root from
+# this workspace's scripts/lib/common.sh (or the template clone's); without that library,
+# IWE_WORKSPACE, then the workspace this hook is installed in (<workspace>/.claude/hooks),
+# $HOME/IWE only as the last resort.
 if [ -z "${IWE_ROOT:-}" ]; then
   _hook_ws=$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." 2>/dev/null && pwd -P) || _hook_ws=""
-  if [ -n "${IWE_WORKSPACE:-}" ]; then
-    IWE_ROOT="$IWE_WORKSPACE"
-  elif [ -n "$_hook_ws" ] && { [ -d "$_hook_ws/.iwe-runtime" ] || [ -d "$_hook_ws/FMT-exocortex-template" ]; }; then
-    IWE_ROOT="$_hook_ws"
-  else
-    IWE_ROOT="$HOME/IWE"
+  for _hook_lib in "$_hook_ws/scripts/lib/common.sh" "$_hook_ws/FMT-exocortex-template/scripts/lib/common.sh"; do
+    [ -n "$_hook_ws" ] && [ -f "$_hook_lib" ] || continue
+    IWE_ROOT=$(. "$_hook_lib" && iwe_semaphore_root) || IWE_ROOT=""
+    [ -n "$IWE_ROOT" ] && break
+  done
+  if [ -z "$IWE_ROOT" ]; then
+    if [ -n "${IWE_WORKSPACE:-}" ]; then
+      IWE_ROOT="$IWE_WORKSPACE"
+    elif [ -n "$_hook_ws" ] && { [ -d "$_hook_ws/.iwe-runtime" ] || [ -d "$_hook_ws/FMT-exocortex-template" ]; }; then
+      IWE_ROOT="$_hook_ws"
+    else
+      IWE_ROOT="$HOME/IWE"
+    fi
   fi
 fi
 SESSION_DIR="$IWE_ROOT/.iwe-runtime/sessions"

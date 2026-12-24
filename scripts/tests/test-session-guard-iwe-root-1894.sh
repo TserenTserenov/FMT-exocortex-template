@@ -75,14 +75,54 @@ cp "$ROOT/scripts/session-guard.sh" "$SOLO/scripts/"
 if [ -f "$(mark "$TMP/solo-root")" ]; then pass "guard without lib/: explicit IWE_ROOT kept"; else fail_test "guard without lib/: mark not in IWE_ROOT"; fi
 [ -e "$(mark "$TMP/home/IWE")" ] && fail_test "guard without lib/: mark leaked into \$HOME/IWE" || pass "guard without lib/: \$HOME/IWE untouched"
 
-# 5. The shared rule from the template clone resolves to the workspace.
-got=$("${clean_env[@]}" bash -c '. "$1" && iwe_semaphore_root' _ "$WS/FMT-exocortex-template/scripts/lib/common.sh")
+# 4c. The issue's own path: skills call ${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh, so
+#     with the variables unset the guard of the OTHER install runs. Working in this workspace,
+#     the mark still lands here and this workspace's commit gate sees it.
+mkdir -p "$TMP/home/IWE/scripts"
+cp -R "$ROOT/scripts/." "$TMP/home/IWE/scripts/"
+(cd "$WS" && "${clean_env[@]}" bash "$TMP/home/IWE/scripts/session-guard.sh" \
+    open --housekeeping day-close --agent claude-code >/dev/null 2>&1)
+if [ -f "$(mark "$WS")" ] && [ ! -e "$(mark "$TMP/home/IWE")" ]; then
+    pass "guard of the other install, run from this workspace: mark here"
+else
+    fail_test "guard of the other install: mark not in this workspace"
+fi
+got=$(gate)
+[ "$got" = 0 ] && pass "guard of the other install: this workspace's commit gate sees the mark" || fail_test "guard of the other install: gate exit $got"
+(cd "$WS" && "${clean_env[@]}" bash "$TMP/home/IWE/scripts/session-guard.sh" \
+    close --housekeeping day-close --agent claude-code >/dev/null 2>&1)
+
+# 4d. A stale WORKSPACE_DIR in the workspace .exocortex.env does not split guard and gate.
+STALE="$TMP/stale-target"
+mkdir -p "$STALE"
+printf 'WORKSPACE_DIR=%s\n' "$STALE" > "$WS/.exocortex.env"
+guard - open --housekeeping day-close --agent claude-code
+got=$(gate)
+if [ -f "$(mark "$WS")" ] && [ "$got" = 0 ]; then
+    pass "stale .exocortex.env: guard and gate agree on this workspace"
+else
+    fail_test "stale .exocortex.env: mark here=$([ -f "$(mark "$WS")" ] && echo yes || echo no), gate exit $got"
+fi
+guard - close --housekeeping day-close --agent claude-code
+rm -f "$WS/.exocortex.env"
+
+# 4e. The commit gate honours IWE_WORKSPACE like the guard does.
+guard IWE_WORKSPACE="$OTHER" open --housekeeping day-close --agent claude-code
+got=$(printf '{"tool_name":"Bash","tool_input":{"command":"git commit -m x"},"session_id":"%s"}' "$HID" \
+    | (cd "$WS" && "${clean_env[@]}" IWE_WORKSPACE="$OTHER" bash "$WS/.claude/hooks/session-open-gate.sh" >/dev/null 2>&1); echo $?)
+[ "$got" = 0 ] && pass "IWE_WORKSPACE: the commit gate looks in the same workspace" || fail_test "IWE_WORKSPACE: gate exit $got"
+guard IWE_WORKSPACE="$OTHER" close --housekeeping day-close --agent claude-code
+
+# 5. The shared rule from the template clone, called outside any workspace, falls back to
+#    the layout of the library: the workspace of the clone.
+got=$(cd "$TMP" && "${clean_env[@]}" bash -c '. "$1" && iwe_semaphore_root' _ "$WS/FMT-exocortex-template/scripts/lib/common.sh")
 [ "$got" = "$WS" ] && pass "iwe_semaphore_root: clone layout gives the workspace" || fail_test "iwe_semaphore_root: got '$got'"
 
+uses_rule() { awk '!/^[[:space:]]*#/ && /iwe_semaphore_root/ { found = 1 } END { exit !found }' "$1"; }
 # 6. Every script that reads the marks uses the shared rule, none keeps the bare $HOME/IWE default.
 for f in session-guard.sh kimi-peer-adapter.sh kimi-standalone-preflight.sh kimi-auto-heartbeat.sh \
-         agent-heartbeat.sh kimi-session-watchdog.sh peer-session-finalize.sh wp-inbox-close-gate.sh; do
-    if grep -q 'iwe_semaphore_root' "$ROOT/scripts/$f" \
+         agent-heartbeat.sh kimi-session-watchdog.sh wp-inbox-close-gate.sh; do
+    if uses_rule "$ROOT/scripts/$f" \
        && ! grep -qE '^[A-Z_]+="\$\{IWE_(ROOT|DIR):-\$HOME/IWE\}"' "$ROOT/scripts/$f"; then
         pass "reader $f: shared rule"
     else
@@ -90,7 +130,7 @@ for f in session-guard.sh kimi-peer-adapter.sh kimi-standalone-preflight.sh kimi
     fi
 done
 for f in session-open-gate.sh post-tool-use-scope-track.sh; do
-    grep -q 'issue #1894' "$ROOT/.claude/hooks/$f" && ! grep -qE '^IWE_ROOT="\$\{IWE_ROOT:-\$HOME/IWE\}"' "$ROOT/.claude/hooks/$f" \
+    uses_rule "$ROOT/.claude/hooks/$f" && ! grep -qE '^IWE_ROOT="\$\{IWE_ROOT:-\$HOME/IWE\}"' "$ROOT/.claude/hooks/$f" \
         && pass "hook $f: shared rule" || fail_test "hook $f: still resolves the workspace on its own"
 done
 

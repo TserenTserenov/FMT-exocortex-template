@@ -368,7 +368,11 @@ fi
 if [ -z "${IWE_ROOT:-}" ]; then
   IWE_ROOT=$(_l="$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"; [ -f "$_l" ] && . "$_l" && iwe_semaphore_root) || IWE_ROOT=""
   IWE_ROOT="${IWE_ROOT:-$HOME/IWE}"
+  # Children (isolate-push, canon-reconcile-published, hooks of nested git) read
+  # IWE_WORKSPACE first: give them the same workspace instead of their $HOME/IWE default.
+  [ -n "${IWE_WORKSPACE:-}" ] || export IWE_WORKSPACE="$IWE_ROOT"
 fi
+export IWE_ROOT
 
 case "$(uname -s)" in
   MINGW*|MSYS*) _gb_main "$@" ;;

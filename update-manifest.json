@@ -141,7 +141,7 @@
     },
     {
       "path": ".claude/hooks/post-tool-use-scope-track.sh",
-      "sha256": "1f41a6fabe0d54ce4cdebf35115dd52e17f9ab6225fbb8f3b173e93e37a19ad1"
+      "sha256": "3c2f5104c5ee3313ee953c6b968f87cfd274224fb2a7b6d6e2dad45e47328b7d"
     },
     {
       "path": ".claude/hooks/precompact-checkpoint.sh",
@@ -213,7 +213,7 @@
     },
     {
       "path": ".claude/hooks/session-open-gate.sh",
-      "sha256": "614fd89868816c85656dae2cbfe237e8130e172437d5bc6a7cba3f6c5d5888cd"
+      "sha256": "7bfc1c3224b1c809dcb0837efa7ff4418e4f4f1f1525296234c5a763a620864d"
     },
     {
       "path": ".claude/hooks/session-start-hooks-bootstrap.sh",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "965864fbe017d5abc535dd0ebf2dbdd53e3a01b24712271681a6db6e517f58e4"
+      "sha256": "7e154784f934c795061044de66b4c556b0ffec32aa9dbb4554129270e5104ba8"
     },
     {
       "path": "CLAUDE.md",
@@ -2961,7 +2961,7 @@
     },
     {
       "path": "scripts/lib/common.sh",
-      "sha256": "f3645ff8d76bb2feec66a52dc3978543b4ae71ab29285fff826864b91b2734e3"
+      "sha256": "19ec9c8ec57d3ef8b04183ae2c2dd69daa47ee587d2bdda47c954b0118ae1688"
     },
     {
       "path": "scripts/lib/compact_dashboard.py",
@@ -3137,7 +3137,7 @@
     },
     {
       "path": "scripts/peer-session-finalize.sh",
-      "sha256": "69ecb20c08623f18247f63cca4f4e11f68c8a75dcbc672c504c11790623f5ff2"
+      "sha256": "1c82796e91e7c3a72d854def7eb775d3154147eec1663901d6f312f8f145b8aa"
     },
     {
       "path": "scripts/pending-phases-sweep.sh",
@@ -3205,7 +3205,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "776e3e84d0befa6c749ad5375f7c7a69c27de56fe3716060962d6409d9d11cac"
+      "sha256": "ffeaba99a2510d538cbde20f596a3a2f050d4e922b34194ca5ebb95c426b3d12"
     },
     {
       "path": "scripts/session-manifest-write.sh",

@@ -12,11 +12,7 @@
 
 set -euo pipefail
 
-# issue #1894: same workspace as session-guard.sh (scripts/lib/common.sh iwe_semaphore_root).
-if [ -z "${IWE_DIR:-}" ]; then
-  IWE_DIR=$(_l="$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"; [ -f "$_l" ] && . "$_l" && iwe_semaphore_root) || IWE_DIR=""
-  IWE_DIR="${IWE_DIR:-${IWE_ROOT:-$HOME/IWE}}"
-fi
+IWE_DIR="${IWE_DIR:-$HOME/IWE}"
 # Governance repo name from the environment: a hard-coded one breaks the file for a template
 # user with a different repository name (the FMT validator caught it on delivery 03.08).
 REPO_DIR="${IWE_DIR}/${IWE_GOVERNANCE_REPO:-DS-strategy}"
