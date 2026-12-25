@@ -8,7 +8,6 @@ bearer-заголовок как третий auth-mode,Bearer Header Authentica
 Антикоррупционный слой,Anti-Corruption Layer,DDD integration patterns,Abbrev. ACL common,2
 Артефакт,Artifact,systems engineering deliverable or output,"Also spelled ""artefact"" (British). approved by pilot 2026-11-19 (WP-620); move to the graph (WP-617 Phase 5)",2
 Архитектура,Architecture,system and software design structure,Standard SE/DDD term,2
-Атрофия мышления при ежедневной работе с ИИ,Cognitive Atrophy With Daily AI Use,professional development risk,IWE-specific cognitive concern; pending_review=true,3
 Аудит,Audit,Audit process,,1
 Блокирующее правило,Blocking rule,Mandatory rule,,1
 Бэклог,Backlog,agile product/sprint planning,straightforward; approved by pilot 2026-11-20 (WP-620); move to the graph (WP-617 Phase 5),2
@@ -31,7 +30,6 @@ bearer-заголовок как третий auth-mode,Bearer Header Authentica
 Компетенция,Competency,HR and capability frameworks,broader than Skill,2
 Компонент,Component,system decomposition and design,Standard SysML/UML term,2
 Конвейер,pipeline,Automated pipeline,approved by pilot 2026-11-20 (WP-620); move to the graph (WP-617 Phase 5),1
-Контракт хоста для IWE,Host contract,Platform requirements layer,IWE-specific interface spec; pending_review=true,3
 Контур IWE,IWE perimeter,Pilot control boundary,IWE-specific control zone; pending_review=true,3
 Конфигурация,Configuration,system or application settings,straightforward,2
 Концепция,Concept,conceptual modeling and domain design,"Not ""conception""; avoid ambiguity",2
@@ -39,7 +37,6 @@ bearer-заголовок как третий auth-mode,Bearer Header Authentica
 Манифест,Manifest,deployment or package declaration files,e.g. Kubernetes manifest,2
 Мастерство,Mastery,competency and skill development models,implies high-level expertise,2
 Машина IWE,IWE machine,Infrastructure substrate,IWE-specific platform instance; pending_review=true,3
-Метод,Method,Engineering practice / methodology,General term; context-dependent,2
 Миграция,Migration,data or schema migration processes,straightforward,2
 Модуль,Module,software and system decomposition,Slightly lower-level than component,2
 Мониторинг,Monitoring,observing system health and metrics,standard SRE/ops term,2
@@ -119,7 +116,6 @@ bearer-заголовок как третий auth-mode,Bearer Header Authentica
 IWE по шаблону,Template-based IWE,change accounting (WP-611),approved by pilot 2026-11-07; move to the graph (WP-617 Phase 5),2
 IWE у вендора,Vendor-hosted IWE,change accounting (WP-611),approved by pilot 2026-11-07; move to the graph (WP-617 Phase 5),2
 IWE у разработчика,Developer IWE,change accounting (WP-611),approved by pilot 2026-11-07; move to the graph (WP-617 Phase 5),2
-Система,System,change accounting (WP-611),approved by pilot 2026-11-07; move to the graph (WP-617 Phase 5),2
 Общая цель,Common objective,"Evaporating Cloud method (TOC, MIM.M.015)","approved by pilot 2026-11-09 (WP-581 Phase 28; method-library PR #3); move to the graph (WP-617 Phase 5)",2
 Необходимость,Requirement,"Evaporating Cloud method (TOC, MIM.M.015); elements B and C","approved by pilot 2026-11-09 (WP-581 Phase 28; method-library PR #3); move to the graph (WP-617 Phase 5)",2
 Действие D/D' конфликтного облака,Prerequisite,"Evaporating Cloud method (TOC, MIM.M.015); the Russian card says «действие»","approved by pilot 2026-11-09 (WP-581 Phase 28; method-library PR #3); move to the graph (WP-617 Phase 5)",2
