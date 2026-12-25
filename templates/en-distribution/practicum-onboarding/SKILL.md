@@ -1,9 +1,9 @@
 ---
 name: practicum-onboarding
-description: "Onboard participants in S0-S3 in their IWE. Start or resume preparation when asked. Help with the next piece of work and use the saved record in a new chat."
+description: "Onboard participants in S0-S3 in their IWE. Start or resume preparation when asked, use the saved record in a new chat."
 argument-hint: "[S0, S1, S2 or S3]"
 related: [WP-406, WP-522, WP-608]
-version: 1.5.0
+version: 1.5.1
 layer: L1
 status: active
 browser_safe: true
@@ -21,9 +21,9 @@ runs_on: [claude, kimi, codex]
 
 # Practicum onboarding
 
-## When to use this skill
+## When to use
 
-A request to start or resume preparation for S0-S3: "Let's continue preparing for S2." No file is needed. Respond in the participant's language and write the record in it. Translate everything, bold names too: no English titles. If an attached cohort assignment differs from the checklist below, the assignment wins.
+A request to start or resume preparation for S0-S3. No file is needed. Respond and write the record in the participant's language. Translate everything. In Russian write these names in Cyrillic exactly: Ya eto umeyu, Ya eto sdelal k startu, U menya eto nastroeno, Dnevnik slota, Spisok glavnogo na nedelyu, Kartochka metoda, Chek-list sredy, Karta zainteresovannykh lits, Plan proektov i del, Protokol proby; no "(a)" endings. If an attached cohort assignment differs from the checklist below, the assignment wins.
 
 ## Steps
 
@@ -31,9 +31,9 @@ One screen is one message. Show the next one after the answer.
 
 1. **Identify the practicum** from the request, assignment or record. Unclear: ask only for the number. **Asked to continue, or a record is attached: go straight to step 8.**
 2. **Screen "Start".** Check nothing before it. Offer help, a 25-minute timer and name the checklists "I can do this", "I have done this for the start", "I have this set up" and the weekly plan. Ask: with a mentor or independently? Ask permission to look at the MIM subscription, diagnostics and Personal Development repository, on S2-S3 also the weekly plan and work product cards.
-3. **Three checklist screens, one at a time.** Print all items as a list with the numbers from the table, the hint next to the item. With permission, mark `✅` what you can see, name the source and ask them to confirm. Below: "Answer 'yes to all' or name the numbers you do not have yet." The person confirms skills; their yes is enough. A gap that closes in five minutes: help at once; the rest goes in the plan.
+3. **Three checklist screens, one at a time.** Print all items as a list with the numbers from the table, the hint next to the item. With permission, mark `✅` what you can see, name the source and ask them to confirm. Below: "Answer 'yes to all' or name the numbers you do not have yet." The person's yes is enough. A gap that closes in five minutes: help at once; the rest goes in the plan.
 4. **Screen "Weekly plan".** Build it from the practicum section and dated work on the gaps, counted in the plan's size. Compare it with the time they have. On S1-S3 check each row: it is a work product if the result can be shown and it is clear when it is ready.
-5. **Screen "Preparation summary".** What is ready and left, the first piece of work with day and time, where the record is. If it is only in the chat, warn them to paste it into a new chat.
+5. **Screen "Preparation summary".** What is ready and left by item number, no totals; the first piece of work with day and time, where the record is. Only in the chat: warn them to paste it into a new one.
 6. **Help with a first step** of 10-20 minutes.
 7. **Help reach the mentor.** On S1-S3 suggest sending the essay privately; on S2 agree the project card. No need to wait. The person sends, or you after approval.
 8. **Return.** A record is attached: work from it and search for nothing. If not, the request to continue is permission to find it: list the files of the Personal Development repository and read `onboarding-SN.md`, no other personal files; not found: ask them to paste it; no record anywhere: step 2. Say what is ready and take the first open item.
@@ -45,12 +45,12 @@ A private GitHub repository. Look for it after consent.
 - **Find it.** Names: `DS-personal-development`, formerly `DS-personal-guide` and `personal-guide`; among connected sources and in the IWE folder. One: continue in it. Several: ask. Not connected: offer to connect. A failed search is not absence: do not create.
 - **None: offer to create it.** First ask them to check their GitHub repository list for the three names; absence not confirmed: do not create. With explicit consent create a private `DS-personal-development` (in a terminal, through `/personal-guide-start`). Before connecting GitHub say IWE gets access to the whole repository; wait for a separate yes. No tool to create it: GitHub → New repository → this name → Private, then connect it to IWE.
 - **Before writing** ask for consent and make sure the repository is private and nobody else has access, or ask the owner. If not, do not write: say what becomes visible to whom and wait for a decision. Keep the record in `SN/onboarding-SN.md`, or in the practicum folder that already exists. If the file exists, read it first, show the earlier marks and continue from it, erasing nothing. Read it back and say where it is. Saving failed: return the record in the chat marked "saving not confirmed".
-- **Offer to move the practicum materials** into the same folder: essays, slides, meeting transcripts, assignments, notes. Move what they choose. Write text yourself. Slides: the person uploads them on GitHub (Add file, up to 25 MB) or gives a link to record. Never store group meeting audio or video, or links to them: they stay on the host's Google Drive. Transcripts include other people: first ask whether the cohort allows a personal copy; if not or unclear, save only the person's own notes.
+- **Offer to move the practicum materials** into the same folder: essays, slides, meeting transcripts, assignments, notes. Move what they choose. Slides: the person uploads them on GitHub (Add file, up to 25 MB) or gives a link. Never store group meeting audio or video, or links to them: they stay on the host's Google Drive. Transcripts include other people: first ask whether the cohort allows a personal copy; if not or unclear, save only the person's own notes.
 
 ## Rules
 
-- Show "with a mentor" items only to those who go with a mentor. For independent learners name the bot's support (/support) instead of the host, and their own start date instead of the first meeting.
-- On S0 and in the three S1 checklists do not use the term "work product" or its abbreviation; introduce it in the S1 weekly plan. S0 needs no experience with AI; do not ask them to choose an undertaking before the start.
+- Show "with a mentor" items only to those who have one. For independent learners name the bot's support (/support) instead of the host, and their own start date instead of the first meeting.
+- On S0 and in the three S1 checklists do not use the term "work product" or its abbreviation; introduce it in the S1 weekly plan. S0 needs no experience with AI.
 - Say "MIM subscription", so it is not confused with a subscription to an AI.
 - On S1 ask only about the Personal Development repository: a missing strategy repository or weekly plan in IWE is not a gap. On S2 name what the IWE structure lacks and the nearest action, and say plainly: this does not stop them joining S2.
 - They may stop at any time. A gap is not a grade and does not decide admission. Before the first meeting keep at most three pieces of work on gaps; required ones first (subscription, diagnostics, essay, on S3 the mentor's confirmation). They decide what to postpone.
@@ -59,12 +59,11 @@ A private GitHub repository. Look for it after consent.
 - Promise to keep the marks only after checking that you can write to the repository.
 - Do not claim what you cannot see or ask for the practicum's results now.
 - The person writes the note, essay and products, you ask questions. Never ask for passwords or keys. Do not suggest posting personal matters in the cohort chat.
-- No IWE: suggest iwe.system-school.ru, MIM account.
 - Onboarding is complete when, in a new chat, the record was found and the next step taken.
 
 ## Checklists
 
-<!-- From MimEcoSys/Programs, practicums/onboarding.md. Edit there first. -->
+<!-- Source: MimEcoSys/Programs, practicums/onboarding.md -->
 
 ### S0
 
@@ -120,10 +119,10 @@ A private GitHub repository. Look for it after consent.
 | 8 | My MIM subscription is active | /subscription in the bot. Asked to pay: do not pay again, write to the host |
 | 9 | I have a private Personal Development repository | `DS-personal-development` on GitHub, formerly `DS-personal-guide`. None: it can be created now |
 | 10 | IWE finds my result in a new chat and continues from it | |
-| 11 | The S1 materials open | Program and slides folders on Google Drive, links in assignment S1.1 |
+| 11 | The S1 materials open | Links from the host, also in assignment S1.1 |
 | 12 | I am in the cohort Telegram chat (with a mentor) | The host sends the link |
 
-**Weekly plan.** Say here for the first time: "A work product is a result that can be shown." Build a **Weekly work product list** of 3-5 rows, one marked as main. It includes a work product for their own undertaking and a **Day-closing report**. Each has a recipient, a date and a way to check it. The **IWE structure** (repository overview) and the **Readiness checklist** are made in assignment S1.1.
+**Weekly plan.** Say here for the first time: "A work product is a result that can be shown." Build a **Weekly work product list** of 3-5 rows, one marked as main. It includes a work product for their own undertaking and a **Day-closing report**. Each has a recipient, a date and a way to check it. Below the list name what assignment S1.1 adds by meeting 2: the **IWE structure** (repository overview) and a **Readiness checklist**.
 
 ### S2
 

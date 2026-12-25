@@ -849,7 +849,7 @@
     },
     {
       "path": ".claude/skills/practicum-onboarding/SKILL.md",
-      "sha256": "54d834fbede810b179d1443f494359b0e0602795d13058078e6435c8f70d145f"
+      "sha256": "7be35475b2aaa408d658a655ea507622cb33028b128ac740c278b974e895ce99"
     },
     {
       "path": ".claude/skills/project-analysis/SKILL.md",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "4aa910b3f7a7e29a69c9316d9bdcd050af9ea3d75e6825eba404632679ed330b"
+      "sha256": "04645709b474dd1edcc062be595902aa990679446b893ff4ecf3a4c0af6c0ef3"
     },
     {
       "path": "CLAUDE.md",
