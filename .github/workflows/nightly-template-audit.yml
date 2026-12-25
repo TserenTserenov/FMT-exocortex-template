@@ -35,3 +35,7 @@ jobs:
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
       - uses: gitleaks/gitleaks-action@ff98106e4c7b2bc287b24eaf42907196329070c7 # v2
+        env:
+          # Without a token the action looks up the owner anonymously; on a shared runner that
+          # hits the rate limit and the scan stops with "missing gitleaks license" (20.12.2026).
+          GITHUB_TOKEN: ${{ github.token }}

@@ -416,9 +416,24 @@ def test_contract_scans_catch_realistic_regressions(tmp_path):
     assert names & DYNAMIC_CODE_NAMES
 
 
-def test_supplier_failure_notice_does_not_pass_arg_to_gh_jq():
-    # gh's own --jq rejects "--arg" ("unknown arguments"); the failure step is continue-on-error,
-    # so a regression would silence the only alarm about a failed nightly run.
-    text = SUPPLIER_WORKFLOW.read_text(encoding="utf-8")
+def test_supplier_alert_job_reports_both_results_with_its_own_token():
+    # The alert's own logic is covered by test-glossary-run-issue.sh; this checks that the workflow
+    # reaches it after a red and a green run, and that the issues permission stays out of the
+    # job that talks to the graph.
+    jobs = yaml.safe_load(SUPPLIER_WORKFLOW.read_text(encoding="utf-8"))["jobs"]
+    alert = jobs["alert"]
+    assert alert["needs"] == "supply"
+    for needed in ("always()", "== 'refs/heads/main'", "result == 'failure'", "result == 'success'"):
+        assert needed in alert["if"]
+    assert alert["permissions"] == {"contents": "read", "issues": "write"}
+    assert "permissions" not in jobs["supply"]
+    step = alert["steps"][-1]
+    assert step["run"] == 'bash scripts/glossary-run-issue.sh "$RESULT"'
+    assert step["env"]["RESULT"] == "${{ needs.supply.result }}"
+
+
+def test_supplier_alert_does_not_pass_arg_to_gh_jq():
+    # gh's own --jq rejects "--arg" ("unknown arguments"): the alert would fail on every run.
+    text = (REPO / "scripts/glossary-run-issue.sh").read_text(encoding="utf-8")
     assert not re.search(r"--jq\s+--arg", text)
-    assert "| jq -r --arg key" in text
+    assert "| jq -r --arg title" in text

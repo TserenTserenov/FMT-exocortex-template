@@ -1077,7 +1077,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "931f556e30e2ea2150bb7252a5ffac8950eed783b8d9d858c1e08bdebb50d2f6"
+      "sha256": "8cc28d52fab733f7c38181840be675c0b403d6ebeb4c7a72e7908a6cca1bbdf6"
     },
     {
       "path": ".gitignore",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1751afb59ca97751a70504647c82cac0fa2570d902baae971e96fdfbc409149e"
+      "sha256": "94aa0e84a433ef24e1bdce88bdaa59de541cb52d7483df5f300cf74c0006e788"
     },
     {
       "path": "CLAUDE.md",
@@ -1513,7 +1513,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "e1b908a796b1f6fd0ccd04cfc65e6dcb2b36e3ad36d4d5a7da03f3c47e34af3a"
+      "sha256": "4b870e13941f83313743b27bf063cdb39264d96690df5357e90455fe1ff23aea"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3934,6 +3934,7 @@
     "scripts/export-glossary-snapshot.py",
     "scripts/fetch-glossary-concepts.py",
     "scripts/generate-helper-catalog.py",
+    "scripts/glossary-run-issue.sh",
     "scripts/glossary_source.py",
     "scripts/glossary_supplier.py",
     "scripts/guide-kit-sync-state.yaml",
@@ -3990,6 +3991,7 @@
     "scripts/tests/test-ds-publish.sh",
     "scripts/tests/test-exocortex-publish-empty-dirs-1937.sh",
     "scripts/tests/test-extractor-subscription-env.sh",
+    "scripts/tests/test-glossary-run-issue.sh",
     "scripts/tests/test-hook-dayplan-validator.sh",
     "scripts/tests/test-i18n.sh",
     "scripts/tests/test-issue-1216-env-merge-and-seed.sh",
