@@ -1932,6 +1932,7 @@ echo "=== 4.3. Ledger render ==="
 # --scaffold-only like 4.59: the draft has no model table to rebuild yet.
 # ============================================
 BUDGET_HOURS_SCOPE=day
+WEEK_SYNC_PLAN=""
 if [ "$SCAFFOLD_ONLY" = "true" ]; then
   echo "=== 4.45. Week sync patch — SKIPPED (scaffold-only) ==="
 else
@@ -1948,6 +1949,7 @@ else
   else
     echo "  skipped: no week plan for the week of $DATE, hours stay daily"
     WEEK_SYNC_OUT=""
+    WEEK_SYNC_PLAN=""
   fi
   case "$WEEK_SYNC_OUT" in
     *hours-scope=week*) BUDGET_HOURS_SCOPE=week ;;
@@ -1957,14 +1959,16 @@ fi
 # ============================================
 # 4.5. Budget patch (deterministic: sum h column, no LLM hallucination)
 # After 4.45 the «h» column holds week-plan hours: --hours-scope week compares
-# them with a week of phys_hours instead of one day.
+# the whole week plan with a working week of phys_hours (issue #1956).
 # ============================================
 echo "=== 4.5. Budget patch ==="
 python3 "$SCRIPT_HOME/day-open-budget-patch.py" \
   --dayplan "$DAYPLAN_PATH" \
   --priorities "$DS_STRATEGY/current/priorities.yaml" \
   --hours-scope "$BUDGET_HOURS_SCOPE" \
-  --params "$IWE/params.yaml" 2>&1 || true
+  --params "$IWE/params.yaml" \
+  --weekplan "$WEEK_SYNC_PLAN" \
+  --day-rhythm-config "$IWE/memory/day-rhythm-config.yaml" 2>&1 || true
 
 # ============================================
 # 4.55. Priorities patch (deterministic — WP-484, pilot instruction 16.08: Day

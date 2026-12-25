@@ -1,7 +1,9 @@
 name: Notify Template Update
 
 # Daily at 7:28 MSK (4:28 UTC) checks release tags created in the last 24h
-# and sends the release announcement to subscribers via the @aist_me_bot webhook.
+# and sends a preview of the release announcement to the author via the @aist_me_bot webhook.
+# Subscribers get it only from a manual run with dry_run=false (WP-529): on 11.12.2026 a late
+# scheduled run mailed an unapproved text at night, and the approved one reached nobody.
 # WP-529 Ф268: the version sections are read from CHANGELOG.md at the release tag
 # (the release PR reaches main only after the release).
 # WP-529: the announcement text is built and checked by scripts/release-notice-build.py
@@ -16,7 +18,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: 'Только собрать анонс и показать артефакт, без предпросмотра и рассылки'
+        description: 'Только собрать анонс и показать артефакт, без предпросмотра и рассылки. Снять отметку — разослать подписчикам (по расписанию рассылки нет)'
         type: boolean
         default: true
       version:
@@ -238,7 +240,7 @@ jobs:
 
   send:
     needs: build
-    if: needs.build.outputs.ready == 'true' && (github.event_name == 'schedule' || inputs.dry_run == false)
+    if: needs.build.outputs.ready == 'true' && github.event_name == 'workflow_dispatch' && inputs.dry_run == false
     runs-on: ubuntu-latest
     environment: release-notice
     steps:

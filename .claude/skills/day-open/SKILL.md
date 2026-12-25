@@ -157,6 +157,7 @@ if PY=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/find-python3.sh"); then
   case "$SCOPE" in *hours-scope=week*) HOURS_SCOPE=week ;; *) HOURS_SCOPE=day ;; esac
   "$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-budget-patch.py" --dayplan "$DAYPLAN" \
     --priorities "$GOV/current/priorities.yaml" --hours-scope "$HOURS_SCOPE" \
+    --weekplan "$WEEKPLAN" --day-rhythm-config "${IWE_ROOT:-$HOME/IWE}/memory/day-rhythm-config.yaml" \
     --params "${IWE_ROOT:-$HOME/IWE}/params.yaml" || true
 else
   echo "Шаг 7a3 не выполнен: не найден python3 с PyYAML (причина выше)" >&2
