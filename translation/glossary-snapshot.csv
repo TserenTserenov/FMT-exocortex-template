@@ -112,6 +112,8 @@ DP.D.397,«Собрано в» ≠ «данные на»,Built at differs from d
 DP.D.399,Раунд напарников последовательно ≠ раунд параллельно,A sequential peer round ≠ a parallel peer round,pack,DP,ok,name-en-publishable/1
 DP.D.400,Приём сервисом доставки ≠ прочтение получателем,Acceptance by a delivery service ≠ reading by the recipient,pack,DP,ok,name-en-publishable/1
 DP.D.401,Запасной источник показателя ≠ тот же показатель,A fallback source of an indicator ≠ the same indicator from another place,pack,DP,ok,name-en-publishable/1
+DP.D.402,«Repository not found»: переезд ≠ нет доступа ≠ временный сбой,GitHub Repository not found: moved ≠ no access ≠ transient failure,pack,DP,ok,name-en-publishable/1
+DP.D.403,Отметку для счёта пишет сервер по вызову вошедшего пользователя,A score-affecting activity mark written by the server on the signed-in user's call ≠ a client event without the user's signature,pack,DP,ok,name-en-publishable/1
 DP.ECON.001,Points Engine — движок начисления баллов,Points Engine,pack,DP,ok,name-en-publishable/1
 DP.EXOCORTEX.001,Модульный экзокортекс,Modular Exocortex,pack,DP,ok,name-en-publishable/1
 DP.IWE.001,Интеллектуальная рабочая среда (IWE),Intellectual Work Environment (IWE),pack,DP,ok,name-en-publishable/1
@@ -646,6 +648,7 @@ PD.WP.037,Описание рабочих систем своих проекто
 PD.WP.038,Lifework — миссия и профессиональная позиция,Lifework Mission and Professional Position,pack,PD,ok,name-en-publishable/1
 PD.WP.039,Lifework — устав железного человека и манифест сообщества,Lifework Iron Man Charter and Community Manifesto,pack,PD,ok,name-en-publishable/1
 PD.WP.040,Архитектурное описание своих систем,Architecture Description of Personal Systems,pack,PD,ok,name-en-publishable/1
+U.BoundedContext,Ограниченный контекст,BoundedContext,fpf,,ok,name-en-publishable/1
 U.Capability,Способность,Capability,fpf,,ok,name-en-publishable/1
 U.Characteristic,Характеристика,Characteristic,fpf,,ok,name-en-publishable/1
 U.Entity,Сущность,Entity,fpf,,ok,name-en-publishable/1
