@@ -601,7 +601,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "8dde7ca275a4f730d60c5270623bb4d7102fc4e8db124a7eb9ff42220a004a17"
+      "sha256": "690bf021621f8a49c228b497e874fd798fc56cd1bf7e700492410632733756d2"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -953,7 +953,7 @@
     },
     {
       "path": ".claude/skills/strategy-session/SKILL.md",
-      "sha256": "8a6af8eeacc762a581cb0fb1be5b60e7e2d6cd87603de57134a7d49425f0a111"
+      "sha256": "c76f565c12c059725db02c249078871d5b19f5910e8f53e0a16a6608d0f23656"
     },
     {
       "path": ".claude/skills/think/SKILL.md",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7b96fedfe7d2c995bb2394c1d480dfd0fb5ca1d012de805bf0f156b8557dd397"
+      "sha256": "2b700908a0f22d4d018d1cfabf37885c8c00af9e37d0093506c5cd35e24659e1"
     },
     {
       "path": "CLAUDE.md",
@@ -2253,7 +2253,7 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/08-confirm.md",
-      "sha256": "543901ef5f26baab46f6259d8040df773194646c668e024e803ebcc64ec90925"
+      "sha256": "6cc9204f33b1e8fb3dcc24749b1eaf5504983240b2a9c5d1c203ca61271d6a93"
     },
     {
       "path": "roles/strategist/prompts/strategy-session.md",
