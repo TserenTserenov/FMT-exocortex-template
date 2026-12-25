@@ -30,7 +30,7 @@
 - **P0 (критический):** Добавляется в WeekPlan немедленно, вне очереди. Бюджет пересчитывается. Пилот уведомляется в Telegram. ТОС меняется только по решению пилота.
 - **P1 (высокий):** Добавляется в WeekPlan в течение текущего дня. Может вытеснить P2/P3.
 - **P2 (средний):** Batch — накапливается до следующего Day Plan, добавляется тогда.
-- **P3 (низкий):** Backlog — записывается в `inbox/backlog-with-triggers.md`, не попадает в WeekPlan без explicit решения.
+- **P3 (низкий):** Backlog — записывается в `docs/Backlog.md`, не попадает в WeekPlan без explicit решения.
 
 **Инварианты (не нарушать без решения пилота):**
 1. **ТОС (топ-3 приоритета)** — не меняется без explicit решения пилота. Новый P0/P1 может стать ТОС, но старый ТОС не удаляется автоматически.
@@ -73,5 +73,5 @@
 
 - **WeekPlan:** `{{WORKSPACE_DIR}}/{{GOVERNANCE_REPO}}/current/WeekPlan W*.md`
 - **NЭП:** `{{WORKSPACE_DIR}}/{{GOVERNANCE_REPO}}/docs/Dissatisfactions.md`
-- **Backlog:** `{{WORKSPACE_DIR}}/{{GOVERNANCE_REPO}}/inbox/backlog-with-triggers.md`
+- **Backlog:** `{{WORKSPACE_DIR}}/{{GOVERNANCE_REPO}}/docs/Backlog.md`
 - **Red lines:** `{{WORKSPACE_DIR}}/{{GOVERNANCE_REPO}}/docs/Strategy.md` §Red Lines

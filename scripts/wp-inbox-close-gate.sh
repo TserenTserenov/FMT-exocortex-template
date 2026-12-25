@@ -101,7 +101,7 @@ check_archive_growth() {
   [ -n "$added" ] || return 0
   echo "❌ РП-$num закрыт, а в архивную копию его ящика пришла запись «новое» (слияние или rebase устаревшей ветки):" >&2
   printf '%s\n' "$added" >&2
-  echo "   Уберите её из архивной копии и подайте заново: в ящик действующего РП (wp-inbox.sh add --to WP-M) или в inbox/backlog-with-triggers.md (правило отправителя, protocol-work §2в)." >&2
+  echo "   Уберите её из архивной копии и подайте заново: в ящик действующего РП (wp-inbox.sh add --to WP-M) или в docs/Backlog.md (правило отправителя, protocol-work §2в)." >&2
   return 1
 }
 
@@ -356,7 +356,7 @@ check_merges() {
         [ -n "$added" ] || continue
         echo "❌ РП-$num закрыт на другой стороне слияния ${commit:0:9}, а вливаемая ветка добавила в его ящик записи «новое» — слияние их теряет:" >&2
         printf '%s\n' "$added" >&2
-        echo "   Подайте их заново в ящик действующего РП (wp-inbox.sh add --to WP-M) или в inbox/backlog-with-triggers.md." >&2
+        echo "   Подайте их заново в ящик действующего РП (wp-inbox.sh add --to WP-M) или в docs/Backlog.md." >&2
         refused=1
       done
     done

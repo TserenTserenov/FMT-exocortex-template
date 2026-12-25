@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "8c5661b4aa059444304154f31aece2b301089cffe555b52aa5777879d1aaa0b6"
+      "sha256": "243c422a0461491d992b3bfda42a1f9903b75bbe4eda29a19600d7afd6ad1485"
     },
     {
       "path": "CLAUDE.md",
@@ -2261,7 +2261,7 @@
     },
     {
       "path": "roles/strategist/prompts/update-priorities.md",
-      "sha256": "6585fa8e3d26e060ec6a6607ba06628c0bb3cfd2038f2f77f5623f9ba317277c"
+      "sha256": "79116952499062dec6ccf6fec1c0cafb0a8aef09fa89f3a141c8feb015359e7b"
     },
     {
       "path": "roles/strategist/prompts/week-review.md",
@@ -3173,7 +3173,7 @@
     },
     {
       "path": "scripts/postman-address-book.yaml",
-      "sha256": "26bc76ef4cb6534c0c0a3649cd05aee7fc98eb78c4fe43cc42353ebc4d88f6ef"
+      "sha256": "c7dcf73d36e0ed49720b0f11142ba5c2492326b9026a31cc9278904536d370f8"
     },
     {
       "path": "scripts/postman.py",
@@ -3609,11 +3609,11 @@
     },
     {
       "path": "scripts/wp-inbox-close-gate.sh",
-      "sha256": "bba855e32619bfa6685005a8a701bc2f7932cd34a854c56849c5335a7209b535"
+      "sha256": "ab4237771fc098027dafe0bd70a6c8f662c8f2553830be2c9e47c228316f0bc3"
     },
     {
       "path": "scripts/wp-inbox.sh",
-      "sha256": "736519f45c343d10db3d08a5dd022d84724ef4e089eb2ddd6f328cefd4971ca2"
+      "sha256": "a09621e33e451716fd16594ff702ffb4c63390ae3d25d25345ca8785707e8c6b"
     },
     {
       "path": "scripts/wp-list.py",
