@@ -1,283 +1,184 @@
 files_translated:
-- docs/adr/ADR-004-data-domain-map.md
-last_run_utc: '2026-12-25T10:56:40Z'
-last_synced_sha: 13adb4c6ac89fd46c133744a0e47f75d66784dee
+- docs/developer/RELEASE-PROCESS.md
+last_run_utc: '2026-12-25T12:34:35Z'
+last_synced_sha: 0df8fa098376fd4188108ad903854478db380693
 schema_version: 1
 unapproved_terms:
-- file: docs/adr/ADR-004-data-domain-map.md
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
-  term_en: Artifact
-  term_ru: Артефакт
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Configuration
+  term_ru: Конфигурация
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
-  term_en: Knowledge
-  term_ru: Знание
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Infrastructure
-  term_ru: Инфраструктура
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Concept
-  term_ru: Концепция
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Migration
-  term_ru: Миграция
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Skill
-  term_ru: Навык
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Memory
-  term_ru: Память
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Flow/Stream
-  term_ru: Поток
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Projection
-  term_ru: Проекция
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Profile
-  term_ru: Профиль
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Registry
-  term_ru: Реестр
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Repository
-  term_ru: Репозиторий
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Service
-  term_ru: Сервис
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Session
-  term_ru: Сессия
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Manifest
+  term_ru: Манифест
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
   term_en: Script
   term_ru: Скрипт
-- file: docs/adr/ADR-004-data-domain-map.md
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
-  term_en: Trajectory
-  term_ru: Траектория
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Requirement
-  term_ru: Требование
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: local-glossary
-  term_en: Template
-  term_ru: Шаблон
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Hook
+  term_ru: Хук
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
   term_en: Step
   term_ru: Шаг
-- file: docs/adr/ADR-004-data-domain-map.md
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
-  term_en: Requirement
-  term_ru: Необходимость
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Fix
+  term_ru: Исправление
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
-  term_en: sync
-  term_ru: Синк
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: закрытии
+  term_en: Release
+  term_ru: Релиз
+- file: docs/developer/RELEASE-PROCESS.md
   source: local-glossary
-  term_en: Closing
-  term_ru: Закрытие
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: оценку
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/developer/RELEASE-PROCESS.md
+  found_as: аудите
   source: local-glossary
-  term_en: Assessment
-  term_ru: Оценка
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: платформы
+  term_en: Audit
+  term_ru: Аудит
+- file: docs/developer/RELEASE-PROCESS.md
+  found_as: навыка
   source: local-glossary
-  term_en: Platform
-  term_ru: Платформа
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: предметной области
+  term_en: Skill
+  term_ru: Навык
+- file: docs/developer/RELEASE-PROCESS.md
+  found_as: протокола
   source: local-glossary
-  term_en: Domain
-  term_ru: Предметная область
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: прогресса
+  term_en: Protocol
+  term_ru: Протокол
+- file: docs/developer/RELEASE-PROCESS.md
+  found_as: репозитория
   source: local-glossary
-  term_en: Progress
-  term_ru: Прогресс
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: фазам
+  term_en: Repository
+  term_ru: Репозиторий
+- file: docs/developer/RELEASE-PROCESS.md
+  found_as: скиллу
   source: local-glossary
-  term_en: Phase
-  term_ru: Фаза
-- file: docs/adr/ADR-004-data-domain-map.md
-  found_as: изменения
+  term_en: Skill
+  term_ru: Скилл
+- file: docs/developer/RELEASE-PROCESS.md
+  found_as: шаблона
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/developer/RELEASE-PROCESS.md
+  found_as: изменений
   source: local-glossary
   term_en: Change
   term_ru: Изменение
-- file: docs/adr/ADR-004-data-domain-map.md
+- file: docs/developer/RELEASE-PROCESS.md
+  found_as: фич
+  source: local-glossary
+  term_en: Feature
+  term_ru: Фича
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: 'Status:'
-  term_ru: 'Статус:'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: Developer
+  term_ru: Разработчик
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: 'Date:'
-  term_ru: 'Дата:'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: Выпуск по решению Выпускающего
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: 'Context:'
-  term_ru: 'Контекст:'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: Выпуск с ветки выпуска без остановки
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: recommended
-  term_ru: рекомендуемую
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: Версия
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: 'Related document:'
-  term_ru: 'Смежный документ:'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: Основная ветка не останавливается
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Five fields for each role (added 2026-11-30, WP-526 Phase 16)
-  term_ru: Пять полей каждой роли (добавлено 2026-11-30, WP-526 Ф16)
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: после
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Semantics of  (added 2026-08-18, WP-526).
-  term_ru: Семантика  (добавлено 2026-08-18, WP-526).
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: Условие включения.
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: 'Expansion precedent: ADR-006'
-  term_ru: 'Прецедент расширения: ADR-006'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: Режем.
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: 2026-08-18 amendment (pilot decision, WP-526 Phase 5, third pass on the
-    evening of 2026-08-18) — domains 2.5/2.6 move from  to .
-  term_ru: Поправка 2026-08-18 (решение пилота, WP-526 Ф5, третий заход 18.08 вечер)
-    — домены 2.5/2.6 переехали из  в .
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: вершина  сейчас
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: 2026-11-27 amendment (pilot decisions, WP-526 Phase 14; review of the August
-    decision using DP.M.643, “IWE Structure Design Method,” PACK-digital-platform).
-  term_ru: Поправка 2026-11-27 (решения пилота, WP-526 Ф14; пересмотр решения августа
-    по методу DP.M.643 «Метод формирования структуры IWE», PACK-digital-platform).
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: "метка прошлого выпуска\n   (наибольшая ) уже есть в"
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Codes 2.5/2.6 are retired.
-  term_ru: Коды 2.5/2.6 сняты.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: Поля и отбор.
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Home for raw Knowledge in 2.3.
-  term_ru: Дом сырых знаний 2.3.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: "Правки  в\n   выпуск сами не идут"
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Starter set of stores.
-  term_ru: Стартовый набор хранилищ.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: Кандидат.
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Dialogue store for new users.
-  term_ru: Хранилище диалогов новичка.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: Проверка.
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: '2026-11-30 amendment (pilot decision, WP-526 Phase 16; FMT #1473 — home
-    for course notes).'
-  term_ru: 'Поправка 2026-11-30 (решение пилота, WP-526 Ф16; обращение FMT #1473 —
-    дом конспектов курса).'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: "независимая атака\n   (red team)"
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: The  role.
-  term_ru: Роль .
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: вне дерева ветки выпуска
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Boundary with neighboring roles.
-  term_ru: Граница с соседними ролями.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: Выпуск, затем слияние.
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Exception — a separate repository.
-  term_ru: Исключение — отдельный репозиторий.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: коммит последнего кандидата
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: When to create it.
-  term_ru: Когда создаётся.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: в тот же день
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Replaces
-  term_ru: Заменяет
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: Записи, влитые в  после нарезки, git без конфликта переносит под заголовок
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: 2026-12-19 amendment (pilot decision, WP-526 Phases 19 and 16; Personal
-    Development program pilot decision, WP-385 Phase 26).
-  term_ru: Поправка 2026-12-19 (решение пилота, WP-526 Ф19 и Ф16; решение пилота по
-    программе «Личное развитие» — WP-385 Ф26).
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: 'Пока не поддерживается:'
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Writers and write boundary.
-  term_ru: Писатели и граница записи.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: 'Trailer обязан быть в последнем непрерывном
+
+    блоке строк вида  в самом конце сообщения'
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: 2026-12-20 amendment (pilot decision, WP-385 Phase 26 and WP-526 Phase
-    19; replaces the separate repository in item 1 of the 2026-12-19 amendment and
-    resolves the item 4 proposals about failed lookups and former names).
-  term_ru: 'Поправка 2026-12-20 (решение пилота, WP-385 Ф26 и WP-526 Ф19; заменяет
-    в поправке 2026-12-19 отдельный репозиторий из п.1 и предложения п.4 о сбое поиска
-    и прежнем имени: они теперь решены).'
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: файл УЖЕ удалён из репо или уже не используется
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: One home for two roles.
-  term_ru: Один дом у двух ролей.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: 'Правило:'
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Former names.
-  term_ru: Прежние имена.
-- file: docs/adr/ADR-004-data-domain-map.md
+  term_en: не названо
+  term_ru: 'Почему важно:'
+- file: docs/developer/RELEASE-PROCESS.md
   source: model
-  term_en: Search before creating.
-  term_ru: Поиск перед созданием.
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: model
-  term_en: Access.
-  term_ru: Доступ.
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: model
-  term_en: Current behavior.
-  term_ru: Что действует сейчас.
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: model
-  term_en: 2026-12-25 amendment (pilot decision, WP-526 Phase 17; extends item 3 of
-    the 2026-11-27 amendment, which defines only the browser path).
-  term_ru: Поправка 2026-12-25 (решение пилота, WP-526 Ф17; дополняет п.3 поправки
-    2026-11-27, где путь был определён только для браузера).
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: model
-  term_en: Local stores for events and personal facts.
-  term_ru: Хранилища событий и личных фактов на компьютере.
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: model
-  term_en: One at a time
-  term_ru: По одному
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: model
-  term_en: Before creation or if the person declines.
-  term_ru: До создания и при отказе.
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: model
-  term_en: This ADR neither provides nor plans automatic migration.
-  term_ru: Автоматического переноса нет и не планируется этим ADR
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: model
-  term_en: 'Another bug found in the code, not a hypothetical risk:'
-  term_ru: 'Найденный попутно баг (не выдуманный риск — уже в коде):'
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: model
-  term_en: 'Resulting behavior ( in ):'
-  term_ru: 'Итоговое поведение ( в ):'
-- file: docs/adr/ADR-004-data-domain-map.md
-  source: model
-  term_en: 'Explicitly accepted residual risk:'
-  term_ru: 'Осознанно принятый остаточный риск:'
+  term_en: не названо
+  term_ru: Эта конфигурация не поддерживается.
