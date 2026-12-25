@@ -548,7 +548,7 @@ skills:
   - id: practicum-onboarding
     name: "practicum-onboarding"
     description: "Онбординг практикума S0–S3 в IWE. Запускай по просьбе начать онбординг или продолжить подготовку к практикуму. Определи поток, помоги с ближайшей работой и продолжай по записи в новом чате."
-    version: 1.4.0
+    version: 1.5.0
     layer: L1
     status: active
     triggers:
