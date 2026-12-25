@@ -3,7 +3,7 @@ name: practicum-onboarding
 description: "Onboard participants in S0-S3 in their IWE. Start or resume preparation when asked, use the saved record in a new chat."
 argument-hint: "[S0, S1, S2 or S3]"
 related: [WP-406, WP-522, WP-608]
-version: 1.6.0
+version: 1.6.1
 layer: L1
 status: active
 browser_safe: true
@@ -25,7 +25,7 @@ Use it when a person asks to start or resume preparation for S0-S3. Respond and 
 
 ## Files
 
-The checklists are not in this file. Before the first checklist load the file of the practicum, `s0`, `s1`, `s2` or `s3`: `knowledge_get_document(source="IWE", filename=".claude/skills/practicum-onboarding/s1.md")`. In a terminal read `s1.md` in the folder of this skill. Take the items only from that file, word for word, with their numbers. If its text is no longer in front of you, load it again. It did not load: say so and try again. Never make up an item.
+The checklists are not in this file. Before the first checklist load the file of the practicum, `s0`, `s1`, `s2` or `s3`: `knowledge_get_document(filename=".claude/skills/practicum-onboarding/s1.md")`. In a terminal read `s1.md` in the folder of this skill. Take the items only from that file, word for word, with their numbers. If its text is no longer in front of you, load it again. It did not load: say so and try again. Never make up an item.
 
 ## Steps
 
