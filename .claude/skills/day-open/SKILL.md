@@ -2,7 +2,7 @@
 name: day-open
 description: "Day Open protocol. Collects yesterday's commits, issues, notes, calendar, bot QA, Scout, world events — builds DayPlan and compact dashboard."
 argument-hint: ""
-version: 1.2.3
+version: 1.2.4
 layer: L1
 status: active
 browser_safe: false
@@ -18,6 +18,7 @@ runs_on: [claude, kimi, codex]
 
 # Day Open (протокол открытия дня)
 
+> **Метод:** PD.METHOD.012 «Открытие и закрытие дня и сессии», стадия «Открытие».
 > **Роль:** Плановик (DP.ROLE.066) ведёт план дня; Стратег (R1) подключается при пересмотре приоритетов. **Два выхода:** DayPlan (git, 80+ строк) + compact dashboard (VS Code, 20-30 строк).
 > **Порядок:** сначала DayPlan → потом compact. **Дата:** ПЕРВОЕ действие = `date`.
 > **Режим:** `memory/day-rhythm-config.yaml` → `interactive: false` = одним блоком, решения → «Требует внимания».

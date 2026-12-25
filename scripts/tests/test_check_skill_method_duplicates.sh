@@ -66,6 +66,17 @@ expect mention E5 "a skill that mentions a library card id without declaring it 
 skill decimal other "" "# Pattern MIM.M.015.2 is another id, and DP.METHOD.0531 too"
 expect decimal ok "a longer id that only starts with a card id is not a mention"
 
+skill named other "" $'# Tool\n\nTwo equal candidates: build EC, then list the assumptions.'
+expect named E6 "a skill that names a carded method without its id fails (E6)"
+skill inflected other "" "# Tool: ведём человека по шагам Конфликтного облака."
+expect inflected E6 "an inflected Russian name of a carded method fails (E6)"
+skill lowercase other "" "# Tool: build an evaporating cloud first."
+expect lowercase E6 "a lower-case English name of a carded method fails (E6)"
+skill namedbound binding $'method_id: MIM.M.015\nmethod_relation: library-card\n' "# For EC lead by the card."
+expect namedbound ok "a declared binding may use the method's name"
+skill partname other "" "# SPEC, EC2, ECO and DEC are other words."
+expect partname ok "a longer word that contains the name is not a mention"
+
 skill relation odd $'method_id: DP.METHOD.053\nmethod_relation: copy\n' "# Odd"
 expect relation E1 "an unknown method_relation fails (E1)"
 

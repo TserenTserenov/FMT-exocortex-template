@@ -2,7 +2,7 @@
 name: day-close
 description: "Протокол закрытия дня (Day Close). Алиас для /run-protocol close day — симметрия с /day-open."
 argument-hint: ""
-version: 1.1.1
+version: 1.1.2
 layer: L1
 status: active
 browser_safe: false
@@ -18,6 +18,7 @@ runs_on: [claude, kimi, codex]
 
 # Day Close (протокол закрытия дня)
 
+> **Метод:** PD.METHOD.012 «Открытие и закрытие дня и сессии», стадия «Закрытие».
 > **Роль:** R1 Стратег. **Бюджет:** ~10 мин.
 > **Принцип:** SKILL.md = L1 платформенный файл. Пользователь не редактирует напрямую — только через `extensions/`.
 
