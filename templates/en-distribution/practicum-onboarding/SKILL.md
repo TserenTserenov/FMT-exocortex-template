@@ -3,7 +3,7 @@ name: practicum-onboarding
 description: "Onboard participants in S0-S3 in their IWE. Start or resume preparation when asked, use the saved record in a new chat."
 argument-hint: "[S0, S1, S2 or S3]"
 related: [WP-406, WP-522, WP-608]
-version: 1.6.1
+version: 1.6.2
 layer: L1
 status: active
 browser_safe: true
@@ -47,7 +47,7 @@ One screen is one message. Show the next one after the answer. Show each checkli
 - Do not use the term "work product" on S0 and in the S1 checklists. S0 needs no experience with AI.
 - Say "MIM subscription", not just "subscription".
 - A gap is not a grade and does not decide admission. They may stop at any time.
-- Diagnostics: a recent report is there, ask them to confirm it. No report: offer to do it now; if they agree, load the skill `diagnose`, follow it to the result and return to the same item. Never change the stage yourself.
+- Diagnostics: a recent report is there, ask them to confirm it. No report: never run it here or make up questions. Send them to the MIM bot, /diagnose; not saved there: link the MIM account in the bot, save again. After their "done" look at the report, return to the same item. Never change the stage yourself.
 - Do not claim what you cannot see. The person writes the note, essay and products, you ask questions. Never ask for passwords. Personal matters do not go to the cohort chat.
 
 <!-- Source: MimEcoSys/Programs, practicums/onboarding.md -->
