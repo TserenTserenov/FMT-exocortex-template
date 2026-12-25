@@ -47,7 +47,6 @@ bearer-заголовок как третий auth-mode,Bearer Header Authentica
 Область знаний,Knowledge Domain,DDD bounded context and ontology design,"Also ""Body of Knowledge"" in standards",2
 Общий язык,Ubiquitous Language,DDD strategic design,Not Universal Language,2
 Ограничение,Constraint,design and requirements engineering,"Also ""limitation"" in some contexts",2
-Ограниченный контекст,Bounded Context,DDD strategic design,Core DDD term,2
 Онтология,Ontology,formal knowledge representation model,Used in semantic/conceptual modeling,2
 Операция,Operation,unit of work or system action,"context-dependent; also ""procedure""",2
 Опыт,Experience,practitioner background and expertise,also can mean experiment in sci context,2
