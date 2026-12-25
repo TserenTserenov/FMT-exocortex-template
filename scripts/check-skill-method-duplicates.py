@@ -29,6 +29,9 @@ Errors (exit 1):
   E5  any Markdown file of a skill mentions the id of a library card (from the snapshot) that
       the skill does not declare in method_id. Only dotted ids (DP.METHOD.053, E.13) are
       matched in text: a bare word such as FPF is a common name, not a method number.
+  E6  any Markdown file of a skill uses a distinctive name of a carded method (CARD_NAMES)
+      without declaring its id: a copy that never writes the number escapes E5. The list is
+      kept by hand; names in any case and Russian case ending match, the abbreviation only as written.
 
 Usage:
   python3 scripts/check-skill-method-duplicates.py [--skills-dir DIR] [--snapshot FILE]
@@ -49,6 +52,11 @@ QUOTED_QUESTION_RE = re.compile(r"«[^«»\n]*\?»")
 NUMBERED_ITEM_RE = re.compile(r"^[ \t]*\d+[.)][ \t]+(.*)$", re.MULTILINE)
 STEP_WORD_RE = re.compile(r"^\**(Шаг|Step|Этап|Стадия|Stage)\s*\d", re.IGNORECASE)
 QUESTION_LIMIT = 3
+CARD_NAMES = {"MIM.M.015": (
+    re.compile(r"(?<!\w)EC(?!\w)"),
+    re.compile(r"evaporating\s+cloud", re.IGNORECASE),
+    re.compile(r"конфликтн\w+\s+облак\w*", re.IGNORECASE),
+)}
 
 
 def load_snapshot(path):
@@ -84,6 +92,18 @@ def mentioned_ids(text, card_ids):
             continue
         if re.search(r"(?<![\w.]){}(?!\.?\w)".format(re.escape(card_id)), text):
             found.add(card_id)
+    return found
+
+
+def named_ids(text, card_ids):
+    """Card id -> the distinctive name of the method found in the text."""
+    found = {}
+    for card_id in sorted(set(CARD_NAMES) & card_ids):
+        for pattern in CARD_NAMES[card_id]:
+            match = pattern.search(text)
+            if match:
+                found[card_id] = match.group(0)
+                break
     return found
 
 
@@ -152,6 +172,10 @@ def check_skill(skill_dir, card_ids):
         if undeclared:
             errors.append("E5 {}: {} упоминает метод {} из библиотеки без объявления в method_id".format(
                 name, os.path.relpath(path, skill_dir), ", ".join(undeclared)))
+        for card_id, method_name in named_ids(text, card_ids).items():
+            if card_id not in declared and card_id not in undeclared:
+                errors.append("E6 {}: {} называет метод «{}» ({} из библиотеки) без объявления в method_id".format(
+                    name, os.path.relpath(path, skill_dir), method_name, card_id))
     return errors
 
 

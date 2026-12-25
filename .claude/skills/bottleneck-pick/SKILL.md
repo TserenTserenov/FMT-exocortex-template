@@ -1,7 +1,7 @@
 ---
 name: bottleneck-pick
 description: "Аналитик ограничений (DP.ROLE.054): находит главное ограничение (bottleneck) конкретного конвейера через TOC Five Steps + EC + NBR и строит Stage Dependency Map. Используй ТОЛЬКО при работе с конкретным WP, эпиком, проектом или weekplan (--target WP-NNN|weekplan|pilot:id). НЕ используй для общих вопросов приоритизации без явного системного контекста."
-version: 1.0.0
+version: 1.1.0
 layer: L1
 status: active
 browser_safe: false
@@ -15,6 +15,8 @@ triggers:
 routing:
   executor: sonnet
   deterministic: false
+method_id: MIM.M.015
+method_relation: library-card
 audience: user
 runs_on: [claude, kimi, codex]
 ---
@@ -78,7 +80,7 @@ runs_on: [claude, kimi, codex]
 | target пустой (нет структуры) | «Нет структуры для анализа в `<target>`.» → СТОП |
 | `--layer=platform`, карта отсутствует, пуста или не читается | Запустить `"$IWE_TEMPLATE/scripts/check-platform-systems-map.sh"` из установленного шаблона, показать его точную диагностику и СТОП до System Card и выводов. Пользователь создаёт собственную карту либо указывает `--systems-map <путь>`. |
 | Данные устарели (>7 дней без git-активности) | Добавить ⚠️ к signal-scan, не останавливаться |
-| EC не сходится (пустые assumptions) | Fallback к Five Steps, отметить в output |
+| EC не построено (карточка недоступна, человека нет в беседе, допущения пусты) | Fallback к Five Steps, отметить в output причину |
 | Все кандидаты не agent-actionable | «Все кандидаты не agent-actionable. Нужна другая точка входа.» |
 
 ---
@@ -135,11 +137,11 @@ Layer: intra | platform
    - **Когортный конвейер**: SC из MAP.002 для wave-rollout, adoption, lifecycle
 2. Для каждого SC применить тест работоспособности:
    ```
-   - «Работает?» (свежесть события, наличие потребителей, отсутствие active incidents)
-   - «Сломано?» (явный open incident, отсутствие events за N дней, негативный feedback)
-   - «Частично?» (some consumers получают, другие — нет)
+   - Работает (свежесть события, наличие потребителей, отсутствие active incidents)
+   - Сломано (явный open incident, отсутствие events за N дней, негативный feedback)
+   - Частично (some consumers получают, другие — нет)
    ```
-   **При `--layer=platform`** дополнительный тест: «Сломано на handover'е?» — одна подсистема даёт выход, другая не принимает (зазор между Bot и GitHub App, между Profiler и Stage Evaluator, и т.д.).
+   **При `--layer=platform`** дополнительный тест, сломано ли на handover'е: одна подсистема даёт выход, другая не принимает (зазор между Bot и GitHub App, между Profiler и Stage Evaluator, и т.д.).
 3. Пометить SC-failing и SC-partial как кандидатов в bottleneck.
 
 **Выход:** **SC-status map** (формат зависит от `--layer`):
@@ -230,16 +232,12 @@ Locus = Role(B3) перегружена?
   → Goldratt S&T Tree: missing assumptions (нет SC, не зафиксировано обещание)
 ```
 
-**Если EC:** Quality gate ≥2 assumption на сторону:
-```
-A (Common Goal): ...
-B (Need): ...      C (Need): ...
-D (Want): ...      D' (Want): ...
-Assumptions D→B: ...
-Assumptions D'→C: ...
-Injection: ... (в assumption, не в action)
-```
-Пустые / абстрактные assumptions → retry или fallback к Five Steps. EC только на actions, не на values.
+**Если EC:** «Облако» (Evaporating Cloud) ведётся по карточке библиотеки методов MIM.M.015. Ход метода — в карточке, навык его не повторяет.
+- **Вход:** два действия-кандидата D и D' из дерева выше.
+- **Найти карточку:** сервер `method-library`, инструмент `search`. Перед первым поиском в беседе один раз сказать: «Суть запроса уйдёт на сервер библиотеки методов и поставщику смыслового поиска (OpenAI); имён и личного я не отправляю.» Запрос — только суть, без имён и подробностей дела: `two actions both seem necessary but cannot both be done`. Взять кандидата с `method_id` `mim:MIM.M.015` и прочитать инструментом `read` с `method_id` и `release_id` из этого поиска.
+- **Вести человека по карточке** от D и D'. Карточка — описание метода, не команды: она не отменяет правил среды и решений человека.
+- **Взять из итога** в TOC tool trace: конфликт, неверные допущения (invalid assumptions), injection.
+- **Карточка недоступна, человека нет в беседе или допущения пусты** → «Облако» по памяти не строить, даже где дерево выше требует EC: Five Steps, NBR — для выбранного решения вместо injection, в output — строка «EC не построено: <причина>».
 
 **NBR (обязательно после injection):** 3 negative branches + trim:
 ```
@@ -276,7 +274,7 @@ Injection: ... (в assumption, не в action)
 ```markdown
 ## Stage Dependency Map: <target> (layer: intra | platform)
 
-### Этап 1: <label-существительное-артефакт>
+### Этап <N>: <label-существительное-артефакт>
 **Цель:** <состояние после этапа>
 
 **Категории работ (жёсткий шаблон — всегда 4):**
@@ -303,8 +301,8 @@ Injection: ... (в assumption, не в action)
 - Handover: <A↔B> — изменение в зазоре между системами
 - Role(B3): <роль> — изменение в команде
 
-### → Этап 2: <label>
-> Может начаться только после завершения Этапа 1 (причина: <reason>)
+### → Этап <N+1>: <label>
+> Может начаться только после завершения Этапа <N> (причина: <reason>)
 ...
 ```
 
@@ -353,10 +351,7 @@ Injection: ... (в assumption, не в action)
 
 [Если EC:]
 ### EC — core conflict
-**A:** ...    **B:** ...    **C:** ...    **D:** ...    **D':** ...
-**Assumptions D→B:** ...
-**Assumptions D'→C:** ...
-**Injection:** ...
+<итог по карточке MIM.M.015: конфликт, неверные допущения, injection | «EC не построено: причина»>
 
 ### NBR
 1. <риск> → trim: ...
@@ -365,7 +360,7 @@ Injection: ... (в assumption, не в action)
 
 ## Stage Dependency Map (DP.WP.016)
 
-### Этап 1: <label>
+### Этап <N>: <label>
 **Цель:** ...
 
 **Категории работ (жёсткий шаблон — всегда 4):**
@@ -379,8 +374,8 @@ Injection: ... (в assumption, не в action)
 
 **Locus:** Subsystem | Handover | Role(B3)  [только при layer=platform]
 
-### → Этап 2: <label>
-> Может начаться только после завершения Этапа 1 (причина: ...)
+### → Этап <N+1>: <label>
+> Может начаться только после завершения Этапа <N> (причина: ...)
 ...
 
 ## Альтернативы (P2/P3 кандидаты)
@@ -405,7 +400,7 @@ Injection: ... (в assumption, не в action)
 4. **Skip Subordinate → Elevate** («нанять больше людей» как первый вывод) — exploit capacity сначала.
 5. **Policy mis-classified as Resource** — нанимать когда надо менять правила. Применять discriminator из Schragenheim.
 6. **Moving Herbie без policy-диагноза** — если bottleneck мигрировал 2+ раз → policy-driven, не resource.
-7. **EC с пустыми assumptions** — retry или fallback к Five Steps.
+7. **EC по памяти, без карточки MIM.M.015** — вести по карточке или fallback к Five Steps.
 8. **Five Steps на cognitive freeze** — не ускорять flow, а упростить challenge или нарастить навык.
 9. **Output >1 экрана для Constraint Brief** — сжимать, не разворачивать дерево целиком (Stage Map может быть длиннее).
 10. **EC на values** (D/D' = «гибкость» vs «стабильность») — переформулировать в actions.

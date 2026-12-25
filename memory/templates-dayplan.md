@@ -187,9 +187,9 @@ agent: Стратег
 **Сводка:** N РП, Xh. 🔴 Xh (N) 🟡 Xh (N) 🟢 Xh (N)
 **Off-plan:** [список]
 
-### Применённые критерии отбора РП (PD.METHOD.017)
+### Применённые критерии отбора РП (PD.METHOD.008)
 
-> Source: [PD.METHOD.017](../../PACK-personal/pack/personal-development/03-methods/PD.METHOD.017-wp-selection.md) — отбор РП из (a) R1-R{N} активные фазы + (b) carry-over + (c) новые РП через WP Gate.
+> Source: [PD.METHOD.008](../../PACK-personal/pack/personal-development/03-methods/PD.METHOD.008-strategizing.md), часть 4 недельной сессии — отбор РП из (a) R1-R{N} активные фазы + (b) carry-over + (c) новые РП через WP Gate.
 
 <!-- multiplier:on -->- **Бюджет-fit:** ≤ {{лимит}}h активных РП (~{{мультипликатор}}x WakaTime), carry-over + новые ≤ {{остаток}}h.<!-- /multiplier:on -->
 <!-- multiplier:off -->- **Бюджет-fit:** ≤ {{лимит}}h активных РП, carry-over + новые ≤ {{остаток}}h.<!-- /multiplier:off -->

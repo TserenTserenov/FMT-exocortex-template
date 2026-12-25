@@ -106,7 +106,7 @@ skills:
   - id: bottleneck-pick
     name: "bottleneck-pick"
     description: "Аналитик ограничений (DP.ROLE.054): находит главное ограничение (bottleneck) конкретного конвейера через TOC Five Steps + EC + NBR и строит Stage Dependency Map. Используй ТОЛЬКО при работе с конкретным WP, эпиком, проектом или weekplan (--target WP-NNN|weekplan|pilot:id). НЕ используй для общих вопросов приоритизации без явного системного контекста."
-    version: 1.0.0
+    version: 1.1.0
     layer: L1
     status: active
     triggers:
@@ -146,7 +146,7 @@ skills:
   - id: day-close
     name: "day-close"
     description: "Протокол закрытия дня (Day Close). Алиас для /run-protocol close day — симметрия с /day-open."
-    version: 1.1.0
+    version: 1.1.2
     layer: L1
     status: active
     triggers:
@@ -166,7 +166,7 @@ skills:
   - id: day-open
     name: "day-open"
     description: "Day Open protocol. Collects yesterday's commits, issues, notes, calendar, bot QA, Scout, world events — builds DayPlan and compact dashboard."
-    version: 1.2.0
+    version: 1.2.4
     layer: L1
     status: active
     triggers:
@@ -323,7 +323,7 @@ skills:
   - id: iwe-rules-review
     name: "iwe-rules-review"
     description: "Weekly review of IWE work culture (element 14 — System Evolution). Runs during Week Close."
-    version: 1.0.0
+    version: 1.0.1
     layer: unknown
     status: active
     triggers:
