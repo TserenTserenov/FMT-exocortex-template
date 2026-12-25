@@ -613,7 +613,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "28c9abbff6083181212d17f302f7fc16260df6a85ee958344d1dcdf3cca9ee89"
+      "sha256": "d90492de7b9110d1567692c746d70deaa0a513af7fb0afc183cdfdc73bf075d6"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "2b700908a0f22d4d018d1cfabf37885c8c00af9e37d0093506c5cd35e24659e1"
+      "sha256": "ac05c24593f166086d0e6f7c6ab1462f8f8b7cb576c15f40958fe2ed29f7a708"
     },
     {
       "path": "CLAUDE.md",
@@ -2293,7 +2293,7 @@
     },
     {
       "path": "roles/strategist/scripts/strategist.sh",
-      "sha256": "f2df5d3afbdc7b4a4089441c0c2ee4a3c6c7c651ebe2d5fdc9f1b5c6dcbdc562"
+      "sha256": "c2e21e0d750474731fc32c86157e74b3514a1bb4a8334416e91cfd06d0ff122f"
     },
     {
       "path": "roles/strategist/scripts/systemd/iwe-strategist-morning.service",
@@ -2677,7 +2677,7 @@
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "a5f59c5a842d69ef778c520a5e66f6d43b79bbeb0d0c675cdb023bbf46b57abe"
+      "sha256": "0b024d3e4f1d5f75dcc704c2b717a1fadeac4723455c8bc9bc6774a693e757d0"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
@@ -2705,7 +2705,7 @@
     },
     {
       "path": "scripts/day-open-pipeline.sh",
-      "sha256": "d72bb09c0598b403539edd47f8b1651d8514595db586c5c070bcd6c972cea153"
+      "sha256": "25b507d383e1eb4eac13dba4bfc222b48fc5b257c6d3047bd1a92acfeda299af"
     },
     {
       "path": "scripts/day-open-preflight.sh",
@@ -3661,7 +3661,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "8d438714759e66e5b9c7961f2f372301bb5060440bd1fe4aed96cd64410abbeb"
+      "sha256": "71b393d8ba975947044ae98a700451dec1170907b69c0b8dcfb23dcfb2f3a02c"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
@@ -3689,7 +3689,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
-      "sha256": "9156802bb5775f0309797d0617c5499b009647e0733b476b01e527193f04bcf3"
+      "sha256": "76c17680d90717793d6c77b5a195da0afdca993f9c8278b3ef26a0168aad4b18"
     },
     {
       "path": "seed/strategy/scripts/day-open-priorities-patch.py",
@@ -4222,6 +4222,7 @@
     "scripts/tests/test_issue_1855_week_report_date.sh",
     "scripts/tests/test_issue_1915.py",
     "scripts/tests/test_issue_1918.py",
+    "scripts/tests/test_issue_1956_budget_scale.py",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",

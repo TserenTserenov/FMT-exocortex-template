@@ -525,13 +525,11 @@ close_dead_runner_sessions() {  # <agent> <sessions dir>
     done
 }
 
-# 0 = session open, or none required, or this install has no guard at all (old behaviour, WARN).
-# 1 = a guard IS installed but did not give the session (refused, or too old to know the mode): the
-# run must not start, it could only burn model time and end in a refused commit.
-open_runner_session() {  # <scenario>
-    local scenario="$1" scope agent reason
-    scope=$(runner_session_scope "$scenario")
-    [ -n "$scope" ] || return 0
+# Opens the runner's housekeeping session; the caller claims its paths. 0 with RUNNER_SESSION_OPEN=0
+# means this install has no guard. 1 = a guard is installed and refused.
+begin_runner_session() {  # <scenario> [extra guard open args...]
+    local scenario="$1" agent reason
+    shift
     RUNNER_GUARD=$(runner_guard_path)
     if [ -z "$RUNNER_GUARD" ]; then
         log "WARN: session-guard.sh не найден, сценарий $scenario идёт без сессии охраны"
@@ -543,7 +541,7 @@ open_runner_session() {  # <scenario>
     # overlap (one started after midnight while another is still in the model) must not collide.
     reason="$scenario-$DATE-$$"
     close_dead_runner_sessions "$agent" "${IWE_WORKSPACE:-$HOME/IWE}/.iwe-runtime/sessions"
-    runner_guard open --housekeeping "$reason" --agent "$agent" --canonical-owner "$scenario" --owner-pid "$$" || return 1
+    runner_guard open --housekeeping "$reason" --agent "$agent" "$@" --owner-pid "$$" || return 1
     RUNNER_SESSION_AGENT="$agent"
     RUNNER_SESSION_REASON="$reason"
     RUNNER_SESSION_OPEN=1
@@ -551,6 +549,20 @@ open_runner_session() {  # <scenario>
         add_exit_cleanup 'close_runner_session'
         RUNNER_SESSION_CLEANUP_REGISTERED=1
     fi
+    return 0
+}
+
+# 0 = session open, or none required, or this install has no guard at all (old behaviour, WARN).
+# 1 = a guard IS installed but did not give the session (refused, or too old to know the mode): the
+# run must not start, it could only burn model time and end in a refused commit.
+open_runner_session() {  # <scenario>
+    local scenario="$1" scope agent reason
+    scope=$(runner_session_scope "$scenario")
+    [ -n "$scope" ] || return 0
+    begin_runner_session "$scenario" --canonical-owner "$scenario" || return 1
+    [ "$RUNNER_SESSION_OPEN" = 1 ] || return 0
+    agent="$RUNNER_SESSION_AGENT"
+    reason="$RUNNER_SESSION_REASON"
     # Without the directory the guard records the scope as the literal path `current` (no trailing
     # slash), which covers no file below it.
     mkdir -p "$WORKSPACE/$scope" || { close_runner_session; return 1; }
@@ -771,6 +783,22 @@ isolated_cleanup() {  # only after a publication (or nothing to publish); a fail
     return 0
 }
 
+# The pre-commit guard refuses a commit nobody's session covers, and the copy has none (21.12: two
+# finished drafts lost to it). Claims exactly the verified paths, one call each: a guard shipped with
+# the template has no batch form. No --canonical-owner: the copy is not the frozen checkout.
+claim_isolated_changes() {
+    local path
+    begin_runner_session "$ISO_SCENARIO" || return 1
+    [ "$RUNNER_SESSION_OPEN" = 1 ] || return 0
+    for path in "${ISOLATED_CHANGED[@]}"; do
+        if ! runner_guard note-file "$path" --agent "$RUNNER_SESSION_AGENT" --slug "$RUNNER_SESSION_REASON"; then
+            log "ISOLATION: охранник не принял путь: $path"
+            return 1
+        fi
+    done
+    log "SESSION: открыта служебная сессия $RUNNER_SESSION_AGENT, файлов: ${#ISOLATED_CHANGED[@]}"
+}
+
 # Verify, commit the allowlisted changes, publish from the copy. Result in ISOLATED_RESULT:
 # published | no_changes | blocked. 0 only for published/no_changes; the copy is removed only then.
 isolated_finish() {  # <publish reason> <commit message>
@@ -780,6 +808,9 @@ isolated_finish() {  # <publish reason> <commit message>
         rc=$ISOLATION_BLOCKED_RC
     elif [ "${#ISOLATED_CHANGED[@]}" -eq 0 ]; then
         ISOLATED_RESULT="no_changes"
+    elif ! claim_isolated_changes; then
+        log "ISOLATION: сессия охраны для сохранения результата не получена (причина в строках выше)"
+        rc=$SESSION_OPEN_FAILED_RC
     else
         for path in "${ISOLATED_CHANGED[@]}"; do
             git -C "$WORKSPACE" add -- "$path" >> "$LOG_FILE" 2>&1 || rc=$ISOLATION_BLOCKED_RC
@@ -798,6 +829,7 @@ isolated_finish() {  # <publish reason> <commit message>
             rc=$ISOLATION_BLOCKED_RC
         fi
     fi
+    close_runner_session  # before the cleanup: the guard runs inside the copy
     case "$ISOLATED_RESULT" in
         published|no_changes) isolated_cleanup || true ;;
         *) log "ISOLATION: публикации не было, копия сохранена для проверки: $ISO_WORKTREE" ;;
@@ -1008,6 +1040,11 @@ run_claude() {
     case "$command_file" in
         note-review) mode_line=$'\n'"РЕЖИМ: запуск из скрипта без чата; шаг 10 и архив не выполнять, только пометки и предложения" ;;
     esac
+    # The runner commits an isolated run itself. Left unsaid, the model followed the prompt's commit step
+    # and spent 23 of its 30 minutes looking for a way past the guard (21.12, killed by the timeout).
+    if [ "$ISOLATED_RUN" = 1 ]; then
+        mode_line+=$'\n'"РЕЖИМ: изолированная копия; git commit, git push и session-guard не вызывать, шаг с коммитом пропустить: изменения проверит, сохранит и опубликует запускающий скрипт. Файлы изменены — работа закончена"
+    fi
 
     # Inject current date + day of week (prevents LLM calendar arithmetic errors)
     local ru_date_context
