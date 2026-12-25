@@ -745,7 +745,7 @@
     },
     {
       "path": ".claude/skills/iwe-update/SKILL.md",
-      "sha256": "fa6c69afda8fee9391f5626d05b05b6576aebb3f58058990995d09bf7e6854a1"
+      "sha256": "0607910b7138eccddfcbd3af1693235ba967292645a7233c80cec69bf452be41"
     },
     {
       "path": ".claude/skills/ke/SKILL.md",
@@ -857,7 +857,7 @@
     },
     {
       "path": ".claude/skills/repo-new/SKILL.md",
-      "sha256": "541894b4334126f84aea7399387e446a033b1e2dcf9a8f824469ceaff44ff810"
+      "sha256": "7bf319b393b84830e418c70290bc366116a78d888541b6573dbcbba5b3cf828b"
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/CLAUDE.md",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "7a6ea1b6a5ae1fe96288627930f4e5577ab479214518b2117db9643248eeac8e"
+      "sha256": "c4266bb22445725148c7d64af0da7dd3fa880abcfdcdf002705f1861efe07d8e"
     },
     {
       "path": "CLAUDE.md",
@@ -1137,7 +1137,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "2c22734332ede494600bb9592df06b0df9fcfe1abe15c813c6dfef152086d2cc"
+      "sha256": "58abb4d9077314bd496c71d02dcfc429693a9a630ef8e01c2d36d45d71be121d"
     },
     {
       "path": "docs/DATA-POLICY.md",
@@ -1213,7 +1213,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "3bab0a3a7bd27f5ee3c478987ddddbd3086526eea8314b31a2b7cd95f5634535"
+      "sha256": "7af0b4f4a0a048e8324f59646d5850020b705006666029067038d1da9ebe3ba9"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
@@ -1905,7 +1905,7 @@
     },
     {
       "path": "memory/navigation.md",
-      "sha256": "c24374fd32131967e9d796a807f67a765a715de6cddf248c57c0b9f2a1b9d9d1"
+      "sha256": "54da541beaaeabce9ae6794995713464fec87c0849399c11755f6dcb2ae2f98e"
     },
     {
       "path": "memory/protocol-close.md",
@@ -2213,7 +2213,7 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/02-inbox.md",
-      "sha256": "043ddd46d3a184fed71f3f8a31bdfcc54b666e3bc35718473e01fbb9dfd0cb32"
+      "sha256": "4b31321bb532f969e2bc5854f640707f168783ffb8f4618130b74327620fe113"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/03-dissatisfactions.md",
@@ -3641,7 +3641,7 @@
     },
     {
       "path": "seed/strategy/docs/Routing-Map.md",
-      "sha256": "d6329a27dd3330bdbe37a701f5742a6daba3c5552898a37339e752a9e8e8c8bf"
+      "sha256": "35da8c7ec2ec83ce1090a07b09a451f6532d3951e791cef16404feaa3ace4a3f"
     },
     {
       "path": "seed/strategy/exocortex/agent-fault-profile/.gitignore",
