@@ -157,6 +157,8 @@ for name in (".claude/skills", "templates/en-distribution"):
     too_long = {part: len(text) for part, text in texts.items() if len(text) >= 4800}
     if too_long:
         sys.exit(f"{name}: too long {too_long}")
+    if "source=" in texts["SKILL.md"]:
+        sys.exit(f"{name}: the publisher rewrites the repository name, the server then finds no file")
     for part, expected in ITEMS.items():
         tables = [re.findall(r"(?m)^\| (\d+) \|", table) for table in texts[part].split("|---|---|---|")[1:]]
         numbers = [number for table in tables for number in table]
