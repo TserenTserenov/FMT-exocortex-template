@@ -857,7 +857,7 @@
     },
     {
       "path": ".claude/skills/repo-new/SKILL.md",
-      "sha256": "140342e0cdc657e527536173be9c2513ae7b23fbabaf12ec0b3299bc8ce64195"
+      "sha256": "7bf319b393b84830e418c70290bc366116a78d888541b6573dbcbba5b3cf828b"
     },
     {
       "path": ".claude/skills/repo-new/assets/repository-skeleton/CLAUDE.md",
@@ -1213,7 +1213,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "5618fa3568cf88aaf6fef1ab20e7fa1f28fc60db2a65689094b720e3c0c9d1c6"
+      "sha256": "7af0b4f4a0a048e8324f59646d5850020b705006666029067038d1da9ebe3ba9"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
@@ -2213,7 +2213,7 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/02-inbox.md",
-      "sha256": "21db3ac779ab6b10c1b9b91bbfcbf9a9257241ef12901a5bad133d4554dbb731"
+      "sha256": "4b31321bb532f969e2bc5854f640707f168783ffb8f4618130b74327620fe113"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/03-dissatisfactions.md",
