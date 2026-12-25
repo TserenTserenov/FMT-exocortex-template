@@ -1,7 +1,16 @@
 {
   "allowlist_sha256": "d3e6acb77b5996a809285644ff3785868a13230b121e6ef2e04b9934bf6af4b8",
-  "as_of": "2026-12-24T14:29:48.499Z",
+  "as_of": "2026-12-25T08:33:09.895Z",
+  "conflict_local": [
+    {
+      "code": "U.BoundedContext",
+      "term_en_graph": "BoundedContext",
+      "term_en_local": "Bounded Context",
+      "term_ru": "Ограниченный контекст"
+    }
+  ],
   "excluded": {
+    "conflict-local": 1,
     "domain": 206,
     "equals-code": 164,
     "kind": 1417,
@@ -10,13 +19,13 @@
     "too-long": 2
   },
   "graph_stats": {
-    "visible_concepts": 6766,
-    "visible_publishable": 3542
+    "visible_concepts": 6767,
+    "visible_publishable": 3543
   },
   "included": 658,
-  "input_rows": 6766,
-  "input_sha256": "37b913a2f7d91af3426652de998fb18fc4507d74c09d6df2f494b5adaf984f6d",
-  "output_sha256": "d3b7c593685df24c201e58926ef15ea2c87e3213c5a128d9255e7dcaf5ef799a",
+  "input_rows": 6767,
+  "input_sha256": "f7b78941351ff61fcfbb35a26ca9a2e4f56f486247f3ee28025c5f99e58ea969",
+  "output_sha256": "e8735436a52beefb79dcd03335f3a1346e0d39bbb180257b0464703325054b7c",
   "rules_version": "name-en-publishable/1",
   "schema": "glossary-snapshot/1"
 }
