@@ -91,4 +91,32 @@ printf '{"mcpServers": {"x": {"command": "{{HOME_DIR}}/.secrets/x.sh"}}}\n' > "$
 expect "образцы *.sample не проверяются" 0 "PASS:" \
     bash "$ROOT/scripts/check-shipped-config-secrets.sh" "$CFG"
 
+echo "--- check-personal-contacts.sh ---"
+# Contacts are assembled from parts so that this file does not trip the check itself.
+CONTACTS="$TMP/contacts"
+mkdir -p "$CONTACTS"
+PERSON_MAIL="ivan.petrov""@""mail.ru"
+PERSON_PHONE="+7"" 916 000-11-22"
+
+expect_contacts() {
+    # $1: label, $2: exit code, $3: expected text, $4: file name, $5: file content
+    printf '%s\n' "$5" > "$CONTACTS/$4"
+    expect "$1" "$2" "$3" bash "$ROOT/scripts/check-personal-contacts.sh" "$CONTACTS"
+    rm "$CONTACTS/$4"
+}
+expect "настоящий шаблон без контактов людей" 0 "PASS:" \
+    bash "$ROOT/scripts/check-personal-contacts.sh" "$ROOT"
+expect_contacts "почта человека поймана" 1 "probe.yaml:1" probe.yaml "owner: $PERSON_MAIL"
+expect_contacts "телефон пойман в файле без расширения" 1 "probe:1" probe "call $PERSON_PHONE"
+expect_contacts "личная почта рядом со служебной поймана" 1 "probe.md:1" probe.md \
+    "support@system-school.ru, $PERSON_MAIL"
+expect_contacts "служебные и вымышленные адреса проходят" 0 "PASS:" probe.md \
+    "support@system-school.ru git@github.com user@example.com x@host.invalid"
+printf '%s\n' "$PERSON_MAIL" > "$CONTACTS/probe.md"
+if bash "$ROOT/scripts/check-personal-contacts.sh" "$CONTACTS" 2>&1 | grep -qF "$PERSON_MAIL"; then
+    fail "сам контакт попал в вывод проверки"
+else
+    pass "сам контакт в вывод не попадает"
+fi
+
 exit "$fail"

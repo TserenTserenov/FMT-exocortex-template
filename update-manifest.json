@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c4266bb22445725148c7d64af0da7dd3fa880abcfdcdf002705f1861efe07d8e"
+      "sha256": "9afd9c03ab2f4f9386b5a6534ad7e476a057c23148e56597ed60f657ad3e6735"
     },
     {
       "path": "CLAUDE.md",
@@ -1137,7 +1137,7 @@
     },
     {
       "path": "docs/DATA-DOMAINS-REGISTRY.yaml",
-      "sha256": "58abb4d9077314bd496c71d02dcfc429693a9a630ef8e01c2d36d45d71be121d"
+      "sha256": "edc15514da687f5dd99e36c27c28bdb0ca55405b128dd58b76002fd5b30b867f"
     },
     {
       "path": "docs/DATA-POLICY.md",
@@ -1213,7 +1213,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "7af0b4f4a0a048e8324f59646d5850020b705006666029067038d1da9ebe3ba9"
+      "sha256": "88a003173e9b172061c9fb6bb50b1b93a3cdad48f7d3c8d8045a320a0dc42428"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
@@ -1513,7 +1513,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "4b870e13941f83313743b27bf063cdb39264d96690df5357e90455fe1ff23aea"
+      "sha256": "96b7a2053b0061cdc140ea91d39628e0413c922e3bb8b25051b2a55bd6a422cb"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3877,7 +3877,7 @@
     },
     {
       "path": "setup/validate-template.sh",
-      "sha256": "b99609ac1d9a274ac77a3f4a81650595d9531b62c05034bc4da93eda8822ba79"
+      "sha256": "ca5451dabb36d9a10b8dced5c6e0472fcc45ee2397f7f63249f28a43682defad"
     },
     {
       "path": "shared/rubrics/form-089.yaml",
@@ -3928,6 +3928,7 @@
     "scripts/check-component-parity.sh",
     "scripts/check-copy-pairs.sh",
     "scripts/check-manifest-rename-coverage.py",
+    "scripts/check-personal-contacts.sh",
     "scripts/check-shipped-config-secrets.sh",
     "scripts/copy-to-aisystant.py",
     "scripts/delivery_checks.py",
