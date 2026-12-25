@@ -1069,7 +1069,7 @@
     },
     {
       "path": ".github/workflows/notify-update.yml",
-      "sha256": "b4cf8b256df0b2cc3d88bbb641bc2b4d9b0fd060bd5ff8641af4b4e76a6b9f9a"
+      "sha256": "94c6c7c3726c9e042ecff525270e83b6049a7d718bf699eb5bbdca223d98a773"
     },
     {
       "path": ".github/workflows/post-release-audit.yml",
