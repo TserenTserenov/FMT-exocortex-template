@@ -138,12 +138,12 @@ jobs:
 
       - name: Install the adapted practicum onboarding skill
         # Agent instructions are adapted manually. Put the reviewed English
-        # file in the staging tree before assembly, manifest generation and
+        # files in the staging tree before assembly, manifest generation and
         # the publication checks.
         run: |
           target=../en-draft/.claude/skills/practicum-onboarding
           mkdir -p "$target"
-          cp templates/en-distribution/practicum-onboarding/SKILL.md "$target/SKILL.md"
+          cp templates/en-distribution/practicum-onboarding/*.md "$target/"
 
       - name: Assemble the English distribution set (EN_DISTRIBUTION_ASSEMBLE)
         # Pilot decision 2026-11-02 (WP-610): the English version ships only what
