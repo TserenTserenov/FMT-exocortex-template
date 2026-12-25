@@ -52,7 +52,7 @@ with tempfile.TemporaryDirectory() as ws:
     # 3. Closed WP: rejected with the deferred-list address, nothing written.
     rc, out, err = deliver("WP-99")
     expect("closed WP rejected", rc == 1 and out.get("outcome") == "отвергнуто"
-           and out.get("address", "").endswith("inbox/backlog-with-triggers.md"), f"{out} {err}")
+           and out.get("address", "").endswith("docs/Backlog.md"), f"{out} {err}")
     expect("closed WP: no folder created", not (gov / "inbox" / "WP-99").exists())
 
     # 4. Kinds whose executor is not on the contract yet, and an unknown name.
