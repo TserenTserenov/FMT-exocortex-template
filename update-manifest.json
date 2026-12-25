@@ -585,7 +585,7 @@
     },
     {
       "path": ".claude/skills/bottleneck-pick/SKILL.md",
-      "sha256": "7f5a956b4da02d411311c3feeeb12280f0dd8fd945d600475d6e7820d9a998df"
+      "sha256": "0530ee622a52531d5b2c172ec4a3e1111ea68a7c211681e0d50da95235d30ace"
     },
     {
       "path": ".claude/skills/check-secret/SKILL.md",
@@ -2613,7 +2613,7 @@
     },
     {
       "path": "scripts/check-skill-method-duplicates.py",
-      "sha256": "dc9d43475bde4a3951b7be57b0b76515962e298843ebb5264d910fa8bb3a6143"
+      "sha256": "cc7fbbec35d668b8c0559e6da80a1b437cd0ab7c6668eb63285221969ee85476"
     },
     {
       "path": "scripts/check-wp-card-schema.py",

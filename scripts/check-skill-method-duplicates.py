@@ -54,7 +54,7 @@ STEP_WORD_RE = re.compile(r"^\**(Шаг|Step|Этап|Стадия|Stage)\s*\d",
 QUESTION_LIMIT = 3
 CARD_NAMES = {"MIM.M.015": (
     re.compile(r"(?<!\w)EC(?!\w)"),
-    re.compile(r"evaporating\s+cloud", re.IGNORECASE),
+    re.compile(r"evaporating[\s-]+cloud", re.IGNORECASE),
     re.compile(r"конфликтн\w+\s+облак\w*", re.IGNORECASE),
 )}
 
