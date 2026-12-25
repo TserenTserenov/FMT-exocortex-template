@@ -75,7 +75,7 @@ EXCLUDED_SCRIPTS=(
     "scripts/check-manifest-rename-coverage.py" # CI-only: validate-template.yml
     "scripts/check-copy-pairs.sh"               # CI-only: validate-template.yml and scripts/tests/test_template_hygiene_checks.sh (WP-7, template cleanup)
     "scripts/check-shipped-config-secrets.sh"   # CI-only: validate-template.yml and scripts/tests/test_template_hygiene_checks.sh (WP-7, template cleanup)
-    "scripts/check-personal-contacts.sh"   # CI-only: setup/validate-template.sh check 11 and scripts/tests/test_template_hygiene_checks.sh (WP-526)
+    "scripts/check-personal-contacts.sh"        # CI-only: setup/validate-template.sh check 11 and scripts/tests/test_template_hygiene_checks.sh (WP-526)
     "scripts/verify-template-integrity.sh"      # local mirror of the CI gate for template contributors, not for users
     "scripts/translate.py"                      # CI-only: translate-sync.yml (synchronization of EN docs by the template author)
     "scripts/export-glossary-snapshot.py"       # CI-only: snapshot of graph terms for translation (WP-5 Phase 67)

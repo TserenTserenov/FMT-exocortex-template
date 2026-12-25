@@ -1513,7 +1513,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "96b7a2053b0061cdc140ea91d39628e0413c922e3bb8b25051b2a55bd6a422cb"
+      "sha256": "e17d195305887990ff5f81935faa4f94c9b671b35138212c722a85f3aa128a75"
     },
     {
       "path": "guide-kit/.gitignore",
