@@ -1,15 +1,15 @@
 ---
 name: practicum-onboarding
-description: "Onboard participants in S0-S3 in their IWE. Start or resume preparation when asked. Identify the cohort, help with the next piece of work, and use the saved record in a new chat."
+description: "Onboard participants in S0-S3 in their IWE. Start or resume preparation when asked. Help with the next piece of work and use the saved record in a new chat."
 argument-hint: "[S0, S1, S2 or S3]"
 related: [WP-406, WP-522, WP-608]
-version: 1.4.0
+version: 1.5.0
 layer: L1
 status: active
 browser_safe: true
 triggers:
   slash: [/practicum-onboarding]
-  phrases: ["help me go through S2 onboarding", "start S0 onboarding", "start S1 onboarding", "start S2 onboarding", "start S3 onboarding", "practicum onboarding", "help me prepare for the practicum", "continue preparing for S2"]
+  phrases: ["help me go through S2 onboarding", "start S0 onboarding", "start S2 onboarding", "practicum onboarding", "help me prepare for the practicum", "continue preparing for S2"]
 routing:
   executor: sonnet
   deterministic: false
@@ -23,156 +23,191 @@ runs_on: [claude, kimi, codex]
 
 ## When to use this skill
 
-A request to start or resume one's own preparation for S0-S3: "Help me go through S2 onboarding," "Let's continue preparing for S2." No file is needed. Respond in the participant's language, including the checklist rows. If their cohort assignment is attached and differs from the checklist below, follow the assignment.
+A request to start or resume preparation for S0-S3: "Let's continue preparing for S2." No file is needed. Respond in the participant's language and write the record in it. Translate everything, bold names too: no English titles. If an attached cohort assignment differs from the checklist below, the assignment wins.
 
 ## Steps
 
-1. **Identify the practicum** from the request, an attached assignment or the record. If unclear, ask only for the number. The stage does not define the cohort. **Asked to continue, or a record is attached: go straight to step 5, do not start the list again.** Asked to start: step 2.
-2. **Start: show the whole checklist in the first reply.** Do not check the account, profile or repositories before that. Print every row of both tables of the practicum as one continuously numbered list, `☐ 1. **Name** - what is needed, briefly`, under the headings "What is already in place" and "What will be needed"; then the first-week work products. Ask for an answer by numbers: in place, missing, not sure, and for the date of the next meeting. In the last line offer to find their Personal Development repository, with earlier marks or for new ones. Go item by item only after the list.
-3. **Work through the answer.** `✅` a case or trial was shown; `◐` in place by their word, no case yet; `☐` missing; `—` a deliberate refusal. For `◐` rows ask for one short case each, then help with the gaps, items due before the start first. One question at a time. After each change show the count "N of M ready" (only `✅` count) and the next item; the whole list on request.
-4. **Remember the marks.** Use the record template at the end. If there is a repository and the person agrees, keep the record there (see "Repository") and after the first save offer to move the materials. Otherwise return it in the chat to be pasted into a new one.
-5. **Return: resume from the record.** If it is attached, work from it and search for nothing. If not, the request to continue is permission to find it: list the files of the Personal Development repository and read `onboarding-SN.md`, no other personal files; if not found, ask them to paste it; no record anywhere: show the whole list and restore the marks from their words. Show the list with marks and take the first open item.
-6. **Build the plan.** Put the missing items and first-week work products into the weekly plan and help with a first 10-20 minute step.
-7. **Help reach the mentor.** On S1-S3 suggest sending the essay privately to the mentor. In an S2 cohort also agree the project paragraph and show the plan rows with the main product and deadline. Preparation continues while waiting. Independent learners keep the results. For the mentor's help suggest naming the cohort, step and obstacle; send only after approval.
+One screen is one message. Show the next one after the answer.
+
+1. **Identify the practicum** from the request, assignment or record. Unclear: ask only for the number. **Asked to continue, or a record is attached: go straight to step 8.**
+2. **Screen "Start".** Check nothing before it. Offer help, a 25-minute timer and name the checklists "I can do this", "I have done this for the start", "I have this set up" and the weekly plan. Ask: with a mentor or independently? Ask permission to look at the MIM subscription, diagnostics and Personal Development repository, on S2-S3 also the weekly plan and work product cards.
+3. **Three checklist screens, one at a time.** Print all items as a list with the numbers from the table, the hint next to the item. With permission, mark `✅` what you can see, name the source and ask them to confirm. Below: "Answer 'yes to all' or name the numbers you do not have yet." The person confirms skills; their yes is enough. A gap that closes in five minutes: help at once; the rest goes in the plan.
+4. **Screen "Weekly plan".** Build it from the practicum section and dated work on the gaps, counted in the plan's size. Compare it with the time they have. On S1-S3 check each row: it is a work product if the result can be shown and it is clear when it is ready.
+5. **Screen "Preparation summary".** What is ready and left, the first piece of work with day and time, where the record is. If it is only in the chat, warn them to paste it into a new chat.
+6. **Help with a first step** of 10-20 minutes.
+7. **Help reach the mentor.** On S1-S3 suggest sending the essay privately; on S2 agree the project card. No need to wait. The person sends, or you after approval.
+8. **Return.** A record is attached: work from it and search for nothing. If not, the request to continue is permission to find it: list the files of the Personal Development repository and read `onboarding-SN.md`, no other personal files; not found: ask them to paste it; no record anywhere: step 2. Say what is ready and take the first open item.
 
 ## Repository
 
-One private GitHub repository for the whole path. Look for it after the person agrees.
+A private GitHub repository. Look for it after consent.
 
-- **Find it.** Names: `DS-personal-development`, formerly `DS-personal-guide` and `personal-guide`; among connected sources and in the IWE folder. One: continue in it. Several: ask which. Not connected: offer to connect it. A failed search is not absence: create nothing.
-- **None: offer to create it.** First ask them to check their GitHub repository list for the three names; absence not confirmed: do not create. With explicit consent create a private `DS-personal-development` (in a terminal, through `/personal-guide-start`); `DS-personal-guide` if the daily guide build is needed now. Before connecting GitHub say IWE gets access to the whole repository; wait for a separate yes. No tool to create it: GitHub → New repository → this name → Private, then connect it to IWE. Refused: the record stays in the chat.
-- **Before writing** make sure the repository is private and nobody else has access, or ask the owner. If it is not private or others have access, do not write: say what becomes visible to whom and wait for a decision. Keep the record in `SN/onboarding-SN.md` (for S2, `S2/onboarding-S2.md`), or in the practicum folder that already exists. If the file exists, read it first, show the earlier marks and continue from it, erasing nothing. Read the file back and say where it is. Saving failed: return the record in the chat marked "saving not confirmed".
-- **Offer to move the practicum materials** into the same folder: essays, slides, meeting transcripts, assignments, notes. Ask what they have, move what they choose. Write text yourself. Slides: the person uploads them on GitHub (Add file, up to 25 MB) or gives a link to record. Never store group meeting audio or video, or links to them: they stay on the host's Google Drive. Transcripts include other people: first ask whether the cohort allows a personal copy; if not or unclear, save only the person's own notes.
+- **Find it.** Names: `DS-personal-development`, formerly `DS-personal-guide` and `personal-guide`; among connected sources and in the IWE folder. One: continue in it. Several: ask. Not connected: offer to connect. A failed search is not absence: do not create.
+- **None: offer to create it.** First ask them to check their GitHub repository list for the three names; absence not confirmed: do not create. With explicit consent create a private `DS-personal-development` (in a terminal, through `/personal-guide-start`). Before connecting GitHub say IWE gets access to the whole repository; wait for a separate yes. No tool to create it: GitHub → New repository → this name → Private, then connect it to IWE.
+- **Before writing** ask for consent and make sure the repository is private and nobody else has access, or ask the owner. If not, do not write: say what becomes visible to whom and wait for a decision. Keep the record in `SN/onboarding-SN.md`, or in the practicum folder that already exists. If the file exists, read it first, show the earlier marks and continue from it, erasing nothing. Read it back and say where it is. Saving failed: return the record in the chat marked "saving not confirmed".
+- **Offer to move the practicum materials** into the same folder: essays, slides, meeting transcripts, assignments, notes. Move what they choose. Write text yourself. Slides: the person uploads them on GitHub (Add file, up to 25 MB) or gives a link to record. Never store group meeting audio or video, or links to them: they stay on the host's Google Drive. Transcripts include other people: first ask whether the cohort allows a personal copy; if not or unclear, save only the person's own notes.
 
 ## Rules
 
-- Stop at any time. Aim for the first working meeting; later is catch-up.
-- A gap is not a grade and does not decide admission. Keep at most three missing rows before the meeting, date the rest; they decide which.
-- Put first what is due before the start: the stage, on S1-S3 the essay, on S3 the mentor's confirmation.
-- An equivalent example from work can replace the previous practicum. On S0 a note without AI is enough.
-- Record the stage with date, source and status (self-assessed, calculated, mentor). Never change it yourself.
-- Do not ask for the practicum's own results now: plan them with a date.
-- The person writes the essay and products, you ask questions. Never ask for passwords or keys. Do not suggest posting personal matters in the cohort chat.
-- The host gives the MIM bot link. No IWE yet: suggest iwe.system-school.ru and the MIM account; if that fails, the host.
-- Onboarding is complete when, in a new chat, the record was found, the next step taken and the result saved.
+- Show "with a mentor" items only to those who go with a mentor. For independent learners name the bot's support (/support) instead of the host, and their own start date instead of the first meeting.
+- On S0 and in the three S1 checklists do not use the term "work product" or its abbreviation; introduce it in the S1 weekly plan. S0 needs no experience with AI; do not ask them to choose an undertaking before the start.
+- Say "MIM subscription", so it is not confused with a subscription to an AI.
+- On S1 ask only about the Personal Development repository: a missing strategy repository or weekly plan in IWE is not a gap. On S2 name what the IWE structure lacks and the nearest action, and say plainly: this does not stop them joining S2.
+- They may stop at any time. A gap is not a grade and does not decide admission. Before the first meeting keep at most three pieces of work on gaps; required ones first (subscription, diagnostics, essay, on S3 the mentor's confirmation). They decide what to postpone.
+- A similar example from work can replace the previous practicum.
+- Record the stage with date, source and status (self-assessed, calculated, mentor). Never change it yourself. The Diagnostician runs diagnostics. No report: offer to do it now; if they agree, load the skill `diagnose`, follow it here to the result and return to the same item.
+- Promise to keep the marks only after checking that you can write to the repository.
+- Do not claim what you cannot see or ask for the practicum's results now.
+- The person writes the note, essay and products, you ask questions. Never ask for passwords or keys. Do not suggest posting personal matters in the cohort chat.
+- No IWE: suggest iwe.system-school.ru, MIM account.
+- Onboarding is complete when, in a new chat, the record was found and the next step taken.
 
 ## Checklists
 
-<!-- Translated from MimEcoSys/Programs, personal-development/practicums/onboarding.md, 268b52d8. Edit there first. -->
+<!-- From MimEcoSys/Programs, practicums/onboarding.md. Edit there first. -->
 
 ### S0
 
-**What is already in place: the starting point.** There is no previous practicum, so nothing is tested. Record the start to see the difference later.
+**I can do this.**
 
-| What to find out | How | If missing |
+| # | Item | Hint |
 |---|---|---|
-| An undertaking that is postponed or interrupted | Name one and show the last attempt | Choose one for 5-15 minutes |
-| Rhythm | How many times in the last seven days they took it up and returned to it | Write "no data" |
-| Stage | Assessment: /diagnose in the MIM bot, about three minutes, after consent to data processing | Write "unknown for now" and the date |
+| 1 | I use Telegram: I can open a bot and write to it | The marathon lessons come in the bot |
+| 2 | I use a calendar: I can schedule something for a day and time | |
+| 3 | I can write a few sentences about myself and what I am working on | |
 
-**What will be needed: orientation and the first undertaking.**
+**I have done this for the start.**
 
-| What to prepare | Trial |
-|---|---|
-| Understanding where they have come | In their own words: what MIM is, how S0 helps, what is customary here, what they choose themselves, where to ask for help. Use the cohort materials; ask the host for the rest |
-| Choice of S0 | It is clear why they start here. At stage 2 or higher, ask the host whether S1 fits better |
-| First benefit | One task of their own, one step of a method, an answer in their own words: before and after |
-| One undertaking for S0 | One work product is named with its sign of readiness; the first fragment is saved |
-| Time | The first 5-15 minute session is in the schedule |
-| AI, optional | An edit was saved and reopened. Without AI, keep the record in a note |
+| # | Item | Hint |
+|---|---|---|
+| 4 | I have a **Diagnostics report** | /diagnose in IWE or in the MIM bot, about three minutes, after consent to data processing. Stage 2+: ask the host about S1 |
+| 5 | I wrote a **Note about myself** and sent it to the mentor or the group chat | What I do, what is difficult, what I want to do. Independently: keep it |
+| 6 | I put **Slots in the calendar** for the first week | 5-15 minutes a day |
 
-**Work products in the list:** one, for their own undertaking: its first version.
+**I have this set up.**
+
+| # | Item | Hint |
+|---|---|---|
+| 7 | My MIM subscription is active | Required. MIM is the Engineer-Managers Workshop. To check: /subscription in the bot. Asked to pay: do not pay again, write to the host |
+| 8 | The "Rhythmicity" marathon opens in the bot | [Start the marathon](https://t.me/aist_me_bot?start=marathon), lesson of the day: /learn. With a mentor, start on the day the host named |
+| 9 | I am in the cohort Telegram chat (with a mentor) | The host sends the link |
+
+**Weekly plan.** **Slot diary**, first entries. The undertaking and its result are chosen during the marathon, not before the start.
 
 ### S1
 
-**What is already in place: support from S0.**
+**I can do this (result of S0).**
 
-| What to check | Trial | If missing |
+| # | Item | Hint |
 |---|---|---|
-| Returning to an undertaking | The last time it was interrupted and they returned on their own | Schedule one return this week |
-| Rhythm | There is a slot in the schedule; how many planned sessions took place in seven days | Schedule slots for the week |
-| Finished result | One undertaking from S0 or recent work, latest version with a date | Bring one small work product to a first version |
-| Ways of working | Two or three of their own ways of working and what AI does in them | Write down one after the next session |
-| Saved record | The result was reopened, in IWE or a note, and continued from the recorded step | Save a record and open it again |
-| Stage | Number, date, source, status. S1 expects 2, 1 is acceptable | Take /diagnose in IWE or in the MIM bot |
+| 1 | I keep a slot of 15 minutes or more almost every day and return on my own after a miss | **Slot tracker**; the return is written in the **Slot diary** |
+| 2 | I brought one undertaking of mine to a finished result | E.g. a **Text**, **Table** or **Diagram** that can already be used |
+| 3 | I single out one or two main results for the week | **Weekly priorities list** |
+| 4 | I have started removing what scatters my attention | **List of distractions** and what is already switched off |
 
-**What will be needed for S1.**
+**I have done this for the start.**
 
-| What to prepare | Trial |
-|---|---|
-| Entry essay | Names the undertaking, what is unsatisfactory, what should change, for whom and by when. Given to the mentor privately; independent learners keep it |
-| Main undertakings of the week | They are listed, with one example of an urgent request that displaces something important |
-| Recipient | If already clear, the main work product names the person who will use it |
-| IWE with the materials | A new chat shows the undertaking, its status and source; IWE opens its materials and those of S1 and helped with one step |
-| Baseline | Seven-day figures and their source (/progress in the bot) or "no data" |
-| Access and time | The subscription covers the cohort period (/subscription in the bot; if asked to pay, do not pay again, write to the host). Slots until the next meeting are in the calendar |
+| # | Item | Hint |
+|---|---|---|
+| 5 | I have a **Diagnostics report** | /diagnose in IWE or in the MIM bot. Usually stage 2; 1 is fine |
+| 6 | I wrote an **Essay** about what I am not satisfied with | Send it to the mentor privately, if there is one |
+| 7 | I put **Slots in the calendar** for the first week | 25-60 minutes a day, about 5 hours a week. E.g. 25 alone, a break, 25 with AI |
 
-**Work products in the list:** 3-5 for the week, by main undertakings, one marked as main. First week: a work product for their own undertaking, a day-closing report, the IWE structure with an equipment checklist, a readiness checklist for meeting 2.
+**I have this set up.**
+
+| # | Item | Hint |
+|---|---|---|
+| 8 | My MIM subscription is active | /subscription in the bot. Asked to pay: do not pay again, write to the host |
+| 9 | I have a private Personal Development repository | `DS-personal-development` on GitHub, formerly `DS-personal-guide`. None: it can be created now |
+| 10 | IWE finds my result in a new chat and continues from it | |
+| 11 | The S1 materials open | Program and slides folders on Google Drive, links in assignment S1.1 |
+| 12 | I am in the cohort Telegram chat (with a mentor) | The host sends the link |
+
+**Weekly plan.** Say here for the first time: "A work product is a result that can be shown." Build a **Weekly work product list** of 3-5 rows, one marked as main. It includes a work product for their own undertaking and a **Day-closing report**. Each has a recipient, a date and a way to check it. The **IWE structure** (repository overview) and the **Readiness checklist** are made in assignment S1.1.
 
 ### S2
 
-**What is already in place: support from S1.**
+**I can do this (result of S1).**
 
-| What to check | Trial | If missing |
+| # | Item | Hint |
 |---|---|---|
-| Weekly plan | The plan of work products for the main undertakings was revised within seven days; work products have a sign of readiness | Make a plan for the coming week |
-| Result of the week | The main undertaking reached a result or was deliberately moved, the others have a decision; the week's time was allocated and compared with fact | Bring one main undertaking to a result |
-| Methods | One case per method: list of work products, notes, dissatisfaction analysis, change of style. They name which habit they replaced | Schedule a trial of the missing method on their own undertaking |
-| IWE remembers the week | A new chat opens the plan and finds a work product and its source; an edit did not create a second record | Choose one place for the plan and repeat the trial |
-| Stage | Number, date, source, status. S2 expects 3 | Take /diagnose; if lower, ask the mentor privately about entry conditions |
+| 1 | Almost every day I have a self-development slot | Marks in the **Slot tracker** |
+| 2 | I keep my attention on what matters, extra channels are off | **Environment checklist** |
+| 3 | I keep all the week's work in a **Weekly work product list**, each with a sign of readiness | |
+| 4 | When an urgent request comes, I rebuild the **Weekly work product list** myself and finish the main one | |
+| 5 | I write in a **Stop list** what I deliberately do not take on | |
+| 6 | I make a **Time budget** and compare it with fact | |
+| 7 | I go through my notes and keep a **List of dissatisfactions** | |
+| 8 | I replaced one way of working with a new one and have a **Method card** | |
+| 9 | I know which pleasures are quick (bad) and which are good and have a **List of pleasures** | |
+| 10 | I check AI answers and can show where I corrected its mistake | |
 
-**What will be needed for S2.**
+**I have done this for the start.**
 
-| What to prepare | Trial |
-|---|---|
-| Essay | Names what they want to change in the project. Given to the mentor privately; independent learners keep it |
-| Project choice | A real case from work and the intended change. If available, open the first version of the work product |
-| Client | Who might use the work product? If unclear, leave the question for S2.2 |
-| IWE setup | There is a workspace for the project. We recommend the terminal version, for example in VS Code; the move can be scheduled |
-| Access | The subscription is checked (/subscription in the bot); the S2 materials and their plan open |
-| Work with an agent | The agent did a limited task on a copy, they checked the change, the decision was found after a restart |
-| Baseline | Comparison period, number of active days and actions, sources, one example of an action with a work product |
+| # | Item | Hint |
+|---|---|---|
+| 11 | I have a **Diagnostics report** | /diagnose. Stage 3 is expected. If lower, ask the mentor |
+| 12 | I wrote an **Essay** about what I want to change in the project | Send it to the mentor privately, if there is one |
+| 13 | I chose a project and have a draft **Project card** | What will change and for whom. Start from the list of dissatisfactions |
+| 14 | I put **Slots in the calendar** for the first week | About 7 hours a week |
 
-**First-week work products.** Mark one or two in the plan. The main one is the statement of the work project. That paragraph and the weekly list are enough to enter S2.2. The initiative card is optional. The stakeholder map and the overall plan are made at S2.2.
+**I have this set up.**
+
+| # | Item | Hint |
+|---|---|---|
+| 15 | My MIM subscription is active | /subscription in the bot |
+| 16 | I have a private Personal Development repository | `DS-personal-development` on GitHub |
+| 17 | My IWE structure is in place: a new chat opens the weekly plan, a work product and its card | Not yet: you can still join S2, add it in week 1. Terminal IWE recommended |
+| 18 | The S2 materials open | Google Drive folder, link in S2.1 or from the host |
+| 19 | I am in the cohort Telegram chat (with a mentor) | The host sends the link |
+
+**Weekly plan.** **Project card** (the main work product; assignment S2.1 calls it the statement of the work project), **Weekly work product list** and a first trial of an AI agent on a copy. With a mentor, agree the card; no need to wait for a reply.
 
 ### S3
 
-**What is already in place: support from S2.**
+**I can do this (result of S2).**
 
-| What to check | Trial | If missing |
+| # | Item | Hint |
 |---|---|---|
-| Result with the recipient | One work product was handed to a specific person and its use is visible, or a check date is set | Schedule a check with the recipient |
-| Overall plan | All projects and undertakings are in one plan; active ones have the next work product, recipient and date; revised within seven days; the strategy names the month's results | Add the missing projects, name the month's results |
-| Stakeholder map | A map of one project and a trial based on it | Make a first map of one project |
-| Method for a difficulty | A case: the constraint, the chosen method, before and after | Work through one recent case |
-| Own IWE | Used daily; a description of themselves and their methods is started; an agent got a task and they checked the result against a criterion | Choose one gap and schedule a trial |
-| Stage | Number, date, source, status. S3 expects 4 | Take /diagnose and discuss entry with the mentor privately |
+| 1 | I handed the project result to a specific person and saw how they used it | Too early: set a check date |
+| 2 | I keep a **Plan of projects and work** and revise it every week | |
+| 3 | I made a **Stakeholder map** and checked at least one expectation with it | |
+| 4 | I try a new way when the project is stuck and have a **Trial record** | |
+| 5 | I proposed a change myself without waiting to be told and have a **Project card** | |
+| 6 | I give an AI agent an **Assignment** and check the result against a criterion | |
 
-**What will be needed for S3.**
+**I have done this for the start.**
 
-| What to prepare | Trial |
-|---|---|
-| Mentor's confirmation | The mentor confirmed entry. Still waiting: write to them privately, note a date before the start and keep preparing. Independent learners skip this |
-| Entry essay | Shows what they learned in S2 and what they want to change across all projects. Given to the mentor privately; independent learners keep it |
-| Projects together | Delays, shared resources and handovers between projects are recorded |
-| Running the IWE | Terminal IWE (suggested). Materials, limits of agent permissions and a way to restore are shown |
-| Method for an agent | On a safe copy the agent did a task by their method, the correction was saved and it repeated the task in a new session. They named which decisions stay with them |
-| Baseline | Comparison period, number of active days and actions, sources, one example of an action with a work product |
+| # | Item | Hint |
+|---|---|---|
+| 7 | I have a **Diagnostics report** | /diagnose. Stage 4 is expected |
+| 8 | I wrote an **Essay** about what I want to change | Send it to the mentor privately, if there is one |
+| 9 | I made a **Map of projects** | Where they delay each other or share one resource |
+| 10 | I put **Slots in the calendar** for the first week | About 10 hours a week |
+| 11 | I received the **Mentor's confirmation** for entry to S3 (with a mentor) | Still waiting: write to them privately and keep preparing |
 
-**Work products in the list:** all of them across all projects for the week; for the month, as they are ready. First week: a description of working systems, a map of projects and constraints, the result of the agent trial, one project for a deeper trial.
+**I have this set up.**
+
+| # | Item | Hint |
+|---|---|---|
+| 12 | My MIM subscription is active | /subscription in the bot |
+| 13 | I have a private Personal Development repository | `DS-personal-development` on GitHub |
+| 14 | I work in my own IWE; it describes me and my methods | We suggest the terminal IWE |
+| 15 | The S3 materials open | With a mentor: link from the host. Independently: the program repository |
+| 16 | I am in the cohort Telegram chat (with a mentor) | The host sends the link |
+
+**Weekly plan.** A **Weekly plan** across all projects, with the S3 work products and work on S1-S2 gaps. S3.2 needs a **List of the project's systems**, one **Usage scenario** with the recipient's answer or a check date, and a **Trial record** for S1-S2. Before an agent trial check its permissions and how to restore work after a failure. State the project's present and future in a phrase each.
 
 ## Record
 
-Write it in the participant's language.
-
 ```
 # Preparation for SN
-Cohort: … · Meeting: … · Updated: … · Ready: N of M
-- ✅ 1. Name - case, date, location
-- ◐ 2. Name - by their word
-- ☐ 3. Name - what to do, date
-First-week work products: …
-Materials: what, where
+With a mentor or independently: … · Meeting: … · Updated: … · Stage, date, source: …
+I can do this: ✅ numbers · ☐ numbers
+I have done this for the start: ✅ numbers, location · ☐ numbers, what to do, date
+I have this set up: ✅ numbers · ☐ numbers, what to do, date
+Weekly plan: …
+Return check: …
 Next: …
 ```
 
