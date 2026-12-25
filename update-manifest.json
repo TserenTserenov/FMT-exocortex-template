@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "94aa0e84a433ef24e1bdce88bdaa59de541cb52d7483df5f300cf74c0006e788"
+      "sha256": "3e2a664ee14687e9d5866c319ed60b3f7ae217b89608396d86b29e8401e96831"
     },
     {
       "path": "CLAUDE.md",
@@ -2293,7 +2293,7 @@
     },
     {
       "path": "roles/strategist/scripts/strategist.sh",
-      "sha256": "f2df5d3afbdc7b4a4089441c0c2ee4a3c6c7c651ebe2d5fdc9f1b5c6dcbdc562"
+      "sha256": "c2e21e0d750474731fc32c86157e74b3514a1bb4a8334416e91cfd06d0ff122f"
     },
     {
       "path": "roles/strategist/scripts/systemd/iwe-strategist-morning.service",
