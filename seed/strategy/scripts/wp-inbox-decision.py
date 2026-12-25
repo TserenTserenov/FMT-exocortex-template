@@ -191,8 +191,26 @@ def names_session(entry: Entry, session: str) -> bool:
     return session in decision_fields(entry.service_line).get("session", [])
 
 
-def mailbox_rel(wp: str) -> str:
-    return f"inbox/WP-{wp}/INBOX.md"
+def wp_folder(repo: Path, wp: str, commit: str | None = None) -> str:
+    """Folder name of the work product, by the rule of resolve_inbox_folder in wp-inbox.sh:
+    padded (WP-030) before unpadded (WP-30), and the first one holding the mailbox or the
+    card wins, a bare folder is the second choice. Looks at the same tree the caller reads: the commit, or the working copy."""
+    number = int(wp)
+    names = [f"WP-{number:03d}", f"WP-{number}"]
+
+    def exists(rel: str) -> bool:
+        if commit is None:
+            return (repo / rel).exists()
+        return git(repo, "cat-file", "-e", f"{commit}:{rel}").returncode == 0
+
+    for name in names:
+        if exists(f"inbox/{name}/INBOX.md") or exists(f"inbox/{name}/{name}.md"):
+            return name
+    return next((name for name in names if exists(f"inbox/{name}")), names[0])
+
+
+def mailbox_rel(repo: Path, wp: str, commit: str | None = None) -> str:
+    return f"inbox/{wp_folder(repo, wp, commit)}/INBOX.md"
 
 
 def last_line(raw: bytes) -> str:
@@ -243,7 +261,7 @@ def resolve_commit(repo: Path, rev: str) -> str:
 
 def read_mailbox(repo: Path, wp: str, commit: str | None) -> bytes | None:
     """Mailbox bytes of the working tree (commit None) or as committed; None when absent."""
-    rel = mailbox_rel(wp)
+    rel = mailbox_rel(repo, wp, commit)
     if commit is None:
         path = repo / rel
         if not path.exists():
@@ -286,7 +304,7 @@ def cmd_hash(args: argparse.Namespace) -> int:
     where = f"в снимке {commit[:12]}" if commit else "в рабочей копии"
     entries = mailbox_entries(repo, args.wp, commit)
     if entries is None:
-        raise Refused(f"{where} нет ящика {mailbox_rel(args.wp)}")
+        raise Refused(f"{where} нет ящика {mailbox_rel(repo, args.wp, commit)}")
     if args.id not in entries:
         raise Refused(f"{where} нет записи И-{args.id}")
     print(entries[args.id].content_hash())
@@ -327,7 +345,8 @@ def is_ask(entry: Entry) -> bool:
 
 
 def card_path(repo: Path, wp: str) -> Path:
-    return repo / "inbox" / f"WP-{wp}" / f"WP-{wp}.md"
+    folder = wp_folder(repo, wp)
+    return repo / "inbox" / folder / f"{folder}.md"
 
 
 def read_card(repo: Path, wp: str) -> str:
@@ -461,7 +480,7 @@ def check_outcome_proof(repo: Path, wp: str, entry_id: str, outcome: str, fields
         if not found:
             raise Refused("итог forwarded требует forward=«И-<номер> РП-<номер>» (новое письмо в ящике другого РП)")
         target_id, target_wp = str(int(found.group(1))), found.group(2)
-        if target_wp == wp:
+        if int(target_wp) == int(wp):
             raise Refused("итог forwarded: просьба пересылается в ящик другого РП")
         target = mailbox_entries(repo, target_wp, None)
         if target is None or target_id not in target:
@@ -571,7 +590,7 @@ def cmd_record(args: argparse.Namespace) -> int:
         return marked.returncode
     after = (mailbox_entries(repo, args.wp, None) or {}).get(args.id)
     if after is None or decision_problem(after, args.session, digest) is not None or after.content_hash() != digest:
-        raise Refused(f"wp-inbox.sh mark не записал решение в И-{args.id}; проверьте {repo / mailbox_rel(args.wp)}")
+        raise Refused(f"wp-inbox.sh mark не записал решение в И-{args.id}; проверьте {repo / mailbox_rel(repo, args.wp)}")
     print(f"И-{args.id}: решение записано (session={args.session}, sha={digest}, {snapshot})")
     return 0
 
@@ -638,7 +657,7 @@ def cmd_scan(args: argparse.Namespace) -> int:
     except (Refused, Unreadable) as exc:
         return failed("server_unreadable", str(exc))
     if server_text is None:
-        return failed("server_unreadable", f"в снимке нет {mailbox_rel(args.wp)}")
+        return failed("server_unreadable", f"в снимке нет {mailbox_rel(repo, args.wp, args.rev)}")
     try:
         server = parse_mailbox(server_text)
     except Unparseable as exc:
