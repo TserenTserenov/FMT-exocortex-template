@@ -140,23 +140,28 @@ hook_ctx "$WS" "/onboarding" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА
     && fail "plain onboarding must retain its existing route"
 
 # 7b. The skill carries the checklists itself: the source repository is closed to participants.
-#     The browser client cuts a tool result at 16000 characters; 15000 leaves a margin.
-#     Both languages must have the same table rows in every checklist.
-python3 - "$ROOT" <<'PY' || fail "practicum checklists are missing, too long or differ between languages"
+#     The browser client can cut a tool result at about 4900 characters, so every file stays under 4800.
+#     Both languages must have the same files and the agreed number of items in every checklist.
+python3 - "$ROOT" <<'PY' || fail "practicum files are missing, too long or differ between languages"
 import re
 import sys
+from pathlib import Path
 
-rows = {}
+PARTS = ["SKILL.md", "repository.md", "s0.md", "s1.md", "s2.md", "s3.md"]
+ITEMS = {"s0.md": [3, 3, 3], "s1.md": [4, 3, 3], "s2.md": [10, 4, 5], "s3.md": [6, 5, 5]}
 for name in (".claude/skills", "templates/en-distribution"):
-    with open(f"{sys.argv[1]}/{name}/practicum-onboarding/SKILL.md", encoding="utf-8") as f:
-        text = f.read()
-    if len(text) >= 15000:
-        sys.exit(f"{name}: {len(text)} characters")
-    sections = dict(re.findall(r"(?ms)^### (S[0-3])\n(.*?)(?=^##)", text))
-    rows[name] = {code: len(re.findall(r"(?m)^\|", body)) for code, body in sections.items()}
-first, second = rows.values()
-if sorted(first) != ["S0", "S1", "S2", "S3"] or first != second or not all(first.values()):
-    sys.exit(f"checklist rows: {rows}")
+    folder = Path(sys.argv[1]) / name / "practicum-onboarding"
+    texts = {path.name: path.read_text(encoding="utf-8") for path in sorted(folder.glob("*.md"))}
+    if sorted(texts) != sorted(PARTS):
+        sys.exit(f"{name}: files {sorted(texts)}")
+    too_long = {part: len(text) for part, text in texts.items() if len(text) >= 4800}
+    if too_long:
+        sys.exit(f"{name}: too long {too_long}")
+    for part, expected in ITEMS.items():
+        tables = [re.findall(r"(?m)^\| (\d+) \|", table) for table in texts[part].split("|---|---|---|")[1:]]
+        numbers = [number for table in tables for number in table]
+        if [len(table) for table in tables] != expected or numbers != [str(i + 1) for i in range(sum(expected))]:
+            sys.exit(f"{name}/{part}: item numbers {tables}")
 PY
 
 # 8. Every registry row format create-wp.sh recognises counts as work.
