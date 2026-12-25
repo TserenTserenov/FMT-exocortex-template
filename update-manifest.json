@@ -541,7 +541,7 @@
     },
     {
       "path": ".claude/skills-catalog.yaml",
-      "sha256": "af195e418972c0ae94d58dc9c6121bffe05bac88a83b3198c878bd0844e89efd"
+      "sha256": "6c7b5ae31185324112729ad21200efa811927cad27c2ab13db0b4ba6cc74c584"
     },
     {
       "path": ".claude/skills/SKILL-INDEX.yaml",
@@ -849,7 +849,7 @@
     },
     {
       "path": ".claude/skills/practicum-onboarding/SKILL.md",
-      "sha256": "487dd91f16a85af7b84640e50f9ba19c9e70aceaeb377ca9ab62923ae237133e"
+      "sha256": "54d834fbede810b179d1443f494359b0e0602795d13058078e6435c8f70d145f"
     },
     {
       "path": ".claude/skills/project-analysis/SKILL.md",
@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "70cb88e4da2b25e60e55e25c36f417e92cc794c6cb4ccc6d56bd460d6b0c9930"
+      "sha256": "c2ae2b2a94fe580d740eb1181737d392f4b84553beab92348c3960204a8e4783"
     },
     {
       "path": "CLAUDE.md",
