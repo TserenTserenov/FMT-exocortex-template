@@ -381,6 +381,11 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- (#1969) (WP-526) Проверка личных контактов в шаблоне находит и телефоны, записанные через восьмёрку, а на недоступной папке сообщает об ошибке, а не «контактов нет».
+  - Цель: 23 · Результат: Ц23-03
+  - Как проверить: `bash scripts/tests/test_template_hygiene_checks.sh`.
+  - Как откатить: git revert слияния запроса #1969.
+
 - (#1966) (WP-526) Отложенное записывается в одно место, `docs/Backlog.md`. Раньше ящик РП, почтальон и правило приоритетов отправляли человека в файл `inbox/backlog-with-triggers.md`, которого в новом хранилище стратегии нет.
   - Цель: 23 · Результат: Ц23-03
   - Как проверить: `python3 scripts/tests/test-postman-address-book.py` и `python3 scripts/tests/test-postman.py`.

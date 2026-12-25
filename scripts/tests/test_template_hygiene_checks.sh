@@ -108,6 +108,10 @@ expect "настоящий шаблон без контактов людей" 0 
     bash "$ROOT/scripts/check-personal-contacts.sh" "$ROOT"
 expect_contacts "почта человека поймана" 1 "probe.yaml:1" probe.yaml "owner: $PERSON_MAIL"
 expect_contacts "телефон пойман в файле без расширения" 1 "probe:1" probe "call $PERSON_PHONE"
+expect_contacts "телефон с восьмёркой пойман" 1 "probe.md:1" probe.md "call 8""9160001122"
+expect_contacts "длинное число — не телефон" 0 "PASS:" probe.md "id 1289160001122345"
+expect "недоступная папка — ошибка, а не «чисто»" 2 "ERROR:" \
+    bash "$ROOT/scripts/check-personal-contacts.sh" "$TMP/no-such-dir"
 expect_contacts "личная почта рядом со служебной поймана" 1 "probe.md:1" probe.md \
     "support@system-school.ru, $PERSON_MAIL"
 expect_contacts "служебные и вымышленные адреса проходят" 0 "PASS:" probe.md \
