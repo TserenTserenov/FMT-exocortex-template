@@ -6,6 +6,7 @@
 #
 # Allowed: service mailboxes with no person behind them and placeholder domains. CI logs are
 # public, so only "path:line" is printed, never the contact itself.
+# Phones: Russian mobile numbers only (+7 9…, 8 9…); foreign and landline numbers are not detected.
 #
 # Usage: bash scripts/check-personal-contacts.sh [DIR]
 # Exit codes: 0 clean · 1 contacts found · 2 cannot scan
@@ -15,11 +16,15 @@ set -uo pipefail
 ROOT="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
 EMAIL_RE='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
-PHONE_RE='\+7[ (-]*9[0-9]{2}[ )-]*[0-9]{3}[ -]?[0-9]{2}[ -]?[0-9]{2}'
+PHONE_RE='(\+7|\b8)[ (-]*9[0-9]{2}[ )-]*[0-9]{3}[ -]?[0-9]{2}[ -]?[0-9]{2}\b'
 SERVICE_MAILBOX_RE=':(git|tok|noreply|no-reply|support|info|security|hello)@[^:@]+$'
 PLACEHOLDER_DOMAIN_RE='@([a-z0-9-]+\.)*(example|invalid|test|local|example\.(com|org|net|ru)|(a|t|ex|domain|company)\.com|users\.noreply\.github\.com|ep-xyz\.neon\.tech)$'
 
-found=$(cd "$ROOT" && grep -rnIoE --exclude-dir=.git --exclude-dir=.backups \
+if ! cd "$ROOT"; then
+    echo "ERROR: папка $ROOT недоступна" >&2
+    exit 2
+fi
+found=$(grep -rnIoE --exclude-dir=.git --exclude-dir=.backups \
     --exclude-dir=.iwe-runtime --exclude-dir=node_modules -e "$EMAIL_RE" -e "$PHONE_RE" .)
 rc=$?
 if [ "$rc" -gt 1 ]; then
