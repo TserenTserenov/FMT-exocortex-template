@@ -381,6 +381,10 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ### Fixed
 
+- [ci] (#1968) (WP-406) Сборка английской редакции берёт все файлы навыка онбординга, а не только основной: чек-листы S0–S3 приходят участникам в проверенном переводе.
+  - Цель: 3 · Результат: Ц3-15
+  - Как проверить: после публикации в `iwesys/IWE` файлы `.claude/skills/practicum-onboarding/` совпадают с `templates/en-distribution/practicum-onboarding/`.
+  - Как откатить: отменить слияние этого запроса и обновить английскую сборку.
 - (#1966) (WP-526) Отложенное записывается в одно место, `docs/Backlog.md`. Раньше ящик РП, почтальон и правило приоритетов отправляли человека в файл `inbox/backlog-with-triggers.md`, которого в новом хранилище стратегии нет.
   - Цель: 23 · Результат: Ц23-03
   - Как проверить: `python3 scripts/tests/test-postman-address-book.py` и `python3 scripts/tests/test-postman.py`.
