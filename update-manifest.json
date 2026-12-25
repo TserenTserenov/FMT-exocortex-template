@@ -1101,7 +1101,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "8b4efaaa177e110286621cfd9ca0a5f2247136f99ab10b42dcefeb36c75de652"
+      "sha256": "94aa0e84a433ef24e1bdce88bdaa59de541cb52d7483df5f300cf74c0006e788"
     },
     {
       "path": "CLAUDE.md",
@@ -3821,7 +3821,7 @@
     },
     {
       "path": "seed/strategy/scripts/wp-inbox-decision.py",
-      "sha256": "7179b3dfa1305c3fc7c447bd928c2739b12d5e1bd1dfd224c359bbd7805ce3f8"
+      "sha256": "e2a9e3dbb19328a04856acdb550a0d19db299596176462e0ac1ddc850cebd674"
     },
     {
       "path": "sessions/00-index.md",
