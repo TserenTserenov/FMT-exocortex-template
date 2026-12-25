@@ -941,7 +941,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "214d490ad665375f6c6d0289bd1a4001b19e137f75cd16d7609deafafcba96e3"
+      "sha256": "d4090b44e0692946d687e7cdbfd7ec30c3026c8e7e5e7b28e836f9d9f3954431"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
