@@ -308,6 +308,30 @@ git -C "$W" push -q origin main
 if cut_check; then ok "release PR merged back -> cut allowed"; else fail "cut after the back-merge: $(cat "$TMP/cut.log")"; fi
 
 # ---------------------------------------------------------------- notify-update.yml
+echo "== notify-update: subscribers are mailed only by a manual run =="
+if python3 - "$WF/notify-update.yml" <<'PY'
+import sys, yaml
+jobs = yaml.safe_load(open(sys.argv[1], encoding='utf-8'))['jobs']
+preview = next(s for s in jobs['build']['steps'] if s.get('name') == 'Send preview to the author')
+def runs(expr, event, dry_run):
+    for old, new in (("needs.build.outputs.ready == 'true'", 'True'),
+                     ("steps.notice.outputs.ready == 'true'", 'True'),
+                     ('github.event_name', repr(event)), ('inputs.dry_run == false', repr(not dry_run)),
+                     ('&&', ' and '), ('||', ' or ')):
+        expr = expr.replace(old, new)
+    return eval(expr, {'__builtins__': {}})
+# (event, dry_run) -> (preview to the author, mailing to subscribers). A scheduled run has no
+# inputs, and GitHub reads null == false as true.
+want = {('schedule', None): (True, False), ('workflow_dispatch', True): (False, False),
+        ('workflow_dispatch', False): (True, True)}
+got = {k: (runs(preview['if'], *k), runs(jobs['send']['if'], *k)) for k in want}
+webhook = [n for n, j in jobs.items() for s in j['steps'] if '/api/template-update' in s.get('run', '')]
+print(got, webhook)
+sys.exit(got != want or webhook != ['build', 'send'])
+PY
+then ok "schedule -> preview only; manual dry run -> nothing; manual run -> preview and mailing"
+else fail "who gets the announcement"; fi
+
 echo "== notify-update: the announcement comes from the release tag =="
 mkdir -p "$TMP/nt"
 extract_step "$WF/notify-update.yml" build "Find releases to announce" "$TMP/nt-find.sh" "$TMP/nt" \
