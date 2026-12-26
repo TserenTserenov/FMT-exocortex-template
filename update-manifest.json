@@ -1121,7 +1121,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "834f894b074069a611424b93abeada7b410d7319fe7d17f08998cdafd1d10145"
+      "sha256": "e414f13baf16a2de41c7c0da7e4bb3fb3eeea4952dd3ee20b8d21729aebe5935"
     },
     {
       "path": "CLAUDE.md",
@@ -1241,7 +1241,7 @@
     },
     {
       "path": "docs/assets/orz-cycle.svg",
-      "sha256": "3ff985206f9389f4eb07081c02b5d18911ad6c409a362a8483c2b30ea8df8382"
+      "sha256": "a7e4829e0716381576a1eb7d19dfeb53514f7d36487bf3a0c03edd34d20a94ce"
     },
     {
       "path": "docs/critical-files-map.yaml",
