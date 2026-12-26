@@ -629,7 +629,7 @@
     },
     {
       "path": ".claude/skills/diagnose/SKILL.md",
-      "sha256": "bb25ec8b958d873c903ed4092fb3552d52b9606cbd238292c2661a2d168febf2"
+      "sha256": "85733e3d0dd2bf210cd433176c14a20fdf03cf3ba3e3ef70a31db83da70becc1"
     },
     {
       "path": ".claude/skills/diagnose/evidence-review.md",
@@ -1121,7 +1121,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1c819c82c301788b2ee061c29eff498e509e536492d87fedf86dc26fb1b8db3c"
+      "sha256": "f2e576673fb13eea0abfb001e0ad531b410d73dcd1bd57d096523696a2a018b9"
     },
     {
       "path": "CLAUDE.md",
@@ -1361,11 +1361,11 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "0253663e9a5517cde0497eb1556cf7925781d3bed2fbb13ecaebe039fca730cc"
+      "sha256": "65e933b6bf3605a73868a4f982e5ecd513e378a90c8b9df71215da0c96b0675e"
     },
     {
       "path": "docs/skills-catalog.md",
-      "sha256": "a4408dd75d28d13a7685706e36f564cc8accf9c23275fcc4b19c35d94131dc91"
+      "sha256": "87a54f3f826e62441b484ca7e29dcaa13dbd74703e740db16f8bd8a9c01583ca"
     },
     {
       "path": "docs/state-axes-registry.yaml",
@@ -2792,10 +2792,6 @@
       "sha256": "9da5aa525c488def7827f701eeea731a1a8a413af74c2a5f47632857e5081a31"
     },
     {
-      "path": "scripts/generate-diagnose-skill.py",
-      "sha256": "ad2919f41bfec573a0bcaaa423d680c0802f54e0a93ff6de3c8351076511bbbd"
-    },
-    {
       "path": "scripts/generate-executor-catalog.py",
       "sha256": "a9b22d79937f1cabdcb942afea313bfd0e2c57474a89d1d93a4e46323d75f6c2"
     },
@@ -3353,7 +3349,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "43454f482d78cbdf140a15ef5921b2185bb50539719e3742c380433755764d73"
+      "sha256": "80150bbdd8ac415d48bd30f332a0308193b23d3558ad0bbee999bdd08c253fe8"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3900,10 +3896,6 @@
       "sha256": "ca5451dabb36d9a10b8dced5c6e0472fcc45ee2397f7f63249f28a43682defad"
     },
     {
-      "path": "shared/rubrics/form-089.yaml",
-      "sha256": "424137d82f1059d05134c06975773020fc2457f76b8b03b6117cdaa65ec58c4b"
-    },
-    {
       "path": "translation/en-doc-style.md",
       "sha256": "eb404961303d4d48cefef78ddf543edc6effc03b8f07e25ac30eae36070c39c9"
     },
@@ -4124,7 +4116,6 @@
     "scripts/tests/test_day_open_week_sync_patch.py",
     "scripts/tests/test_delivery_content.py",
     "scripts/tests/test_delivery_formal.py",
-    "scripts/tests/test_diagnose_rubric_check.sh",
     "scripts/tests/test_dispatcher_dsh_executor.py",
     "scripts/tests/test_dry_run_gate.py",
     "scripts/tests/test_dsh_skills_install.sh",
@@ -4683,6 +4674,14 @@
       "path": ".gitleaks.toml",
       "reason": "no longer delivered (WP-5 F81.6): gitleaks config for the template's own nightly audit; no delivered tool reads it. git-clone installs keep the tracked copy (update.sh skips it)",
       "excluded_confirmed": true
+    },
+    {
+      "path": "scripts/generate-diagnose-skill.py",
+      "reason": "removed (WP-602): /diagnose no longer keeps a copy of the questions, the platform runs the survey (diagnostic_step)"
+    },
+    {
+      "path": "shared/rubrics/form-089.yaml",
+      "reason": "removed (WP-602): /diagnose no longer keeps a copy of the questions, the platform runs the survey (diagnostic_step)"
     }
   ]
 }
