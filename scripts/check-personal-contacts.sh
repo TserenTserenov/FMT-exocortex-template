@@ -16,7 +16,11 @@ set -uo pipefail
 ROOT="${1:-$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)}"
 
 EMAIL_RE='[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'
-PHONE_RE='(\+7|\b8)[ (-]*9[0-9]{2}[ )-]*[0-9]{3}[ -]?[0-9]{2}[ -]?[0-9]{2}\b'
+PHONE_REST_RE='[ (-]*9[0-9]{2}[ )-]*[0-9]{3}[ -]?[0-9]{2}[ -]?[0-9]{2}'
+# A letter or "_" may touch a "+7" number on either side: a false alarm inside a token is cheaper
+# than a missed contact. A bare 8 is common inside hashes and ids, so that form must stand alone.
+PHONE_PLUS7_RE="\\+7${PHONE_REST_RE}(\\b|[[:alpha:]_])"
+PHONE_8_RE="\\b8${PHONE_REST_RE}\\b"
 SERVICE_MAILBOX_RE=':(git|tok|noreply|no-reply|support|info|security|hello)@[^:@]+$'
 PLACEHOLDER_DOMAIN_RE='@([a-z0-9-]+\.)*(example|invalid|test|local|example\.(com|org|net|ru)|(a|t|ex|domain|company)\.com|users\.noreply\.github\.com|ep-xyz\.neon\.tech)$'
 
@@ -25,7 +29,8 @@ if ! cd "$ROOT"; then
     exit 2
 fi
 found=$(grep -rnIoE --exclude-dir=.git --exclude-dir=.backups \
-    --exclude-dir=.iwe-runtime --exclude-dir=node_modules -e "$EMAIL_RE" -e "$PHONE_RE" .)
+    --exclude-dir=.iwe-runtime --exclude-dir=node_modules -e "$EMAIL_RE" \
+    -e "$PHONE_PLUS7_RE" -e "$PHONE_8_RE" .)
 rc=$?
 if [ "$rc" -gt 1 ]; then
     echo "ERROR: не удалось прочитать $ROOT целиком" >&2
