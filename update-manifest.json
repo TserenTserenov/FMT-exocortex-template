@@ -641,7 +641,7 @@
     },
     {
       "path": ".claude/skills/extend/SKILL.md",
-      "sha256": "401ec120477178e6dc65c63b1e23390ddcba4418c63000253c65de0e431e65cf"
+      "sha256": "1d1d9a68f1acea06e0be875f31dc0ba497a6d898c023d128f3c8301dd83641b9"
     },
     {
       "path": ".claude/skills/find-method/SKILL.md",
@@ -1389,7 +1389,7 @@
     },
     {
       "path": "extensions/README.md",
-      "sha256": "34958a1ca1cdb196ed2b13025e548de932a8ad62803db514bec2ca5f9b9690f6"
+      "sha256": "ac82ca59b8e1ab3fc1b46b07f3399de2b4a3fc9fc1e7f2f666b2fb44f2573f54"
     },
     {
       "path": "extensions/agent-inbox/README.md",
