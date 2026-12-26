@@ -621,7 +621,7 @@
     },
     {
       "path": ".claude/skills/day-open/templates.md",
-      "sha256": "0fac7468dca5609ee488353e5ccb4d689b3556f8ff46692d55207cec06d8c272"
+      "sha256": "0fba6489bd838954e9945257b88b6641e24dd125a6dd20972424014fcc128263"
     },
     {
       "path": ".claude/skills/decompose/SKILL.md",
@@ -973,7 +973,7 @@
     },
     {
       "path": ".claude/skills/strategy-session/SKILL.md",
-      "sha256": "c76f565c12c059725db02c249078871d5b19f5910e8f53e0a16a6608d0f23656"
+      "sha256": "f17c2bfa07011c64df11dd7c1f8591f8767e573b962520bbc93f428b6a6ba53d"
     },
     {
       "path": ".claude/skills/think/SKILL.md",
@@ -1021,7 +1021,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "7dce7934a11669bae467991af0292ab7afe0801feb7bc02d9d5de3bf87284ef8"
+      "sha256": "65fef58be05a3a7d8b87c9b979dd9a1cb1915d5afe0b98d0bc39b2000f01a583"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1121,7 +1121,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "03124bbbbe68271ee885defae56d71ef784d423d74c794ae986248c3722cdf8f"
+      "sha256": "cd438b50a613194d4e5cb326ab549247b3e851d8e0e27472573b847540d56e47"
     },
     {
       "path": "CLAUDE.md",
@@ -1361,7 +1361,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "65e933b6bf3605a73868a4f982e5ecd513e378a90c8b9df71215da0c96b0675e"
+      "sha256": "e834135e73ee768530033f6baa49d93d4a7cf25d13925fd4ca9cb9890f14bc4b"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -1989,7 +1989,7 @@
     },
     {
       "path": "memory/templates-dayplan.md",
-      "sha256": "c4dceab9afce8c7fae2b22feac90421fa3ca54f650fdcbd38bffc8f4ead2c113"
+      "sha256": "4a3224f0d6e0699d4c5647fae6b0f1a15cae3446a1504e825d9841243dc6d3df"
     },
     {
       "path": "pack-templates/.github/README.md",
@@ -2201,11 +2201,11 @@
     },
     {
       "path": "roles/strategist/prompts/session-prep.md",
-      "sha256": "f2bebcc80d834f1f07821d0543262d1bf9e02de322c3a4eb645dfe890d6f0191"
+      "sha256": "42b9c12ea24e328e5fd9bbfd463061b1aca007158d4a2f20776166cb4e7a4f96"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-monthly.md",
-      "sha256": "750399f86cba2cc37cf8ed92a3573617d7c24e408131733de14d5adafef58317"
+      "sha256": "16439b46b96e3d40e70622630dcfe33856ead2cae4d3645b18617648a655995c"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly.md",
@@ -2261,11 +2261,11 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/06b-budget.md",
-      "sha256": "64eb7d92d00b9ca5f43ca9ff39a43930ce03c6e4da4049e5660cef6e6c285222"
+      "sha256": "e49609940515049a76d45f435c58fd2fde3be637fcc06d27d139aa7ac298b770"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/06c-finalize.md",
-      "sha256": "f1133f37b33891ec266cf980ac2ddbd2d73da5de4ee60bb672de5b64797fedf1"
+      "sha256": "00e2969007ff10610889018580596e96090820615a802c3c63dae3231438beeb"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/07-irregular.md",
@@ -2273,7 +2273,7 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/08-confirm.md",
-      "sha256": "6cc9204f33b1e8fb3dcc24749b1eaf5504983240b2a9c5d1c203ca61271d6a93"
+      "sha256": "890c2023161c348eb028b40250a9128883ea407306c95ed4abeaae5b7a4324cc"
     },
     {
       "path": "roles/strategist/prompts/strategy-session.md",
@@ -3613,7 +3613,7 @@
     },
     {
       "path": "scripts/week-plan-revision-fields.py",
-      "sha256": "95cc7f2985883e5b0df4b371818331d873e076203f680c74f0979f67771f24e5"
+      "sha256": "874ff5a9e9c75353d3d98f9486043865e3b401f0a640018bb234a399bc4edd20"
     },
     {
       "path": "scripts/week-report-ensure.sh",
