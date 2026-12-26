@@ -138,6 +138,8 @@ agent: Стратег
 
 # WeekPlan W{N}: DD мес — DD мес YYYY
 
+- **Главное дело:** [одно дело недели и что будет готово к её концу]
+
 <details open>
 <summary><b>План на неделю W{N}</b></summary>
 
