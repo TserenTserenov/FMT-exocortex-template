@@ -116,7 +116,7 @@ build_day_open_failed_message() {
             ;;
         no-gateway-disabled)
             reason="Шлюз модели не настроен — автоматический утренний план выключен. Это сообщение больше не повторится."
-            advice="Открывайте день в сессии Claude Code командой «открывай». Когда шлюз появится, утренний сбор включится сам."
+            advice="Открывайте день в сессии Claude Code командой «открывай». Когда шлюз появится, утренний сбор включится сам. Без шлюза план можно собирать через свою подписку Claude: day_open_subscription: true в params.yaml."
             ;;
         pipeline-failed)
             reason="Конвейер Открытия дня завершился с ошибкой${rc:+ (код $rc)}. Если включён планировщик Синхронизатора, он повторит попытку позже; если план нужен сейчас, не ждите."
@@ -128,6 +128,12 @@ build_day_open_failed_message() {
             reason="Конвейер Открытия дня не собрал план${rc:+ (код $rc)}."
             ;;
     esac
+    # Pipeline exit 12 (issue #1478): day_open_subscription is on, but the plan could not use it:
+    # no program, no login, a CLI too old for the flags, or a wrong model key.
+    if [ "$rc" = 12 ]; then
+        reason="$reason Утренний план через подписку Claude включён (day_open_subscription), но не сработал: дело в программе, входе или модели."
+        advice="Точная причина - в журнале стратега за сегодня (logs/strategist/$DATE.log в домашнем каталоге). Если не действует вход, войдите заново: bash \$IWE_TEMPLATE/roles/extractor/scripts/connect.sh. План на сегодня соберите в сессии Claude Code командой «открывай»."
+    fi
     printf "<b>🔴 План дня не собран</b>\n\n%s\n\n%s" "$reason" "$advice"
 }
 

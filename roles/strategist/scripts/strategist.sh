@@ -1488,7 +1488,7 @@ day_open_no_gateway_mark_notified() {  # records that THIS run delivered the no-
 day_open_no_gateway_clear() {  # a morning that built the plan: the next loss of the gateway yields one new message
     [ -e "$DAY_OPEN_NO_GATEWAY_NOTIFIED" ] || return 0
     if rm -f "$DAY_OPEN_NO_GATEWAY_NOTIFIED"; then
-        log "Day Open: шлюз модели снова работает, отметка о сообщении «шлюз не настроен» снята"
+        log "Day Open: утренний план снова собирается, отметка о сообщении «шлюз не настроен» снята"
     else
         log "WARN: не удалось снять отметку $DAY_OPEN_NO_GATEWAY_NOTIFIED — при новой пропаже шлюза сообщения не будет"
     fi
@@ -1969,7 +1969,7 @@ case "$1" in
                 retry_quiet=1
             fi
             pipeline_rc=0
-            DAY_OPEN_NOTIFICATION_OWNER=strategist DAY_OPEN_QUIET_RETRY="$retry_quiet" bash "$DAY_OPEN_PIPELINE" >> "$LOG_FILE" 2>&1 || pipeline_rc=$?
+            DAY_OPEN_NOTIFICATION_OWNER=strategist DAY_OPEN_QUIET_RETRY="$retry_quiet" CLAUDE_CLI_PATH="$CLAUDE_PATH" bash "$DAY_OPEN_PIPELINE" >> "$LOG_FILE" 2>&1 || pipeline_rc=$?
             if [ "$pipeline_rc" -eq 0 ]; then
                 log "$DAY_OPEN_OK_MARK (scaffold + llm-fill)"
                 day_open_no_gateway_clear
