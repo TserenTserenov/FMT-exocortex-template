@@ -1533,7 +1533,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "362c0b77da36d14a4e4e6f5e86f1b90af9ed3be4942f5e6a9efcf256a892a135"
+      "sha256": "92d5364bfe6876ff53ed559cfcc56bc946a5dda5cba37d6e1180cc7a461a7ce3"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -2725,7 +2725,7 @@
     },
     {
       "path": "scripts/day-open-pipeline.sh",
-      "sha256": "e2f502c08eed029c18a21a0f2c7c3ea5232723380576df9e69a65ef6f22e75c5"
+      "sha256": "6abb7defc20c001b3449d98cad628148f061ae1667d390bbeaeaf0287f9a4809"
     },
     {
       "path": "scripts/day-open-preflight.sh",
@@ -3713,7 +3713,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
-      "sha256": "e3475637d71325370d986b54f6dfba8b0afc3a6d4ad74d1d752cf7038ca40a3a"
+      "sha256": "c050c95bd8a037195f8494c85f769a51998c047fa0d3d20fc122a9d3c28c3b25"
     },
     {
       "path": "seed/strategy/scripts/day-open-priorities-patch.py",
@@ -3786,6 +3786,10 @@
     {
       "path": "seed/strategy/scripts/lib/find-python3.sh",
       "sha256": "acf0f887ca040d90d2ef6ea604fa7109891a9cd3bcec77dc5354c44a179a92c3"
+    },
+    {
+      "path": "seed/strategy/scripts/lib/iwe-capabilities.sh",
+      "sha256": "c7524a2c7a405a991b1ef4ca430140ec1ce48acd87a99f03c24d9a6636e41f7b"
     },
     {
       "path": "seed/strategy/scripts/lib/ledger-path.sh",

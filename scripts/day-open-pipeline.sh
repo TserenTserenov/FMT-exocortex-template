@@ -1274,13 +1274,13 @@ abort() {
 SUBSCRIPTION_CLI=""
 SUBSCRIPTION_MODEL=""
 select_subscription_model() {
-  local candidate python check_error
+  local python check_error
   # Subshells: common.sh defines its own tg_notify(), see the note at the gateway address.
   ( . "$SCRIPT_HOME/lib/common.sh" && iwe_day_open_subscription "$IWE/params.yaml" ) || return 1
-  for candidate in "${CLAUDE_CLI_PATH:-}" "$(type -P claude)" "$HOME/.local/bin/claude" "$HOME/.npm-global/bin/claude"; do
-    # Absolute only: the CLI is started from an empty directory of its own.
-    case "$candidate" in /*) [ -x "$candidate" ] && { SUBSCRIPTION_CLI="$candidate"; break; } ;; esac
-  done
+  # The path from the strategist first, then the installation's own record of programs.
+  # Absolute only: the CLI is started from an empty directory of its own.
+  case "${CLAUDE_CLI_PATH:-}" in /*) [ -x "$CLAUDE_CLI_PATH" ] && SUBSCRIPTION_CLI="$CLAUDE_CLI_PATH" ;; esac
+  [ -n "$SUBSCRIPTION_CLI" ] || SUBSCRIPTION_CLI=$( WORKSPACE_DIR="$IWE"; . "$SCRIPT_HOME/lib/iwe-capabilities.sh" && cap_resolve claude_cli )
   [ -n "$SUBSCRIPTION_CLI" ] || abort "Утренний план через подписку Claude включён (day_open_subscription), но программа claude не найдена. Установите Claude Code или укажите путь в CLAUDE_CLI_PATH." 12
   SUBSCRIPTION_MODEL=$( . "$SCRIPT_HOME/lib/common.sh" && iwe_scheduler_model scheduler_model_day_plan sonnet "$IWE/params.yaml" ) \
     || abort "Утренний план через подписку Claude: ключ scheduler_model_day_plan в params.yaml пуст." 12

@@ -31,7 +31,7 @@ TMP=$(mktemp -d "${TMPDIR:-/tmp}/iwe-issue-1478.XXXXXX")
 trap 'rm -rf "$TMP"' EXIT
 export HOME="$TMP/home"
 mkdir -p "$HOME/.secrets" "$TMP/bin" "$TMP/ws"
-unset CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CLI_PATH
+unset CLAUDE_CODE_OAUTH_TOKEN CLAUDE_CLI_PATH IWE_RUNTIME CAP_EXTRA_DIRS HOMEBREW_PREFIX
 FIXTURE_LOGIN=fixture-1478
 
 # --- stand-in claude: records how it was called, answers as FAKE_MODE says
@@ -120,6 +120,7 @@ grep -q 'select_subscription_model()' "$TMP/select.sh" && grep -q '^fi  # gatewa
 step2() { # <params lines> <gateway> <PATH> [VAR=value ...]; prints output, ends with rc=<exit code>
     local params="$1" gateway="$2" path="$3"; shift 3
     printf '%s\n' "$params" > "$TMP/ws/params.yaml"
+    [ -n "${KEEP_RECORD:-}" ] || rm -rf "$TMP/ws/.iwe-runtime"
     : > "$FAKE_LOG"
     env "$@" LLM_PROXY_URL="$gateway" SCRIPT_HOME="$ROOT/scripts" IWE="$TMP/ws" PROXY_IS_LOCAL=false \
         TEST_PATH="$path" "$BASH" -c '
@@ -167,9 +168,22 @@ has "the strategist hands its path over" "$(grep 'bash "$DAY_OPEN_PIPELINE"' "$R
 # A PATH with only the tools these blocks need, so that a real claude cannot be found.
 mkdir -p "$TMP/tools"
 for tool in bash env grep head sed python3 dirname cat; do ln -sf "$(type -P "$tool")" "$TMP/tools/$tool"; done
-OUT=$(step2 "day_open_subscription: true" "" "$TMP/tools" CLAUDE_CLI_PATH='{{CLAUDE_PATH}}')
-has "no CLI: exit 12" "$OUT" "rc=12"
-has "no CLI: said plainly" "$OUT" "программа claude не найдена"
+mkdir -p "$TMP/ws/.iwe-runtime/state/capabilities"
+printf 'status: present\nvalue: %s\n' "$TMP/elsewhere/claude" > "$TMP/ws/.iwe-runtime/state/capabilities/claude_cli"
+OUT=$(KEEP_RECORD=1 step2 "day_open_subscription: true" "" "$TMP/tools")
+has "a short scheduler PATH: the path recorded at install is used" "$OUT" "CHOSEN cli=$TMP/elsewhere/claude"
+if [ -x /usr/local/bin/claude ] || [ -x /usr/bin/claude ] || [ -x /bin/claude ] || [ -x /snap/bin/claude ]; then
+    echo "SKIP: a system-wide claude is installed, its absence cannot be staged"
+else
+    OUT=$(step2 "day_open_subscription: true" "" "$TMP/tools" CLAUDE_CLI_PATH='{{CLAUDE_PATH}}')
+    has "no CLI: exit 12" "$OUT" "rc=12"
+    has "no CLI: said plainly" "$OUT" "программа claude не найдена"
+fi
+if diff <(sed 2d "$ROOT/seed/strategy/scripts/lib/iwe-capabilities.sh") "$ROOT/scripts/lib/iwe-capabilities.sh" >/dev/null; then
+    ok "the installed copy of the program record is the same"
+else
+    bad "seed/strategy/scripts/lib/iwe-capabilities.sh differs from scripts/lib/"
+fi
 
 echo "== 4: the plan itself"
 awk '/^  if \[ -n "\$SUBSCRIPTION_CLI" \]; then$/ { on = 1 } on { print } on && /FILL_EXIT=\$\?$/ { exit }' "$PIPELINE" > "$TMP/step4.sh"
