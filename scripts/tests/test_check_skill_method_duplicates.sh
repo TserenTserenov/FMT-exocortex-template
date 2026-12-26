@@ -24,6 +24,7 @@ cat > "$TMP/snapshot.json" <<'JSON'
 {"library_release": "0000000000000000000000000000000000000001",
  "cards": [{"method_id": "iwe:DP.METHOD.053", "source_id": "DP.METHOD.053"},
            {"method_id": "mim:MIM.M.015", "source_id": "MIM.M.015"},
+           {"method_id": "PD.METHOD.012", "source_id": "PD.METHOD.012"},
            {"method_id": "fpf:FPF", "source_id": "FPF"}]}
 JSON
 
@@ -82,6 +83,24 @@ expect relation E1 "an unknown method_relation fails (E1)"
 
 skill nocard binding $'method_id: XX.METHOD.999\nmethod_relation: library-card\n' "# Binding to nothing"
 expect nocard E3 "library-card for an id without a card in the snapshot fails (E3)"
+
+PROTOCOL_FM=$'method_id: PD.METHOD.012\nmethod_relation: environment-protocol\n'
+skill protocol day-open "$PROTOCOL_FM" $'# Protocol\n\nTo learn the method: card PD.METHOD.012 in `method-library`.\n\n## Шаг 1. Собрать план дня'
+expect protocol ok "a listed environment protocol keeps its own steps and points to the card"
+skill unlisted copycat "$PROTOCOL_FM" "# Copy. Card PD.METHOD.012 in method-library."
+expect unlisted E7 "environment-protocol for a skill outside the list fails (E7)"
+skill secondmethod day-open $'method_id: [PD.METHOD.012, DP.METHOD.053]\nmethod_relation: environment-protocol\n' \
+    "# Protocol. Cards PD.METHOD.012 and DP.METHOD.053 in method-library."
+expect secondmethod E7 "a listed protocol cannot carry in another carded method (E7)"
+skill nopointer day-open "$PROTOCOL_FM" $'# Protocol by PD.METHOD.012\n\nSee method-library.'
+expect nopointer E7 "an environment protocol that does not point to the card fails (E7)"
+grep -v 'PD.METHOD.012' "$TMP/snapshot.json" > "$TMP/snapshot-nocard.json"
+out=$("$PY" "$CHECK" --skills-dir "$TMP/protocol/skills" --snapshot "$TMP/snapshot-nocard.json" 2>&1); rc=$?
+if [ "$rc" -eq 1 ] && printf '%s' "$out" | grep -q 'E7 '; then
+    pass "an environment protocol for a method without a card fails (E7)"
+else
+    fail "an environment protocol for a method without a card: rc=$rc $out"
+fi
 
 out=$("$PY" "$CHECK" 2>&1) && pass "the template's own skills pass against the pinned snapshot" \
     || fail "the template's own skills fail: $out"

@@ -1,7 +1,7 @@
 {
   "comment": "Public method library card ids for the duplicate guard. Refresh: python3 scripts/refresh-method-library-snapshot.py",
   "library_url": "https://open.aisystant.com/mcp",
-  "library_release": "a4f0a21731c50155aa85a10002d45a172dcb10d4",
+  "library_release": "ec3e9785202c1cb683e66cd8451bd14dd4c72eeb",
   "cards": [
     {
       "method_id": "E.13",
@@ -10,6 +10,10 @@
     {
       "method_id": "OPS.4",
       "source_id": "OPS.4"
+    },
+    {
+      "method_id": "PD.METHOD.012",
+      "source_id": "PD.METHOD.012"
     },
     {
       "method_id": "PD.METHOD.019",
