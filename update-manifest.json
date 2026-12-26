@@ -641,7 +641,7 @@
     },
     {
       "path": ".claude/skills/extend/SKILL.md",
-      "sha256": "401ec120477178e6dc65c63b1e23390ddcba4418c63000253c65de0e431e65cf"
+      "sha256": "1d1d9a68f1acea06e0be875f31dc0ba497a6d898c023d128f3c8301dd83641b9"
     },
     {
       "path": ".claude/skills/find-method/SKILL.md",
@@ -1121,7 +1121,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "8384bdb06ce3582ad7c9afc7957d3c2b27b08feb3927f0e13d8589eb8eab3f35"
+      "sha256": "834f894b074069a611424b93abeada7b410d7319fe7d17f08998cdafd1d10145"
     },
     {
       "path": "CLAUDE.md",
@@ -1389,7 +1389,7 @@
     },
     {
       "path": "extensions/README.md",
-      "sha256": "20c56052566ada14253b21e1ab87700b7711bd16d7e16a4a329db0f5c5de98f6"
+      "sha256": "ac82ca59b8e1ab3fc1b46b07f3399de2b4a3fc9fc1e7f2f666b2fb44f2573f54"
     },
     {
       "path": "extensions/agent-inbox/README.md",
@@ -2117,7 +2117,7 @@
     },
     {
       "path": "roles/extractor/scripts/extractor.sh",
-      "sha256": "ed283d8106cbfdbf44f3ffe3a2a759172528f303b9a878cc402a6eebc525ec53"
+      "sha256": "a17b79217f170309f91f29ba607c9fb7bbd0f3d59fdd408bdd3b2c1d9d1fb228"
     },
     {
       "path": "roles/extractor/scripts/launchd/com.extractor.inbox-check.plist",
@@ -4136,6 +4136,7 @@
     "scripts/tests/test_extractor_branch_cleanup.sh",
     "scripts/tests/test_extractor_feed_quiet_on_empty.sh",
     "scripts/tests/test_extractor_notify_repeat.sh",
+    "scripts/tests/test_extractor_user_rules.sh",
     "scripts/tests/test_fetch_glossary_concepts.py",
     "scripts/tests/test_generate_manifest_deprecated_excluded.sh",
     "scripts/tests/test_glossary_run_coverage.py",

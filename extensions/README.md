@@ -75,6 +75,10 @@ fi
 | `archgate` | `checks` | После DRR, до единственной публикации вердикта; ошибка блокирует публикацию |
 | `archgate` | `after` | После публикации; ошибка только предупреждает и не меняет вердикт |
 
+**Фоновый Экстрактор (не протокол, поэтому не в таблице).** Свои правила для него пишут в файл
+`extensions/extractor-<сценарий>.before.md`: `extractor-session-close-feed`, `extractor-git-diff-feed`,
+`extractor-inbox-check`. Текст дописывается к инструкции Экстрактора; при расхождении действует ваше правило.
+
 **Контракт исхода АрхГейта:** `archgate.before` и `archgate.checks` завершаются
 маркером `ARCHGATE_EXTENSION: PASS` либо
 `ARCHGATE_EXTENSION: BLOCK — <причина>`. `BLOCK` — содержательное возражение,
