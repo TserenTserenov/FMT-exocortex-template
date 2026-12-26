@@ -1121,7 +1121,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "3f1ffe43477f2e27b67162b0558c533a80abf5477e621a28f958432b6ac7b8ad"
+      "sha256": "442661d03f638354c7f88f9d32e726c888532c150f3ea9cfd512cdf6610100c3"
     },
     {
       "path": "CLAUDE.md",
@@ -1533,7 +1533,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "e17d195305887990ff5f81935faa4f94c9b671b35138212c722a85f3aa128a75"
+      "sha256": "92d5364bfe6876ff53ed559cfcc56bc946a5dda5cba37d6e1180cc7a461a7ce3"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -2157,7 +2157,7 @@
     },
     {
       "path": "roles/strategist/README.md",
-      "sha256": "d15114d6fa71e939f11ae301b5acc7adfd774d6efe5e3bbdb832553f755c7b10"
+      "sha256": "9f6aa8ab400510f392de3a497352f5ff597bdd37bca4e0ad719fef2368e2db9e"
     },
     {
       "path": "roles/strategist/install.sh",
@@ -2313,7 +2313,7 @@
     },
     {
       "path": "roles/strategist/scripts/strategist.sh",
-      "sha256": "c2e21e0d750474731fc32c86157e74b3514a1bb4a8334416e91cfd06d0ff122f"
+      "sha256": "4b705798e961a235ee9d5546f15309dcec73d4a385b35612800087d73bdc669b"
     },
     {
       "path": "roles/strategist/scripts/systemd/iwe-strategist-morning.service",
@@ -2401,7 +2401,7 @@
     },
     {
       "path": "roles/synchronizer/scripts/templates/strategist.sh",
-      "sha256": "b7a7e2a0d28dedd92d667b8adf8f54d72a6f0c46fb28454579e1b9f9b6d78866"
+      "sha256": "762fc36e3abb318b4e289cec634509647e5b585e833bfb93904bf792f225c376"
     },
     {
       "path": "roles/synchronizer/scripts/templates/synchronizer.sh",
@@ -2717,7 +2717,7 @@
     },
     {
       "path": "scripts/day-open-llm-fill.py",
-      "sha256": "b24c3aa13e9ea95cc9884a4f273f80d1491d8bb5f44f5737ce35c004ce88c390"
+      "sha256": "a7deccc60ab8a08bba9a3d37d78d4dd003a3b4df7a76222db238c2c628c9d21b"
     },
     {
       "path": "scripts/day-open-multiplier-backfill-patch.py",
@@ -2725,7 +2725,7 @@
     },
     {
       "path": "scripts/day-open-pipeline.sh",
-      "sha256": "25b507d383e1eb4eac13dba4bfc222b48fc5b257c6d3047bd1a92acfeda299af"
+      "sha256": "6abb7defc20c001b3449d98cad628148f061ae1667d390bbeaeaf0287f9a4809"
     },
     {
       "path": "scripts/day-open-preflight.sh",
@@ -2984,8 +2984,12 @@
       "sha256": "0dd7e2d5d298bb3bc76f85ee3766698e1c1d241dae5c259a3371375d7789f7fd"
     },
     {
+      "path": "scripts/lib/claude_cli.py",
+      "sha256": "31b318a0306aed1a307e38ba4745b8636171b6d070662c74b0642c62af5298f6"
+    },
+    {
       "path": "scripts/lib/common.sh",
-      "sha256": "4e7f7e21e9ebc4ddcf6b2da81470b499aa5318a001ee94eef8bf509553cf80be"
+      "sha256": "b0896d7c1f3477e1ed8e57f374906fdc3a8edbb106a11438d41ec2c59bc74f0a"
     },
     {
       "path": "scripts/lib/compact_dashboard.py",
@@ -3697,7 +3701,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-llm-fill.py",
-      "sha256": "c9fac87d3b5cd804e80f4ef4c4a1d1e4891ca08263bb393bb4ecabe44cc687b4"
+      "sha256": "249e685bab0b2b11908d8e59619112ab88eb946e00b0bbd42634439bff729214"
     },
     {
       "path": "seed/strategy/scripts/day-open-multiplier-backfill-patch.py",
@@ -3705,7 +3709,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
-      "sha256": "76c17680d90717793d6c77b5a195da0afdca993f9c8278b3ef26a0168aad4b18"
+      "sha256": "c050c95bd8a037195f8494c85f769a51998c047fa0d3d20fc122a9d3c28c3b25"
     },
     {
       "path": "seed/strategy/scripts/day-open-priorities-patch.py",
@@ -3752,8 +3756,12 @@
       "sha256": "35ddb5c2cd0939ece0992ecd83615cc8b728dfe467225800f7503e76930a39b2"
     },
     {
+      "path": "seed/strategy/scripts/lib/claude_cli.py",
+      "sha256": "de3f7bad8472026b3019abb11bf6fa7f331d98add9ab1b2fd4dcc4bab910e367"
+    },
+    {
       "path": "seed/strategy/scripts/lib/common.sh",
-      "sha256": "b6a7875bd6b4531b1057305511f8c914ac13b4430498e3cc5d5374197c332c95"
+      "sha256": "184a4d90bd06a041502ecc0c42fafb41eac48d110044841793907cd165cd3718"
     },
     {
       "path": "seed/strategy/scripts/lib/compact_dashboard.py",
@@ -3774,6 +3782,10 @@
     {
       "path": "seed/strategy/scripts/lib/find-python3.sh",
       "sha256": "acf0f887ca040d90d2ef6ea604fa7109891a9cd3bcec77dc5354c44a179a92c3"
+    },
+    {
+      "path": "seed/strategy/scripts/lib/iwe-capabilities.sh",
+      "sha256": "c7524a2c7a405a991b1ef4ca430140ec1ce48acd87a99f03c24d9a6636e41f7b"
     },
     {
       "path": "seed/strategy/scripts/lib/ledger-path.sh",
@@ -4197,6 +4209,7 @@
     "scripts/tests/test_issue_1470_isolate_range_delivered.sh",
     "scripts/tests/test_issue_1471_1474_synchronizer.sh",
     "scripts/tests/test_issue_1475_pull_on_touch_lib.sh",
+    "scripts/tests/test_issue_1478_subscription.sh",
     "scripts/tests/test_issue_1488_dayplan_contract.sh",
     "scripts/tests/test_issue_1503_no_weekplan.sh",
     "scripts/tests/test_issue_1513_skill_paths.sh",

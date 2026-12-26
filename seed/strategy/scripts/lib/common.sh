@@ -599,6 +599,24 @@ iwe_scheduler_model() {
   printf '%s\n' "$value"
 }
 
+# iwe_day_open_subscription [PARAMS_FILE] — 0 when the user allowed the scheduled day
+# plan to use their Claude subscription (`day_open_subscription: true`, issue #1478).
+# Only a literal true switches it on: it spends the user's own limits. Any other
+# non-empty value except false warns, so a typo does not look like a broken plan.
+iwe_day_open_subscription() {
+  local file="${1:-}" value
+  [ -f "$file" ] || return 1
+  value=$(grep -E '^day_open_subscription:' "$file" 2>/dev/null | head -1 \
+    | sed -E 's/^day_open_subscription:[[:space:]]*//; s/(^|[[:space:]]+)#.*$//; s/[[:space:]]+$//')
+  case "$value" in
+    true) return 0 ;;
+    ''|false) return 1 ;;
+    *)
+      echo "WARN: params.yaml: day_open_subscription «${value}» неизвестно (true|false, без кавычек), подписка не используется" >&2
+      return 1 ;;
+  esac
+}
+
 # iwe_timeout DURATION CMD [ARGS...] — portable `timeout`. Delegates to the
 # real timeout(1) when present (GNU coreutils on every Linux, Homebrew
 # coreutils on macOS); falls back to a perl polyfill when it's missing

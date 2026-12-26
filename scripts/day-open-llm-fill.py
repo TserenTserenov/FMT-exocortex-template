@@ -7,7 +7,7 @@ day-open-llm-fill.py — WP-356: per-section LLM-заполнение PENDING-м
   python3 day-open-llm-fill.py \
     --scaffold PATH --weekplan PATH --wp-registry PATH \
     [--wp-dir PATH] [--cp-profile PATH] [--calendar PATH] [--out PATH] \
-    [--proxy-url URL]
+    [--proxy-url URL | --claude-cli PATH [--claude-model MODEL]]
 
 Инварианты:
 - Только секции с <!-- PENDING... --> отправляются в LLM (per-section isolation).
@@ -16,6 +16,7 @@ day-open-llm-fill.py — WP-356: per-section LLM-заполнение PENDING-м
 - Atomic write: tmp→rename если out == scaffold.
 - Timeout: 60s на секцию, 300s общий.
 - Proxy fail = hard fail (exit 1), fallback отключён.
+- --claude-cli: модель вызывается через Claude Code по подписке, шлюз не используется (issue #1478).
 - temperature=0 для today_plan (детерминированный рендерер).
 """
 
@@ -33,6 +34,7 @@ import yaml
 from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
+import claude_cli  # noqa: E402 — lib path set above
 from dayplan_sections import _DetailsSections, mask_code as _mask_code, section_body, section_heading  # noqa: E402
 from wp_inbox import wp_card_paths  # noqa: E402 — lib path set above
 
@@ -595,8 +597,10 @@ def build_today_plan_prompt(header: str, section_content: str, weekplan: str,
     return "\n".join(parts)
 
 
-def call_proxy(prompt: str, proxy_url: str, proxy_secret: str | None,
+def call_proxy(prompt: str, proxy_url: str | claude_cli.ClaudeCli, proxy_secret: str | None,
                temperature: float | None = None) -> str:
+    if isinstance(proxy_url, claude_cli.ClaudeCli):
+        return claude_cli.ask(prompt, proxy_url)  # the CLI has no temperature setting
     payload = {
         "messages": [{"role": "user", "content": prompt}],
         "max_tokens": 2048,
@@ -757,7 +761,11 @@ def main() -> None:
     parser.add_argument("--out", required=True)
     parser.add_argument("--proxy-url", default=os.getenv("LLM_PROXY_URL", DEFAULT_PROXY_URL))
     parser.add_argument("--proxy-secret", default=os.getenv("LLM_PROXY_SECRET", None))
+    parser.add_argument("--claude-cli", default=None)
+    parser.add_argument("--claude-model", default=claude_cli.DEFAULT_MODEL)
     args = parser.parse_args()
+    if args.claude_cli:
+        args.proxy_url = claude_cli.ClaudeCli(args.claude_cli, args.claude_model)
 
     scaffold = read_file(args.scaffold)
     if "<!-- PENDING" not in scaffold:
