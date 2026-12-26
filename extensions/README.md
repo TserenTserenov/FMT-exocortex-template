@@ -65,7 +65,6 @@ fi
 | `month-close` | `after` | После итогов месяца, перед записью |
 | `strategy-session` | `before` | Перед началом стратегической сессии |
 | `strategy-session` | `after` | После итогов стратегической сессии |
-| `extractor-<сценарий>` | `before` | Дописывается к инструкции фонового Экстрактора (`extractor-session-close-feed`, `extractor-git-diff-feed`, `extractor-inbox-check`); при расхождении действует ваше правило |
 | `iwe-update` | `before` | До превью и применения обновления |
 | `iwe-update` | `checks` | После применения, до успешного итогового отчёта |
 | `iwe-update` | `after` | После итогового отчёта об обновлении |
@@ -75,6 +74,10 @@ fi
 | `archgate` | `before` | До принципов и начала архитектурной оценки; ошибка блокирует старт |
 | `archgate` | `checks` | После DRR, до единственной публикации вердикта; ошибка блокирует публикацию |
 | `archgate` | `after` | После публикации; ошибка только предупреждает и не меняет вердикт |
+
+**Фоновый Экстрактор (не протокол, поэтому не в таблице).** Свои правила для него пишут в файл
+`extensions/extractor-<сценарий>.before.md`: `extractor-session-close-feed`, `extractor-git-diff-feed`,
+`extractor-inbox-check`. Текст дописывается к инструкции Экстрактора; при расхождении действует ваше правило.
 
 **Контракт исхода АрхГейта:** `archgate.before` и `archgate.checks` завершаются
 маркером `ARCHGATE_EXTENSION: PASS` либо
