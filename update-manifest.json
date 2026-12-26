@@ -1121,7 +1121,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "a03ac2c55baef696f5bcb922ec48c0e98bb2c7445e84d4677b227802062375b3"
+      "sha256": "225b39df62eebc0bc99d1906d81aed7165879accd7224f58c52b31d93e1ef421"
     },
     {
       "path": "CLAUDE.md",
@@ -2613,7 +2613,7 @@
     },
     {
       "path": "scripts/check-skill-method-duplicates.py",
-      "sha256": "30cdaa1beebf9e26c01b7d66f2e8a668d9a6b6513c34904539b850998dddf3b1"
+      "sha256": "2e93fa9f5ee44ea6f46edd68a4e525e037b0574df3cb661ba74b72315855554c"
     },
     {
       "path": "scripts/check-wp-card-schema.py",

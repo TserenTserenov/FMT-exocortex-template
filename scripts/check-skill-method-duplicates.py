@@ -11,7 +11,7 @@ card to the environment (raw material, files, boundaries) and leads by the card.
 ``environment-method`` — the method is the environment's own; the skill may hold its steps.
 ``environment-protocol`` — the skill is an IWE protocol built on a carded method: its steps are
 the environment's own work (day plan, repositories, records), and leading a person by the method
-itself goes to the card. Allowed only for the skills listed in ENVIRONMENT_PROTOCOLS.
+itself goes to the card. Allowed only for the skill and method pairs in ENVIRONMENT_PROTOCOLS.
 
 The ids of public library cards come from a pinned snapshot
 (scripts/method-library-snapshot.json, refreshed by scripts/refresh-method-library-snapshot.py).
@@ -35,8 +35,8 @@ Errors (exit 1):
   E6  any Markdown file of a skill uses a distinctive name of a carded method (CARD_NAMES)
       without declaring its id: a copy that never writes the number escapes E5. The list is
       kept by hand; names in any case and Russian case ending match, the abbreviation only as written.
-  E7  relation environment-protocol, but the skill is not listed in ENVIRONMENT_PROTOCOLS, a
-      declared method has no card, or no paragraph of SKILL.md sends a person to that card in
+  E7  relation environment-protocol, but the skill and the method are not a pair listed in
+      ENVIRONMENT_PROTOCOLS, the method has no card, or no paragraph of SKILL.md sends a person to that card in
       the library (the method id and ``method-library`` together).
 
 Usage:
@@ -55,7 +55,11 @@ DEFAULT_SNAPSHOT = os.path.join(ROOT, "scripts", "method-library-snapshot.json")
 RELATIONS = ("library-card", "environment-method", "environment-protocol")
 # Protocols of the environment that run on a carded method. Extending the list is a decision of
 # the template owner: for any other skill a carded method means a binding without its own steps.
-ENVIRONMENT_PROTOCOLS = {"day-close", "day-open", "run-protocol"}
+ENVIRONMENT_PROTOCOLS = {
+    "day-close": {"PD.METHOD.012"},
+    "day-open": {"PD.METHOD.012"},
+    "run-protocol": {"PD.METHOD.012"},
+}
 STEP_HEADING_RE = re.compile(r"^#{1,6}\s+(Шаг|Step|Этап|Стадия|Stage)\s*\d", re.IGNORECASE | re.MULTILINE)
 QUOTED_QUESTION_RE = re.compile(r"«[^«»\n]*\?»")
 NUMBERED_ITEM_RE = re.compile(r"^[ \t]*\d+[.)][ \t]+(.*)$", re.MULTILINE)
@@ -154,7 +158,9 @@ def protocol_errors(name, body, declared, card_ids):
     errors = []
     paragraphs = re.split(r"\n\s*\n", body)
     for method_id in sorted(declared):
-        if method_id not in card_ids:
+        if method_id not in ENVIRONMENT_PROTOCOLS[name]:
+            errors.append("E7 {}: environment-protocol не разрешён для метода {}".format(name, method_id))
+        elif method_id not in card_ids:
             errors.append("E7 {}: у метода {} нет карточки в снимке библиотеки".format(name, method_id))
         elif not any("method-library" in text and mentioned_ids(text, {method_id}) for text in paragraphs):
             errors.append("E7 {}: SKILL.md не отсылает человека к карточке {} в библиотеке "
