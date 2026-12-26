@@ -2,7 +2,7 @@
 name: day-close
 description: "Протокол закрытия дня (Day Close). Алиас для /run-protocol close day — симметрия с /day-open."
 argument-hint: ""
-version: 1.1.2
+version: 1.1.3
 layer: L1
 status: active
 browser_safe: false
@@ -13,12 +13,15 @@ routing:
   executor: haiku
   deterministic: false
 audience: user
+method_id: PD.METHOD.012
+method_relation: environment-protocol
 runs_on: [claude, kimi, codex]
 ---
 
 # Day Close (протокол закрытия дня)
 
 > **Метод:** PD.METHOD.012 «Открытие и закрытие дня и сессии», стадия «Закрытие».
+> **Метод и протокол.** Здесь описана работа среды IWE по методу. Человек хочет освоить сам метод или пройти его без протокола IWE → вести по карточке PD.METHOD.012 из библиотеки методов (`method-library`); нет библиотеки в беседе → сказать об этом.
 > **Роль:** R1 Стратег. **Бюджет:** ~10 мин.
 > **Принцип:** SKILL.md = L1 платформенный файл. Пользователь не редактирует напрямую — только через `extensions/`.
 
