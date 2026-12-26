@@ -4124,6 +4124,7 @@
     "scripts/tests/test_extractor_branch_cleanup.sh",
     "scripts/tests/test_extractor_feed_quiet_on_empty.sh",
     "scripts/tests/test_extractor_notify_repeat.sh",
+    "scripts/tests/test_extractor_user_rules.sh",
     "scripts/tests/test_fetch_glossary_concepts.py",
     "scripts/tests/test_generate_manifest_deprecated_excluded.sh",
     "scripts/tests/test_glossary_run_coverage.py",

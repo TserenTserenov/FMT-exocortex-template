@@ -34,6 +34,8 @@ WORKSPACE="${IWE_WORKSPACE:-$HOME/IWE}"
 # Issue #1746: the user's params.yaml, fixed here because isolated runs later
 # point IWE_WORKSPACE/WORKSPACE at a disposable copy without it.
 EXTRACTOR_PARAMS_FILE="${EXTRACTOR_PARAMS_FILE:-$WORKSPACE/params.yaml}"
+# Same reason: extensions/ lives in the user's workspace, not in the disposable copy.
+EXTRACTOR_USER_WORKSPACE="$WORKSPACE"
 
 # PROMPTS_DIR resolve: $IWE_TEMPLATE -> standard FMT -> relative (legacy)
 if [ -n "${IWE_TEMPLATE:-}" ] && [ -d "$IWE_TEMPLATE/roles/extractor/prompts" ]; then
@@ -339,6 +341,24 @@ extractor_scenario_model() {  # <command_file> <flags>
     printf '%s\n' "$model"
 }
 
+# Prints the user's own rules for one scenario: extensions/extractor-<scenario>.before*.md.
+# No files -> prints nothing. A rule that exists but cannot be read is an error: running
+# without it would silently bring back the default behaviour the user has changed.
+extractor_user_rules() {  # <command_file>
+    local loader="${PROMPTS_DIR%/roles/extractor/prompts}/.claude/scripts/load-extensions.sh"
+    local files rc=0 file
+    [ -d "$EXTRACTOR_USER_WORKSPACE/extensions" ] || return 0
+    [ -f "$loader" ] || return 0
+    files=$(IWE_WORKSPACE="$EXTRACTOR_USER_WORKSPACE" bash "$loader" "extractor-$1" before 2>>"$LOG_FILE") || rc=$?
+    [ "$rc" -eq 1 ] && return 0
+    [ "$rc" -eq 0 ] || return 1
+    while IFS= read -r file; do
+        [ -n "$file" ] || continue
+        cat -- "$file" || return 1
+        printf '\n'
+    done <<< "$files"
+}
+
 run_claude() {
     local command_file="$1"
     local extra_args="${2:-}"
@@ -363,6 +383,20 @@ run_claude() {
         -e "s|${_o}WORKSPACE_DIR${_c}|$_ws|g" \
         -e "s|${_o}GITHUB_USER${_c}|$_gh_user|g" \
         "$command_path")
+
+    local user_rules
+    user_rules=$(extractor_user_rules "$command_file") \
+        || { log "ERROR: личные правила extensions/extractor-$command_file.before*.md не прочитаны — запуск отменён"; return 1; }
+    if [ -n "$user_rules" ]; then
+        prompt="$prompt
+
+## Личные правила пользователя
+
+При расхождении с инструкцией выше действуют эти правила.
+
+$user_rules"
+        log "User rules: extensions/extractor-$command_file.before*.md"
+    fi
 
     # Add extra args to the prompt
     if [ -n "$extra_args" ]; then

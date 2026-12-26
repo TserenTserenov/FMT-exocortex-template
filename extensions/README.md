@@ -65,6 +65,7 @@ fi
 | `month-close` | `after` | После итогов месяца, перед записью |
 | `strategy-session` | `before` | Перед началом стратегической сессии |
 | `strategy-session` | `after` | После итогов стратегической сессии |
+| `extractor-<сценарий>` | `before` | Дописывается к инструкции фонового Экстрактора (`extractor-session-close-feed`, `extractor-git-diff-feed`, `extractor-inbox-check`); при расхождении действует ваше правило |
 | `iwe-update` | `before` | До превью и применения обновления |
 | `iwe-update` | `checks` | После применения, до успешного итогового отчёта |
 | `iwe-update` | `after` | После итогового отчёта об обновлении |
