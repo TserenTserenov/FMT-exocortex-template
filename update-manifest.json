@@ -853,7 +853,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "8346a17e079e696f605e585117c1ec1d8deb97c96d3ba9d2ae3d0e7e29aa426f"
+      "sha256": "a03fb67f89124c55b7007ef423f77faba9a4dd81b3b36d2d135a5ea0861c7031"
     },
     {
       "path": "REPO-TYPE.md",
@@ -969,7 +969,7 @@
     },
     {
       "path": "docs/assets/orz-cycle.svg",
-      "sha256": "f12a5ba4cbacffa2d7aa5bfe7148c43273195e8276173de5007c0658efe01b1a"
+      "sha256": "3ff985206f9389f4eb07081c02b5d18911ad6c409a362a8483c2b30ea8df8382"
     },
     {
       "path": "docs/developer/BRANCH-PROTECTION-EMERGENCY.md",
