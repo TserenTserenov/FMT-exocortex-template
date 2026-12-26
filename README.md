@@ -1,5 +1,7 @@
 # IWE — Intellectual Work Environment
 
+[English version](https://github.com/iwesys/IWE)
+
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 [![Version](https://img.shields.io/badge/version-0.43.2-blue.svg)](CHANGELOG.md)
 [![Platform](https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows%20(partial)-lightgrey.svg)](docs/PLATFORM-COMPAT.md)
@@ -9,11 +11,18 @@
 
 > Рабочая среда для интеллектуальной работы с ИИ-агентами. Твои знания, планы и выводы хранятся в твоих репозиториях и не теряются между сессиями. Работает с Claude Code, Codex, Kimi Code и Hermes.
 
-[English version](https://github.com/iwesys/IWE)
+**[Быстрый старт](docs/QUICK-START.md)** · **[Гайд для новичков](docs/onboarding/onboarding-guide.md)** · **[Путь изучения](docs/LEARNING-PATH.md)** · **[Сценарии](docs/use-cases/USE-CASES.md)** · **[Документация](docs/README.md)**
+
+| Что ты получаешь | Как это работает |
+|---|---|
+| **Память между сессиями** | Агент читает планы, решения и выводы из твоих файлов и продолжает с того же места |
+| **Ритм работы** | Сессия, день и неделя идут по одному циклу: Открытие, Работа, Закрытие |
+| **База знаний** | Выводы попадают в неё по ходу работы, а не «когда-нибудь потом» |
+| **Свобода выбора агента** | Файлы лежат у тебя, поэтому агента можно сменить, а накопленное останется |
 
 ## Начать
 
-Нужны Git, Node.js, GitHub CLI и Claude Code (или другой агент) и минимум 4 ГиБ свободной оперативной памяти.
+Нужны Git, Node.js, GitHub CLI (`gh`) и Claude Code (или другой агент) и минимум 4 ГиБ свободной оперативной памяти.
 
 ```bash
 mkdir -p ~/IWE && cd ~/IWE
@@ -196,11 +205,17 @@ multiplier_enabled: true    # Мультипликатор IWE
 
 ## FAQ
 
-**Q: Нужна ли подписка Anthropic?**
-A: Для полной установки с Claude Code рекомендуется Claude Pro ($20/мес), для работы без ограничений можно перейти на Claude Max (около $100/мес). Минимальная установка (`setup.sh --core`) работает с любым AI CLI. Подробнее: [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
+<details>
+<summary><b>Нужна ли подписка Anthropic?</b></summary>
 
-**Q: Работает ли с другими ИИ (не Claude)?**
-A: Да, четыре агента поддерживаются из коробки:
+Для полной установки с Claude Code рекомендуется Claude Pro ($20/мес), для работы без ограничений можно перейти на Claude Max (около $100/мес). Минимальная установка (`setup.sh --core`) работает с любым AI CLI. Подробнее: [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
+
+</details>
+
+<details>
+<summary><b>Работает ли с другими ИИ (не Claude)?</b></summary>
+
+Да, четыре агента поддерживаются из коробки:
 - **Claude Code:** полная поддержка, читает `CLAUDE.md`, работают все навыки и защитные проверки.
 - **Codex** (OpenAI): читает `AGENTS.md`. Навыки, отмеченные для Codex (в том числе открытие и закрытие дня), получает через `.agents/skills`; защитные проверки берёт из `.codex/` рабочей папки после двух твоих разрешений. Подробнее: [CHATGPT-CODEX-SETUP.md](docs/CHATGPT-CODEX-SETUP.md).
 - **Kimi Code** (VS Code): читает `AGENTS.md` автоматически при открытии репозитория. Кастомизация через `extensions/` или `AGENTS-agent-blocks.md`, навыки подключаются через `extra_skill_dirs` ([KIMI-SETUP.md](docs/KIMI-SETUP.md)); защитных проверок шаблон к Kimi не подключает.
@@ -208,29 +223,63 @@ A: Да, четыре агента поддерживаются из короб�
 
 Что из IWE работает в Claude Code, Codex и Kimi Code: таблица в [AGENT-VENDOR-SETUP.md](docs/AGENT-VENDOR-SETUP.md), раздел «Первый день с новым агентом». Другим агентам (Cursor, Copilot, Gemini) нужна адаптация: [PORTABILITY.md](docs/PORTABILITY.md).
 
-**Q: Работает ли на Linux и Windows?**
-A: На macOS и Linux работают штатные сценарии; автоматизация Стратега использует launchd и systemd соответственно, облачный вариант работает через GitHub Actions. На Windows отдельные части проверены в Git Bash с нативным Python (замок Стратега, #1030), но `session-guard.sh` и открытие сессий требуют WSL2: в нативном Git Bash они заранее отказывают из-за Unix-блокировки `fcntl` (#1032). Полная установка и обновление на Windows пока не проверены. Подробнее: [SETUP-GUIDE.md](docs/SETUP-GUIDE.md) § Windows и [PLATFORM-COMPAT.md](docs/PLATFORM-COMPAT.md).
+</details>
 
-**Q: Агент периодически пишет `PreToolUse hook did not respond before its timeout`. Что сломалось?**
-A: Скорее всего, не хватает оперативной памяти. Решение: [SETUP-GUIDE.md](docs/SETUP-GUIDE.md), раздел «Что-то не работает?».
+<details>
+<summary><b>Работает ли на Linux и Windows?</b></summary>
 
-**Q: Что если компьютер выключен или спит?**
-A: Облачный планировщик (GitHub Actions) работает и при выключенном компьютере. Локальные агенты не дают компьютеру уснуть на время своей работы (macOS: `caffeinate`, Linux: `systemd-inhibit`). Для ноутбуков стоит настроить автоматическое пробуждение и запрет сна: см. [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
+На macOS и Linux работают штатные сценарии; автоматизация Стратега использует launchd и systemd соответственно, облачный вариант работает через GitHub Actions. На Windows отдельные части проверены в Git Bash с нативным Python (замок Стратега, #1030), но `session-guard.sh` и открытие сессий требуют WSL2: в нативном Git Bash они заранее отказывают из-за Unix-блокировки `fcntl` (#1032). Полная установка и обновление на Windows пока не проверены. Подробнее: [SETUP-GUIDE.md](docs/SETUP-GUIDE.md) § Windows и [PLATFORM-COMPAT.md](docs/PLATFORM-COMPAT.md).
 
-**Q: Безопасны ли мои данные?**
-A: Три зоны защиты: локальная, GitHub (приватные репозитории), платформа (изоляция данных каждого пользователя). Подробнее: [DATA-POLICY.md](docs/DATA-POLICY.md).
+</details>
 
-**Q: Чем IWE отличается от Obsidian, Notion или Logseq?**
-A: Obsidian хранит заметки, а IWE даёт **рабочую среду** с протоколами, ИИ-агентами и формализацией знаний. Для заметок можно открыть в Obsidian отдельный governance-репозиторий (`DS-strategy`): именно эту папку как vault. Корень IWE (`~/IWE`) как Obsidian vault не поддерживается: в нём есть очень большие Markdown-файлы (например, `FPF/FPF-Spec.md`), и Obsidian показывает белый экран. Всю рабочую папку удобно смотреть в VS Code.
+<details>
+<summary><b>Агент периодически пишет PreToolUse hook did not respond before its timeout. Что сломалось?</b></summary>
 
-**Q: Нужно ли программировать?**
-A: Нет. Шаблон уже настроен, установка идёт через `setup.sh`, работа с агентом на естественном языке.
+Скорее всего, не хватает оперативной памяти. Решение: [SETUP-GUIDE.md](docs/SETUP-GUIDE.md), раздел «Что-то не работает?».
 
-**Q: Как настроить день стратегирования?**
-A: В `memory/day-rhythm-config.yaml` замени `strategy_day: sunday` на нужный день. Подробнее: [LEARNING-PATH.md](docs/LEARNING-PATH.md).
+</details>
 
-**Q: Клонирование попало в `~` вместо `~/IWE`?**
-A: Все команды установки нужно выполнять в одном терминале: новый терминал начинает из `~`. Удали папку из `~` и повтори с `cd ~/IWE`. Подробнее: [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
+<details>
+<summary><b>Что если компьютер выключен или спит?</b></summary>
+
+Облачный планировщик (GitHub Actions) работает и при выключенном компьютере. Локальные агенты не дают компьютеру уснуть на время своей работы (macOS: `caffeinate`, Linux: `systemd-inhibit`). Для ноутбуков стоит настроить автоматическое пробуждение и запрет сна: см. [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
+
+</details>
+
+<details>
+<summary><b>Безопасны ли мои данные?</b></summary>
+
+Три зоны защиты: локальная, GitHub (приватные репозитории), платформа (изоляция данных каждого пользователя). Подробнее: [DATA-POLICY.md](docs/DATA-POLICY.md).
+
+</details>
+
+<details>
+<summary><b>Чем IWE отличается от Obsidian, Notion или Logseq?</b></summary>
+
+Obsidian хранит заметки, а IWE даёт **рабочую среду** с протоколами, ИИ-агентами и формализацией знаний. Для заметок можно открыть в Obsidian отдельный governance-репозиторий (`DS-strategy`): именно эту папку как vault. Корень IWE (`~/IWE`) как Obsidian vault не поддерживается: в нём есть очень большие Markdown-файлы (например, `FPF/FPF-Spec.md`), и Obsidian показывает белый экран. Всю рабочую папку удобно смотреть в VS Code.
+
+</details>
+
+<details>
+<summary><b>Нужно ли программировать?</b></summary>
+
+Нет. Шаблон уже настроен, установка идёт через `setup.sh`, работа с агентом на естественном языке.
+
+</details>
+
+<details>
+<summary><b>Как настроить день стратегирования?</b></summary>
+
+В `memory/day-rhythm-config.yaml` замени `strategy_day: sunday` на нужный день. Подробнее: [LEARNING-PATH.md](docs/LEARNING-PATH.md).
+
+</details>
+
+<details>
+<summary><b>Клонирование попало в ~ вместо ~/IWE?</b></summary>
+
+Все команды установки нужно выполнять в одном терминале: новый терминал начинает из `~`. Удали папку из `~` и повтори с `cd ~/IWE`. Подробнее: [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
+
+</details>
 
 Полный FAQ: [DP.IWE.002 §11](https://github.com/TserenTserenov/PACK-digital-platform/blob/main/pack/digital-platform/02-domain-entities/DP.IWE.002-iwe-template-and-setup.md#11-частые-вопросы-faq).
 
