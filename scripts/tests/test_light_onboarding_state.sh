@@ -142,7 +142,7 @@ hook_ctx "$WS" "/onboarding" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА
 # 7b. The skill carries the checklists itself: the source repository is closed to participants.
 #     The browser client can cut a tool result at about 4900 characters, so every file stays under 4800.
 #     Both languages must have the same files and the agreed number of items in every checklist.
-python3 - "$ROOT" <<'PY' || fail "practicum files are missing, too long or differ between languages"
+python3 - "$ROOT" <<'PY' || fail "practicum or diagnostics files are missing, too long or differ between languages"
 import re
 import sys
 from pathlib import Path
@@ -164,6 +164,11 @@ for name in (".claude/skills", "templates/en-distribution"):
         numbers = [number for table in tables for number in table]
         if [len(table) for table in tables] != expected or numbers != [str(i + 1) for i in range(sum(expected))]:
             sys.exit(f"{name}/{part}: item numbers {tables}")
+# The site cuts the middle out of a longer tool reply; it is served the English edition.
+diagnose = Path(sys.argv[1]) / "templates/en-distribution/diagnose/SKILL.md"
+length = len(diagnose.read_text(encoding="utf-8"))
+if length >= 4800:
+    sys.exit(f"diagnose, English edition: too long, {length}")
 PY
 
 # 8. Every registry row format create-wp.sh recognises counts as work.
