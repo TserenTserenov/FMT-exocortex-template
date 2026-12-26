@@ -1121,7 +1121,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "2377a7f4a2d661b10ce04db9c9404c897d3b53f1d9c39db916d8290669eed450"
+      "sha256": "a03ac2c55baef696f5bcb922ec48c0e98bb2c7445e84d4677b227802062375b3"
     },
     {
       "path": "CLAUDE.md",
@@ -2205,7 +2205,7 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-monthly.md",
-      "sha256": "750399f86cba2cc37cf8ed92a3573617d7c24e408131733de14d5adafef58317"
+      "sha256": "16439b46b96e3d40e70622630dcfe33856ead2cae4d3645b18617648a655995c"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly.md",
@@ -2261,11 +2261,11 @@
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/06b-budget.md",
-      "sha256": "64eb7d92d00b9ca5f43ca9ff39a43930ce03c6e4da4049e5660cef6e6c285222"
+      "sha256": "e49609940515049a76d45f435c58fd2fde3be637fcc06d27d139aa7ac298b770"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/06c-finalize.md",
-      "sha256": "eeef8619ce0eb47d19ca254d96885d02a0eb13ee72ec582761e787070124502c"
+      "sha256": "00e2969007ff10610889018580596e96090820615a802c3c63dae3231438beeb"
     },
     {
       "path": "roles/strategist/prompts/strategy-session-weekly/steps/07-irregular.md",
