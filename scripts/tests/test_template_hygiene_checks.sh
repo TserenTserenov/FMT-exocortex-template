@@ -109,7 +109,16 @@ expect "настоящий шаблон без контактов людей" 0 
 expect_contacts "почта человека поймана" 1 "probe.yaml:1" probe.yaml "owner: $PERSON_MAIL"
 expect_contacts "телефон пойман в файле без расширения" 1 "probe:1" probe "call $PERSON_PHONE"
 expect_contacts "телефон с восьмёркой пойман" 1 "probe.md:1" probe.md "call 8""9160001122"
+expect_contacts "телефон с +7 вплотную к букве пойман" 1 "probe.md:1" probe.md "${PERSON_PHONE}x"
+expect_contacts "телефон с +7 вплотную к русской букве пойман" 1 "probe.md:1" probe.md "тел${PERSON_PHONE}доб"
+expect_contacts "телефон с +7 вплотную к подчёркиванию пойман" 1 "probe.md:1" probe.md "_${PERSON_PHONE}_"
+expect_contacts "телефон с +7 сразу после буквы и подчёркивания пойман" 1 "probe.md:2" probe.md \
+    "text"$'\n'"tel_${PERSON_PHONE}"
+expect_contacts "телефон с +7 сразу после цифры пойман" 1 "probe.md:1" probe.md "1${PERSON_PHONE}"
+expect_contacts "телефон с +7 перед двоеточием пойман" 1 "probe.md:1" probe.md "${PERSON_PHONE}: Ivan"
 expect_contacts "длинное число — не телефон" 0 "PASS:" probe.md "id 1289160001122345"
+expect_contacts "лишняя цифра после +7 — не телефон" 0 "PASS:" probe.md "${PERSON_PHONE}3"
+expect_contacts "цифры внутри хеша — не телефон" 0 "PASS:" probe.md "a89160001122f"
 expect "недоступная папка — ошибка, а не «чисто»" 2 "ERROR:" \
     bash "$ROOT/scripts/check-personal-contacts.sh" "$TMP/no-such-dir"
 expect_contacts "личная почта рядом со служебной поймана" 1 "probe.md:1" probe.md \
