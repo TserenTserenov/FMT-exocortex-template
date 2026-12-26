@@ -246,7 +246,6 @@
 | Скрипт | Путь | Что делает |
 |--------|------|------------|
 | `generate-catalogs.py` | `scripts/generate-catalogs.py` | generate-catalogs.py — единый генератор публичных каталогов IWE. |
-| `generate-diagnose-skill.py` | `scripts/generate-diagnose-skill.py` | SoT: shared/rubrics/form-089.yaml |
 | `generate-executor-catalog.py` | `scripts/generate-executor-catalog.py` | генерирует executor-catalog.yaml для Маршрутизатора (DP.ROLE.059, WP-350 Ф8). |
 | `generate-hot-files-list.sh` | `scripts/generate-hot-files-list.sh` | regenerates hot-files.list from install config (WP-450 S-50) |
 | `generate-rules-registry.py` | `.claude/scripts/generate-rules-registry.py` | generate-rules-registry.py — собрать rules-registry.yaml из PACK-agent-rules/rules/AR.NNN.md. |
