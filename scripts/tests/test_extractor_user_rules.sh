@@ -52,4 +52,17 @@ check "own rules are appended, including suffix files" $?
 h=$(new_home); mkdir "$h/IWE/extensions/extractor-on-demand.before.md"; run_runtime "$h"; rc=$?
 [ "$rc" -ne 0 ] && [ ! -e "$h/dump" ]; check "an unreadable rule stops the run before the model is called" $?
 
+h=$(new_home); rm "$h/IWE/FMT-exocortex-template/.claude/scripts/load-extensions.sh"; run_runtime "$h"
+grep -q "base prompt" "$h/dump"; check "no loader and no rule: the run goes on" $?
+
+h=$(new_home); rm "$h/IWE/FMT-exocortex-template/.claude/scripts/load-extensions.sh"
+echo "RULE-ONE" > "$h/IWE/extensions/extractor-on-demand.before.md"; run_runtime "$h"; rc=$?
+[ "$rc" -ne 0 ] && [ ! -e "$h/dump" ] && grep -rq "load-extensions.sh not found" "$h/logs"
+check "a rule without the loader stops the run and is logged" $?
+
+h=$(new_home); mkdir -p "$h/IWE/.claude/scripts"
+mv "$h/IWE/FMT-exocortex-template/.claude/scripts/load-extensions.sh" "$h/IWE/.claude/scripts/"
+echo "RULE-ONE" > "$h/IWE/extensions/extractor-on-demand.before.md"; run_runtime "$h"
+grep -q "RULE-ONE" "$h/dump"; check "the workspace copy of the loader is used as a fallback" $?
+
 [ "$FAILS" -eq 0 ] || exit 1

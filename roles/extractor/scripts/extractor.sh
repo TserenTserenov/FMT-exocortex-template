@@ -346,9 +346,17 @@ extractor_scenario_model() {  # <command_file> <flags>
 # without it would silently bring back the default behaviour the user has changed.
 extractor_user_rules() {  # <command_file>
     local loader="${PROMPTS_DIR%/roles/extractor/prompts}/.claude/scripts/load-extensions.sh"
-    local files rc=0 file
+    local files rc=0 file found
     [ -d "$EXTRACTOR_USER_WORKSPACE/extensions" ] || return 0
-    [ -f "$loader" ] || return 0
+    [ -f "$loader" ] || loader="$EXTRACTOR_USER_WORKSPACE/.claude/scripts/load-extensions.sh"
+    if [ ! -f "$loader" ]; then
+        # Without the loader the run may go on only if the user has no rule for this scenario.
+        found=$(find -L "$EXTRACTOR_USER_WORKSPACE/extensions" -mindepth 1 -maxdepth 1 \
+            \( -name "extractor-$1.before.md" -o -name "extractor-$1.before.*.md" \) -print 2>>"$LOG_FILE") || return 1
+        [ -n "$found" ] || return 0
+        echo "[extractor] load-extensions.sh not found, user rules cannot be loaded: $found" >> "$LOG_FILE"
+        return 1
+    fi
     files=$(IWE_WORKSPACE="$EXTRACTOR_USER_WORKSPACE" bash "$loader" "extractor-$1" before 2>>"$LOG_FILE") || rc=$?
     [ "$rc" -eq 1 ] && return 0
     [ "$rc" -eq 0 ] || return 1
