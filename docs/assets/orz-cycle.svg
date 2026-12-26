@@ -1,37 +1,27 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 220" width="900" height="220" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
-  <rect x="0" y="0" width="900" height="220" rx="16" fill="#26343b"/>
-
-  <text x="450" y="38" text-anchor="middle" fill="#d8a26a" font-size="14" letter-spacing="2" font-weight="600">THE SAME CYCLE, EVERY SCALE — SESSION · DAY · WEEK</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 260" width="900" height="260" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+  <rect x="0" y="0" width="900" height="260" rx="16" fill="#26343b"/>
 
   <!-- Open -->
-  <circle cx="150" cy="120" r="58" fill="none" stroke="#d8a26a" stroke-width="3"/>
-  <text x="150" y="112" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700">Open</text>
-  <text x="150" y="134" text-anchor="middle" fill="#c3ced3" font-size="11">state the goal,</text>
-  <text x="150" y="148" text-anchor="middle" fill="#c3ced3" font-size="11">name the work</text>
+  <circle cx="160" cy="112" r="84" fill="none" stroke="#d8a26a" stroke-width="5"/>
+  <text x="160" y="127" text-anchor="middle" fill="#ffffff" font-size="44" font-weight="700">Open</text>
 
   <!-- arrow 1 -->
-  <line x1="216" y1="120" x2="300" y2="120" stroke="#5c7079" stroke-width="2"/>
-  <polygon points="300,114 312,120 300,126" fill="#5c7079"/>
+  <line x1="258" y1="112" x2="334" y2="112" stroke="#8fa3ab" stroke-width="5"/>
+  <polygon points="332,100 352,112 332,124" fill="#8fa3ab"/>
 
   <!-- Work -->
-  <circle cx="450" cy="120" r="58" fill="none" stroke="#d8a26a" stroke-width="3"/>
-  <text x="450" y="112" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700">Work</text>
-  <text x="450" y="134" text-anchor="middle" fill="#c3ced3" font-size="11">agent + human,</text>
-  <text x="450" y="148" text-anchor="middle" fill="#c3ced3" font-size="11">memory in the loop</text>
+  <circle cx="450" cy="112" r="84" fill="none" stroke="#d8a26a" stroke-width="5"/>
+  <text x="450" y="127" text-anchor="middle" fill="#ffffff" font-size="44" font-weight="700">Work</text>
 
   <!-- arrow 2 -->
-  <line x1="516" y1="120" x2="600" y2="120" stroke="#5c7079" stroke-width="2"/>
-  <polygon points="600,114 612,120 600,126" fill="#5c7079"/>
+  <line x1="548" y1="112" x2="624" y2="112" stroke="#8fa3ab" stroke-width="5"/>
+  <polygon points="622,100 642,112 622,124" fill="#8fa3ab"/>
 
   <!-- Close -->
-  <circle cx="750" cy="120" r="58" fill="none" stroke="#d8a26a" stroke-width="3"/>
-  <text x="750" y="112" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="700">Close</text>
-  <text x="750" y="134" text-anchor="middle" fill="#c3ced3" font-size="11">capture what</text>
-  <text x="750" y="148" text-anchor="middle" fill="#c3ced3" font-size="11">was learned</text>
+  <circle cx="740" cy="112" r="84" fill="none" stroke="#d8a26a" stroke-width="5"/>
+  <text x="740" y="127" text-anchor="middle" fill="#ffffff" font-size="44" font-weight="700">Close</text>
 
-  <!-- return arrow -->
-  <path d="M 750 175 C 750 200, 150 200, 150 175" fill="none" stroke="#5c7079" stroke-width="2" stroke-dasharray="4 4"/>
-  <polygon points="144,178 150,168 156,178" fill="#5c7079"/>
-
-  <text x="450" y="205" text-anchor="middle" fill="#a9b7bd" font-size="11">feeds the next Open — the protocol IWE runs with any supported agent</text>
+  <!-- return arrow: Close feeds the next Open -->
+  <path d="M 740 208 C 740 250, 160 250, 160 222" fill="none" stroke="#8fa3ab" stroke-width="5" stroke-dasharray="10 8"/>
+  <polygon points="148,224 160,204 172,224" fill="#8fa3ab"/>
 </svg>
