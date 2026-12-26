@@ -601,7 +601,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "b88bf646ba49a54f6531e2180196e10dda69f09df44d672bbe69ba268eb6bbdf"
+      "sha256": "dfc126f08c9315e82023ee9bd61918d57de344c17c4e5eca7fdb49b144bae07b"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -613,7 +613,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "9be82e754854e22af67c4577b035ad6424a6dc5f2650d62f6c85b14bd70258a9"
+      "sha256": "be4046ae57e48fbf9c18988a581f5a1e25c3314ae40bbff2bb755b731945ece3"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -933,7 +933,7 @@
     },
     {
       "path": ".claude/skills/run-protocol/SKILL.md",
-      "sha256": "b32854723da1d9625fd388a081980940b7d241f1b1bb45a00e4551088e09bc48"
+      "sha256": "a83d7590002875d5456cbf424570cda9678105a7bea77f4047ae3822cdcf3063"
     },
     {
       "path": ".claude/skills/setup-wakatime/SKILL.md",
@@ -2613,7 +2613,7 @@
     },
     {
       "path": "scripts/check-skill-method-duplicates.py",
-      "sha256": "cc7fbbec35d668b8c0559e6da80a1b437cd0ab7c6668eb63285221969ee85476"
+      "sha256": "30cdaa1beebf9e26c01b7d66f2e8a668d9a6b6513c34904539b850998dddf3b1"
     },
     {
       "path": "scripts/check-wp-card-schema.py",
@@ -3137,7 +3137,7 @@
     },
     {
       "path": "scripts/method-library-snapshot.json",
-      "sha256": "189789ceb1fa503626b097fb551a5f5b9370dc9c45a655a29f14174d4c7dfb59"
+      "sha256": "96a6a0174b1170e2e679b961a5f4d9f677c34f9e781847aa84d27d70f1a65e9c"
     },
     {
       "path": "scripts/migrate-initial-marker.sh",

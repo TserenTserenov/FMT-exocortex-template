@@ -83,6 +83,16 @@ expect relation E1 "an unknown method_relation fails (E1)"
 skill nocard binding $'method_id: XX.METHOD.999\nmethod_relation: library-card\n' "# Binding to nothing"
 expect nocard E3 "library-card for an id without a card in the snapshot fails (E3)"
 
+PROTOCOL_FM=$'method_id: DP.METHOD.053\nmethod_relation: environment-protocol\n'
+skill protocol day-open "$PROTOCOL_FM" $'# Protocol\n\nTo learn the method: card DP.METHOD.053 in `method-library`.\n\n## Шаг 1. Собрать план дня'
+expect protocol ok "a listed environment protocol keeps its own steps and points to the card"
+skill unlisted copycat "$PROTOCOL_FM" "# Copy. Card DP.METHOD.053 in method-library."
+expect unlisted E7 "environment-protocol for a skill outside the list fails (E7)"
+skill nopointer day-open "$PROTOCOL_FM" $'# Protocol by DP.METHOD.053\n\nSee method-library.'
+expect nopointer E7 "an environment protocol that does not point to the card fails (E7)"
+skill protonocard day-open $'method_id: XX.METHOD.999\nmethod_relation: environment-protocol\n' "# XX.METHOD.999 in method-library"
+expect protonocard E7 "an environment protocol for a method without a card fails (E7)"
+
 out=$("$PY" "$CHECK" 2>&1) && pass "the template's own skills pass against the pinned snapshot" \
     || fail "the template's own skills fail: $out"
 

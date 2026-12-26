@@ -4,18 +4,21 @@
 A skill that leads a person by a method declares it in its SKILL.md frontmatter:
 
     method_id: DP.METHOD.053            # or a list: [DP.METHOD.053, MIM.M.015]
-    method_relation: library-card        # or environment-method
+    method_relation: library-card        # or environment-method, environment-protocol
 
 ``library-card`` — the method has a card in the open method library; the skill only binds the
 card to the environment (raw material, files, boundaries) and leads by the card.
 ``environment-method`` — the method is the environment's own; the skill may hold its steps.
+``environment-protocol`` — the skill is an IWE protocol built on a carded method: its steps are
+the environment's own work (day plan, repositories, records), and leading a person by the method
+itself goes to the card. Allowed only for the skills listed in ENVIRONMENT_PROTOCOLS.
 
 The ids of public library cards come from a pinned snapshot
 (scripts/method-library-snapshot.json, refreshed by scripts/refresh-method-library-snapshot.py).
 
 Errors (exit 1):
   E1  method_id without method_relation, or the other way round, or an unknown relation.
-  E2  a declared method_id has a library card, but the relation is not library-card.
+  E2  a declared method_id has a library card, but the relation is environment-method.
   E3  relation library-card, but the method_id is not in the snapshot (no such card).
   E4  a library-card skill holds the method's leading steps. Deterministic rule, applied to
       the SKILL.md body and to every other Markdown file in the skill directory:
@@ -32,6 +35,9 @@ Errors (exit 1):
   E6  any Markdown file of a skill uses a distinctive name of a carded method (CARD_NAMES)
       without declaring its id: a copy that never writes the number escapes E5. The list is
       kept by hand; names in any case and Russian case ending match, the abbreviation only as written.
+  E7  relation environment-protocol, but the skill is not listed in ENVIRONMENT_PROTOCOLS, a
+      declared method has no card, or no paragraph of SKILL.md sends a person to that card in
+      the library (the method id and ``method-library`` together).
 
 Usage:
   python3 scripts/check-skill-method-duplicates.py [--skills-dir DIR] [--snapshot FILE]
@@ -46,7 +52,10 @@ import sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT_SKILLS = os.path.join(ROOT, ".claude", "skills")
 DEFAULT_SNAPSHOT = os.path.join(ROOT, "scripts", "method-library-snapshot.json")
-RELATIONS = ("library-card", "environment-method")
+RELATIONS = ("library-card", "environment-method", "environment-protocol")
+# Protocols of the environment that run on a carded method. Extending the list is a decision of
+# the template owner: for any other skill a carded method means a binding without its own steps.
+ENVIRONMENT_PROTOCOLS = {"day-close", "day-open", "run-protocol"}
 STEP_HEADING_RE = re.compile(r"^#{1,6}\s+(Шаг|Step|Этап|Стадия|Stage)\s*\d", re.IGNORECASE | re.MULTILINE)
 QUOTED_QUESTION_RE = re.compile(r"«[^«»\n]*\?»")
 NUMBERED_ITEM_RE = re.compile(r"^[ \t]*\d+[.)][ \t]+(.*)$", re.MULTILINE)
@@ -137,6 +146,22 @@ def leading_steps(name, texts):
     return errors
 
 
+def protocol_errors(name, body, declared, card_ids):
+    """E7 findings for an environment-protocol skill."""
+    if name not in ENVIRONMENT_PROTOCOLS:
+        return ["E7 {}: method_relation environment-protocol разрешён только навыкам {}".format(
+            name, ", ".join(sorted(ENVIRONMENT_PROTOCOLS)))]
+    errors = []
+    paragraphs = re.split(r"\n\s*\n", body)
+    for method_id in sorted(declared):
+        if method_id not in card_ids:
+            errors.append("E7 {}: у метода {} нет карточки в снимке библиотеки".format(name, method_id))
+        elif not any("method-library" in text and mentioned_ids(text, {method_id}) for text in paragraphs):
+            errors.append("E7 {}: SKILL.md не отсылает человека к карточке {} в библиотеке "
+                          "(method-library)".format(name, method_id))
+    return errors
+
+
 def check_skill(skill_dir, card_ids):
     errors = []
     name = os.path.basename(skill_dir)
@@ -154,9 +179,11 @@ def check_skill(skill_dir, card_ids):
         errors.append("E1 {}: method_relation «{}» — допустимо {}".format(name, relation, " | ".join(RELATIONS)))
 
     carded = sorted(declared & card_ids)
-    if carded and relation != "library-card":
+    if carded and relation not in ("library-card", "environment-protocol"):
         errors.append("E2 {}: у метода {} есть карточка библиотеки — навык должен быть привязкой "
                       "(method_relation: library-card), а не держать свой ход метода".format(name, ", ".join(carded)))
+    if relation == "environment-protocol":
+        errors.extend(protocol_errors(name, body, declared, card_ids))
     if relation == "library-card":
         missing = sorted(declared - card_ids)
         if missing:
