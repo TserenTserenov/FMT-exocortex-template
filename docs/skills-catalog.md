@@ -5,53 +5,53 @@
 
 | Skill | What it does |
 |-------|------------|
-| `/agent-fault` | Logs an agent fault in the WP-316 L1 tracking system. Runs a deterministic Script without an LLM or a WP Gate. |
-| `/apply-captures` | Reviews Extraction Reports with status pending-review. A HUMAN PILOT makes the R15 decision (accept/reject/defer), and the Skill records… |
-| `/archgate` | Assesses an Architecture decision against the seven EMOGSSB characteristics (v3: a Profile with no aggregate score, conjunctive s… |
+| `/agent-fault` | Logs an agent fault in the WP-316 L1 tracking system. Runs a deterministic script without an LLM or WP Gate. |
+| `/apply-captures` | Reviews extraction reports with `pending-review` status. A HUMAN PILOT makes the R15 decision (accept/reject/defer), then records… |
+| `/archgate` | Assesses an architecture decision against seven EMOGSSB characteristics (v3 uses a profile with no aggregate score, conjunctive s… |
 | `/artifactor` | Classifies raw pilot request → structured JSON {task_type, class, artifact, budget_estimate, confidence, rout… |
 | `/audit-docs` | Audit repository documentation: detect drift between code and docs, report coverage by category. Run manually… |
-| `/audit-installation` | Audits a user's IWE installation. Runs scripts/iwe-audit.sh, an MCP health check, and a smoke test of the ritual… |
-| `/author-mode` | Gives IWE Template authors instructions for the staging channel (trial run → FMT), L3 author rules, and the Extensions Gate. Loads… |
+| `/audit-installation` | Audits the user's IWE installation. Runs scripts/iwe-audit.sh, checks MCP health, and smoke-tests the ritual… |
+| `/author-mode` | Provides instructions for the IWE Template author: staging channel (trial run → FMT), L3 authoring rules, Extensions Gate. Loads… |
 | `/bottleneck-pick` | Constraint Analyst (DP.ROLE.054): uses TOC to find the main Constraint (bottleneck) in a specific pipeline… |
 | `/check-secret` | Check a text fragment for potential secrets (API keys, tokens, passwords) BEFORE sending to chat / committing… |
 | `/consent` | Manages consent in learning.tracking_consent: opt-in / opt-out / status / revoke. Required for… |
-| `/day-close` | Runs the Day Close Protocol. An alias for /run-protocol close day that mirrors /day-open. |
+| `/day-close` | Runs the Day Close Protocol. Alias for /run-protocol close day, in parallel with /day-open. |
 | `/day-open` | Day Open protocol. Collects yesterday's commits, issues, notes, calendar, bot QA, Scout, world events — build… |
 | `/decompose` | Decompose work into stages with physical artifacts and acceptance checklists. Gap detector. Use when opening… |
-| `/diagnose` | Diagnoses your Mastery stage (R28 Diagnostician, PD.FORM.089 §6.1) directly in VS Code or claude.ai. Six questions and up to one… |
-| `/discovery-session` | Reviews sources of Dissatisfaction in your IWE and links them to Method Library Card DP.METHOD.053 (DEP Extraction Method)… |
+| `/diagnose` | Diagnoses the Mastery stage directly in VS Code / claude.ai (R28 Diagnostician, PD.FORM.089 §6.1). Six questions,… |
+| `/discovery-session` | Runs the DEP Extraction Method in your own IWE. Links to the Method Library Card DP.METHOD.053 ("DEP Extraction… |
 | `/extend` | IWE extensibility catalog: what can be customized, which extension points exist, which parameters are availab… |
 | `/fpf` | Loads principles that apply to the task from the Pack → SPF → FPF hierarchy. Use it to find relevant… |
-| `/integration-gate` | IntegrationGate is a mandatory four-Step checklist for designing a new tool, agent, Detector, or… |
-| `/iwe-bug-report` | Reports a bug or Problem with the IWE Platform. Creates a GitHub issue in IWE. |
-| `/iwe-restore` | Restores agent Memory from an Exocortex Backup when you move to a new device. Finds DS-strategy/exocor… |
+| `/integration-gate` | IntegrationGate is a mandatory four-step checklist for designing a new tool, agent, Detector, or… |
+| `/iwe-bug-report` | Reports a bug or issue with the IWE Platform. Creates a GitHub issue in IWE. |
+| `/iwe-restore` | Restores agent Memory from an exocortex Backup when moving to a new device. Locates DS-strategy/exocor… |
 | `/iwe-rules-review` | Weekly review of IWE work culture (element 14 — System Evolution). Runs during Week Close. |
 | `/iwe-update` | Update IWE with change explanations. Agent calls update.sh, parses CHANGELOG, explains what changed, helps ad… |
 | `/ke` | Knowledge Extraction — captures and routes knowledge at work boundaries. Use when you discover a pattern, mak… |
-| `/kimi-peer-writer` | Starts peer Session DP.SC.154 with a simple phrase. Kimi writes and Claude acts as the Peer partner. Includes ORZ Opening… |
-| `/local-llm` | Runs a local LLM stack on Mac (Apple Silicon, MLX) for privacy and as a fallback. Accepts natural-language requests to install, launch, or… |
-| `/month-close` | Runs the Month Close Protocol, Stage 7 of the VDV cascade v9 (PD.METHOD.008). Runs on the first Monday of the month… |
+| `/kimi-peer-writer` | Runs a peer Session (DP.SC.154) with Kimi as the writer and Claude as the Peer partner. Starts with a simple phrase. Includes ORZ Opening… |
+| `/local-llm` | Provides a local LLM stack on Mac (Apple Silicon, MLX) for privacy and fallback use. Takes natural-language requests to install, start, or… |
+| `/month-close` | Runs the Month Close Protocol. Stage 7 of the VDV cascade v9 (PD.METHOD.008). Runs on the first Monday of the month… |
 | `/org-dev` | Organizational Development Manager (R31): guides the subject from an organizational change request (self/team… |
 | `/pack-creator` | Guide a PACK-X author through the SPF fill cycle 01-11. Calls R28 Diagnostician to select mode (assembly/hybr… |
 | `/pack-new` | Create a new Pack — guided flow through SPF: choose domain, name Pack, scaffold structure, fill roadmap. |
-| `/peer-conversation` | Runs a multi-turn conversation between the writer (Claude) and one or more Peer partners (any combination of kimi/codex/hermes/c… |
-| `/personal-guide-render` | The Platform server automatically assembles the pilot's personal guide on a schedule. Use this Skill when… |
+| `/peer-conversation` | Runs a multi-turn dialogue between the writer (Claude) and one or more Peer partners (any combination of kimi/codex/hermes/c… |
+| `/personal-guide-render` | The Platform server automatically builds the pilot's personal guide on a schedule. Use when… |
 | `/personal-guide-start` | Bootstrap wrapper — creates an empty DS-personal-guide repo under the pilot's account (flat name, no login in… |
 | `/platform-bottleneck` | IWE Skill — see the file body |
 | `/restore-exocortex` | Restore IWE memory from an exocortex backup on a new device or after data loss — NL wrapper around restore-fr… |
 | `/run-protocol` | Step-by-step execution of the OWC protocol with mandatory checkpoint at each step. Prevents skipping steps (i… |
 | `/setup-wakatime` | Set up WakaTime time-tracking for Claude Code and VS Code. |
 | `/skill-creator` | | |
-| `/strategy-session` | Routes Strategy Sessions. Day 0 (no Strategy.md/WeekPlan) → initial flow (goals, sources of Dissatisfaction… |
+| `/strategy-session` | Routes the Strategy Session. Day 0 (no Strategy.md/WeekPlan) → initial flow (goals, Dissatisfactions… |
 | `/think` | ADI-cycle structured reasoning (Abduction-Deduction-Induction-Audit-Decide). Use for complex decisions when m… |
 | `/transcribe` | Transcribe audio/video files via MLX Whisper (Apple Silicon). Usage: /transcribe path/to/file.mp3 |
-| `/vdv` | VDV Skill: generates and audits descriptions of staged processes using the six Input·Action·Output principles. Use it to… |
-| `/verify` | Verifies an Artifact against a reference from a Pack. Loads Role VR.R.001 (Verifier) with context isolation and checks… |
-| `/verify-hypotheses` | Checks the hypotheses log (hypotheses-log.md) on demand outside the Week Close cycle. Filters entries by status… |
+| `/vdv` | VDV Skill — generates and audits descriptions of staged processes using six Input·Action·Output principles. Use it for… |
+| `/verify` | Verifies an Artifact against a reference from the Pack. Loads the Verifier Role (VR.R.001) with context isolation to check… |
+| `/verify-hypotheses` | Checks the hypotheses log (hypotheses-log.md) on demand outside the Week Close schedule. Filters entries by status… |
 | `/w-reflection` | Records a W-reflection (the RCS worldview slot) in learning.w_reflections. The R28 Diagnostician uses it (MIM.… |
 | `/week-close` | Runs the Week Close Protocol: a seven-day Retrospective, carry-over into the new week, and Platform Steps (Backup,… |
 | `/week-close-pilot` | Run the pilot-facing Week Close protocol with progress review and carry-over. |
-| `/wp-new` | Creates a Work Product and records it atomically in four local locations (plus a conditional follow-up Step for external… |
+| `/wp-new` | Creates a new Work Product and writes to four local locations atomically (plus a conditional follow-up Step in external… |
 
 _Total Skills: 48_
 

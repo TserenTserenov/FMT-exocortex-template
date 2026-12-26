@@ -853,7 +853,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "3c53455d36c857147494d9a0740bc644efb97bf9dccc50319695d05f65c0fbbf"
+      "sha256": "8346a17e079e696f605e585117c1ec1d8deb97c96d3ba9d2ae3d0e7e29aa426f"
     },
     {
       "path": "REPO-TYPE.md",
@@ -1009,7 +1009,7 @@
     },
     {
       "path": "docs/developer/maintaining-skills.md",
-      "sha256": "a3f03a0debb66a34891af71dc53e679e813945dc1467841b4e4eab2eafcf1fff"
+      "sha256": "87ff363903028b4d99d5314c0771320c06ff095ef28eb8bc6101821d0f5c0f7c"
     },
     {
       "path": "docs/developer/proposal-process.md",
@@ -1145,11 +1145,11 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "d4266d38adb2205dd92df30d266c4ffdfea4f3bf892212c772d54a122d6ef3e6"
+      "sha256": "358ff7d607976686786fa769385b9c796b6a19db1af6fcfa6d80ab6bc429bc8c"
     },
     {
       "path": "docs/skills-catalog.md",
-      "sha256": "f10c50e71cc2d9b31eba0d10776867a7eec51baae6bd0fbe74561a2749a91634"
+      "sha256": "991e22384a3acf871c65e5991a8b003471b212415f5c935b52e3b22fa1b8d77a"
     },
     {
       "path": "docs/use-cases/USE-CASES.md",

@@ -6,12 +6,12 @@
 
 <img src="docs/assets/orz-cycle.svg" alt="Open, Work, Close: the same cycle at every scale - session, day, week" width="100%">
 
-> A work environment for intellectual work with AI agents. Your knowledge, plans, and conclusions stay in your repositories and carry over between sessions. IWE works with Claude Code, Codex, Kimi Code, and Hermes.
+> A workspace for intellectual work with AI agents. Your knowledge, plans, and findings stay in your repositories and carry over between sessions. IWE works with Claude Code, Codex, Kimi Code, and Hermes.
 
 
 ## Get started
 
-You need Git, Node.js, GitHub CLI, Claude Code or another agent, and at least 4 GiB of free RAM.
+You need Git, Node.js, GitHub CLI, Claude Code (or another agent), and at least 4 GiB of available RAM.
 
 ```bash
 mkdir -p ~/IWE && cd ~/IWE
@@ -27,12 +27,12 @@ cd ~/IWE
 claude
 ```
 
-Tell the agent: **“Let us run our first strategy session.”** The agent helps you define your goals, create your first plan, and configure your environment.
+Tell the agent: **“Let us run our first strategy session.”** The agent helps you set goals, draft your first plan, and configure your environment.
 
 | Your situation | Where to go |
 |---|---|
 | You already have Git, Node.js, and Claude Code | [Quick Start](docs/QUICK-START.md): 15 minutes to your first session |
-| You are starting from a clean machine | [Full Setup](docs/SETUP-GUIDE.md): 30–60 minutes |
+| You are starting with a clean machine | [Full Setup](docs/SETUP-GUIDE.md): 30–60 minutes |
 | You use another agent (Codex, Kimi Code, Hermes) or an operating system other than macOS | [Portability](docs/PORTABILITY.md) |
 | You are new to IWE | [Beginner’s Guide](docs/onboarding/onboarding-guide.md): no technical jargon |
 
@@ -40,54 +40,54 @@ Tell the agent: **“Let us run our first strategy session.”** The agent helps
 
 ## Why use IWE?
 
-AI assistants answer questions well, but most people still run into the same problems:
+AI assistants answer questions well, but most people still face the same problems:
 
-- **Context is scattered.** Decisions and plans sit in different tools. The next session or another agent cannot see them.
-- **Knowledge does not build up.** A month after finishing a course or solving a problem, you can no longer reconstruct your reasoning.
-- **AI thinks for you.** You get an answer without improving your own skills.
-- **There is no system.** Plans are in your notes, tasks are in your head, and knowledge is in chats. You cannot tell where your time goes.
+- **Context is scattered.** Decisions and plans sit in different tools. Your next session or another agent cannot see them.
+- **Knowledge does not accumulate.** A month after finishing a course or solving a problem, you can no longer retrace your thinking.
+- **AI thinks for you.** You get an answer, but you do not build your own Competency.
+- **There is no system.** Plans are in your notes, tasks are in your head, and knowledge is in your chats. It is hard to tell where your time goes.
 
-IWE is like an IDE for thinking: it brings knowledge, planning, and AI agents into one environment.
+IWE is like an IDE for thinking. It brings knowledge, Planning, and AI agents into one environment.
 
-| IDE (for code) | IWE (for thinking) |
+| IDE (for coding) | IWE (for thinking) |
 |---|---|
-| Editor: you write code | Exocortex: you capture knowledge |
+| Editor: you write code | Exocortex: you capture Knowledge |
 | Compiler: checks syntax | Principles: check whether decisions are sound |
-| Linter: improves quality | ArchGate: assesses architectural decisions |
+| Linter: improves quality | ArchGate: assesses architecture decisions |
 
-**Main principle: an Exoskeleton, not a prosthesis.** IWE strengthens your thinking instead of replacing it. See [principles-vs-skills.md](docs/principles-vs-skills.md).
+**The core principle: an Exoskeleton, not a prosthesis.** IWE strengthens your thinking rather than replacing it. For more, see [principles-vs-skills.md](docs/principles-vs-skills.md).
 
 ## What it looks like in practice
 
-- In the morning, the Strategist creates your day plan, sends a Telegram notification, and saves a DayPlan file in the repository.
-- You open VS Code and run `claude`. The agent already knows the plan and suggests starting with the top priority.
-- As you work, the agent captures useful conclusions in the knowledge base.
-- At Closing, the agent records the result and updates the plan. Your next session picks up where you leave off.
-- On Monday, the Strategist drafts your weekly plan. You review it together in a strategy session.
+- In the morning, the Strategist creates a DayPlan in your Repository and sends a Telegram notification.
+- You open VS Code and run `claude`. The agent already knows the plan and suggests starting with the top Priority.
+- As you work, the agent records useful findings in your knowledge base.
+- When you close the Session, the agent records the result and updates the plan. The next Session picks up where you left off.
+- On Monday, the Strategist drafts a WeekPlan. You discuss it in your strategy session.
 
 ## Key concepts
 
 | Concept | What it means |
 |---|---|
-| **Exocortex** | Your external memory: files with plans, context, and conclusions that the agent reads in each session. It grows with you |
-| **ORZ** | Opening → Work → Closing. A ritual for each session, day, and week. At Opening, the agent checks the plan. During Work, it captures knowledge. At Closing, it records the result. Without Opening, work starts without a plan. Without Closing, the result gets lost |
-| **Pack** | The formalized knowledge base for your domain and the single authoritative source of domain knowledge. See [LEARNING-PATH.md](docs/LEARNING-PATH.md) |
-| **ArchGate** | An assessment of an architectural decision against seven characteristics instead of “this looks good to me” |
-| **Strategist** | An AI agent that creates day and week plans and tracks progress. IWE also works without it: you plan manually |
+| **Exocortex** | Your external Memory: files with plans, context, and findings that the agent reads in every Session. It grows with you |
+| **ORZ** | Opening → Work → Closing. This routine applies to every Session, day, and week. At Opening, the agent checks the plan. During Work, it captures Knowledge. At Closing, it records the result. Without Opening, the work has no plan. Without Closing, the result gets lost |
+| **Pack** | The formalized knowledge base for your Domain and the single primary source of Domain Knowledge. For more, see [LEARNING-PATH.md](docs/LEARNING-PATH.md) |
+| **ArchGate** | An Assessment of an architecture decision against 7 Characteristics instead of relying on “this seems good to me” |
+| **Strategist** | An AI agent that creates DayPlans and WeekPlans and tracks Progress. IWE works without it if you plan manually |
 
 
 
-### Five repository families
+### 5 Repository families
 
-Your Exocortex spans several repositories with clear boundaries. Code, domain knowledge, and personal data stay separate. `setup.sh` creates a minimal starting set: your strategy repository and three base repositories for principles. Add the rest as needed.
+Your Exocortex spans several Repositories with clear boundaries. Code, Domain Knowledge, and personal data stay separate. `setup.sh` creates a minimal starting set: your strategy Repository and 3 base Repositories for principles. You add the others as needed.
 
 | Family | What it stores | Example name |
 |---|---|---|
-| Base (`ZP`/`FPF`/`SPF`/`FMT-*`) | Ready-to-use platform principles and formats | `ZP`, `FPF` |
-| `PACK-*` | Formalized domain knowledge (the authoritative source) | `PACK-my-domain` |
+| Base (`ZP`/`FPF`/`SPF`/`FMT-*`) | Ready-to-use Platform principles and formats | `ZP`, `FPF` |
+| `PACK-*` | Formalized Domain Knowledge (the primary source) | `PACK-my-domain` |
 | `DS-*` | Code, plans, and courses derived from a Pack | `DS-strategy` |
-| `PD-*` | One type of personal data per repository, without code | `PD-persona`, `PD-metrics` |
-| `MC-*` | Data for agents, such as conversations and operational logs, that people do not normally read | `MC-sessions` |
+| `PD-*` | One type of personal data, with no code | `PD-persona`, `PD-metrics` |
+| `MC-*` | Data for agents, such as conversations and operational logs. People do not usually read it | `MC-sessions` |
 
 Data domain map and rationale: [ADR-004](docs/adr/ADR-004-data-domain-map.md).
 
@@ -97,29 +97,29 @@ Data domain map and rationale: [ADR-004](docs/adr/ADR-004-data-domain-map.md).
 
 IWE is for anyone who does intellectual work and wants to work with AI without becoming dependent on it:
 
-- **Entrepreneurs and managers:** use IWE for everything from weekly planning to formalizing knowledge in your domain.
-- **Engineers and developers:** the agent remembers the codebase, technical debt, and roadmap between sessions.
+- **Entrepreneurs and managers:** use IWE for everything from weekly planning to formalizing Knowledge in your Domain.
+- **Engineers and developers:** the agent remembers the codebase, technical debt, and Roadmap between Sessions.
 - **Researchers and analysts:** turn scattered notes into a structured knowledge base.
 
 ## Use cases
 
 ### Work projects
 
-| Use case | What happens | Details |
+| Use case | What happens | Learn more |
 |----------|---------------|-----------|
-| **Product development** | The agent knows the architecture, technical debt, and roadmap. Each session picks up where the previous one leaves off | [SC.013](docs/use-cases/USE-CASES.md#sc013-work-session-with-claude-code), [SC.015](docs/use-cases/USE-CASES.md#sc015-system-development-ds) |
-| **Maintaining documentation** | You capture knowledge in a Pack as you work instead of putting off the documentation | [SC.004](docs/use-cases/USE-CASES.md#sc004-knowledge-capture-and-extraction), [SC.014](docs/use-cases/USE-CASES.md#sc014-knowledge-formalization-pack) |
-| **Project coordination** | The Strategist helps you plan and track progress using the weekly plan, the daily plan, and the Work Product registry | [SC.001](docs/use-cases/USE-CASES.md#sc001-day-planning), [SC.002](docs/use-cases/USE-CASES.md#sc002-week-planning-and-review) |
-| **Review and Refactoring** | ArchGate assesses decisions against seven characteristics | [SC.015](docs/use-cases/USE-CASES.md#sc015-system-development-ds) |
+| **Product development** | The agent knows the Architecture, technical debt, and Roadmap. Each Session picks up where the last one ends | [SC.013](docs/use-cases/USE-CASES.md#sc013-work-session-with-claude-code), [SC.015](docs/use-cases/USE-CASES.md#sc015-system-development-ds) |
+| **Maintaining documentation** | You capture Knowledge in a Pack as you work, so there is no need to write the documentation later | [SC.004](docs/use-cases/USE-CASES.md#sc004-knowledge-capture-and-extraction), [SC.014](docs/use-cases/USE-CASES.md#sc014-knowledge-formalization-pack) |
+| **Project coordination** | The Strategist helps you plan and track Progress with a WeekPlan, a DayPlan, and the WP-Registry | [SC.001](docs/use-cases/USE-CASES.md#sc001-day-planning), [SC.002](docs/use-cases/USE-CASES.md#sc002-week-planning-and-review) |
+| **Review and Refactoring** | ArchGate assesses decisions against 7 Characteristics | [SC.015](docs/use-cases/USE-CASES.md#sc015-system-development-ds) |
 
 ### Personal development
 
-| Use case | What happens | Details |
+| Use case | What happens | Learn more |
 |----------|---------------|-----------|
-| **Taking a course** | The agent helps you capture key ideas, asks questions to check your understanding, and connects new ideas to what you already know | [SC.003](docs/use-cases/USE-CASES.md#sc003-learning-and-development) |
-| **Writing articles** | The Creative Pipeline tracks each step: note → draft → Seed → publication | [SC.005](docs/use-cases/USE-CASES.md#sc005-content-publishing) |
-| **Strategizing** | In a weekly session, you review the previous week, plan the next one, and check your goals. The Strategist prepares the draft; you make the decisions | [SC.011](docs/use-cases/USE-CASES.md#sc011-strategizing) |
-| **Building a knowledge base** | After six months, you have a formalized knowledge base for your domain, not just a collection of notes | [SC.014](docs/use-cases/USE-CASES.md#sc014-knowledge-formalization-pack) |
+| **Taking a course** | The agent helps you capture key ideas, asks questions to check your Understanding, and connects new ideas to what you already know | [SC.003](docs/use-cases/USE-CASES.md#sc003-learning-and-development) |
+| **Writing articles** | The Creative Pipeline tracks each Step: note → draft → Seed → publication | [SC.005](docs/use-cases/USE-CASES.md#sc005-content-publishing) |
+| **Strategizing** | In a weekly Session, you review the past week, plan the next one, and check both against your goals. The Strategist prepares the draft, but you make the decisions | [SC.011](docs/use-cases/USE-CASES.md#sc011-strategizing) |
+| **Building a knowledge base** | After six months, you have a formalized knowledge base for your Domain, not just a collection of notes | [SC.014](docs/use-cases/USE-CASES.md#sc014-knowledge-formalization-pack) |
 
 Full catalog of 15 use cases: **[USE-CASES.md](docs/use-cases/USE-CASES.md)**.
 
@@ -129,44 +129,43 @@ Full catalog of 15 use cases: **[USE-CASES.md](docs/use-cases/USE-CASES.md)**.
 
 | Folder or file | What it contains | Can you edit it? |
 |---|---|---|
-| `extensions/`, `params.yaml` | Your protocol extensions and settings | Yes. Updates leave them alone |
-| `CLAUDE.md`, `AGENTS.md` | Agent instructions. Claude Code reads the first file; Codex and Kimi read the second | Only your own sections. The platform updates the rest |
-| `memory/` | Initial agent Memory: protocols, distinctions, and reference material | No. The platform updates it |
-| `.claude/`, `.codex/` | Skills, rules, and safety checks for Claude Code and Codex | No, but you can add your own Skill to `.claude/skills/` |
-| `roles/` | Background roles: Strategist, Extractor, Synchronizer, Auditor | No |
+| `extensions/`, `params.yaml` | Your Protocol extensions and settings | Yes. Updates leave them untouched |
+| `CLAUDE.md`, `AGENTS.md` | Instructions for agents: Claude Code reads the first file, and Codex and Kimi read the second | Only your own sections. The Platform updates the rest |
+| `memory/` | The agent’s initial Memory: Protocols, Distinctions, and reference material | No. The Platform updates it |
+| `.claude/`, `.codex/` | Skills, rules, and safety checks for Claude Code and Codex | No, but you can add your own Skill in `.claude/skills/` |
+| `roles/` | Background Roles: Strategist, Extractor, Synchronizer, Auditor | No |
 | `docs/` | Documentation | No |
-| `setup.sh`, `update.sh`, `setup/`, `scripts/` | Platform setup, update, and maintenance scripts | No |
-| `seed/`, `templates/`, `pack-templates/` | Starter files that the installer uses to create your strategy repository and Packs | No |
-| `guide-kit/` | Tools for assembling a personal guide from your notes | No |
-| `sessions/` | Log of joint agent sessions (`00-index.md`) | Yes. Updates do not overwrite the log |
-| `shared/rubrics/` | Assessment scale for determining your Mastery stage with the `/diagnose` Skill | No |
-| `exocortex/hindsight/` | Files for running the optional local Hindsight Memory store ([setup instructions](docs/hindsight-setup.md)) | No |
+| `setup.sh`, `update.sh`, `setup/`, `scripts/` | Platform setup, update, and utility Scripts | No |
+| `seed/`, `templates/`, `pack-templates/` | Starter files that setup uses to create your strategy Repository and Packs | No |
+| `guide-kit/` | Tools for building a personal guide from your notes | No |
+| `sessions/` | Log of joint agent Sessions (`00-index.md`) | Yes. Updates do not overwrite the log |
+| `exocortex/hindsight/` | Files for running Hindsight, an optional local Memory store ([instructions](docs/hindsight-setup.md)) | No |
 
-The remaining files (`translation/` and the root manifest files) support Template releases and translation.
+The remaining files (`translation/` and the Manifest files in the root) support Template Releases and translation.
 
 ## Customization
 
-IWE updates like a software distribution: you get platform updates without losing your settings.
+IWE updates like a software distribution: you get Platform updates without losing your settings.
 
-**Extensions (`extensions/`)** add your own blocks to protocols:
+**Extensions (`extensions/`)** add your own blocks to Protocols:
 
 ```bash
-# Add an end-of-day reflection
+# Add Reflection at the end of the day
 echo "## Daily Reflection
 - What was difficult?
 - What would I do differently?
-- What deserves praise?" > extensions/day-close.after.md
+- What went well?" > extensions/day-close.after.md
 ```
 
-**Parameters (`params.yaml`)** turn protocol steps on and off:
+**Parameters (`params.yaml`)** enable or disable Protocol Steps:
 
 ```yaml
-reflection_enabled: true    # Enable reflection
+reflection_enabled: true    # Enable Reflection
 video_check: false          # Disable the video check
 multiplier_enabled: true    # IWE multiplier
 ```
 
-**Updates:** `bash update.sh` updates the platform and preserves your `extensions/`, `params.yaml`, and edits to `CLAUDE.md` through a three-way merge.
+**Updates:** `bash update.sh` updates the Platform and preserves your `extensions/`, `params.yaml`, and changes to `CLAUDE.md` (using a three-way merge).
 
 
 ---
@@ -175,57 +174,57 @@ multiplier_enabled: true    # IWE multiplier
 
 | Document | What it covers |
 |----------|-----------|
-| **[Beginner’s Guide](docs/onboarding/onboarding-guide.md)** | What IWE is, why to use it, and what it contains, without technical jargon |
-| **[Quick Start](docs/QUICK-START.md)** | 15 minutes from `git clone` to your first session if you already have Git and Claude Code |
-| **[SETUP-GUIDE.md](docs/SETUP-GUIDE.md)** | Step-by-step setup on a clean machine: requirements, modes (core/full), checks, and troubleshooting |
-| **[LEARNING-PATH.md](docs/LEARNING-PATH.md)** | How to learn IWE: architecture, principles, protocols, Pack, and roles |
-| **[DATA-POLICY.md](docs/DATA-POLICY.md)** | What data the platform collects about you, where it stores the data, and how to delete it |
-| **[DATA-RESIDENCY.md](docs/DATA-RESIDENCY.md)** | Where you can and cannot send the data you bring into IWE, such as health, calendar, and work-time data |
-| **[IWE-HELP.md](docs/IWE-HELP.md)** | Quick help and frequently asked questions |
-| **[principles-vs-skills.md](docs/principles-vs-skills.md)** | Why principles matter more than skills |
+| **[Beginner’s Guide](docs/onboarding/onboarding-guide.md)** | What IWE is, why it exists, and what it includes, without technical jargon |
+| **[Quick Start](docs/QUICK-START.md)** | 15 minutes from `git clone` to your first Session if you already have Git and Claude Code |
+| **[SETUP-GUIDE.md](docs/SETUP-GUIDE.md)** | Step-by-step setup on a clean machine: Requirements, modes (core/full), setup checks, and troubleshooting |
+| **[LEARNING-PATH.md](docs/LEARNING-PATH.md)** | How to learn IWE: Architecture, principles, Protocols, Pack, and Roles |
+| **[DATA-POLICY.md](docs/DATA-POLICY.md)** | What data the Platform collects about you, where it stores the data, and how to delete it |
+| **[DATA-RESIDENCY.md](docs/DATA-RESIDENCY.md)** | Where you can and cannot send the data you bring into IWE, such as health, calendar, and work time data |
+| **[IWE-HELP.md](docs/IWE-HELP.md)** | Quick help and answers to common questions |
+| **[principles-vs-skills.md](docs/principles-vs-skills.md)** | Why principles matter more than Skills |
 | **[CHANGELOG.md](CHANGELOG.md)** | Template change history |
 
-All documents by topic: **[Documentation index](docs/README.md)**.
+All documents by topic: **[documentation index](docs/README.md)**.
 
 ---
 
 ## FAQ
 
 **Q: Do I need an Anthropic subscription?**
-A: For a full installation with Claude Code, Claude Pro ($20 per month) is recommended. For unrestricted use, you can upgrade to Claude Max (about $100 per month). The minimal installation (`setup.sh --core`) works with any AI CLI. See [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
+A: For the full setup with Claude Code, we recommend Claude Pro ($20/month). For unrestricted use, you can upgrade to Claude Max (about $100/month). The minimal setup (`setup.sh --core`) works with any AI CLI. For more, see [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
 
 **Q: Does IWE work with AI agents other than Claude?**
 A: Yes. IWE supports four agents out of the box:
-- **Claude Code:** full support. It reads `CLAUDE.md`, and all Skills and safety checks work.
-- **Codex** (OpenAI): reads `AGENTS.md`. It loads Skills marked for Codex, including Day Open and Day Close, from `.agents/skills`. It uses the safety checks in the workspace’s `.codex/` after you grant two permissions. See [CHATGPT-CODEX-SETUP.md](docs/CHATGPT-CODEX-SETUP.md).
-- **Kimi Code** (VS Code): automatically reads `AGENTS.md` when you open the repository. Use `extensions/` or `AGENTS-agent-blocks.md` to customize it and `extra_skill_dirs` to load Skills ([KIMI-SETUP.md](docs/KIMI-SETUP.md)). The Template does not enable safety checks for Kimi.
-- **Hermes Agent:** connect Aisystant MCP in the Hermes settings. Hermes then receives the instructions automatically.
+- **Claude Code:** full support. It reads `CLAUDE.md` and supports all Skills and safety checks.
+- **Codex** (OpenAI): reads `AGENTS.md`. It loads Skills marked for Codex, including Day Open and Day Close, from `.agents/skills`. It loads safety checks from the workspace’s `.codex/` folder after you grant two permissions. For more, see [CHATGPT-CODEX-SETUP.md](docs/CHATGPT-CODEX-SETUP.md).
+- **Kimi Code** (VS Code): reads `AGENTS.md` automatically when you open the Repository. Customize it through `extensions/` or `AGENTS-agent-blocks.md`, and load Skills through `extra_skill_dirs` ([KIMI-SETUP.md](docs/KIMI-SETUP.md)). The Template does not enable safety checks for Kimi Code.
+- **Hermes Agent:** connect Aisystant MCP in the Hermes settings to load the instructions automatically.
 
-For a comparison of IWE support in Claude Code, Codex, and Kimi Code, see the “First day with a new agent” section of [AGENT-VENDOR-SETUP.md](docs/AGENT-VENDOR-SETUP.md). Other agents (Cursor, Copilot, Gemini) require adaptation. See [PORTABILITY.md](docs/PORTABILITY.md).
+For a comparison of IWE features in Claude Code, Codex, and Kimi Code, see the table in [AGENT-VENDOR-SETUP.md](docs/AGENT-VENDOR-SETUP.md) under “First day with a new agent.” Other agents (Cursor, Copilot, Gemini) need adaptation. See [PORTABILITY.md](docs/PORTABILITY.md).
 
 **Q: Does IWE work on Linux and Windows?**
-A: Standard workflows work on macOS and Linux. Strategist automation uses launchd on macOS and systemd on Linux. The cloud option uses GitHub Actions. On Windows, individual components such as the Strategist lock pass tests in Git Bash with native Python (#1030). However, `session-guard.sh` and session Opening require WSL2. Both fail early in native Git Bash because they rely on Unix file locking with `fcntl` (#1032). Full installation and updates on Windows remain untested. See the Windows section of [SETUP-GUIDE.md](docs/SETUP-GUIDE.md) and [PLATFORM-COMPAT.md](docs/PLATFORM-COMPAT.md).
+A: Standard workflows run on macOS and Linux. Strategist automation uses launchd on macOS and systemd on Linux. The cloud option uses GitHub Actions. On Windows, testing in Git Bash with native Python covers some components, such as the Strategist lock (#1030). However, `session-guard.sh` and Session Opening require WSL2. They stop before running in native Git Bash because they rely on the Unix `fcntl` lock (#1032). Full setup and updates on Windows are not yet verified. For more, see the Windows section of [SETUP-GUIDE.md](docs/SETUP-GUIDE.md) and [PLATFORM-COMPAT.md](docs/PLATFORM-COMPAT.md).
 
 **Q: The agent sometimes reports `PreToolUse hook did not respond before its timeout`. What is wrong?**
-A: The most likely cause is insufficient RAM. See the troubleshooting section in [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
+A: The most likely cause is low available RAM. For a fix, see the troubleshooting section of [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
 
 **Q: What if my computer is off or asleep?**
-A: The cloud scheduler (GitHub Actions) runs even when your computer is off. Local agents keep your computer awake while they work (macOS: `caffeinate`, Linux: `systemd-inhibit`). On laptops, consider enabling automatic wake and preventing sleep. See [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
+A: The cloud scheduler (GitHub Actions) runs even when your computer is off. Local agents keep the computer awake while they run (macOS: `caffeinate`, Linux: `systemd-inhibit`). On laptops, consider configuring automatic wake and disabling sleep. See [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
 
 **Q: Is my data safe?**
-A: IWE protects data in three places: locally, on GitHub through private repositories, and on the platform through per-user data isolation. See [DATA-POLICY.md](docs/DATA-POLICY.md).
+A: IWE protects data at three levels: locally, on GitHub with private Repositories, and on the Platform with per-user data isolation. For more, see [DATA-POLICY.md](docs/DATA-POLICY.md).
 
 **Q: How does IWE differ from Obsidian, Notion, or Logseq?**
-A: Obsidian stores notes. IWE provides a **work environment** with protocols, AI agents, and knowledge formalization. To work with notes in Obsidian, open the separate governance repository (`DS-strategy`) as your vault. IWE does not support opening the root (`~/IWE`) as an Obsidian vault. The root contains very large Markdown files, such as `FPF/FPF-Spec.md`, that cause Obsidian to show a blank screen. Use VS Code to browse the full workspace.
+A: Obsidian stores notes. IWE provides a **workspace** with Protocols, AI agents, and Knowledge Formalization. To use Obsidian for notes, open the separate governance Repository (`DS-strategy`) as a vault. Use that folder only. IWE does not support opening its root (`~/IWE`) as an Obsidian vault. The root contains very large Markdown files, such as `FPF/FPF-Spec.md`, which cause Obsidian to display a blank screen. Use VS Code to browse the entire workspace.
 
 **Q: Do I need to write code?**
 A: No. The Template comes preconfigured. Run `setup.sh` to install it, then work with the agent in natural language.
 
-**Q: How do I change my strategy day?**
-A: In `memory/day-rhythm-config.yaml`, replace `strategy_day: sunday` with the day you want. See [LEARNING-PATH.md](docs/LEARNING-PATH.md).
+**Q: How do I change the day for Strategizing?**
+A: In `memory/day-rhythm-config.yaml`, replace `strategy_day: sunday` with the day you want. For more, see [LEARNING-PATH.md](docs/LEARNING-PATH.md).
 
-**Q: What if I clone the repository into `~` instead of `~/IWE`?**
-A: Run all setup commands in the same terminal. A new terminal starts in `~`. Delete the cloned folder from `~`, run `cd ~/IWE`, and try again. See [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
+**Q: What if I clone the Repository into `~` instead of `~/IWE`?**
+A: Run all setup commands in the same terminal. A new terminal starts in `~`. Remove the cloned folder from `~`, run `cd ~/IWE`, and try again. For more, see [SETUP-GUIDE.md](docs/SETUP-GUIDE.md).
 
 
 Practical reference: [Learning Path Quick Reference](docs/learning-path/11-quick-reference.md).
@@ -235,14 +234,14 @@ Practical reference: [Learning Path Quick Reference](docs/learning-path/11-quick
 ## IWE community
 
 - [GitHub Discussions](https://github.com/iwesys/IWE/discussions): ask questions, share ideas, or show your setup.
-- [Issues](https://github.com/iwesys/IWE/issues): report bugs and request features.
-- **Private Telegram community for Practitioners:** Work Product reviews, setup tips, and direct support. To join, sign up for the **“IWE for Practitioners”** Seminar (5,000 RUB) through [@aist_me_bot](https://t.me/aist_me_bot).
+- [Issues](https://github.com/iwesys/IWE/issues): report bugs and request Features.
+- **Private Telegram community for Practitioners:** review Work Products, share setup experience, and get direct support. Join through the **“IWE for Practitioners”** seminar (RUB 5,000) in the [@aist_me_bot](https://t.me/aist_me_bot) bot.
 
 ## Contributing
 
 See [CONTRIBUTING.md](CONTRIBUTING.md).
 
-**For IWE team developers (T4+):** start with [Getting started as a developer](docs/developer/). In 10 minutes, you learn how the development pipeline works (six stations and a double output) and complete your first task.
+**For IWE team developers (T4+):** start with [Getting Started for Developers](docs/developer/). In 10 minutes, you can learn how the development pipeline works (6 stations, double output) and complete your first task.
 
 ## License
 
