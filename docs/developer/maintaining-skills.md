@@ -19,24 +19,9 @@
 3. Добавить skill в `docs/skills-catalog.md`
 4. Запустить `python3 scripts/iwe-catalog-list.py` для проверки
 
-## Изменение рубрик diagnose
+## Изменение вопросов диагностики
 
-SoT: `shared/rubrics/form-089.yaml`
-
-```bash
-# 1. Отредактировать YAML
-vim shared/rubrics/form-089.yaml
-
-# 2. Проверить синхронность (дрифт-детекция)
-python3 scripts/generate-diagnose-skill.py --check
-# Если ошибка — обнови SKILL.md вручную, чтобы вопросы совпадали с YAML
-
-# 3. Закоммитить оба файла вместе
-git add shared/rubrics/form-089.yaml .claude/skills/diagnose/SKILL.md
-git commit -m "feat(diagnose): update rubrics"
-```
-
-Проверка запроса на слияние запускает это автоматически. Pre-commit hook её сейчас не вызывает: в нём прежнее имя навыка `diagnose-iwe`.
+Навык `/diagnose` не хранит вопросов: опрос ведёт платформа (инструмент `diagnostic_step`). Тексты вопросов и ответов меняются в паке «Личное развитие», файл `PD.FORM.089-survey.yaml`; сервис учебного контекста собирает из него снимок. Копию вопросов в навык не добавлять.
 
 ## Удаление skill
 

@@ -62,7 +62,6 @@ ADDITIONAL_ISSUE_TESTS=(
     "scripts/tests/test_update_settings_merge_drift.sh"
     "scripts/tests/test_update_lib_load.sh"
     "scripts/tests/test_codex_report_lib.sh"
-    "scripts/tests/test_diagnose_rubric_check.sh"
     "scripts/tests/test-update-rate-limit-hint.sh"
     ".claude/hooks/tests/test-session-open-gate.sh"
     ".claude/hooks/tests/test-issue-1657-secret-file-read-block-kimi-envelope.sh"
