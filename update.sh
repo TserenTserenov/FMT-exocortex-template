@@ -1808,6 +1808,31 @@ if [ ! -f "$SCRIPT_DIR/CLAUDE.md" ]; then
 fi
 
 WORKSPACE_DIR="$(dirname "$SCRIPT_DIR")"
+
+# The workspace is the parent of this script, so a second copy of the template next to the
+# installed one (a search mirror, a translation) would overwrite the workspace instructions
+# with its own. setup.sh records the installed template in .exocortex.env; refuse only when
+# that record names another existing copy of this same workspace. No record, a missing folder
+# or a record leading outside (a disposable copy of the whole workspace) proves nothing.
+refuse_other_template_copy() {
+    local env_file="$WORKSPACE_DIR/.exocortex.env" installed
+    [ "${IWE_ALLOW_FOREIGN_TEMPLATE:-0}" != "1" ] || return 0
+    [ -f "$env_file" ] || return 0
+    installed=$(sed -n 's/^IWE_TEMPLATE=//p' "$env_file" | head -1 \
+        | sed -E 's/^"//; s/"$//; s/^'"'"'//; s/'"'"'$//')
+    [ -n "$installed" ] && [ -d "$installed" ] || return 0
+    [ "$(dirname "$installed")" -ef "$WORKSPACE_DIR" ] || return 0
+    [ "$installed" -ef "$SCRIPT_DIR" ] && return 0
+    echo "ОШИБКА: обновление запущено не из той копии шаблона." >&2
+    echo "  Запущено из:           $SCRIPT_DIR" >&2
+    echo "  Установленный шаблон: $installed" >&2
+    echo "  Ничего не изменено. Запустите: bash \"$installed/update.sh\"" >&2
+    echo "  Перешли на эту копию насовсем: исправьте строку IWE_TEMPLATE в $env_file" >&2
+    echo "  Нужен один запуск отсюда: IWE_ALLOW_FOREIGN_TEMPLATE=1 bash update.sh" >&2
+    return 1
+}
+refuse_other_template_copy || exit "$EXIT_USAGE"
+
 RULES_BACKUP_RUN=""
 RULES_SAFE_TO_UPDATE="|"
 HOOKS_BACKUP_RUN=""
