@@ -1827,7 +1827,8 @@ refuse_other_template_copy() {
     echo "  Запущено из:           $SCRIPT_DIR" >&2
     echo "  Установленный шаблон: $installed" >&2
     echo "  Ничего не изменено. Запустите: bash \"$installed/update.sh\"" >&2
-    echo "  Если вы осознанно меняете копию шаблона: IWE_ALLOW_FOREIGN_TEMPLATE=1 bash update.sh" >&2
+    echo "  Перешли на эту копию насовсем: исправьте строку IWE_TEMPLATE в $env_file" >&2
+    echo "  Нужен один запуск отсюда: IWE_ALLOW_FOREIGN_TEMPLATE=1 bash update.sh" >&2
     return 1
 }
 refuse_other_template_copy || exit "$EXIT_USAGE"
