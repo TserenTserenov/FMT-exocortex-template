@@ -295,6 +295,7 @@ jobs:
           # Not GH_TOKEN: update.sh of 0.41.11 and later rejects the Actions token by its format (rc.11),
           # and old releases cannot be changed. They all fall back to a logged-in gh, so log gh in instead.
           RC_GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ github.event.inputs.version }}
         run: |
           export GH_CONFIG_DIR="$RUNNER_TEMP/gh-config"
           mkdir -p "$GH_CONFIG_DIR"
@@ -317,7 +318,10 @@ jobs:
           fi
           PREV_TAG="${{ matrix.prev }}"
           if [ "$PREV_TAG" = latest ]; then
-            PREV_TAG=$(git tag --list 'v[0-9]*' --sort=-v:refname | grep -v -- '-rc\.' | head -1)
+            # The newest release below this version: a fix of an older line (0.42.1 after 0.43.0)
+            # upgrades from its own line, a downgrade from the newest release would block it.
+            PREV_TAG=$( { git tag --list 'v[0-9]*' | grep -v -- '-rc\.'; echo "v$VERSION"; } \
+              | sort -uV | awk -v self="v$VERSION" '$0 == self { print prev; exit } { prev = $0 }')
           fi
           [ -n "$PREV_TAG" ] || { echo "::error::нет опубликованного выпуска v*"; exit 1; }
           bash scripts/tests/test-rc-upgrade-from-release.sh "${{ needs.next-rc.outputs.rc_tag }}" "$PREV_TAG" \
