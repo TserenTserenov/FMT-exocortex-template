@@ -1121,7 +1121,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "2a3a9b9cb0bd71472154583c47d337a85995cf53009a398b0216ab98022e13da"
+      "sha256": "8b90aab0cd0fdcaf6822a5c1f6e3349d5c1d5b2b063d6ed4f7f4d5972d072c31"
     },
     {
       "path": "CLAUDE.md",
@@ -3137,7 +3137,7 @@
     },
     {
       "path": "scripts/method-library-snapshot.json",
-      "sha256": "96a6a0174b1170e2e679b961a5f4d9f677c34f9e781847aa84d27d70f1a65e9c"
+      "sha256": "898759b63ee438cdbd3423e21e854ca709c391191202771239916eb48e9a7fa2"
     },
     {
       "path": "scripts/migrate-initial-marker.sh",
