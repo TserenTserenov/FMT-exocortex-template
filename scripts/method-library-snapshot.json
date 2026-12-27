@@ -1,7 +1,7 @@
 {
   "comment": "Public method library card ids for the duplicate guard. Refresh: python3 scripts/refresh-method-library-snapshot.py",
   "library_url": "https://open.aisystant.com/mcp",
-  "library_release": "ec3e9785202c1cb683e66cd8451bd14dd4c72eeb",
+  "library_release": "ebc94f23b150b3b95a20cf6a39f0051b51caf679",
   "cards": [
     {
       "method_id": "E.13",
@@ -38,6 +38,14 @@
     {
       "method_id": "mim:MIM.M.015",
       "source_id": "MIM.M.015"
+    },
+    {
+      "method_id": "personal-development",
+      "source_id": "personal-development"
+    },
+    {
+      "method_id": "personal-development-continuation",
+      "source_id": "personal-development-continuation"
     }
   ]
 }
