@@ -977,6 +977,9 @@ def run_delta(
         if rel not in skipped or not _has_translation(output_dir / rel)
     ]
     _write_state_file(output_dir / ".translation-state.yaml", head_sha, rel_targets, report, skipped)
+    if skipped and os.environ.get("GITHUB_ACTIONS") == "true":
+        # The run stays green on skipped files, so name them on the run page.
+        print(f"::warning::Not translated, will be retried by the next run: {', '.join(skipped)}")
     return exit_code
 
 

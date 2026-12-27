@@ -171,11 +171,12 @@ def test_skipped_file_keeps_its_translation_and_is_retried(monkeypatch, repo):
     assert (state["files_translated"], state["files_skipped"]) == (["README.md"], [])
 
 
-def test_skipped_file_without_a_translation_stays_visible_to_delivery_checks(monkeypatch, repo):
+def test_skipped_file_without_a_translation_stays_visible_to_delivery_checks(monkeypatch, repo, capsys):
     root, first_sha = repo
     monkeypatch.setattr(translate, "translate_file", lambda *a, **k: ("", ["file_too_large: big"]))
     monkeypatch.setattr(translate, "_find_repo_root", lambda _cwd: root)
     monkeypatch.setattr(translate, "_make_client", lambda: None)
+    monkeypatch.setenv("GITHUB_ACTIONS", "true")
     output_dir = root / "en-out"
     output_dir.mkdir()
     state_file = output_dir / ".translation-state.yaml"
@@ -187,6 +188,7 @@ def test_skipped_file_without_a_translation_stays_visible_to_delivery_checks(mon
         assert (output_dir / "README.md").read_text().startswith(translate.SKIP_MARKER)
         state = yaml.safe_load(state_file.read_text())
         assert (state["files_translated"], state["files_skipped"]) == (["README.md"], ["README.md"])
+        assert "::warning::Not translated, will be retried by the next run: README.md" in capsys.readouterr().out
 
 
 def test_delta_output_passes_delivery_checks(monkeypatch, repo):
