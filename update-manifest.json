@@ -3353,7 +3353,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "80150bbdd8ac415d48bd30f332a0308193b23d3558ad0bbee999bdd08c253fe8"
+      "sha256": "409fc49a0a2cb1574490d6bec530d85dd0c28a42ebf630754a9eeeb7657f7a1f"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -3913,7 +3913,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "736cdcd65c53c0f7e5533e9dbce1e1c2545f546c678477df2c31af7b26ec7546"
+      "sha256": "b5a5ebb59f6f2eb74a4431845d6fb1c23a55cb88485363b8484852fcac6673f4"
     }
   ],
   "excluded_paths": [
@@ -4066,6 +4066,7 @@
     "scripts/tests/test-update-modified-hook.sh",
     "scripts/tests/test-update-modified-skill-file.sh",
     "scripts/tests/test-update-modified-skill.sh",
+    "scripts/tests/test-update-other-template-copy.sh",
     "scripts/tests/test-update-plan-executor.sh",
     "scripts/tests/test-update-publish-gate-delivery.sh",
     "scripts/tests/test-update-rate-limit-hint.sh",
