@@ -442,8 +442,8 @@ def test_installer_kimi_code(site, elsewhere):
     config.write_text(own)
     code, shown = run_installer(site, home)
     check("kimi code: install", (code, events()),
-          (0, [("PreToolUse", None), ("SessionStart", "^startup$"), ("UserPromptSubmit", None)]))
-    check("kimi code: the report names memory and style", "память и стиль" in shown, True)
+          (0, [("PreToolUse", None), ("SessionStart", "^startup$"), ("UserPromptSubmit", None), ("UserPromptSubmit", None)]))
+    check("kimi code: the report names memory, style and prompt journal", "память, стиль и журнал сообщений" in shown, True)
     check("kimi code: check after install", run_installer(site, home, "--check")[0], 0)
     installed = config.read_text()
     check("kimi code: second install changes nothing", (run_installer(site, home)[0], config.read_text()),
@@ -454,7 +454,7 @@ def test_installer_kimi_code(site, elsewhere):
     check("kimi code: the old guard-only block is reported", run_installer(site, home, "--check")[0], 1)
     run_installer(site, home)
     check("kimi code: update adds the context hooks without a second guard",
-          [e for e, _ in events()], ["PreToolUse", "SessionStart", "UserPromptSubmit"])
+          [e for e, _ in events()], ["PreToolUse", "SessionStart", "UserPromptSubmit", "UserPromptSubmit"])
     check("kimi code: update keeps the user's settings",
           tomllib.loads(config.read_text())["providers"]["x"]["api_key"], "sk-probe-secret")
 
@@ -544,13 +544,31 @@ def test_installer_kimi_code(site, elsewhere):
     code, shown = run_installer(site, home, "--check")
     check("kimi code: a hand-made copy without timeout is reported", (code, "Traceback" in shown), (1, False))
     run_installer(site, home)
-    check("kimi code: install leaves exactly three hooks", len(events()), 3)
+    check("kimi code: install leaves exactly four hooks", len(events()), 4)
 
     # --check-any sees a config of ours; "--kimi-home ." from inside .kimi-code is still Kimi Code.
     done = subprocess.run([sys.executable, str(INSTALLER), "--workspace", str(site), "--kimi-home", ".",
                            "--check"], cwd=str(home), capture_output=True, text=True, timeout=60)
-    check("kimi code: '--kimi-home .' is recognised", (done.returncode, "память и стиль" in done.stdout), (0, True))
+    check("kimi code: '--kimi-home .' is recognised", (done.returncode, "память, стиль и журнал сообщений" in done.stdout), (0, True))
     check("kimi code: --check-any finds the config", run_installer(site, home, "--check-any")[0], 0)
+
+
+def test_prompt_witness_recorder():
+    """The installed Kimi prompt hook records the pilot's exact words in the workspace journal."""
+    site = make_site()
+    hook = site / ".claude" / "hooks" / "pilot-witness-recorder.sh"
+    shutil.copy(TEMPLATE / ".claude" / "hooks" / "pilot-witness-recorder.sh", hook)
+    payload = {"hook_event_name": "UserPromptSubmit", "session_id": "kimi-prompt",
+               "cwd": str(site), "prompt": "Разбор ящика РП-561 отложить"}
+    done = subprocess.run(["/bin/sh", "-c", installer.context_command(site, installer.PILOT_WITNESS_HOOK)],
+                          cwd=site, env={"PATH": os.environ["PATH"], "HOME": str(site), "IWE_ROOT": str(site)},
+                          input=json.dumps(payload), capture_output=True, text=True, timeout=15)
+    journal = site / ".iwe-runtime" / "pilot-witness" / "kimi-prompt.jsonl"
+    recorded = [json.loads(line) for line in journal.read_text().splitlines()] if journal.exists() else []
+    check("kimi code: prompt hook records the pilot's words",
+          (done.returncode, done.stdout, [row.get("text") for row in recorded]),
+          (0, "", [payload["prompt"]]))
+    shutil.rmtree(site, ignore_errors=True)
 
 
 def main():
@@ -564,6 +582,7 @@ def main():
     test_real_template_guards()
     test_installer(site, elsewhere)
     test_installer_kimi_code(site, elsewhere)
+    test_prompt_witness_recorder()
     shutil.rmtree(site, ignore_errors=True)
     shutil.rmtree(elsewhere, ignore_errors=True)
     for failure in FAILED:

@@ -45,7 +45,7 @@
     },
     {
       "path": ".claude/hooks/.orphan-allowlist",
-      "sha256": "07d75eb8a61a2759024a2e8dbd25f1f554bdbc4697d0f55c3d298f143111e1e6"
+      "sha256": "e7a056c5d7fd5ef29b06976ff499f211065612117653a9b6166490a3d27e2933"
     },
     {
       "path": ".claude/hooks/agent-trace-recorder.sh",
@@ -138,6 +138,10 @@
     {
       "path": ".claude/hooks/pack-creator-spf-guard.sh",
       "sha256": "77d0c4af768ed2558b0dedb68816514f2f7da9fe1ebfa2458bad72cda2b4a482"
+    },
+    {
+      "path": ".claude/hooks/pilot-witness-recorder.sh",
+      "sha256": "e70f39f5a0d2f6f407e1cd96f4d02a85294f1657e5df031f189ab5b26e59b335"
     },
     {
       "path": ".claude/hooks/post-tool-use-scope-track.sh",
@@ -325,7 +329,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-kimi-guard-adapter.py",
-      "sha256": "ecf9310233bcf1b303e401328fec5d6fa71b8ade119eae9b45998bb954c4bb60"
+      "sha256": "621e9a3a277ee8ba431b62ca609071b724e10c4c755ead63740230f87459ca0f"
     },
     {
       "path": ".claude/hooks/tests/test-memory-write-permission.sh",
@@ -1121,7 +1125,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c4791f4ecd8e7a22bcfae38fdc7c75f2de258e8eee73544be336f7602339efe9"
+      "sha256": "8c24f9caa9666dde1a471bd8a5c646edbacaf36ca51b5bb71e40770cddef03aa"
     },
     {
       "path": "CLAUDE.md",
@@ -3877,7 +3881,7 @@
     },
     {
       "path": "setup/install-kimi-guards.py",
-      "sha256": "a5c5c760cfc9b9dab7189851dd1be1ea8ed0464249d030b5fefbf97a6e77a006"
+      "sha256": "8b7cd88cd1b3e2390824fb50fdeaeb1d48b9adf695729346989025d719fd5416"
     },
     {
       "path": "setup/lib/apply-op.sh",
