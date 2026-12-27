@@ -4,7 +4,7 @@
 # Runs the shell of the real workflow steps (extracted from the YAML, not copied) against
 # throwaway repositories with a local bare "origin" and a stub `gh`; no network:
 #   release.yml          — tag on the latest rc commit of release/vX.Y.Z; refusals (no rc, tip
-#                          after the rc, wrong sha, no green Validate run, bad ref, manifest);
+#                          after the rc, wrong sha, no green Validate or upgrade run, bad ref, manifest);
 #                          "latest" only for the highest version; existing tag and release
 #                          is a no-op; a tag without a release (0.43.0) gets only its page,
 #                          and only when the tag stands on the latest rc;
@@ -82,7 +82,12 @@ cat > "$TMP/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$GH_LOG"
 case "$1" in
-  api) cat "$GH_RUNS_FIXTURE" ;;
+  api)
+    case "$2" in
+      */release-candidate.yml/runs*) cat "$GH_RC_RUNS_FIXTURE" ;;
+      */jobs*) cat "$GH_JOBS_FIXTURE" ;;
+      *) cat "$GH_RUNS_FIXTURE" ;;
+    esac ;;
   # Releases made by the stub are remembered, so "release view" sees them.
   release)
     case "$2" in
@@ -95,7 +100,7 @@ case "$1" in
 esac
 EOF
 chmod +x "$TMP/bin/gh"
-export PATH="$TMP/bin:$PATH" GH_LOG="$TMP/gh.log" GH_RUNS_FIXTURE="$TMP/runs.json" GH_RELEASES="$TMP/releases"
+export PATH="$TMP/bin:$PATH" GH_LOG="$TMP/gh.log" GH_RUNS_FIXTURE="$TMP/runs.json" GH_RC_RUNS_FIXTURE="$TMP/rc-runs.json" GH_JOBS_FIXTURE="$TMP/jobs.json" GH_RELEASES="$TMP/releases"
 
 # runs_fixture <branch> <sha> <event> <conclusion> [<event> <conclusion> ...]
 runs_fixture() {
@@ -108,6 +113,15 @@ runs = [{"head_branch": branch, "head_sha": sha, "event": e, "conclusion": c}
         for e, c in zip(rest[::2], rest[1::2])]
 print(json.dumps({"total_count": len(runs), "workflow_runs": runs}))
 PY
+}
+
+# upgrade_fixture <branch> <Linux conclusion> [<macOS conclusion>]: one candidate run and its jobs
+upgrade_fixture() {
+    jq -n --arg branch "$1" '{workflow_runs: [{id: 7, head_branch: $branch}]}' > "$GH_RC_RUNS_FIXTURE"
+    jq -n --arg linux "$2" --arg macos "${3:-}" '{jobs: ([{name: "next-rc", conclusion: "success"},
+        {name: "upgrade-from-release (ubuntu-latest, latest)", conclusion: $linux}]
+        + (if $macos == "" then [] else [{name: "upgrade-from-release (macos-latest, latest)", conclusion: $macos}] end))}' \
+        > "$GH_JOBS_FIXTURE"
 }
 
 # ---------------------------------------------------------------- fixture
@@ -151,6 +165,7 @@ new_fixture() {
     RC1=$(git -C "$W" rev-parse 'v0.43.0-rc.1^{commit}')
     RC2=$(git -C "$W" rev-parse 'v0.43.0-rc.2^{commit}')
     runs_fixture release/v0.43.0 "$RC2" pull_request success push success
+    upgrade_fixture release/v0.43.0 success success
     rm -rf "$GH_RELEASES"
     : > "$GH_LOG"
 }
@@ -161,6 +176,7 @@ RELEASE_STEPS=(
     "Check if tag and release already exist"
     "Check out the latest release candidate (WP-529 Ф239, Ф240, Ф268)"
     "Check that Validate Template passed on the candidate commit"
+    "Check that the candidate upgraded from the published releases"
     "Build the release page text"
     "Decide the latest mark"
     "Create tag and GitHub release"
@@ -229,6 +245,7 @@ git -C "$W" tag -a v0.42.1-rc.1 -m rc
 git -C "$W" push -q origin release/v0.42.1 v0.42.1-rc.1
 git -C "$W" checkout -q main
 runs_fixture release/v0.42.1 "$(git -C "$W" rev-parse 'v0.42.1-rc.1^{commit}')" push success
+upgrade_fixture release/v0.42.1 success success
 : > "$GH_LOG"
 if release_flow 0.42.1 && grep -q -- "release create v0.42.1 .*--latest=false" "$GH_LOG"; then
   ok "0.42.1 after 0.43.0 -> --latest=false"
@@ -268,6 +285,16 @@ runs_fixture release/v0.43.0 "$RC2" pull_request success push failure
 expect_refusal "only a pull_request run is green -> refused" "${RELEASE_STEPS[3]}" "нет успешной проверки" 0.43.0
 runs_fixture main "$RC2" push success
 expect_refusal "green run on another branch -> refused" "${RELEASE_STEPS[3]}" "нет успешной проверки" 0.43.0
+
+new_fixture
+upgrade_fixture release/v0.43.0 success failure
+expect_refusal "upgrade failed on macOS -> refused" "${RELEASE_STEPS[4]}" "нет запуска release-candidate.yml" 0.43.0
+upgrade_fixture release/v0.43.0 success
+expect_refusal "no macOS upgrade job -> refused" "${RELEASE_STEPS[4]}" "нет запуска release-candidate.yml" 0.43.0
+upgrade_fixture release/v0.43.0 skipped skipped
+expect_refusal "a cut run, upgrade jobs skipped -> refused" "${RELEASE_STEPS[4]}" "нет запуска release-candidate.yml" 0.43.0
+upgrade_fixture main success success
+expect_refusal "upgrade run on another branch -> refused" "${RELEASE_STEPS[4]}" "нет запуска release-candidate.yml" 0.43.0
 
 new_fixture
 git -C "$W" tag -a v0.43.0 -m "stray" "$RC1"

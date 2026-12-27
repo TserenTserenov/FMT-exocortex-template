@@ -24,7 +24,8 @@ name: Release
 #   - an explicit sha that is not the latest candidate's commit;
 #   - the tree differs from the candidate's tree (WP-529 Ф239), or the manifest on the
 #     candidate carries another version;
-#   - no green Validate Template run for the candidate commit on the release branch.
+#   - no green Validate Template run for the candidate commit on the release branch;
+#   - no run where the candidate upgraded from the published releases on Linux and macOS.
 # "Latest" mark: only when vX.Y.Z is the highest stable version among all release tags,
 # so a fix release of an older line never sends update.sh users back (release channel
 # reads releases/latest).
@@ -171,6 +172,29 @@ jobs:
             exit 1
           fi
           echo "Validate Template на $RC_COMMIT: успешных запусков — $GREEN."
+
+      # WP-529 (pilot 2026-12-27): the candidate must also have upgraded from the published releases
+      # on Linux and on macOS. The jobs are read, not the run: a cut run on the same commit is
+      # green with these jobs skipped.
+      - name: Check that the candidate upgraded from the published releases
+        if: steps.tag_check.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          RC_TAG: ${{ steps.rc.outputs.rc_tag }}
+          RC_COMMIT: ${{ steps.rc.outputs.rc_commit }}
+        run: |
+          RUN_IDS=$(gh api "repos/$REPO/actions/workflows/release-candidate.yml/runs?head_sha=$RC_COMMIT&per_page=100" \
+            | jq -r --arg branch "release/v$VERSION" '.workflow_runs[] | select(.head_branch == $branch) | .id')
+          for RUN_ID in $RUN_IDS; do
+            JOBS=$(gh api "repos/$REPO/actions/runs/$RUN_ID/jobs?per_page=100")
+            if printf '%s' "$JOBS" | jq -e '[.jobs[] | select(.name | startswith("upgrade-from-release"))]
+                | all(.conclusion == "success") and any(.name | contains("ubuntu")) and any(.name | contains("macos"))' > /dev/null; then
+              echo "Обновление с выпущенных версий на $RC_TAG прошло на Linux и macOS: запуск $RUN_ID."
+              exit 0
+            fi
+          done
+          echo "::error::Для кандидата $RC_TAG ($RC_COMMIT) нет запуска release-candidate.yml на ветке release/v$VERSION, где все задания upgrade-from-release (Linux и macOS) успешны. Перезапустите упавшие задания того запуска; если кандидат ставили с main, нужен новый коммит на ветке выпуска и следующий кандидат с неё (--ref release/v$VERSION)."
+          exit 1
 
       - name: Build the release page text
         if: steps.tag_check.outputs.exists == 'false'
