@@ -758,6 +758,13 @@ def print_unapproved_report(items: list[dict[str, str]]) -> None:
             f.write("\n".join(lines) + "\n")
 
 
+SKIP_MARKER = "# TRANSLATION SKIPPED\n"
+
+
+def _has_translation(out_path: Path) -> bool:
+    return out_path.exists() and not out_path.read_text(encoding="utf-8").startswith(SKIP_MARKER)
+
+
 def run_translate(
     args: argparse.Namespace,
     manifest: dict,
@@ -765,12 +772,14 @@ def run_translate(
     unapproved: dict[str, str] | None = None,
     report: list[dict[str, str]] | None = None,
     scopes: dict[str, str] | None = None,
+    skipped: list[str] | None = None,
 ) -> int:
     """Translate files and write output to --output-dir.
 
     Every unapproved English name that may appear in the output (local-glossary
     candidate or a name the model chose for a term outside the glossary) is
-    printed and, if ``report`` is given, appended to it (WP-620 Ф4).
+    printed and, if ``report`` is given, appended to it (WP-620 Ф4). Files the
+    model could not translate are appended to ``skipped``.
     """
     if not args.output_dir:
         print("ERROR: --output-dir is required for translate mode", file=sys.stderr)
@@ -809,10 +818,13 @@ def run_translate(
             ("file_too_large", "translation_truncated", "translation_rejected")
         ):
             print(f"  SKIP {violations[0]}", file=sys.stderr)
-            # Write a marker file so CI can detect skipped files
-            out_path.write_text(
-                f"# TRANSLATION SKIPPED\n# {violations[0]}\n", encoding="utf-8"
-            )
+            if skipped is not None:
+                skipped.append(str(rel))
+            # An older translation beats a marker in the published distribution.
+            if _has_translation(out_path):
+                print(f"  KEPT the previous translation of {rel}", file=sys.stderr)
+            else:
+                out_path.write_text(f"{SKIP_MARKER}# {violations[0]}\n", encoding="utf-8")
             # A skipped file is a missing translation, not a cosmetic nit —
             # visible at the same rc=2 tier as ASCII-guard warnings rather
             # than a silent exit 0 (both prior skip paths did this).
@@ -892,6 +904,7 @@ def _write_state_file(
     sha: str,
     files_translated: list[str],
     unapproved_terms: list[dict[str, str]] | None = None,
+    files_skipped: list[str] | None = None,
 ) -> None:
     state_path.parent.mkdir(parents=True, exist_ok=True)
     state = {
@@ -899,6 +912,8 @@ def _write_state_file(
         "last_synced_sha": sha,
         "last_run_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "files_translated": files_translated,
+        # Not translated in this run; the next delta run takes them again.
+        "files_skipped": files_skipped or [],
         # WP-620 Ф4: unapproved English names used in this run, for review
         "unapproved_terms": unapproved_terms or [],
     }
@@ -914,7 +929,8 @@ def run_delta(
     unapproved: dict[str, str] | None = None,
     scopes: dict[str, str] | None = None,
 ) -> int:
-    """Translate only category-D files changed since `.translation-state.yaml`.
+    """Translate category-D files changed since `.translation-state.yaml`
+    and the ones the previous run skipped.
 
     First run (no state file / no last_synced_sha) translates the full
     category-D set — there is no baseline to diff against yet.
@@ -937,7 +953,8 @@ def run_delta(
     d_files = _category_d_files(repo_root, manifest)
     if last_sha:
         changed = _git_changed_since(repo_root, last_sha)
-        targets = [f for f in d_files if f in changed]
+        retry = set(state.get("files_skipped") or [])
+        targets = [f for f in d_files if f in changed or str(f.relative_to(repo_root)) in retry]
     else:
         targets = d_files
 
@@ -950,10 +967,16 @@ def run_delta(
 
     args.files = [str(f) for f in targets]
     report: list[dict[str, str]] = []
-    exit_code = run_translate(args, manifest, glossary, unapproved, report, scopes)
+    skipped: list[str] = []
+    exit_code = run_translate(args, manifest, glossary, unapproved, report, scopes, skipped)
 
-    rel_targets = [str(f.relative_to(repo_root)) for f in targets]
-    _write_state_file(output_dir / ".translation-state.yaml", head_sha, rel_targets, report)
+    # A kept older translation is not this run's output: checking it against
+    # the new source would fail the delivery of every other file.
+    rel_targets = [
+        rel for rel in (str(f.relative_to(repo_root)) for f in targets)
+        if rel not in skipped or not _has_translation(output_dir / rel)
+    ]
+    _write_state_file(output_dir / ".translation-state.yaml", head_sha, rel_targets, report, skipped)
     return exit_code
 
 

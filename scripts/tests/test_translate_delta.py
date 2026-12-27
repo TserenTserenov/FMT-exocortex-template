@@ -138,6 +138,57 @@ def test_no_changes_writes_state_without_translating(monkeypatch, repo):
     assert state["files_translated"] == []
 
 
+def test_skipped_file_keeps_its_translation_and_is_retried(monkeypatch, repo):
+    root, first_sha = repo
+    answers = [("", ["translation_truncated: cut"]), ("New translation.\n", [])]
+    seen = []
+
+    def fake_translate_file(file_path, *_args, **_kwargs):
+        seen.append(file_path.name)
+        return answers[len(seen) - 1]
+
+    monkeypatch.setattr(translate, "translate_file", fake_translate_file)
+    monkeypatch.setattr(translate, "_find_repo_root", lambda _cwd: root)
+    monkeypatch.setattr(translate, "_make_client", lambda: None)
+    output_dir = root / "en-out"
+    output_dir.mkdir()
+    published = output_dir / "README.md"
+    published.write_text("Old translation.\n", encoding="utf-8")
+    state_file = output_dir / ".translation-state.yaml"
+    state_file.write_text(yaml.dump({"last_synced_sha": first_sha}), encoding="utf-8")
+    args = _stub_args(root, output_dir, state_file=state_file)
+
+    assert translate.run_delta(args, MANIFEST, glossary={}) == 2
+    state = yaml.safe_load(state_file.read_text())
+    assert published.read_text(encoding="utf-8") == "Old translation.\n"
+    assert (state["files_translated"], state["files_skipped"]) == ([], ["README.md"])
+
+    # Nothing changed in git since: only the skipped file is taken again.
+    assert translate.run_delta(args, MANIFEST, glossary={}) == 0
+    state = yaml.safe_load(state_file.read_text())
+    assert seen == ["README.md", "README.md"]
+    assert published.read_text(encoding="utf-8") == "New translation.\n"
+    assert (state["files_translated"], state["files_skipped"]) == (["README.md"], [])
+
+
+def test_skipped_file_without_a_translation_stays_visible_to_delivery_checks(monkeypatch, repo):
+    root, first_sha = repo
+    monkeypatch.setattr(translate, "translate_file", lambda *a, **k: ("", ["file_too_large: big"]))
+    monkeypatch.setattr(translate, "_find_repo_root", lambda _cwd: root)
+    monkeypatch.setattr(translate, "_make_client", lambda: None)
+    output_dir = root / "en-out"
+    output_dir.mkdir()
+    state_file = output_dir / ".translation-state.yaml"
+    state_file.write_text(yaml.dump({"last_synced_sha": first_sha}), encoding="utf-8")
+    args = _stub_args(root, output_dir, state_file=state_file)
+
+    for _run in range(2):  # the marker of the first run is not taken for a translation
+        assert translate.run_delta(args, MANIFEST, glossary={}) == 2
+        assert (output_dir / "README.md").read_text().startswith(translate.SKIP_MARKER)
+        state = yaml.safe_load(state_file.read_text())
+        assert (state["files_translated"], state["files_skipped"]) == (["README.md"], ["README.md"])
+
+
 def test_delta_output_passes_delivery_checks(monkeypatch, repo):
     """End-to-end seam: run_delta's output layout must be exactly what
     delivery_checks.check_formal/check_content expect, given a real
