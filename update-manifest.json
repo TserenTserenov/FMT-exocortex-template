@@ -3137,7 +3137,7 @@
     },
     {
       "path": "scripts/method-library-snapshot.json",
-      "sha256": "96a6a0174b1170e2e679b961a5f4d9f677c34f9e781847aa84d27d70f1a65e9c"
+      "sha256": "898759b63ee438cdbd3423e21e854ca709c391191202771239916eb48e9a7fa2"
     },
     {
       "path": "scripts/migrate-initial-marker.sh",
