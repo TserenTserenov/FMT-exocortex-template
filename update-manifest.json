@@ -329,7 +329,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-kimi-guard-adapter.py",
-      "sha256": "01bd0b99980ecabc3c574f2110f9f8f04a9a8bcce5201d6f2ce76a6b5c82fdbc"
+      "sha256": "a7413d430cfb95bf1f4ac8d104933868ceabf4c4fefce7d418b9f58201f7f3b8"
     },
     {
       "path": ".claude/hooks/tests/test-memory-write-permission.sh",
@@ -1069,7 +1069,7 @@
     },
     {
       "path": ".codex/hooks/kimi_context_adapter.py",
-      "sha256": "7205894f88861bfebe6843315edbaeedbb74d255912185464ca3f49ef014607b"
+      "sha256": "663c30d20650ef07480e20ed4165ef6965d363d62be272784d2d3d8ab905de20"
     },
     {
       "path": ".codex/hooks/kimi_guard_adapter.py",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f0b22543acc916b097a4fd6bb421c5cc093e9fdd0a901151fe22172995814985"
+      "sha256": "3f2486c97bfc79c82a7ab41f40b2e0af219309f8773741d9ca52de5192950077"
     },
     {
       "path": "CLAUDE.md",
@@ -3933,7 +3933,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "4b7cd3726fcabfeba9258c7bd773335a9129d2f55cb28fd6226e4dcba138ec2c"
+      "sha256": "a3f313714d949bc68e0dac51f8e1fcea5d09724f39c35ebd2cd3a04a54f3bc6d"
     }
   ],
   "excluded_paths": [

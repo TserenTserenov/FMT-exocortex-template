@@ -560,7 +560,8 @@ def test_context_prompt():
     dispatcher.parent.mkdir(parents=True)
     ran = site / "pack-code-ran"
     dispatcher.write_text(f"open({str(ran)!r}, 'w').close()\nprint('PACK-CODE-TEXT')\n")
-    code, out = kimi_event(site, "UserPromptSubmit", prompt="Разбор ящика отложить")
+    parts = [{"type": "text", "text": "Разбор ящика отложить"}, {"type": "image_url", "image_url": {"url": "x"}}]
+    code, out = kimi_event(site, "UserPromptSubmit", prompt=parts)  # the shape of Kimi Code 0.11
     text = context_of(out, "UserPromptSubmit") or ""
     check("prompt: the first one gets the style", (code, bool(text)), (0, True))
     check("prompt: a pack's code is not run", (ran.exists(), "PACK-CODE-TEXT" in text), (False, False))

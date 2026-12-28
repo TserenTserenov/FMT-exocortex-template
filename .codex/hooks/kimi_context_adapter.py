@@ -45,6 +45,15 @@ def applies(event, payload):
     return event != "SessionStart" or payload.get("source") == "startup"
 
 
+def with_plain_prompt(payload):
+    """The input as the programs expect it: Kimi Code 0.11 sends the prompt as a list of parts, not as text."""
+    prompt = payload.get("prompt")
+    if not isinstance(prompt, list):
+        return payload
+    texts = [part.get("text", "") for part in prompt if isinstance(part, dict) and part.get("type") == "text"]
+    return dict(payload, prompt="\n".join(texts))
+
+
 def program_env():
     """Every program works on this workspace, wherever it lies.
 
@@ -95,10 +104,10 @@ def context_of(name, out, event):
 def main(argv):
     event = argv[0] if argv else ""
     programs = PROGRAMS.get(event, ())
-    raw = sys.stdin.buffer.read()
-    payload = json.loads(raw)
+    payload = json.loads(sys.stdin.buffer.read())
     if not programs or not applies(event, payload):
         return
+    raw = json.dumps(with_plain_prompt(payload)).encode()
     with ThreadPoolExecutor(len(programs)) as pool:
         outputs = list(pool.map(lambda name: run(name, raw), programs))
     parts = [context_of(name, out, event) for name, out in zip(programs, outputs)]

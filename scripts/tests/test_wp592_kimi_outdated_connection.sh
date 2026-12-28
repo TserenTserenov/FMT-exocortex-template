@@ -30,7 +30,7 @@ cp -R "$ROOT/.codex/hooks" "$WS/.codex/hooks"
 : > "$WS/.claude/hooks/destructive-guard.sh"
 
 # write_config KIND — a config with a block of: current | 0.43 (guard only) | 0.44 (every program named) |
-# other (current block of another workspace) | none
+# other, other-0.44 (a block of a workspace whose path begins with this one's) | none
 write_config() {
   "$PY" - "$INSTALLER" "$WS" "$1" > "$CONFIG" <<'PYEOF'
 import importlib.util, sys
@@ -39,14 +39,14 @@ spec = importlib.util.spec_from_file_location("installer", sys.argv[1])
 installer = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(installer)
 ws, kind = Path(sys.argv[2]), sys.argv[3]
+if kind.startswith("other"):
+    ws = Path(str(ws) + "-old")
 print('default_model = "mine"\n')
-if kind == "current":
+if kind in ("current", "other"):
     print(installer.block(ws, True))
-elif kind == "other":
-    print(installer.block(Path(str(ws) + "-other"), True))
 elif kind != "none":
     print(installer.block(ws, False))
-if kind == "0.44":
+if kind.endswith("0.44"):
     for event, script in (("SessionStart", "memory-index-for-agent.sh"),
                           ("UserPromptSubmit", "inject-communication-style.sh")):
         command = (installer.context_head(ws) + f'.claude/hooks/{script}"; case "$(pwd -P)/" in "$W"/*) '
@@ -67,11 +67,12 @@ extract() {
 
 FUNCS="$TMP/update-funcs.sh"
 extract "$ROOT/update.sh" py_available kimi_configs_naming_workspace report_outdated_kimi_connection
+TEMPLATE_DIR="$ROOT"
 report() (  # report [PY] — PY stands in for the Python update.sh picked
   # shellcheck disable=SC1090
   . "$FUNCS"
   set -e
-  SCRIPT_DIR="$ROOT" WORKSPACE_DIR="$WS" PY_BIN="${1-$PY}"
+  SCRIPT_DIR="$TEMPLATE_DIR" WORKSPACE_DIR="$WS" PY_BIN="${1-$PY}"
   report_outdated_kimi_connection
 )
 reminds() { grep -qF "install-kimi-guards.py\" --workspace \"$WS\"" <<<"$1"; }
@@ -92,6 +93,7 @@ expect "a block of 0.43 (guard only): reminds" 0.43 yes
 expect "a block of 0.44 (programs named one by one): reminds" 0.44 yes
 expect "a current block: silent" current no
 expect "a block of another workspace: silent" other no
+expect "an old block of another workspace: silent" other-0.44 no
 expect "Kimi never connected: silent" none no
 
 NO_TOML="$TMP/python-no-tomllib"
@@ -100,14 +102,17 @@ chmod +x "$NO_TOML"
 expect "no tomllib, a block of 0.43: reminds" 0.43 yes "$NO_TOML"
 expect "no tomllib, a current block: silent" current no "$NO_TOML"
 expect "no python at all, a block of 0.44: reminds" 0.44 yes ""
+expect "no tomllib, an old block of another workspace: silent" other-0.44 no "$NO_TOML"
 
 mv "$WS/.codex/hooks/kimi_context_adapter.py" "$TMP/adapter"
-# The installer of 0.44 answers 1 to a block it does not know.
-printf '#!/bin/sh\nexit 1\n' > "$TMP/python-old-installer"
-chmod +x "$TMP/python-old-installer"
-expect "a rollback to 0.44 left the new block without its adapter: reminds" current yes "$TMP/python-old-installer"
-expect "a rollback, the block of 0.44 fits: silent" 0.44 no "$TMP/python-old-installer"
+# The installer of 0.44 does not know the context adapter and answers 1 to a block of a later release.
+TEMPLATE_DIR="$TMP/template-0.44"
+mkdir -p "$TEMPLATE_DIR/setup"
+echo 'raise SystemExit(1)' > "$TEMPLATE_DIR/setup/install-kimi-guards.py"
+expect "a rollback to 0.44 left the new block without its adapter: reminds" current yes
+expect "a rollback, the block of 0.44 fits: silent" 0.44 no
 mv "$TMP/adapter" "$WS/.codex/hooks/kimi_context_adapter.py"
+TEMPLATE_DIR="$ROOT"
 
 echo "== G: session-guard.sh =="
 FUNCS="$TMP/guard-funcs.sh"

@@ -2906,20 +2906,25 @@ kimi_configs_naming_workspace() {
 # update said nothing (WP-592 F6). Prints the command when a Kimi config holds an outdated block of this
 # workspace. Someone who never connected Kimi is not reminded, and the result of the update never changes.
 report_outdated_kimi_connection() {
-    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py" configs config rc=3
+    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py" ws configs config rc=3
     [ -f "$installer" ] || return 0
+    ws=$(cd "$WORKSPACE_DIR" 2>/dev/null && pwd -P) || ws="$WORKSPACE_DIR"
     configs=$(kimi_configs_naming_workspace) || return 0
     if py_available; then
         "$PY_BIN" "$installer" --workspace "$WORKSPACE_DIR" --check >/dev/null 2>&1 && rc=0 || rc=$?
     fi
+    # The current installer has its own answer for "outdated"; its 1 means "not connected". The installer of
+    # an older release (a rollback) answers 1 to both.
+    [ "$rc" -eq 1 ] && grep -qF kimi_context_adapter.py "$installer" && return 0
     case "$rc" in
         4) ;;
         0) return 0 ;;
         *)
-            # No answer (a Python without tomllib), or the installer of an older release after a rollback:
-            # compare as text whether the block and the workspace both know the context adapter.
+            # No answer (a Python without tomllib) or an older installer: compare as text whether the block
+            # and the workspace both know the context adapter. The path ends at "; ": /x/IWE is not /x/IWE-old.
             while IFS= read -r config; do
                 case "$config" in */.kimi-code/config.toml|"${KIMI_CODE_HOME:-/nonexistent}"/config.toml) ;; *) continue ;; esac
+                grep -qF -e "W=$ws; " -e "W='$ws'; " "$config" || continue
                 if grep -qF kimi_context_adapter.py "$config"; then
                     [ -f "$WORKSPACE_DIR/.codex/hooks/kimi_context_adapter.py" ] || rc=4
                 elif [ -f "$WORKSPACE_DIR/.codex/hooks/kimi_context_adapter.py" ]; then
