@@ -1125,7 +1125,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "83c405177ca02d0c43a4eea1abba57edb57eaa36cf5ea574f36f592241f9f94a"
+      "sha256": "4cd4b406437344c887962e1cc4d38bc34f38a5398550f109d114c0a9d857b70b"
     },
     {
       "path": "CLAUDE.md",
@@ -1937,7 +1937,7 @@
     },
     {
       "path": "memory/navigation.md",
-      "sha256": "54da541beaaeabce9ae6794995713464fec87c0849399c11755f6dcb2ae2f98e"
+      "sha256": "9e6d9d1f01a4186b63b270b6b9d509b5863cb1d218eec97a2671dbd4349e6b8d"
     },
     {
       "path": "memory/protocol-close.md",
@@ -1966,6 +1966,10 @@
     {
       "path": "memory/reference/agent-core.md",
       "sha256": "87b450125d56411197f241312cbb37add02ec059545f51d5b83677597bed2491"
+    },
+    {
+      "path": "memory/reference/projects-plan.md",
+      "sha256": "e061c8ead1abc7b25c7ae5e66bef1535884a9eda479a741206c1600baa9fdf17"
     },
     {
       "path": "memory/reference/stakeholder-map.md",
