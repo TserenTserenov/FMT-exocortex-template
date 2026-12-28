@@ -853,7 +853,7 @@
     },
     {
       "path": ".claude/skills/practicum-onboarding/SKILL.md",
-      "sha256": "fefda1abd67befe3ece9da1eeecac98f73df2e4e3e62d67e52d123cd16c3c551"
+      "sha256": "2f3394054a06a461abcb25114f09119c7956eb256e478ee223671b6be7f3ccb2"
     },
     {
       "path": ".claude/skills/practicum-onboarding/repository.md",
@@ -873,7 +873,7 @@
     },
     {
       "path": ".claude/skills/practicum-onboarding/s3.md",
-      "sha256": "1859f3828211fc5249bad02f981d808fb7f01528ee96748cb7cd813e56442347"
+      "sha256": "0d695afad423f47ec8fb691486f71bf2b915440726b9eb0e01b86f97f6c2a0e7"
     },
     {
       "path": ".claude/skills/project-analysis/SKILL.md",
@@ -1129,7 +1129,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "736d2aa62ad3d7beacc154484bc9bd58da3daf7b1d71d7793cb410617d1c1b09"
+      "sha256": "fb7015a61a92992a95494804b259d184c6a4ce52e393bad290ab7a5238914c3a"
     },
     {
       "path": "CLAUDE.md",
@@ -1941,7 +1941,7 @@
     },
     {
       "path": "memory/navigation.md",
-      "sha256": "54da541beaaeabce9ae6794995713464fec87c0849399c11755f6dcb2ae2f98e"
+      "sha256": "3ca0ff19b9fcc3a5efad1af88617ffb2cd02c033ae37e08aa7e2f32b67b516cc"
     },
     {
       "path": "memory/protocol-close.md",
@@ -1970,6 +1970,10 @@
     {
       "path": "memory/reference/agent-core.md",
       "sha256": "87b450125d56411197f241312cbb37add02ec059545f51d5b83677597bed2491"
+    },
+    {
+      "path": "memory/reference/projects-list.md",
+      "sha256": "ff218dde7e30914a6aaed0445f8a05f12833f911a1b4329ce385723c3f33589a"
     },
     {
       "path": "memory/reference/stakeholder-map.md",
