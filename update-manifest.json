@@ -585,7 +585,7 @@
     },
     {
       "path": ".claude/skills/practicum-onboarding/SKILL.md",
-      "sha256": "83c2b6e98642a61ce0204981093fbf7fabcd98685edb55ea4d263127b3143450"
+      "sha256": "39a9650f84bfe883c474966df9c941d7e3182fd4edd9883fb8ebc34bf5752c00"
     },
     {
       "path": ".claude/skills/practicum-onboarding/repository.md",
@@ -601,11 +601,11 @@
     },
     {
       "path": ".claude/skills/practicum-onboarding/s2.md",
-      "sha256": "877a25709233a1aacbf5e073a1c10b1c9b198bd08571372a00e091c50b6a1e11"
+      "sha256": "4e070a73bd20ad5cf8d667490dddcdad9000d760ad57c90bdb9975861c1a5fbc"
     },
     {
       "path": ".claude/skills/practicum-onboarding/s3.md",
-      "sha256": "f518fe9f0336110d4078d64a44cb6308daef58471ad606ef36f418cb2063cab6"
+      "sha256": "f595a1517128291ecf2accce03eaada9bee1d81ffb5a74ae7f614acaec8796b9"
     },
     {
       "path": ".claude/skills/repo-new/SKILL.md",
