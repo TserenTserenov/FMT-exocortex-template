@@ -1125,7 +1125,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f4dc70ee55dd6638f18d64c6d0c0404e56c6b82c9f1096a7b2b6245bbf79df62"
+      "sha256": "d932b1fcca3706dc21b21d8c4a9b697b0c14c34858c1a1452132957d2cac21b8"
     },
     {
       "path": "CLAUDE.md",
@@ -1357,7 +1357,7 @@
     },
     {
       "path": "docs/releases/0.44/README.md",
-      "sha256": "e74e41eab9cf4692d514f39bfac385f49e373e6690a04cb16dafa3972b91be33"
+      "sha256": "59bd44fbc6a3fff3160d840f5fb6b0b5252b231144294eb45024d7491f40a72f"
     },
     {
       "path": "docs/releases/0.44/notice.html",
@@ -1969,7 +1969,7 @@
     },
     {
       "path": "memory/reference/projects-list.md",
-      "sha256": "fc9777b832fa583ad2d53c6c13e9202bfc6b0f8f4713be422f379e1961fb261c"
+      "sha256": "ff218dde7e30914a6aaed0445f8a05f12833f911a1b4329ce385723c3f33589a"
     },
     {
       "path": "memory/reference/stakeholder-map.md",
