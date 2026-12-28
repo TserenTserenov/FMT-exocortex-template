@@ -427,7 +427,7 @@ class WeekSyncPatchTest(PatchCase):
         )
         out = self.dayplan.read_text(encoding="utf-8")
         self.assertNotIn("не распознаны", out + result.stderr)
-        self.assertIn("**Портфель в работе:** ~35h РП / ~56h физ в неделю", out)   # 10+25, 8 h x 7 days
+        self.assertIn("**Портфель в работе:** ~35h РП / ~40h физ в неделю", out)   # 10+25, 8 h x 5 working days
         self.assertIn("сумма оценок РП на сегодня: ~10h", out)   # WP-561 found by its bare «#» number
 
     def test_budget_zero_padded_wp(self):

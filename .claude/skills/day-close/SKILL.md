@@ -2,7 +2,7 @@
 name: day-close
 description: "Протокол закрытия дня (Day Close). Алиас для /run-protocol close day — симметрия с /day-open."
 argument-hint: ""
-version: 1.1.1
+version: 1.1.3
 layer: L1
 status: active
 browser_safe: false
@@ -13,11 +13,15 @@ routing:
   executor: haiku
   deterministic: false
 audience: user
+method_id: PD.METHOD.012
+method_relation: environment-protocol
 runs_on: [claude, kimi, codex]
 ---
 
 # Day Close (протокол закрытия дня)
 
+> **Метод:** PD.METHOD.012 «Открытие и закрытие дня и сессии», стадия «Закрытие».
+> **Метод и протокол.** Здесь описана работа среды IWE по методу. Человек хочет освоить сам метод или пройти его без протокола IWE → вести по карточке PD.METHOD.012 из библиотеки методов (`method-library`); нет библиотеки в беседе → сказать об этом.
 > **Роль:** R1 Стратег. **Бюджет:** ~10 мин.
 > **Принцип:** SKILL.md = L1 платформенный файл. Пользователь не редактирует напрямую — только через `extensions/`.
 
@@ -80,7 +84,7 @@ fi
 - **Strategy_day (шаг 0в) → архивацию DayPlan сегодня пропустить** (не создавался — нечего архивировать). DayPlan'ы прошлых дней в `current/` (мусор) — заархивировать в любом случае.
 - Иначе: DayPlan сегодня → `git mv current/DayPlan $(date +%Y-%m-%d).md archive/day-plans/`.
 - Done WP context files → `mv inbox/WP-{N}-*.md → archive/wp-contexts/`
-- Done РП → удалить строку из MEMORY.md. MEMORY.md хранит ТОЛЬКО активные РП.
+- Done РП → удалить строку из раздела «РП текущей недели» в MEMORY.md: он хранит ТОЛЬКО активные РП. Раздела нет → ничего не делать и раздел не создавать.
 
 ### 4б. Memory Drift Scan
 Две независимые проверки (issue #326 — лексическая одна пропускала расхождения статуса без триггерных слов):
@@ -192,7 +196,7 @@ Sub-agent Haiku R23 (context isolation): передать чеклист + че�
 ## Чеклист Day Close
 
 - [ ] Все изменения закоммичены и запушены (по всем репо)
-- [ ] MEMORY.md: done-РП удалены, активные актуальны, drift-scan выполнен (шаг 4б)
+- [ ] MEMORY.md: если раздел «РП текущей недели» есть, done-РП из него удалены, активные актуальны; drift-scan выполнен (шаг 4б)
 - [ ] Index Health Check (шаг 4в): все FAIL/WARN разобраны или помечены skip
 - [ ] WP-REGISTRY.md обновлён
 - [ ] WeekPlan обновлён (grep по номерам РП — ВСЕ упоминания)

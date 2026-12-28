@@ -36,6 +36,7 @@ trap cleanup EXIT INT TERM
 export GIT_AUTHOR_NAME=test GIT_AUTHOR_EMAIL=t@test GIT_COMMITTER_NAME=test GIT_COMMITTER_EMAIL=t@test
 export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_SYSTEM=/dev/null
 export DELIVERY_FETCH_PAUSE=0
+unset IWE_SCRIPTS  # the runner looks for session-guard.sh there first: never the host's own guard
 
 extract_block() {  # <start regex> <end regex, first match at or after start>
     local start end
@@ -54,7 +55,7 @@ $(extract_block '^log() {' '^}')
 $(extract_block '^pick_publisher() {' '^}')
 $(extract_block '^publish_commit_or_explain() {' '^}')
 $(extract_block '^fetch_delivery_origin() {' '^}')
-$(extract_until '^ISOLATION_BLOCKED_RC=' '^log_size_bytes')"
+$(extract_until '^SESSION_OPEN_FAILED_RC=' '^log_size_bytes')"
 
 # ---------------------------------------------------------------------------------------------
 # fixture: bare origin, canonical checkout <home>/IWE/DS-strategy, publisher tracked in the repo
@@ -204,7 +205,7 @@ canon_untouched() {  # <label>
 # --- layer A: real functions ---------------------------------------------------------------
 # <mutator shell code run inside the copy> [shim dir prepended to PATH]; sets FN_OUT
 run_fn() {
-    FN_OUT=$(MUTATOR="$1" SHIM="${2:-}" FUNCS="$FUNCTIONS" WORKSPACE="$CANON" LOG_FILE="$LOG" \
+    FN_OUT=$(HOME="$HOME_DIR" IWE_WORKSPACE="$WSROOT" DATE=2026-12-21 MUTATOR="$1" SHIM="${2:-}" FUNCS="$FUNCTIONS" WORKSPACE="$CANON" LOG_FILE="$LOG" \
         STRATEGIST_ISOLATED_TMPDIR="$ISO_TMP" PUBLOG="$PUBLOG" IWE_GOVERNANCE_REPO=DS-strategy \
         FAKE_PUBLISH_FAIL="${FAKE_PUBLISH_FAIL:-0}" FAKE_PUBLISH_RC="${FAKE_PUBLISH_RC:-1}" ISOLATED_LIST="${ISOLATED_LIST:-}" bash -c '
         [ -z "$SHIM" ] || PATH="$SHIM:$PATH"
@@ -712,6 +713,48 @@ make_week_review_env
 GUARD_OPEN_RC=1 run_runner noop "" week-review
 check "flag off, guard refuses the session: exit 71, the model never ran" "71/0" "$RC/$(ran "$E/stub-cwd")"
 unset GUARD_LOG
+
+echo "== B7d: the result is committed past the REAL session guard (21.12: the drafts were refused) =="
+# The guard and its libraries come from this template, the pre-commit hook asks the guard as an install does.
+make_guarded_prep_env() {
+    make_prep_env
+    mkdir -p "$WSROOT/scripts"
+    cp "${GUARD_UNDER_TEST:-$REPO_ROOT/scripts/session-guard.sh}" "$WSROOT/scripts/session-guard.sh"
+    cp -R "${GUARD_LIB_UNDER_TEST:-$REPO_ROOT/scripts/lib}" "$WSROOT/scripts/lib"
+    cat > "$(git -C "$CANON" rev-parse --absolute-git-dir)/hooks/pre-commit" <<EOF
+#!/bin/bash
+IWE_ROOT="$WSROOT" IWE_GOVERNANCE_REPO=DS-strategy exec bash "$WSROOT/scripts/session-guard.sh" pre-commit-check
+EOF
+    chmod +x "$(git -C "$CANON" rev-parse --absolute-git-dir)/hooks/pre-commit"
+}
+open_sessions() { find "$WSROOT/.iwe-runtime/sessions" -name '*.open' 2>/dev/null | wc -l | tr -d ' '; }
+make_guarded_prep_env
+echo x >> "$CANON/docs/other.md"; git -C "$CANON" add docs/other.md
+check "control: the guard refuses a commit without a session" "refused" \
+    "$(git -C "$CANON" commit -q -m probe > /dev/null 2>&1 && echo accepted || echo refused)"
+git -C "$CANON" reset -q --hard
+run_runner prep-move session-prep session-prep
+check "real guard: runner exits 0 and publishes one commit" "0|1" "$RC|$(origin_commits)"
+check "real guard: the edit and both sides of the move are published" \
+    "archive/week-reports/WeekReport W50 2026-12-07.md current/WeekPlan W51 2026-12-14.md current/WeekReport W50 2026-12-07.md" \
+    "$(git -C "$ORIGIN" diff --no-renames --name-only "$BASE" main | sort | tr '\n' ' ' | sed 's/ $//')"
+check "real guard: the runner's session is closed, the copy removed" "0|0" "$(open_sessions)|$(prep_copies)"
+check "the model is told not to commit an isolated run" "1" "$(grep -c '^РЕЖИМ: изолированная копия; git commit, git push и session-guard не вызывать' "$E/stub-args")"
+canon_untouched "real guard"
+make_guarded_prep_env
+FAKE_PUBLISH_FAIL=1 FAKE_PUBLISH_RC=70 run_runner prep-move session-prep session-prep
+check "real guard, publication failed: its code goes out, the session is closed, the copy kept" "70|0|1" "$RC|$(open_sessions)|$(prep_copies)"
+make_prep_env
+mkdir -p "$WSROOT/scripts"
+printf '#!/bin/bash\n[ "$1" != "%s" ]\n' open > "$WSROOT/scripts/session-guard.sh"
+run_runner prep-move session-prep session-prep
+check "the guard refuses the session: exits 71, nothing published, the copy kept" "71|0|1" "$RC|$(origin_commits)|$(prep_copies)"
+make_prep_env
+mkdir -p "$WSROOT/scripts"
+printf '#!/bin/bash\necho "$1" >> "%s"\n[ "$1" != note-file ]\n' "$E/guard-calls" > "$WSROOT/scripts/session-guard.sh"
+run_runner prep-move session-prep session-prep
+check "the guard refuses a path: exits 71, nothing published, the session is closed" "71|0|1" \
+    "$RC|$(origin_commits)|$(grep -c '^close$' "$E/guard-calls")"
 
 echo "== C1: cleanup script in isolated mode has no silent canon fallback =="
 CLEANUP_PY="$REPO_ROOT/roles/strategist/scripts/cleanup-processed-notes.py"

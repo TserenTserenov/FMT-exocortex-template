@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Fields for the gateway tool mark_week_plan_revised (WP-602 F18, week-close step 11a).
+"""Fields for the gateway tools mark_week_plan_revised and mark_week_main_result (WP-602 F18).
 
 Prints one JSON object {week, repo, path, commit, snapshot_sha256} for a weekly plan that is
 already on the default branch of the governance repository's origin. The agent passes these
@@ -10,15 +10,18 @@ repository, so this script only collects, it proves nothing by itself.
   local one (a publication by cherry-pick gives the server copy another hash).
 - snapshot_sha256: SHA-256 of the raw Git blob bytes at that commit (no newline or encoding
   normalisation: the server hashes the same bytes).
-- The working-copy file must hash (with the repository's own clean filters, so autocrlf on Windows
+- With --commit the fields describe that earlier version of the plan instead (the one confirmed before
+  the main task was done, week-close step 11b). It must be on origin/<default branch>; the working copy
+  is not compared, because the plan is edited during the week and may already be in the archive.
+- Without --commit the working-copy file must hash (with the repository's own clean filters, so autocrlf on Windows
   does not matter) to that blob, so the version the participant is shown is the one they look at.
 - The plan must sit where the gateway accepts it: directly in current/ or archive/week-plans/, the
   file name starting with "WeekPlan" and ending with ".md"; a YYYY-MM-DD in the name must be a real
   date in the given ISO week. The same rules as gateway-mcp week-plan-mark.ts, so the participant is
   not asked to confirm a plan the gateway would refuse.
 
-Usage: week-plan-revision-fields.py --repo <governance repo dir> --plan <path in repo> --week YYYY-Www
-Exit: 0 ok; 2 invalid arguments; 3 plan not on the server's default branch; 4 working copy differs
+Usage: week-plan-revision-fields.py --repo <governance repo dir> --plan <path in repo> --week YYYY-Www [--commit SHA]
+Exit: 0 ok; 2 invalid arguments; 3 plan (or the given version of it) not on the server's default branch; 4 working copy differs
 from the server version; 5 origin is not a GitHub repository; 6 git failed.
 """
 import argparse
@@ -30,6 +33,7 @@ import subprocess
 import sys
 
 ISO_WEEK = re.compile(r"^(\d{4})-W(\d{2})$")
+COMMIT_SHA = re.compile(r"[0-9a-f]{40}")
 FILE_DATE = re.compile(r"(\d{4})-(\d{2})-(\d{2})")
 PLAN_FOLDERS = ("current", "archive/week-plans")
 # github.com URLs and SSH host aliases such as git@github-personal:owner/repo.git
@@ -107,7 +111,28 @@ def repo_name(repo):
     return match.group(2)
 
 
-def collect(repo, plan, week):
+def confirmed_version(repo, branch, plan, commit):
+    """Check that the plan existed at an earlier commit of the server's default branch."""
+    if not COMMIT_SHA.fullmatch(commit):
+        raise Failure(2, "--commit must be a full 40-character lowercase commit hash")
+    try:
+        git(repo, "merge-base", "--is-ancestor", commit, f"origin/{branch}")
+        git(repo, "cat-file", "-e", f"{commit}:{plan}")
+    except Failure as exc:
+        raise Failure(3, f"this version of the plan is not on origin/{branch}") from exc
+    return commit
+
+
+def check_working_copy(repo, plan, commit):
+    try:
+        local_id = git(repo, "hash-object", f"--path={plan}", "--", plan)
+    except Failure as exc:
+        raise Failure(4, "the plan file is missing in the working copy") from exc
+    if local_id != git(repo, "rev-parse", f"{commit}:{plan}"):
+        raise Failure(4, "the working copy of the plan differs from the version on the server: push the changes first")
+
+
+def collect(repo, plan, week, confirmed=None):
     if not repo:
         raise Failure(2, "--repo is empty: pass the governance repository folder")
     check_week(week)
@@ -117,17 +142,16 @@ def collect(repo, plan, week):
     name = repo_name(repo)
     branch = default_branch(repo)
     git(repo, "fetch", "-q", "origin", branch)
-    commit = git(repo, "log", "-1", "--format=%H", f"origin/{branch}", "--", plan)
-    if not commit:
-        raise Failure(3, f"the plan is not on origin/{branch}: push it first")
+    if confirmed is not None:
+        commit = confirmed_version(repo, branch, plan, confirmed)
+    else:
+        commit = git(repo, "log", "-1", "--format=%H", f"origin/{branch}", "--", plan)
+        if not commit:
+            raise Failure(3, f"the plan is not on origin/{branch}: push it first")
+    # Read the server version first: a plan already moved away there must not look like an unpushed edit.
     blob = git(repo, "cat-file", "blob", f"{commit}:{plan}", binary=True)
-    blob_id = git(repo, "rev-parse", f"{commit}:{plan}")
-    try:
-        local_id = git(repo, "hash-object", f"--path={plan}", "--", plan)
-    except Failure as exc:
-        raise Failure(4, "the plan file is missing in the working copy") from exc
-    if local_id != blob_id:
-        raise Failure(4, "the working copy of the plan differs from the version on the server: push the changes first")
+    if confirmed is None:
+        check_working_copy(repo, plan, commit)
     return {"week": week, "repo": name, "path": plan, "commit": commit, "snapshot_sha256": hashlib.sha256(blob).hexdigest()}
 
 
@@ -136,9 +160,10 @@ def main():
     parser.add_argument("--repo", required=True)
     parser.add_argument("--plan", required=True)
     parser.add_argument("--week", required=True)
+    parser.add_argument("--commit", help="an earlier confirmed version of the plan (40-hex commit)")
     args = parser.parse_args()
     try:
-        fields = collect(args.repo, args.plan, args.week)
+        fields = collect(args.repo, args.plan, args.week, args.commit)
     except Failure as failure:
         print(f"week-plan-revision-fields: {failure}", file=sys.stderr)
         return failure.code

@@ -4,12 +4,10 @@
 Kimi reads hooks only from the user's own config file, so this script adds one managed block to
 ~/.kimi/config.toml (terminal Kimi) and ~/.kimi-code/config.toml (Kimi Code extension), whichever
 exist. The block runs .codex/hooks/kimi_guard_adapter.py of one workspace before every tool call.
-In a Kimi Code config (folder .kimi-code or $KIMI_CODE_HOME) the block also holds two context hooks
-(F16, pilot's decision 16.12.2026): the user's memory index at the start of a new conversation
-(.claude/hooks/memory-index-for-agent.sh) and the conversation style before every prompt
-(.claude/hooks/inject-communication-style.sh). Kimi Code passes their JSON additionalContext to the
-model without showing it on screen; terminal Kimi CLI does not pass hook output to the model at all,
-so its config gets the guard only. Nothing runs this script automatically: the person decides.
+In a Kimi Code config (folder .kimi-code or $KIMI_CODE_HOME) the block also holds memory, style and
+pilot-prompt witness hooks. The first two supply JSON additionalContext to the model; the witness
+recorder keeps the pilot's own prompts for consent checks. Terminal Kimi CLI does not pass hook output
+to the model at all, so its config gets the guard only. Nothing runs this script automatically: the person decides.
 
     python3 install-kimi-guards.py --workspace PATH [--check | --check-any | --dry-run | --remove]
                                    [--kimi-home DIR ...]
@@ -41,6 +39,7 @@ HOOK_TIMEOUT = 60  # above the 55 s limit of the adapter
 CONTEXT_TIMEOUT = 15
 MEMORY_HOOK = ".claude/hooks/memory-index-for-agent.sh"
 STYLE_HOOK = ".claude/hooks/inject-communication-style.sh"
+PILOT_WITNESS_HOOK = ".claude/hooks/pilot-witness-recorder.sh"
 # The style hook runs outside Kimi's sandbox: no code of a subscribed pack (PACK-rhetoric dispatcher).
 STYLE_ENV = 'CLAUDE_PROJECT_DIR="$W" IWE_STYLE_NO_PACK_CODE=1 '
 BEGIN = "# >>> IWE guards (install-kimi-guards): "
@@ -93,6 +92,9 @@ def expected_hooks(workspace, code_home):
                       "command": context_command(workspace, MEMORY_HOOK), "timeout": CONTEXT_TIMEOUT})
         hooks.append({"event": "UserPromptSubmit",
                       "command": context_command(workspace, STYLE_HOOK, STYLE_ENV),
+                      "timeout": CONTEXT_TIMEOUT})
+        hooks.append({"event": "UserPromptSubmit",
+                      "command": context_command(workspace, PILOT_WITNESS_HOOK),
                       "timeout": CONTEXT_TIMEOUT})
     return hooks
 
@@ -248,7 +250,7 @@ def process(config, workspace, mode):
     """(ok, line to show) for one config file."""
     path = Path(os.path.realpath(config))  # a symlinked config stays a link
     code_home = is_code_home(Path(config).parent)
-    what = "защитные проверки, память и стиль" if code_home else "защитные проверки"
+    what = "защитные проверки, память, стиль и журнал сообщений" if code_home else "защитные проверки"
     with open(path, encoding="utf-8", newline="") as handle:
         text = handle.read()
     if mode == "check":

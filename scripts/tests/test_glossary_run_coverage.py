@@ -192,10 +192,22 @@ def test_public_run_failure_does_not_log_private_input(root, capsys):
     streams = capsys.readouterr()
     assert status != 0 and not output.exists()
     assert streams.out == ""
-    assert (
-        streams.err
-        == "glossary-supplier: refresh failed; no run coverage can be published\n"
+    assert streams.err == (
+        "glossary-supplier: refresh failed; no run coverage can be published"
+        " (reason: row-rejected:missing-field:name_en_status_raw)\n"
     )
+    assert "PRIVATE" not in streams.err and "Private" not in streams.err
+
+
+def test_public_reason_never_echoes_input():
+    leaked = SUP.GlossaryError("«Тайное имя»: local English name 'X' differs from graph 'Y'; fix it")
+    assert SUP.public_reason(leaked) == "local-differs-from-graph"
+    english = SUP.EXPORTER.SnapshotError("строка DP.X.1: english:cyrillic")
+    assert SUP.public_reason(english) == "row-rejected:english:cyrillic code=DP.X.1"
+    early = SUP.EXPORTER.SnapshotError("строка PRIVATE.ROW.1: missing-field:name_en")
+    assert SUP.public_reason(early) == "row-rejected:missing-field:name_en"
+    unknown = SUP.SupplierError("strange PRIVATE-CODE.1 state")
+    assert SUP.public_reason(unknown) == "SupplierError:unclassified"
 
 
 def test_passport_conflict_is_checked_against_walk_and_local_glossary_before_selecting_codes(

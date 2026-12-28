@@ -75,6 +75,7 @@ EXCLUDED_SCRIPTS=(
     "scripts/check-manifest-rename-coverage.py" # CI-only: validate-template.yml
     "scripts/check-copy-pairs.sh"               # CI-only: validate-template.yml and scripts/tests/test_template_hygiene_checks.sh (WP-7, template cleanup)
     "scripts/check-shipped-config-secrets.sh"   # CI-only: validate-template.yml and scripts/tests/test_template_hygiene_checks.sh (WP-7, template cleanup)
+    "scripts/check-personal-contacts.sh"        # CI-only: setup/validate-template.sh check 11 and scripts/tests/test_template_hygiene_checks.sh (WP-526)
     "scripts/verify-template-integrity.sh"      # local mirror of the CI gate for template contributors, not for users
     "scripts/translate.py"                      # CI-only: translate-sync.yml (synchronization of EN docs by the template author)
     "scripts/export-glossary-snapshot.py"       # CI-only: snapshot of graph terms for translation (WP-5 Phase 67)
@@ -82,6 +83,7 @@ EXCLUDED_SCRIPTS=(
     "scripts/delivery_checks.py"                # CI-only: translate-sync.yml
     "scripts/glossary_source.py"                # CI-only: translate-sync.yml (glossary loader, WP-617 Phase 3)
     "scripts/glossary_supplier.py"              # CI-only: glossary-supplier.yml (daily terms snapshot refresh, WP-617 Phase 4)
+    "scripts/glossary-run-issue.sh"             # CI-only: glossary-supplier.yml (single failure issue, WP-529 Phase 291)
     "scripts/check-card-terms.py"               # author-only: English method card vs approved pack terms (WP-620 Phase 4, D2)
     "scripts/assemble_distribution.py"          # CI-only: translate-sync.yml (assembling the composition of the English version, WP-610 Phase 10)
     "scripts/release-notice-build.py"           # CI-only: notify-update.yml (release announcement, WP-529)
@@ -241,6 +243,8 @@ PLATFORM_HOOKS_EXPLICIT_INCLUDE=(
     "seed/strategy/scripts/lib/day-open-hooks.sh"
     # Both installed DayPlan readers import this parser from their seed copy.
     "seed/strategy/scripts/lib/dayplan_sections.py"
+    "seed/strategy/scripts/lib/claude_cli.py"  # day plan on the Claude subscription (#1478)
+    "seed/strategy/scripts/lib/iwe-capabilities.sh"  # where it finds the claude program
     "seed/strategy/scripts/lib/compact_dashboard.py"
     "seed/strategy/scripts/lib/day_open_attention.py"
     "seed/strategy/scripts/lib/plan_hours.py"

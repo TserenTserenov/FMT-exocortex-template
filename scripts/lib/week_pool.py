@@ -35,8 +35,12 @@ POOL_HEADING_RE = re.compile(r"<summary><b>План на неделю|^#{1,4}\s+
 # The section ends at its own </details> or at the next markdown heading of
 # level 1-2 (the plain-heading variant of the template has no <details>).
 SECTION_END_RE = re.compile(r"</details>|^#{1,2}\s", re.M)
-WP_CELL_RE = re.compile(r"^\s*(?:WP-|РП-)?(\d+)\s*$", re.I)
+# The number may be bare or a link to the card, struck through for a done row (issue #1927):
+# `339`, `WP-339`, `[339](../inbox/WP-339/WP-339.md)`, `~~[339](…)~~`.
+WP_CELL_RE = re.compile(r"^\s*(?:~~)?\s*\[?\s*(?:WP-|РП-)?(\d+)\s*(?:\]\([^)]*\))?\s*(?:~~)?\s*$", re.I)
 BOLD_TITLE_RE = re.compile(r"\*\*(.+?)\*\*")
+# A done row is struck through cell by cell (formatting rule); its cells are read without it.
+STRUCK_CELL_RE = re.compile(r"^\s*~~\s*(.*?)\s*~~\s*$")
 # Accepted names of the hours column: the day-open template writes «h», the
 # strategist prompt writes «Бюджет» (issue #1823); first match wins.
 HOURS_HEADER_NAMES = ("h", "H", "Бюджет", "бюджет", "Бюджет, ч", "h, ч")
@@ -55,6 +59,12 @@ class PoolRow:
     def direction(self) -> Optional[str]:
         token = self.source.split(SOURCE_SEP, 1)[0].strip()
         return token if token in DIRECTION_TOKENS else None
+
+
+def _unstrike(cell: str) -> str:
+    """The cell text without the strike-through that marks a done row."""
+    struck = STRUCK_CELL_RE.match(cell)
+    return struck.group(1) if struck else cell
 
 
 def split_row(line: str) -> list[str]:
@@ -123,6 +133,7 @@ def extract_pool_rows(weekplan_text: str) -> list[PoolRow]:
         num = WP_CELL_RE.match(cells[header["#"]])
         if not num:
             continue
+        cells = [_unstrike(c) for c in cells]
         title_cell = cells[header["РП"]] if "РП" in header else ""
         title = BOLD_TITLE_RE.search(title_cell)
         rows.append(PoolRow(

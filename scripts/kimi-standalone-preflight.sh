@@ -17,7 +17,11 @@
 
 set -euo pipefail
 
-IWE_ROOT="${IWE_ROOT:-$HOME/IWE}"
+# issue #1894: same workspace as session-guard.sh (scripts/lib/common.sh iwe_semaphore_root).
+if [ -z "${IWE_ROOT:-}" ]; then
+  IWE_ROOT=$(_l="$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"; [ -f "$_l" ] && . "$_l" && iwe_semaphore_root) || IWE_ROOT=""
+  IWE_ROOT="${IWE_ROOT:-$HOME/IWE}"
+fi
 SESSION_DIR="$IWE_ROOT/.iwe-runtime/sessions"
 STALE_THRESHOLD="${IWE_SESSION_STALE_THRESHOLD:-1800}"  # 30 min
 
@@ -61,7 +65,7 @@ fi
 if [ -z "$SEM_FILE" ]; then
   echo "ERROR: Kimi standalone session is NOT OPEN${WANT_WP:+ for $WANT_WP}${WANT_SLUG:+ (slug $WANT_SLUG)}${WANT_ID:+ (id $WANT_ID)}." >&2
   echo "Another conversation's semaphore does not count: open your own first:" >&2
-  echo "  bash \"\${IWE_SCRIPTS:-\$HOME/IWE/scripts}/session-guard.sh\" open --wp ${WANT_WP:-WP-N} --task \"...\" --agent kimi --isolate" >&2
+  echo "  bash \"\${IWE_SCRIPTS:-\$HOME/IWE/scripts}/session-guard.sh\" open --wp ${WANT_WP:-WP-N} --task \"...\" --agent kimi" >&2
   exit 1
 fi
 

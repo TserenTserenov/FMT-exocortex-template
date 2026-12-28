@@ -2,7 +2,7 @@
 name: day-open
 description: "Day Open protocol. Collects yesterday's commits, issues, notes, calendar, bot QA, Scout, world events — builds DayPlan and compact dashboard."
 argument-hint: ""
-version: 1.2.3
+version: 1.2.5
 layer: L1
 status: active
 browser_safe: false
@@ -13,11 +13,15 @@ routing:
   executor: sonnet
   deterministic: false
 audience: user
+method_id: PD.METHOD.012
+method_relation: environment-protocol
 runs_on: [claude, kimi, codex]
 ---
 
 # Day Open (протокол открытия дня)
 
+> **Метод:** PD.METHOD.012 «Открытие и закрытие дня и сессии», стадия «Открытие».
+> **Метод и протокол.** Здесь описана работа среды IWE по методу. Человек хочет освоить сам метод или пройти его без протокола IWE → вести по карточке PD.METHOD.012 из библиотеки методов (`method-library`); нет библиотеки в беседе → сказать об этом.
 > **Роль:** Плановик (DP.ROLE.066) ведёт план дня; Стратег (R1) подключается при пересмотре приоритетов. **Два выхода:** DayPlan (git, 80+ строк) + compact dashboard (VS Code, 20-30 строк).
 > **Порядок:** сначала DayPlan → потом compact. **Дата:** ПЕРВОЕ действие = `date`.
 > **Режим:** `memory/day-rhythm-config.yaml` → `interactive: false` = одним блоком, решения → «Требует внимания».
@@ -157,6 +161,7 @@ if PY=$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/find-python3.sh"); then
   case "$SCOPE" in *hours-scope=week*) HOURS_SCOPE=week ;; *) HOURS_SCOPE=day ;; esac
   "$PY" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day-open-budget-patch.py" --dayplan "$DAYPLAN" \
     --priorities "$GOV/current/priorities.yaml" --hours-scope "$HOURS_SCOPE" \
+    --weekplan "$WEEKPLAN" --day-rhythm-config "${IWE_ROOT:-$HOME/IWE}/memory/day-rhythm-config.yaml" \
     --params "${IWE_ROOT:-$HOME/IWE}/params.yaml" || true
 else
   echo "Шаг 7a3 не выполнен: не найден python3 с PyYAML (причина выше)" >&2

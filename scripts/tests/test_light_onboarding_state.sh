@@ -50,6 +50,7 @@ mkdir -p "$WS/.claude/state/wp-numbers"
 [ "$(status_of "$WS")" = inactive ] || fail "wp-numbers must make onboarding inactive"
 hook_ctx "$WS" "Что ты умеешь?" | grep -q "WP GATE" || fail "hook must inject WP Gate when work state exists"
 # #1871: the reminder names the open command literally, before the first edit.
+# shellcheck disable=SC2016
 hook_ctx "$WS" "Что ты умеешь?" | grep -qF 'bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh" open --wp WP-<номер>' \
     || fail "WP Gate reminder must show the session open command literally (#1871)"
 hook_ctx "$WS" "Что ты умеешь?" | grep -q "Перед первой правкой" \
@@ -102,6 +103,73 @@ hook_ctx "$WS" "открывай день" | grep -q "DAY OPEN" || fail "day-ope
 hook_ctx "$WS" "открывай день" | grep -q "light-onboarding-state.sh done" || fail "day-open for a new person must ask to lift onboarding"
 mkdir -p "$WS/.claude/state/wp-numbers"
 hook_ctx "$WS" "открывай день" | grep -q "ЛЁГКИЙ ОНБОРДИНГ" && fail "day-open with work state must not mention onboarding"
+
+# 7a. Explicit practicum requests use the same route before and after the light onboarding.
+for workspace in "$WS" "$WS_FRESH"; do
+    for prompt in "Помоги пройти онбординг S2." "Помоги мне пройти онбординг S3" "Начнём онбординг S2" "Продолжим подготовку к S2" \
+        "Помоги мне подготовиться к практикуму S3." "Пройди онбординг практикума" \
+        "Помоги мне пройти онбординг на S0" "Помоги мне пройти онбординг на S1" \
+        "Помоги мне пройти онбординг на S2" "Помоги мне пройти онбординг на S3" \
+        "Помоги мне пройти онбординг на С2" "Помоги пройти онбординг к практикуму S3" \
+        "Привет! Помоги мне пройти онбординг S1" "Доброе утро! Помоги пройти онбординг на S2" \
+        "Помоги, пожалуйста, пройти онбординг на S2" "Пожалуйста, помоги мне пройти онбординг на S1" \
+        "«Помоги мне пройти онбординг на S2»" "Помоги  мне  пройти онбординг на S2" \
+        "Давай пройдём онбординг на S2" "Хочу пройти онбординг на S3" "Продолжим подготовку к С1." \
+        "Начнём онбординг S0" "Продолжим подготовку к S0" "/onboarding S0" "/onboarding S1" "/practicum-onboarding S2"; do
+        hook_ctx "$workspace" "$prompt" | grep -qF '.claude/skills/practicum-onboarding/SKILL.md' \
+            || fail "practicum route missing for '$prompt'"
+        (export LC_ALL=C; hook_ctx "$workspace" "$prompt") | grep -qF '.claude/skills/practicum-onboarding/SKILL.md' \
+            || fail "practicum route missing for '$prompt' under LC_ALL=C"
+    done
+    for reply in "Хочу закончить черновик письма" "План от 20 декабря у меня есть"; do
+        context=$(hook_ctx "$workspace" "$reply")
+        case "$context" in
+            *"продолжай по навыку practicum-onboarding"*"Для остальных сообщений:"*) ;;
+            *) fail "follow-up must retain the active practicum in the current conversation" ;;
+        esac
+    done
+    hook_ctx "$workspace" "Цитата для документа: начнём онбординг S2" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
+        && fail "a quoted practicum request must not start onboarding"
+    for prompt in "Помоги пройти онбординг на новой работе" "Помоги пройти онбординг на практикуме по йоге" \
+        "Помоги подготовиться к с1 экзамену" "Начни онбординг для с0 клиента" "Запусти онбординг по S3"; do
+        hook_ctx "$workspace" "$prompt" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
+            && fail "'$prompt' must not start the practicum route"
+    done
+done
+hook_ctx "$WS" "/onboarding" | grep -qF 'ОНБОРДИНГ ПРАКТИКУМА' \
+    && fail "plain onboarding must retain its existing route"
+
+# 7b. The skill carries the checklists itself: the source repository is closed to participants.
+#     The browser client can cut a tool result at about 4900 characters, so every file stays under 4800.
+#     Both languages must have the same files and the agreed number of items in every checklist.
+python3 - "$ROOT" <<'PY' || fail "practicum or diagnostics files are missing, too long or differ between languages"
+import re
+import sys
+from pathlib import Path
+
+PARTS = ["SKILL.md", "repository.md", "s0.md", "s1.md", "s2.md", "s3.md"]
+ITEMS = {"s0.md": [3, 3, 3], "s1.md": [4, 3, 3], "s2.md": [10, 4, 5], "s3.md": [6, 5, 5]}
+for name in (".claude/skills", "templates/en-distribution"):
+    folder = Path(sys.argv[1]) / name / "practicum-onboarding"
+    texts = {path.name: path.read_text(encoding="utf-8") for path in sorted(folder.glob("*.md"))}
+    if sorted(texts) != sorted(PARTS):
+        sys.exit(f"{name}: files {sorted(texts)}")
+    too_long = {part: len(text) for part, text in texts.items() if len(text) >= 4800}
+    if too_long:
+        sys.exit(f"{name}: too long {too_long}")
+    if "source=" in texts["SKILL.md"]:
+        sys.exit(f"{name}: the publisher rewrites the repository name, the server then finds no file")
+    for part, expected in ITEMS.items():
+        tables = [re.findall(r"(?m)^\| (\d+) \|", table) for table in texts[part].split("|---|---|---|")[1:]]
+        numbers = [number for table in tables for number in table]
+        if [len(table) for table in tables] != expected or numbers != [str(i + 1) for i in range(sum(expected))]:
+            sys.exit(f"{name}/{part}: item numbers {tables}")
+# The site cuts the middle out of a longer tool reply; it is served the English edition.
+diagnose = Path(sys.argv[1]) / "templates/en-distribution/diagnose/SKILL.md"
+length = len(diagnose.read_text(encoding="utf-8"))
+if length >= 4800:
+    sys.exit(f"diagnose, English edition: too long, {length}")
+PY
 
 # 8. Every registry row format create-wp.sh recognises counts as work.
 for row in '| ~~12~~ |' '| **12** |' '| WP-12 |'; do

@@ -32,7 +32,7 @@ addressees:
     address: 'path:{governance_repo}/inbox/WP-{n}/INBOX.md'
     closed:
       when: 'path-missing:{governance_repo}/inbox/WP-{n}/WP-{n}.md'
-      address: 'path:{governance_repo}/inbox/backlog-with-triggers.md'
+      address: 'path:{governance_repo}/docs/Backlog.md'
       executor: 'external:строка в списке отложенного по протоколу работы («Заявка в ящик чужого РП»)'
     executor: 'script:scripts/wp-inbox.sh add --to WP-{n}'
     # проверка «уже доставлено» и запись идут под одной блокировкой (в пределах одной копии репозитория)

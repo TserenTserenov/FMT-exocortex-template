@@ -1,6 +1,6 @@
 # Каталог скриптов IWE
 
-> Автогенерировано `scripts/generate-catalogs.py` · 2026-12-12 · НЕ редактировать вручную.
+> Автогенерировано `scripts/generate-catalogs.py` · 2026-12-24 · НЕ редактировать вручную.
 > Источник: `scripts/*.{sh,py}`, `.claude/scripts/*.{sh,py}` — те, что доставляются в установки. Это вспомогательные скрипты (хелперы, утилиты, серверы), не скиллы. Полноту каталога проверяет `python3 scripts/generate-catalogs.py --check`.
 
 ## Выпуск версий и журнал изменений
@@ -80,7 +80,7 @@
 | `wakatime-day-total.py` | `scripts/wakatime-day-total.py` | Print WakaTime coding time for one calendar day, in seconds. |
 | `week-draft-append.sh` | `scripts/week-draft-append.sh` | update the current day's metrics in the weekly post draft. |
 | `week-draft-init.sh` | `scripts/week-draft-init.sh` | - create an empty weekly post draft for a new week. |
-| `week-plan-revision-fields.py` | `scripts/week-plan-revision-fields.py` | Fields for the gateway tool mark_week_plan_revised (WP-602 F18, week-close step 11a). |
+| `week-plan-revision-fields.py` | `scripts/week-plan-revision-fields.py` | Fields for the gateway tools mark_week_plan_revised and mark_week_main_result (WP-602 F18). |
 | `week-report-ensure.sh` | `scripts/week-report-ensure.sh` | create the paired skeleton of `WeekReport W{N} YYYY-MM-DD.md` |
 
 ## Агенты и совместные сессии
@@ -100,7 +100,7 @@
 | `iwe-agent-dispatcher.py` | `scripts/iwe-agent-dispatcher.py` | iwe-agent-dispatcher.py — диспетчер Agent Inbox IWE (WP-324 Ф8). |
 | `kimi-auto-heartbeat.sh` | `scripts/kimi-auto-heartbeat.sh` | kimi-auto-heartbeat.sh |
 | `kimi-compaction-watchdog.sh` | `scripts/kimi-compaction-watchdog.sh` | Kimi Compaction Watchdog |
-| `kimi-lock-prepare.sh` | `scripts/kimi-lock-prepare.sh` | one-time preparation of the Kimi peer OAuth lock, only on the human's explicit confirmation (called by setup.sh) |
+| `kimi-lock-prepare.sh` | `scripts/kimi-lock-prepare.sh` | one-time preparation of the Kimi peer OAuth lock (WP-529, 14.12.2026). |
 | `kimi-peer-adapter.sh` | `scripts/kimi-peer-adapter.sh` | kimi-peer-adapter.sh v4 — Kimi adapter for peer-conversation.sh with PII filtering |
 | `kimi-session-watchdog.sh` | `scripts/kimi-session-watchdog.sh` | kimi-session-watchdog.sh |
 | `kimi-standalone-preflight.sh` | `scripts/kimi-standalone-preflight.sh` | kimi-standalone-preflight.sh |
@@ -225,6 +225,7 @@
 | `check-script-collisions.sh` | `scripts/check-script-collisions.sh` | check script collisions between the author zone and the FMT template. |
 | `check-seed-drift.sh` | `scripts/check-seed-drift.sh` | seed/strategy/scripts/ snapshots have not diverged from scripts/ |
 | `check-setup-update-parity.sh` | `scripts/check-setup-update-parity.sh` | static analysis of paired scripts |
+| `check-skill-method-duplicates.py` | `scripts/check-skill-method-duplicates.py` | Duplicate guard: one entry into each method (WP-608 F38, DRR item 6). |
 | `dry-run-begin.sh` | `scripts/dry-run-begin.sh` | exclusive creation of a dry-run rehearsal (issue #549 stage 2). |
 | `dry-run-complete.sh` | `scripts/dry-run-complete.sh` | dry-run-complete.sh <gate_id> <reason> [owner_session_id] <token> |
 | `gate-metrics.sh` | `scripts/gate-metrics.sh` | - WP-436: measure reflex/passthrough/llm routing from gate-decisions.jsonl |
@@ -245,7 +246,6 @@
 | Скрипт | Путь | Что делает |
 |--------|------|------------|
 | `generate-catalogs.py` | `scripts/generate-catalogs.py` | generate-catalogs.py — единый генератор публичных каталогов IWE. |
-| `generate-diagnose-skill.py` | `scripts/generate-diagnose-skill.py` | SoT: shared/rubrics/form-089.yaml |
 | `generate-executor-catalog.py` | `scripts/generate-executor-catalog.py` | генерирует executor-catalog.yaml для Маршрутизатора (DP.ROLE.059, WP-350 Ф8). |
 | `generate-hot-files-list.sh` | `scripts/generate-hot-files-list.sh` | regenerates hot-files.list from install config (WP-450 S-50) |
 | `generate-rules-registry.py` | `.claude/scripts/generate-rules-registry.py` | generate-rules-registry.py — собрать rules-registry.yaml из PACK-agent-rules/rules/AR.NNN.md. |
@@ -263,8 +263,12 @@
 
 | Скрипт | Путь | Что делает |
 |--------|------|------------|
+| `concept_dictionaries.py` | `scripts/concept_dictionaries.py` | Find dictionaries kept next to the concept graph (rule AR.352 of PACK-agent-rules, WP-620 F6). |
 | `iwe-secret-report.sh` | `scripts/iwe-secret-report.sh` | read-only report of secrets lying in open files (stage 1 of agent access to secrets) |
-| `iwe-secret.sh` | `scripts/iwe-secret.sh` | encrypted storage and issuing of secrets by the inventory (stage 2 of agent access to secrets, level A) |
+| `iwe-secret.sh` | `scripts/iwe-secret.sh` | encrypted storage and issuing of secrets by the inventory |
+| `method-library-connection.py` | `scripts/method-library-connection.py` | Method library connection in the workspace .mcp.json and the person's decision about it. |
+| `refresh-method-library-snapshot.py` | `scripts/refresh-method-library-snapshot.py` | Refresh or check the pinned snapshot of public method library card ids (WP-608 F38). |
+| `windows-role-schedule.sh` | `scripts/windows-role-schedule.sh` | tell a Windows (Git Bash) user that IWE roles are not scheduled |
 
-_Всего скриптов: 200_
+_Всего скриптов: 208_
 

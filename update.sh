@@ -1808,6 +1808,31 @@ if [ ! -f "$SCRIPT_DIR/CLAUDE.md" ]; then
 fi
 
 WORKSPACE_DIR="$(dirname "$SCRIPT_DIR")"
+
+# The workspace is the parent of this script, so a second copy of the template next to the
+# installed one (a search mirror, a translation) would overwrite the workspace instructions
+# with its own. setup.sh records the installed template in .exocortex.env; refuse only when
+# that record names another existing copy of this same workspace. No record, a missing folder
+# or a record leading outside (a disposable copy of the whole workspace) proves nothing.
+refuse_other_template_copy() {
+    local env_file="$WORKSPACE_DIR/.exocortex.env" installed
+    [ "${IWE_ALLOW_FOREIGN_TEMPLATE:-0}" != "1" ] || return 0
+    [ -f "$env_file" ] || return 0
+    installed=$(sed -n 's/^IWE_TEMPLATE=//p' "$env_file" | head -1 \
+        | sed -E 's/^"//; s/"$//; s/^'"'"'//; s/'"'"'$//')
+    [ -n "$installed" ] && [ -d "$installed" ] || return 0
+    [ "$(dirname "$installed")" -ef "$WORKSPACE_DIR" ] || return 0
+    [ "$installed" -ef "$SCRIPT_DIR" ] && return 0
+    echo "ОШИБКА: обновление запущено не из той копии шаблона." >&2
+    echo "  Запущено из:           $SCRIPT_DIR" >&2
+    echo "  Установленный шаблон: $installed" >&2
+    echo "  Ничего не изменено. Запустите: bash \"$installed/update.sh\"" >&2
+    echo "  Перешли на эту копию насовсем: исправьте строку IWE_TEMPLATE в $env_file" >&2
+    echo "  Нужен один запуск отсюда: IWE_ALLOW_FOREIGN_TEMPLATE=1 bash update.sh" >&2
+    return 1
+}
+refuse_other_template_copy || exit "$EXIT_USAGE"
+
 RULES_BACKUP_RUN=""
 RULES_SAFE_TO_UPDATE="|"
 HOOKS_BACKUP_RUN=""
@@ -7785,6 +7810,8 @@ MCP_USER="$WORKSPACE_DIR/extensions/mcp-user.json"
 # Strategy: migrate in-place first (preserving user servers), then fallback to template copy.
 # This preserves any user-added MCP servers that are NOT in extensions/mcp-user.json.
 
+MCP_CREATED_FROM_TEMPLATE=false
+
 if [ -f "$MCP_WORKSPACE" ] && py_available; then
     # issue #402 (defect 2): path via argv, not interpolated — see FILES_MATCH above.
     $PY_BIN -c "
@@ -7830,6 +7857,7 @@ elif [ ! -f "$MCP_WORKSPACE" ] && [ -f "$MCP_TEMPLATE" ]; then
     # start. The same substitution procedure that is already applied to CLAUDE.md.
     if substitute_claude_placeholders "$MCP_TEMPLATE" "$MCP_WORKSPACE"; then
         echo "  ✓ .mcp.json создан из шаблона (Gateway)"
+        MCP_CREATED_FROM_TEMPLATE=true
     else
         echo "  ✗ не удалось создать $MCP_WORKSPACE из шаблона"
     fi
@@ -7968,6 +7996,48 @@ PY
 }
 # END-TESTABLE: drop-dead-railway-mcp
 drop_dead_railway_mcp "$MCP_WORKSPACE" "${ENV_HOME_DIR:-$HOME}"
+
+# === Step 6c2: Method library connection by the person's decision (WP-608 F38) ===
+# The template ships the open method library (method-library, https://open.aisystant.com/mcp)
+# next to the gateway. There is no "added once" mark in this updater, so the decision lives
+# in the person's workspace: .claude/state/method-library.json (not_asked|accepted|declined).
+# scripts/method-library-connection.py applies it: no decision -> an interactive run asks
+# (default yes), a non-interactive one does not add and prints how to; removed after
+# "accepted" -> declined, never re-added; method_library: false in params.yaml -> declined.
+# With the library connected, iwe-knowledge carries X-IWE-Method-Library: direct, so the MIM
+# gateway does not proxy the library a second time. Runs before the mcp-user.json merge:
+# servers the person describes there win.
+# BEGIN-TESTABLE: method-library-connection
+method_library_connection() {
+    local workspace="$1" mcp_file="$2" helper="$3"
+    local -a flags=(--mode update)
+    [ -f "$mcp_file" ] || return 0
+    [ -f "$helper" ] || return 0
+    if ! py_available; then
+        # Without python: a decline still holds (jq removes the entry), nothing is added.
+        local nopy_lib origin=own
+        nopy_lib="$(dirname "$helper")/lib/method-library-nopython.sh"
+        $MCP_CREATED_FROM_TEMPLATE && origin=template
+        if [ -f "$nopy_lib" ]; then
+            # shellcheck source=scripts/lib/method-library-nopython.sh
+            . "$nopy_lib" && method_library_without_python "$workspace" "$mcp_file" "$origin"
+        else
+            echo "  ⚠ Библиотека методов: нет python3, решение о подключении не применено."
+        fi
+        return 0
+    fi
+    $MCP_CREATED_FROM_TEMPLATE && flags+=(--from-template)
+    if ! $AUTO_YES && [ -t 0 ]; then
+        flags+=(--interactive)
+    fi
+    $PY_BIN "$helper" reconcile "${flags[@]}" --workspace "$workspace" --mcp "$mcp_file" \
+        || echo "  ⚠ Библиотека методов: решение не применено (причина выше)"
+    return 0
+}
+# END-TESTABLE: method-library-connection
+if ! $CHECK_ONLY; then
+    method_library_connection "$WORKSPACE_DIR" "$MCP_WORKSPACE" "$SCRIPT_DIR/scripts/method-library-connection.py"
+fi
 
 # Merge extensions/mcp-user.json into workspace .mcp.json (always, if both exist)
 if [ -f "$MCP_WORKSPACE" ] && [ -f "$MCP_USER" ]; then
@@ -8228,6 +8298,22 @@ for f in "${NEW_FILES[@]}" "${UPDATED_FILES[@]}"; do
         ;;
     esac
 done
+
+# issue #1917: on Windows (Git Bash) no role is ever scheduled; every update says so, so an
+# install that predates the setup.sh notice learns it too. Silent for a --core install
+# (automation left out on purpose) and once the Task Scheduler task exists.
+case "$(uname -s)" in
+    MINGW*|MSYS*|CYGWIN*)
+        if [ "$(head -n 1 "$WORKSPACE_DIR/.iwe-install-mode" 2>/dev/null | tr -d '\r\t ')" = "core" ] \
+           || MSYS_NO_PATHCONV=1 schtasks /Query /TN 'IWE\synchronizer-dispatch' >/dev/null 2>&1; then
+            :
+        else
+        echo ""
+        echo "  ⚠ Windows: расписание ролей IWE не установлено (утренний план, подготовка к стратсессии, разбор недели сами не запускаются)."
+        echo "    Как поставить: bash \"$SCRIPT_DIR/scripts/windows-role-schedule.sh\" --workspace \"$WORKSPACE_DIR\""
+        fi
+        ;;
+esac
 
 if $ROLES_CHANGED && [ "$(uname -s)" != Linux ] && command -v launchctl >/dev/null 2>&1; then
     # issue #768: role installers register real launchd jobs under the

@@ -46,6 +46,22 @@ case "$rc:$out" in
     "4:REGISTRY_BLOCK"*) pass "no JSON, registry missing: REGISTRY_BLOCK exit 4" ;;
     *) fail_test "no JSON, registry missing: expected 4/REGISTRY_BLOCK, got $rc: $out" ;;
 esac
+# issue #1898: the refusal names the cause and the way out, not a bare FileNotFoundError.
+case "$out" in
+    *"копия PACK-digital-platform устарела или неполная"*"--registry-waiver"*) pass "registry missing: refusal names stale Pack copy and the waiver" ;;
+    *) fail_test "registry missing: expected stale-copy explanation, got: $out" ;;
+esac
+case "$out" in
+    *FileNotFoundError*) fail_test "registry missing: bare FileNotFoundError leaked: $out" ;;
+    *) pass "registry missing: no bare FileNotFoundError" ;;
+esac
+# The same refusal on the real check with a result JSON (create-wp.sh path).
+printf '%s\n' '{"artifact": "Платформа обучения", "result_type": "system"}' > "$TMP/result-1898.json"
+run "$TMP/pack-no-registry" "$TMP/result-1898.json"
+case "$rc:$out" in
+    "4:"*"устарела или неполная"*) pass "with JSON, registry missing: exit 4 with stale-copy explanation" ;;
+    *) fail_test "with JSON, registry missing: expected 4 with explanation, got $rc: $out" ;;
+esac
 
 # --- 4. Pack with a loadable registry stub: ready, exit 0 (needs PyYAML).
 if [ -n "$PY" ]; then
