@@ -873,7 +873,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "83a06c617add531f097a7104173fdcc611a77085f589186e57e910295f53497b"
+      "sha256": "956e4160d1224a4bc2d82436f896903ce49bca8acf5418421c51f0c98cf6ca76"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -909,7 +909,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "d386eac6cb48a0ad39b969e3d1cd5132b93b17536bd10ddf6cdc3d942b3967a2"
+      "sha256": "711bf131377d633c7002b4f7ff1cb52bc726f2a475a08fa35b6c516342ecd809"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -1033,7 +1033,7 @@
     },
     {
       "path": "docs/inter-agent-handoff.md",
-      "sha256": "2c5667c54f1cee44cf6d8d7321cabb85748dc8f4aa67bad8b23a0c930cb26d7d"
+      "sha256": "5199cdd8b9bcb7e1e102b566a8a3e2a7928b6895c09596add4a1e076fecbcddb"
     },
     {
       "path": "docs/learning-path/01-what-is-iwe.md",
