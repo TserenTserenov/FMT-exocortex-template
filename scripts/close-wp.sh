@@ -11,6 +11,17 @@
 
 set -uo pipefail
 
+# Issue #1991 (same cause as #1787 in create-wp.sh): on a Windows console (cp1251) the inline Python
+# steps died printing "✅", and the slug read from Python's stdout came back mis-encoded. Every Python
+# this script starts writes UTF-8, whatever the console or the caller set.
+export PYTHONIOENCODING=utf-8
+
+# A failed step must not end with "закрыт" (issue #1991). The steps before it are already on disk.
+step_failed() {
+  echo "❌ $1: шаг не выполнен (см. сообщение выше), РП не закрыт до конца. Устраните причину и повторите команду" >&2
+  exit 1
+}
+
 IWE="${IWE_ROOT:-$HOME/IWE}"
 GOV_REPO="${IWE_GOVERNANCE_REPO:-DS-strategy}"
 STRATEGY="$IWE/$GOV_REPO"
@@ -102,7 +113,9 @@ TODAY=$(date +%Y-%m-%d)
 # the closure landed in a stray archive file. The name column is now found by the header
 # of the table that holds the row; a missing column or an empty name is an error raised
 # here, before step 1 strikes the row, so a failed close leaves the registry untouched.
-# Exit codes of the helper: 0 = slug printed, 2 = active row not found (step 1 reports it),
+# A struck row gives the slug too when no active one exists: a repeat after a failed step 2 or 3
+# must find the same archive name (issue #1991).
+# Exit codes of the helper: 0 = slug printed, 2 = row not found (step 1 reports it),
 # 3 = no name column / empty name (abort).
 SLUG=$(python3 - "$REGISTRY" "$CELL_RE" <<'PYEOF2'
 import sys, re
@@ -117,6 +130,7 @@ with open(registry_path, "r", encoding="utf-8") as f:
     lines = f.readlines()
 
 header = None
+struck = None
 for i, line in enumerate(lines):
     nxt = lines[i + 1] if i + 1 < len(lines) else ""
     if line.lstrip().startswith("|") and SEPARATOR.match(nxt.lstrip()):
@@ -126,22 +140,29 @@ for i, line in enumerate(lines):
         header = None
         continue
     row = re.match(r"^\|\s*(" + cell_re + r")\s*\|", line)
-    if not row or "~~" in row.group(1):
+    if not row:
         continue
-    idx = next((header.index(n) for n in NAME_COLUMNS if header and n in header), None)
-    if idx is None:
-        print("колонка «Название» не найдена в заголовке таблицы реестра", file=sys.stderr)
-        sys.exit(3)
-    row_cells = cells(line)
-    name = row_cells[idx].strip("~").strip("*").strip() if idx < len(row_cells) else ""
-    if not name:
-        print("пустое название РП в колонке «Название»", file=sys.stderr)
-        sys.exit(3)
-    slug = re.sub(r"[^a-zа-яёА-ЯЁ0-9\s-]", "", name.lower())
-    slug = re.sub(r"\s+", "-", slug.strip())[:40].strip("-")
-    print(slug or "context")
-    sys.exit(0)
-sys.exit(2)
+    if "~~" in row.group(1):
+        struck = struck or (header, line)
+        continue
+    break
+else:
+    if struck is None:
+        sys.exit(2)
+    header, line = struck
+
+idx = next((header.index(n) for n in NAME_COLUMNS if header and n in header), None)
+if idx is None:
+    print("колонка «Название» не найдена в заголовке таблицы реестра", file=sys.stderr)
+    sys.exit(3)
+row_cells = cells(line)
+name = row_cells[idx].strip("~").strip("*").strip() if idx < len(row_cells) else ""
+if not name:
+    print("пустое название РП в колонке «Название»", file=sys.stderr)
+    sys.exit(3)
+slug = re.sub(r"[^a-zа-яёА-ЯЁ0-9\s-]", "", name.lower())
+slug = re.sub(r"\s+", "-", slug.strip())[:40].strip("-")
+print(slug or "context")
 PYEOF2
 )
 SLUG_RC=$?
@@ -157,7 +178,7 @@ fi
 # --- Step 1: strike through the row in REGISTRY ---
 echo "1/3 Обновляю REGISTRY..."
 
-python3 - "$REGISTRY" "$WP_NUM" "$CELL_RE" <<'PYEOF'
+python3 - "$REGISTRY" "$WP_NUM" "$CELL_RE" <<'PYEOF' || step_failed "REGISTRY"
 import sys, re
 registry_path, wp_num, cell_re = sys.argv[1], sys.argv[2], sys.argv[3]
 
@@ -175,8 +196,11 @@ for i, line in enumerate(lines):
         # Паттерн: разбить по | и обернуть каждую ячейку в ~~...~~ (кроме эмодзи-статуса)
         def strikethrough_cell(cell):
             stripped = cell.strip()
-            # Не трогать: пустые, эмодзи-статусы (✅ ↗️ 📦 ⏳), разделители ---
-            if not stripped or stripped in ("✅", "↗️", "📦", "⏳", "🔄"):
+            # Значок незавершённого РП меняется на ✅ (formatting.md, строка «Done»; issue #1991)
+            if stripped in ("⏳", "🔄"):
+                return " ✅ "
+            # Не трогать: пустые и итоговые эмодзи-статусы
+            if not stripped or stripped in ("✅", "↗️", "📦"):
                 return " " + stripped + " "
             # Убрать существующие ** вокруг содержимого
             stripped = re.sub(r"^\*\*(.+)\*\*$", r"\1", stripped)
@@ -224,7 +248,7 @@ PYEOF
 # the file in archive/wp-contexts is always created here, anew, at closure.
 echo "2/3 Создаю archive/wp-contexts..."
 
-mkdir -p "$ARCHIVE_DIR"
+mkdir -p "$ARCHIVE_DIR" || step_failed "archive/wp-contexts"
 
 CANONICAL_CONTEXT_FILE="$ARCHIVE_DIR/WP-${WP_ID}-${SLUG}.md"
 # An older context written under another title (or with the number spelled differently,
@@ -240,7 +264,7 @@ fi
 if [[ -f "$CONTEXT_FILE" ]]; then
   echo "   ℹ️  Файл уже существует (повторный запуск close-wp.sh?), дописываю в него"
 else
-  cat > "$CONTEXT_FILE" <<CTXEOF
+  cat > "$CONTEXT_FILE" <<CTXEOF || step_failed "archive/wp-contexts"
 ---
 wp: ${WP_NUM}
 created: ${TODAY}
@@ -273,7 +297,7 @@ fi
 if grep -q "^## Закрытие\|^## Closure" "$CONTEXT_FILE" 2>/dev/null; then
   echo "   ℹ️  Секция '${LANG_HEADER}' уже есть, дописываю..."
   # Append to the existing section
-  python3 - "$CONTEXT_FILE" "$TODAY" "$SUMMARY" "$REASON" <<'PYEOF3'
+  python3 - "$CONTEXT_FILE" "$TODAY" "$SUMMARY" "$REASON" <<'PYEOF3' || step_failed "archive/wp-contexts"
 import sys
 path, today, summary, reason = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 with open(path, "r", encoding="utf-8") as f:
@@ -303,7 +327,7 @@ else
     [[ -n "$SUMMARY" ]] && echo "**Итог:** ${SUMMARY}"
     [[ -n "$REASON" ]] && echo "**Причина закрытия:** ${REASON}"
     echo ""
-  } >> "$CONTEXT_FILE"
+  } >> "$CONTEXT_FILE" || step_failed "archive/wp-contexts"
   echo "   ✅ Добавлена секция '${LANG_HEADER}'"
 fi
 
@@ -318,7 +342,7 @@ if [[ -z "$INBOX_FILE" ]]; then
 fi
 
 if [[ -n "$INBOX_FILE" ]]; then
-  python3 - "$INBOX_FILE" "$TODAY" <<'PYEOF4'
+  python3 - "$INBOX_FILE" "$TODAY" <<'PYEOF4' || step_failed "inbox/WP-${WP_ID}"
 import sys, re
 path, today = sys.argv[1], sys.argv[2]
 with open(path, "r", encoding="utf-8") as f:
