@@ -30,6 +30,8 @@ KIMI="$TMP/kimi"
 mkdir -p "$WS/.codex/hooks" "$WS/.claude/hooks" "$KIMI"
 : > "$WS/.codex/hooks/kimi_guard_adapter.py"
 : > "$WS/.codex/hooks/guard_adapter.py"
+: > "$WS/.codex/hooks/kimi_housekeeping.py"
+: > "$WS/.codex/hooks/kimi_context_adapter.py"
 : > "$WS/.claude/hooks/destructive-guard.sh"
 printf 'default_model = "mine"\n' > "$KIMI/config.toml"
 "$PY" "$INSTALLER" --workspace "$WS" --kimi-home "$KIMI" >/dev/null \

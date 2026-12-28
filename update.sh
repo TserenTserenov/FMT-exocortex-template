@@ -2901,6 +2901,39 @@ kimi_configs_naming_workspace() {
     return "$found"
 }
 
+# report_outdated_kimi_connection — an update never edits the user's Kimi config, so a block written by an
+# older installer keeps what it had: until 0.44 memory and style did not reach a connected Kimi, and the
+# update said nothing (WP-592 F6). Prints the command when a Kimi config holds an outdated block of this
+# workspace. Someone who never connected Kimi is not reminded, and the result of the update never changes.
+report_outdated_kimi_connection() {
+    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py" configs config rc=3
+    [ -f "$installer" ] || return 0
+    configs=$(kimi_configs_naming_workspace) || return 0
+    if py_available; then
+        "$PY_BIN" "$installer" --workspace "$WORKSPACE_DIR" --check >/dev/null 2>&1 && rc=0 || rc=$?
+    fi
+    case "$rc" in
+        4) ;;
+        0) return 0 ;;
+        *)
+            # No answer (a Python without tomllib), or the installer of an older release after a rollback:
+            # compare as text whether the block and the workspace both know the context adapter.
+            while IFS= read -r config; do
+                case "$config" in */.kimi-code/config.toml|"${KIMI_CODE_HOME:-/nonexistent}"/config.toml) ;; *) continue ;; esac
+                if grep -qF kimi_context_adapter.py "$config"; then
+                    [ -f "$WORKSPACE_DIR/.codex/hooks/kimi_context_adapter.py" ] || rc=4
+                elif [ -f "$WORKSPACE_DIR/.codex/hooks/kimi_context_adapter.py" ]; then
+                    rc=4
+                fi
+            done <<< "$configs"
+            [ "$rc" -eq 4 ] || return 0
+            ;;
+    esac
+    echo "  ⚠ Kimi подключён к этой папке в прежнем виде: часть возможностей IWE до него не доходит."
+    echo "    Обновите подключение (нужен Python 3.11 или новее) и начните в Kimi новую беседу:"
+    echo "      python3 \"$installer\" --workspace \"$WORKSPACE_DIR\""
+}
+
 # stop_rollback_for_kimi_guards CONFIGS — stop before any change: the Kimi configs CONFIGS hold a
 # guard block of this workspace, and the target release has no adapter for it.
 stop_rollback_for_kimi_guards() {
@@ -6444,6 +6477,7 @@ if [ "$TOTAL_CHANGES" -eq 0 ]; then
     report_replaced_hooks_summary
     report_replaced_skills_summary
     report_secret_scan_gap_summary
+    $CHECK_ONLY || report_outdated_kimi_connection
     report_executable_index_mismatches manifest
     # WP-7 F267 stage 1: an install with nothing to update still gets its capability record.
     if ! $CHECK_ONLY && [ -f "$SCRIPT_DIR/scripts/iwe-capabilities.sh" ]; then
@@ -8713,6 +8747,7 @@ report_author_skip_summary
 report_replaced_hooks_summary
 report_replaced_skills_summary
 report_secret_scan_gap_summary
+report_outdated_kimi_connection
 echo "=========================================="
 echo ""
 echo "Перезапустите Claude Code для применения обновлений в memory/."

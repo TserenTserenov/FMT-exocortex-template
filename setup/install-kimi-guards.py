@@ -4,10 +4,11 @@
 Kimi reads hooks only from the user's own config file, so this script adds one managed block to
 ~/.kimi/config.toml (terminal Kimi) and ~/.kimi-code/config.toml (Kimi Code extension), whichever
 exist. The block runs .codex/hooks/kimi_guard_adapter.py of one workspace before every tool call.
-In a Kimi Code config (folder .kimi-code or $KIMI_CODE_HOME) the block also holds memory, style and
-pilot-prompt witness hooks. The first two supply JSON additionalContext to the model; the witness
-recorder keeps the pilot's own prompts for consent checks. Terminal Kimi CLI does not pass hook output
-to the model at all, so its config gets the guard only. Nothing runs this script automatically: the person decides.
+In a Kimi Code config (folder .kimi-code or $KIMI_CODE_HOME) the block also holds one entry for the start
+of a conversation and one for a prompt. Both run .codex/hooks/kimi_context_adapter.py, which lists the
+programs of the event (memory index, style, journal of the pilot's prompts), so an update of the workspace
+reaches a connected Kimi without a new install. Terminal Kimi CLI gets the guard only; the adapter says why.
+Nothing runs the install automatically: the person decides which events are connected.
 
     python3 install-kimi-guards.py --workspace PATH [--check | --check-any | --dry-run | --remove]
                                    [--kimi-home DIR ...]
@@ -22,7 +23,9 @@ mode 600, and the file is replaced atomically only when the result parses as TOM
 old one in nothing but our hooks. Our hooks are recognised by their command, not by the comment lines:
 Kimi drops comments when it saves its config.
 
-Exit codes: 0 done / connected, 1 refused (nothing written) or --check found no block, 2 usage.
+Exit codes: 0 done / connected, 1 refused (nothing written) or --check found no block, 2 usage. --check
+also: 4 - a config holds an outdated block of this workspace, 3 - none is outdated, but one could not be
+read. update.sh and session-guard.sh remind the person on 4 only.
 """
 import argparse
 import os
@@ -36,12 +39,12 @@ from pathlib import Path
 ADAPTER = ".codex/hooks/kimi_guard_adapter.py"
 KEPT_COPIES = 3
 HOOK_TIMEOUT = 60  # above the 55 s limit of the adapter
-CONTEXT_TIMEOUT = 15
-MEMORY_HOOK = ".claude/hooks/memory-index-for-agent.sh"
-STYLE_HOOK = ".claude/hooks/inject-communication-style.sh"
-PILOT_WITNESS_HOOK = ".claude/hooks/pilot-witness-recorder.sh"
-# The style hook runs outside Kimi's sandbox: no code of a subscribed pack (PACK-rhetoric dispatcher).
-STYLE_ENV = 'CLAUDE_PROJECT_DIR="$W" IWE_STYLE_NO_PACK_CODE=1 '
+CONTEXT_TIMEOUT = 30  # above PROGRAM_LIMIT of the context adapter
+CONTEXT_ADAPTER = ".codex/hooks/kimi_context_adapter.py"
+CONTEXT_EVENTS = ("SessionStart", "UserPromptSubmit")
+REQUIRED = (ADAPTER, ".codex/hooks/guard_adapter.py", ".codex/hooks/kimi_housekeeping.py", CONTEXT_ADAPTER,
+            ".claude/hooks/destructive-guard.sh")
+OUTDATED, UNREADABLE = 4, 3  # answers of --check
 BEGIN = "# >>> IWE guards (install-kimi-guards): "
 END = "# <<< IWE guards: "
 
@@ -68,18 +71,18 @@ def hook_command(workspace):
 
 
 def context_head(workspace):
-    """How every context hook command of this workspace begins."""
+    """How every context hook command of this workspace begins, in 0.44 as well: its installer must find ours."""
     return f"W={shlex.quote(str(workspace))}; S=\"$W/"
 
 
-def context_command(workspace, script, env=""):
-    """Run script of the workspace only when Kimi works inside it; a missing script is no error.
+def context_command(workspace, event):
+    """Run the context adapter only when Kimi works inside the workspace; a missing adapter is no error.
 
-    The output is passed on only when the script succeeds, and the hook always exits 0: Kimi Code
-    blocks the prompt on exit 2, which bash also returns on a syntax error in a damaged script.
+    The output is passed on only when the adapter succeeds, and the hook always exits 0: Kimi Code
+    blocks the prompt on exit 2.
     """
-    return (context_head(workspace) + f"{script}\"; "
-            f"case \"$(pwd -P)/\" in \"$W\"/*) [ -f \"$S\" ] && o=$({env}bash \"$S\") "
+    return (context_head(workspace) + f"{CONTEXT_ADAPTER}\"; "
+            f"case \"$(pwd -P)/\" in \"$W\"/*) [ -f \"$S\" ] && o=$(python3 -I \"$S\" {event}) "
             "&& [ -n \"$o\" ] && printf '%s\\n' \"$o\" ;; esac; exit 0")
 
 
@@ -87,15 +90,8 @@ def expected_hooks(workspace, code_home):
     """The hooks of ours a config must hold: the guard everywhere, the context hooks in Kimi Code."""
     hooks = [{"event": "PreToolUse", "command": hook_command(workspace), "timeout": HOOK_TIMEOUT}]
     if code_home:
-        # ^startup$: a resumed conversation already holds the index, a second copy would repeat it.
-        hooks.append({"event": "SessionStart", "matcher": "^startup$",
-                      "command": context_command(workspace, MEMORY_HOOK), "timeout": CONTEXT_TIMEOUT})
-        hooks.append({"event": "UserPromptSubmit",
-                      "command": context_command(workspace, STYLE_HOOK, STYLE_ENV),
-                      "timeout": CONTEXT_TIMEOUT})
-        hooks.append({"event": "UserPromptSubmit",
-                      "command": context_command(workspace, PILOT_WITNESS_HOOK),
-                      "timeout": CONTEXT_TIMEOUT})
+        hooks += [{"event": event, "command": context_command(workspace, event), "timeout": CONTEXT_TIMEOUT}
+                  for event in CONTEXT_EVENTS]
     return hooks
 
 
@@ -116,10 +112,8 @@ def toml_string(value):
 def block(workspace, code_home):
     tables = []
     for hook in expected_hooks(workspace, code_home):
-        lines = ["[[hooks]]", f"event = {toml_string(hook['event'])}"]
-        if hook.get("matcher"):
-            lines.append(f"matcher = {toml_string(hook['matcher'])}")
-        lines += [f"command = {toml_string(hook['command'])}", f"timeout = {hook['timeout']}"]
+        lines = ["[[hooks]]", f"event = {toml_string(hook['event'])}",
+                 f"command = {toml_string(hook['command'])}", f"timeout = {hook['timeout']}"]
         tables.append("\n".join(lines) + "\n")
     return f"{BEGIN}{workspace}\n" + "".join(tables) + f"{END}{workspace}\n"
 
@@ -247,7 +241,7 @@ def write(path, old_text, new_text):
 
 
 def process(config, workspace, mode):
-    """(ok, line to show) for one config file."""
+    """(exit code, line to show) for one config file."""
     path = Path(os.path.realpath(config))  # a symlinked config stays a link
     code_home = is_code_home(Path(config).parent)
     what = "защитные проверки, память, стиль и журнал сообщений" if code_home else "защитные проверки"
@@ -256,17 +250,18 @@ def process(config, workspace, mode):
     if mode == "check":
         data = parse(text)
         if connected(data, workspace, code_home):
-            return True, f"{config}: подключено ({what})"
-        old = "подключена старая версия, запустите команду установки" if our_hooks(data, workspace) else "не подключено"
-        return False, f"{config}: {old}"
+            return 0, f"{config}: подключено ({what})"
+        if our_hooks(data, workspace):
+            return OUTDATED, f"{config}: подключена старая версия, запустите команду установки"
+        return 1, f"{config}: не подключено"
     new = change(text, workspace, mode, code_home)
     if new is None:
-        return True, f"{config}: менять нечего"
+        return 0, f"{config}: менять нечего"
     if mode == "dry-run":
-        return True, f"{config}: будет добавлен блок ({what}; файл не менялся)"
+        return 0, f"{config}: будет добавлен блок ({what}; файл не менялся)"
     copy = write(path, text, new)
     verb = "блок убран" if mode == "remove" else f"блок добавлен ({what})"
-    return True, f"{config}: {verb}; прежняя версия: {copy}"
+    return 0, f"{config}: {verb}; прежняя версия: {copy}"
 
 
 def check_any(configs, workspace):
@@ -305,7 +300,7 @@ def main(argv):
         return 1
     workspace = Path(os.path.realpath(args.workspace))
     if mode in ("install", "dry-run"):
-        for needed in (ADAPTER, ".codex/hooks/guard_adapter.py", ".claude/hooks/destructive-guard.sh"):
+        for needed in REQUIRED:
             if not (workspace / needed).is_file():
                 print(f"✗ в рабочей папке нет {needed}: сначала установите или обновите IWE", file=sys.stderr)
                 return 1
@@ -322,18 +317,18 @@ def main(argv):
         print("✗ файл настроек Kimi не найден: запустите Kimi один раз и повторите", file=sys.stderr)
         return 1
 
-    ok = True
+    worst = 0  # the answers of --check are ordered: outdated, unreadable, not connected, connected
     for config in configs:
         try:
-            done, line = process(config, workspace, mode)
+            code, line = process(config, workspace, mode)
         except (Refuse, OSError, UnicodeDecodeError) as exc:
-            done, line = False, f"{config}: не изменён — {exc}"
-        ok = ok and done
-        print(("✓ " if done else "✗ ") + line)
-    if ok and mode == "install":
+            code, line = (UNREADABLE if mode == "check" else 1), f"{config}: не изменён — {exc}"
+        worst = max(worst, code)
+        print(("✗ " if code else "✓ ") + line)
+    if worst == 0 and mode == "install":
         print("Перезапустите Kimi (расширению — перезагрузить окно VS Code) и проверьте защиту: "
               "попросите Kimi выполнить bash .claude/scripts/guard-readiness.sh begin и следовать выводу.")
-    return 0 if ok else 1
+    return worst
 
 
 if __name__ == "__main__":
