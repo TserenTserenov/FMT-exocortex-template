@@ -1017,7 +1017,7 @@
     },
     {
       "path": "docs/developer/release-audit-log.md",
-      "sha256": "c5129e253294d1a013a2e56e50eaefeafdc9ac014bf3e5927ba94334f0059b87"
+      "sha256": "68c2d337d91afac1b9f2751bb3f8db016cd287f39998f5a0e58ee629abf6e96e"
     },
     {
       "path": "docs/developer/testing-as-spec.md",
@@ -1137,7 +1137,7 @@
     },
     {
       "path": "docs/releases/0.44/README.md",
-      "sha256": "6c8391725eefb399e09f0964c98204c001f57e7d0345e079e95a5c786aadfc1d"
+      "sha256": "a3cda0497283f6aee805527787dfb387f97c6961378a23328a5c64eaf7983a29"
     },
     {
       "path": "docs/response-clarity-catalog.md",
