@@ -7,7 +7,7 @@
 #
 # R23 (issue #975). The verification item belongs to closings only: R23 is the
 # Haiku sub-agent that checks a closing against its checklist (Quick Close in
-# memory/protocol-close.md, Day Close in day-close/SKILL.md step 11, Month Close in
+# memory/protocol-close.md, Day Close in day-close/SKILL.md step 10a-1, Month Close in
 # memory/protocol-month-close.md). It is NOT the /verify skill, which checks an
 # artifact against a Pack standard. The item is added for: skill day-close, skill
 # run-protocol whose args name a close, reading memory/protocol-close.md or
@@ -127,6 +127,8 @@ is_protocol_file() {
 }
 
 R23_ITEM="После завершения запусти sub-agent Haiku в роли R23 (изоляция контекста): он сверяет выполнение с чеклистом закрытия."
+# Day Close checks before its commit (step 10a-1): a finding still lands in the same commit.
+R23_DAY_ITEM="На шаге 10a-1, ДО коммита и отправки, запусти sub-agent Haiku в роли R23 (изоляция контекста): он сверяет выполнение с чеклистом закрытия. После отправки сверку не повторяй."
 
 # Fire on reading protocols (Read memory/protocol-*.md)
 if [ "$TOOL" = "Read" ] && is_protocol_file "$FILE_PATH"; then
@@ -155,6 +157,7 @@ elif [ "$TOOL" = "Skill" ] && echo "$SKILL_NAME" | grep -qE '^(day-open|day-clos
     *) KIND="" ;;
   esac
   if r23_applies "$KIND"; then
+    [ "$KIND" = day ] && R23_ITEM="$R23_DAY_ITEM"
     ITEMS="$ITEMS (3) $R23_ITEM"
     WARN="НЕ пропускай шаги и верификацию."
   fi

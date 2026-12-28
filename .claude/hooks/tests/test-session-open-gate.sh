@@ -117,13 +117,13 @@ rm -f "$SESSION_DIR/claude-code-${SID}X.open"
 run_kimi_gate() { # $1 = command → hook exit code (IWE_AGENT=kimi, no session_id)
   local json_cmd
   json_cmd=$(python3 -c 'import json,sys; print(json.dumps(sys.argv[1]))' "$1")
-  printf '{"tool_name":"Shell","tool_input":{"command":%s}}' "$json_cmd" \
+  printf '{"tool_name":"Shell","tool_input":{"command":%s},"session_id":"%s"}' "$json_cmd" "${2:-}" \
     | CLAUDE_CODE_SESSION_ID= IWE_AGENT=kimi IWE_ROOT="$TMP_ROOT" bash "$HOOK" >/dev/null 2>&1
   echo $?
 }
 expect_kimi() { # $1 = description, $2 = expected code, $3 = command
   local got
-  got=$(run_kimi_gate "$3")
+  got=$(run_kimi_gate "$3" "${4:-}")
   if [ "$got" = "$2" ]; then PASS=$((PASS+1)); else FAIL=$((FAIL+1)); echo "FAIL: $1 (ожидалось $2, получено $got): $3"; fi
 }
 rm -f "$SESSION_DIR"/kimi-*
@@ -145,7 +145,10 @@ rm -f "$SESSION_DIR"/kimi-*
 
 # open service semaphore from the closed list (Day Close in progress) → pass
 printf 'agent: kimi\nhousekeeping: day-close\nopened_at: test\n' > "$SESSION_DIR/kimi-e.open"
-expect_kimi "kimi: open day-close semaphore" 0 'git commit -m x'
+expect_kimi "kimi: day-close marker must name a conversation" 2 'git commit -m x' 'kimi-day-a'
+printf 'harness_session_id: kimi-day-a\n' >> "$SESSION_DIR/kimi-e.open"
+expect_kimi "kimi: own day-close marker" 0 'git commit -m x' 'kimi-day-a'
+expect_kimi "kimi: day-close marker from a different conversation" 2 'git commit -m x' 'kimi-day-b'
 rm -f "$SESSION_DIR"/kimi-*
 
 # open service session with an arbitrary reason — not a WP → block (a session without a WP is read-only)
