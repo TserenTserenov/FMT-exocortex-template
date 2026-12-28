@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fallback for the close-protocol check by a helper with a clean context (WP-592 Ф7).
 
-The close protocols (run-protocol step 4, day-close step 11) ask for a helper
+The close protocols (run-protocol step 4, day-close step 10a-1) ask for a helper
 (sub-agent "R23") that checks the closing against the checklist without the
 closing agent's context. Agents that cannot start a sub-agent (Codex, Kimi Code)
 use this program instead: it builds a text projection of the same inputs,
