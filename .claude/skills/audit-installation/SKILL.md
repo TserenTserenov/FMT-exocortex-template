@@ -102,7 +102,7 @@ bash "$AUDIT_SCRIPT" $([ "${ARGUMENTS:-}" = "--critical" ] && echo "--critical")
 
 Двойник проверяется по корню `/`, а не по разделу: незаполненная категория метамодели (например `1_declarative`) отвечает `Path not found`, и исправная установка получала ложный ❌ (#932).
 
-**Подписочное гейтование (DP.SC.112).** `personal_*`, `dt_*` и `github_status` требуют активной БР в `subscription_grants`; бесплатно доступны только `knowledge_search`, `knowledge_get_document`, `knowledge_list_sources`. Отказ приходит либо кодом 403/subscription_required, либо текстом «требуется активная подписка» — оба случая одинаково ⏸️. Без подписки — это **не сбой инсталляции**, а ожидаемый отказ. Помечать как ⏸️ subscription_required, не ❌. Coverage считать только по доступным для пользователя tool'ам.
+**Подписочное гейтование (DP.SC.112).** `personal_*`, `dt_*` и `github_status` требуют действующей подписки (запись в `subscription_grants`); бесплатно доступны только `knowledge_search`, `knowledge_get_document`, `knowledge_list_sources`. Отказ приходит либо кодом 403/subscription_required, либо текстом «требуется активная подписка» — оба случая одинаково ⏸️. Без подписки — это **не сбой инсталляции**, а ожидаемый отказ. Помечать как ⏸️ subscription_required, не ❌. Coverage считать только по доступным для пользователя tool'ам.
 
 Сформировать markdown-секцию `## 4. MCP healthcheck`:
 

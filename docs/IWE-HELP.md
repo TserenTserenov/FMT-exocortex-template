@@ -40,7 +40,7 @@ IWE (Intellectual Work Environment) — интеллектуальная раб�
 
 ### Опционально
 - VS Code (рекомендуется) или любой другой редактор с терминалом. Claude Code — CLI, работает в любом терминале (Terminal.app, iTerm2 и др.). VS Code удобен: редактор + терминал + расширение Claude Code в одном окне
-- Telegram (@aist_me_bot) — для заметок
+- Telegram (бот платформы) — для заметок
 - WakaTime — трекинг рабочего времени
 
 ---
@@ -157,7 +157,7 @@ bash update.sh --check  # проверить без применения
 
 ## Telegram-заметки
 
-Бот @aist_me_bot принимает заметки:
+Telegram-бот платформы ([как найти](SETUP-GUIDE.md)) принимает заметки:
 - `.Текст заметки` (точка + текст)
 - `.` + ответ/пересылка на сообщение
 
@@ -175,7 +175,7 @@ bash update.sh --check  # проверить без применения
 
 **DS-strategy не создан** — вручную: `mkdir -p ~/IWE/DS-strategy/{current,inbox,docs,archive} && cd ~/IWE/DS-strategy && git init`.
 
-**Заметки не приходят из Telegram** — проверь подписку в @aist_me_bot. Формат: точка + текст (`.Моя заметка`).
+**Заметки не приходят из Telegram** — проверь подписку в Telegram-боте платформы. Формат: точка + текст (`.Моя заметка`).
 
 **MCP не работает (Claude не ищет по базе)** — проверь подключение: `/mcp` в Claude Code. Серверы должны быть Connected. Если их нет — добавь через https://claude.ai/settings/connectors (см. SETUP-GUIDE §1.3b).
 
