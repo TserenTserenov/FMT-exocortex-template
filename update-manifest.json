@@ -545,7 +545,7 @@
     },
     {
       "path": ".claude/skills-catalog.yaml",
-      "sha256": "93ad4294a022ecc6f334fc1f85a144b117578e1fd9839d97370944e3f13e3da1"
+      "sha256": "8f0f54856b2578b5c6f2d1de9d18c65234a4917becfce739f7ce7c07ab57678f"
     },
     {
       "path": ".claude/skills/SKILL-INDEX.yaml",
@@ -853,7 +853,7 @@
     },
     {
       "path": ".claude/skills/practicum-onboarding/SKILL.md",
-      "sha256": "63bd72526a812bb4b0485ec86fb15c217358d24de95a26d9ba3468fefbacd453"
+      "sha256": "fefda1abd67befe3ece9da1eeecac98f73df2e4e3e62d67e52d123cd16c3c551"
     },
     {
       "path": ".claude/skills/practicum-onboarding/repository.md",
@@ -869,11 +869,11 @@
     },
     {
       "path": ".claude/skills/practicum-onboarding/s2.md",
-      "sha256": "b90243163ce80cb83ed243581ab0d12f31eb7205f85751e329244567cc45a4b1"
+      "sha256": "23a8d4af9ee53ce83985f7a765df4918687c6b0ab3a9615fdcce70b7f9846b03"
     },
     {
       "path": ".claude/skills/practicum-onboarding/s3.md",
-      "sha256": "6ca6811b064a9f02438da032820178fd3a5381e271b73ab622231d46101ed516"
+      "sha256": "1859f3828211fc5249bad02f981d808fb7f01528ee96748cb7cd813e56442347"
     },
     {
       "path": ".claude/skills/project-analysis/SKILL.md",
@@ -1125,7 +1125,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f65ac520fa50505c98d744fb1277344fb276ebe6dee66d394f2c1db2281cb04c"
+      "sha256": "27f0063a0315d1ed4a2c9c980bcfe1ec9f9994b27af0e8d9268dd011b9187014"
     },
     {
       "path": "CLAUDE.md",
