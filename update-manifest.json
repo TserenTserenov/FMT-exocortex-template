@@ -161,7 +161,7 @@
     },
     {
       "path": ".claude/hooks/protocol-completion-reminder.sh",
-      "sha256": "b76c98a61f86a3d941ab8417da59a0ee57aa12fa86efd0fdeb4d61010a080d28"
+      "sha256": "d4d03772a3a226020681e41a50736dd245b5695d24672f61043f8f5e5e0fe9c1"
     },
     {
       "path": ".claude/hooks/protocol-stop-gate.sh",
@@ -217,7 +217,7 @@
     },
     {
       "path": ".claude/hooks/session-open-gate.sh",
-      "sha256": "f963e4752286fe4295816fba8b01153670b2f3b34669ba189e1e0f48a422f5e2"
+      "sha256": "665ba5f899af54938d73df2429fe7359c9a48f6211d3490a355fd3936a37b0b5"
     },
     {
       "path": ".claude/hooks/session-start-hooks-bootstrap.sh",
@@ -361,7 +361,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-session-open-gate.sh",
-      "sha256": "d4cd342dafe034e3ec6a8378c49469765dcc73cf55a771199a113f358cb90bc1"
+      "sha256": "e5e53314f58a245b4501a6fa0a9698d1e2b3389cddb338f26a8a78b54cb994c0"
     },
     {
       "path": ".claude/hooks/tests/test_issue_1184_stop_gate_block_once.sh",
@@ -605,11 +605,11 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "dfc126f08c9315e82023ee9bd61918d57de344c17c4e5eca7fdb49b144bae07b"
+      "sha256": "c556104cb35997b6efd0b62edc1b97f50ff091d0e8e0df02d26786c2dadc20e8"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "7286a397923ae4cd1e4e98972c8477ab94f930d75ccbaf2a3ef5a439cfd9d7f6"
+      "sha256": "d7115da8133d1cf3af3b3045cb4a6fa9688b68b70a885398d130861575ebac7c"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -617,7 +617,7 @@
     },
     {
       "path": ".claude/skills/day-open/SKILL.md",
-      "sha256": "be4046ae57e48fbf9c18988a581f5a1e25c3314ae40bbff2bb755b731945ece3"
+      "sha256": "6454b65c2df6370582e79b3796aee624d88a842d2d0e8aade6603f2b20760d98"
     },
     {
       "path": ".claude/skills/day-open/day-open-details.md",
@@ -937,7 +937,7 @@
     },
     {
       "path": ".claude/skills/run-protocol/SKILL.md",
-      "sha256": "a83d7590002875d5456cbf424570cda9678105a7bea77f4047ae3822cdcf3063"
+      "sha256": "17adfb7e28e871e2b5e1e60064a7c47c1945375aeccfebf01fc38bb011d03c15"
     },
     {
       "path": ".claude/skills/setup-wakatime/SKILL.md",
@@ -1069,7 +1069,11 @@
     },
     {
       "path": ".codex/hooks/kimi_guard_adapter.py",
-      "sha256": "976c7c7b1203bde6642d01e3c2fbf4874aff5543bf0bccd49f9be7abc02fc528"
+      "sha256": "34430d1c843367620e7f1ed7d875a0c80a9966d6756f729633aa86e981da1ecb"
+    },
+    {
+      "path": ".codex/hooks/kimi_housekeeping.py",
+      "sha256": "95bc46b0bc4853a7f6e8e991c3f23a91e466c9106413ab25ce2bd1a81d8a18ea"
     },
     {
       "path": ".githooks/commit-msg",
@@ -1101,7 +1105,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "d91ef4fedc6f95280aaa0adad7342ef677adaac13d419bef8025672c44fdd425"
+      "sha256": "0a56c3e379a09674f7c874b7975c5df6233913518f1b2a679cfa6fc22995dd76"
     },
     {
       "path": ".gitignore",
@@ -1125,7 +1129,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "83c405177ca02d0c43a4eea1abba57edb57eaa36cf5ea574f36f592241f9f94a"
+      "sha256": "3aa8c492d30179074b1214c0b9dfa9ee0a42fc1e3220031a1ce4c5ab00eb6568"
     },
     {
       "path": "CLAUDE.md",
@@ -1145,7 +1149,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "5f7a074de11949e47a38ec648971159813ead2abf1d1f0923ace981b4940428b"
+      "sha256": "1a9930b90fc222745d3fbd016b3cb32b4e8149535cd640d35402231465afe177"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1185,7 +1189,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "235949dec5cbb0c718244c1a5c1497681549ad2da4dbcb4ad19e568fc6582d6b"
+      "sha256": "055b71cbadc072fad9131684d6d26a7865329b9e3bade6fd112f9226a3b9ac46"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -1257,7 +1261,7 @@
     },
     {
       "path": "docs/inter-agent-handoff.md",
-      "sha256": "1f04fdfb33e25b694e1aa7fc92056386770773faeb78a713cff64254f6099d54"
+      "sha256": "be1ccb2549d4a20f306190f9c1391ea9847543096623e36bcbd0269ae1b64c89"
     },
     {
       "path": "docs/learning-path/01-what-is-iwe.md",
@@ -2653,7 +2657,7 @@
     },
     {
       "path": "scripts/close_verify_fallback.py",
-      "sha256": "88cbaf21f4446db5af24619a693f698d30dbad266e91776f9f0cc3fcf164cdd1"
+      "sha256": "4dcba31be994277ad6d5da2c396dd8b8a8702dc4a364acf0b780fe1d919f9730"
     },
     {
       "path": "scripts/codex-peer-adapter.sh",
@@ -3261,7 +3265,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "18970b191923665f69982a3c4cd541585c975fea4ae608ab8c17d5213fbef63a"
+      "sha256": "0fc2a484b6bcce7c299af10de001b276f009a4ad33e7e9e7e3809f3be210bf7a"
     },
     {
       "path": "scripts/session-manifest-write.sh",
@@ -4411,6 +4415,7 @@
     "scripts/tests/test_wp529_n9_new_install_dayplan.sh",
     "scripts/tests/test_wp568_strategist_auth_and_retry_message.sh",
     "scripts/tests/test_wp592_caller_identity.sh",
+    "scripts/tests/test_wp592_kimi_day_marker.py",
     "scripts/tests/test_wp_inbox_bundle_signal.sh",
     "scripts/tests/wp-inbox-close-gate-smoke.sh",
     "scripts/tests/wp-sync-bundle-origin-pinned-smoke.sh",
