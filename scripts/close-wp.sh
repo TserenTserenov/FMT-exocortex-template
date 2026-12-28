@@ -115,7 +115,8 @@ TODAY=$(date +%Y-%m-%d)
 # here, before step 1 strikes the row, so a failed close leaves the registry untouched.
 # A struck row gives the slug too when no active one exists: a repeat after a failed step 2 or 3
 # must find the same archive name (issue #1991).
-# Exit codes of the helper: 0 = slug printed, 2 = row not found (step 1 reports it),
+# Exit codes of the helper: 0 = slug printed, 2 = row not found (abort: a mistyped number
+# must not close a card, issue #1991),
 # 3 = no name column / empty name (abort).
 SLUG=$(python3 - "$REGISTRY" "$CELL_RE" <<'PYEOF2'
 import sys, re
@@ -170,7 +171,11 @@ if [[ $SLUG_RC -eq 3 ]]; then
   echo "❌ REGISTRY: не могу определить название WP-${WP_NUM} (см. сообщение выше) — реестр не изменён, закрытие остановлено" >&2
   exit 1
 fi
-if [[ $SLUG_RC -ne 0 && $SLUG_RC -ne 2 ]]; then
+if [[ $SLUG_RC -eq 2 ]]; then
+  echo "❌ REGISTRY: WP-${WP_NUM} не найден в $REGISTRY — ничего не изменено, проверьте номер" >&2
+  exit 1
+fi
+if [[ $SLUG_RC -ne 0 ]]; then
   echo "❌ REGISTRY: ошибка чтения $REGISTRY (код $SLUG_RC) — реестр не изменён" >&2
   exit 1
 fi
@@ -181,12 +186,20 @@ echo "1/3 Обновляю REGISTRY..."
 python3 - "$REGISTRY" "$WP_NUM" "$CELL_RE" <<'PYEOF' || step_failed "REGISTRY"
 import sys, re
 registry_path, wp_num, cell_re = sys.argv[1], sys.argv[2], sys.argv[3]
+STATUS_COLUMNS = ("Ст", "Статус", "Status")
+SEPARATOR = re.compile(r"^\|\s*:?-{3,}")
 
-with open(registry_path, "r", encoding="utf-8") as f:
+# newline="": the file keeps its own line endings, LF or CRLF, on every system
+with open(registry_path, "r", encoding="utf-8", newline="") as f:
     lines = f.readlines()
 
 changed = False
+status_idx = None
 for i, line in enumerate(lines):
+    if line.startswith("|") and i + 1 < len(lines) and SEPARATOR.match(lines[i + 1]):
+        header = [c.strip() for c in line.split("|")]
+        status_idx = next((header.index(n) for n in STATUS_COLUMNS if n in header), None)
+        continue
     # Ищем строку с данным номером WP (активную — без ~~NNN~~). Ячейка "#" может быть
     # 9, 009, WP-009, 13★ — шаблон общий с wp-sync-bundle.sh (#954), 90/0090 не совпадают.
     m = re.match(r"^(\|\s*)(" + cell_re + r")(\s*\|)", line)
@@ -196,11 +209,8 @@ for i, line in enumerate(lines):
         # Паттерн: разбить по | и обернуть каждую ячейку в ~~...~~ (кроме эмодзи-статуса)
         def strikethrough_cell(cell):
             stripped = cell.strip()
-            # Значок незавершённого РП меняется на ✅ (formatting.md, строка «Done»; issue #1991)
-            if stripped in ("⏳", "🔄"):
-                return " ✅ "
-            # Не трогать: пустые и итоговые эмодзи-статусы
-            if not stripped or stripped in ("✅", "↗️", "📦"):
+            # Не трогать: пустые, эмодзи-статусы (✅ ↗️ 📦 ⏳), разделители ---
+            if not stripped or stripped in ("✅", "↗️", "📦", "⏳", "🔄"):
                 return " " + stripped + " "
             # Убрать существующие ** вокруг содержимого
             stripped = re.sub(r"^\*\*(.+)\*\*$", r"\1", stripped)
@@ -225,6 +235,8 @@ for i, line in enumerate(lines):
         for j, part in enumerate(parts):
             if j == 0 or j == len(parts) - 1:
                 new_parts.append(part)
+            elif j == status_idx:  # formatting.md, строка «Done»: значок без ~~ (issue #1991)
+                new_parts.append(part if part.strip().startswith(("✅", "↗", "📦")) else " ✅ ")
             else:
                 new_parts.append(strikethrough_cell(part))
         lines[i] = "|".join(new_parts) + "\n"
@@ -235,10 +247,12 @@ if not changed:
     print(f"   ⚠️  Строка WP-{wp_num} не найдена или уже зачёркнута", file=sys.stderr)
     sys.exit(0)
 
-with open(registry_path, "w", encoding="utf-8") as f:
+with open(registry_path, "w", encoding="utf-8", newline="") as f:
     f.writelines(lines)
 
 print(f"   ✅ REGISTRY: WP-{wp_num} зачёркнут")
+if status_idx is None:
+    print("   ⚠️  Столбец статуса («Ст», «Статус», «Status») не найден, значок статуса поправьте сами", file=sys.stderr)
 PYEOF
 
 # --- Step 2: create the archive/wp-contexts file ---
@@ -298,27 +312,32 @@ if grep -q "^## Закрытие\|^## Closure" "$CONTEXT_FILE" 2>/dev/null; then
   echo "   ℹ️  Секция '${LANG_HEADER}' уже есть, дописываю..."
   # Append to the existing section
   python3 - "$CONTEXT_FILE" "$TODAY" "$SUMMARY" "$REASON" <<'PYEOF3' || step_failed "archive/wp-contexts"
-import sys
+import re, sys
 path, today, summary, reason = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
-with open(path, "r", encoding="utf-8") as f:
+with open(path, "r", encoding="utf-8", newline="") as f:
     content = f.read()
-addition = f"\n**Дата:** {today}"
+nl = "\r\n" if "\r\n" in content else "\n"
+entry = [f"**Дата:** {today}"]
 if summary:
-    addition += f"\n**Итог:** {summary}"
+    entry.append(f"**Итог:** {summary}")
 if reason:
-    addition += f"\n**Причина закрытия:** {reason}"
-addition += "\n"
-import re
-content = re.sub(r"(^## (?:Закрытие|Closure).*?)(\n^## )", addition + r"\2", content,
-                 count=1, flags=re.MULTILINE | re.DOTALL)
-if addition not in content:
-    content = content.rstrip() + addition
-with open(path, "w", encoding="utf-8") as f:
+    entry.append(f"**Причина закрытия:** {reason}")
+addition = nl.join(entry)
+if re.search(re.escape(addition) + r"(?=\r?\n|\Z)", content):  # whole lines, not the start of a longer result
+    print("   ℹ️  Этот итог уже записан, файл не изменён")
+    sys.exit(0)
+# The section ends at the next H2 or at the end of the file; its old text stays.
+section = re.search(r"^## (?:Закрытие|Closure).*?(?=^## |\Z)", content, re.MULTILINE | re.DOTALL)
+tail = content[section.end():]
+content = content[:section.end()].rstrip() + nl * 2 + addition + nl + (nl + tail if tail else "")
+with open(path, "w", encoding="utf-8", newline="") as f:
     f.write(content)
 print("   ✅ Дописано в существующую секцию")
 PYEOF3
 else
-  # Append a section to the end of the file
+  # Append a section to the end of the file, with the line endings the file already has
+  EOL=""
+  if grep -q $'\r$' "$CONTEXT_FILE"; then EOL='\r'; fi
   {
     echo ""
     echo "${LANG_HEADER}"
@@ -327,7 +346,7 @@ else
     [[ -n "$SUMMARY" ]] && echo "**Итог:** ${SUMMARY}"
     [[ -n "$REASON" ]] && echo "**Причина закрытия:** ${REASON}"
     echo ""
-  } >> "$CONTEXT_FILE" || step_failed "archive/wp-contexts"
+  } | awk -v eol="$EOL" '{ printf "%s%s\n", $0, eol }' >> "$CONTEXT_FILE" || step_failed "archive/wp-contexts"
   echo "   ✅ Добавлена секция '${LANG_HEADER}'"
 fi
 
@@ -345,18 +364,19 @@ if [[ -n "$INBOX_FILE" ]]; then
   python3 - "$INBOX_FILE" "$TODAY" <<'PYEOF4' || step_failed "inbox/WP-${WP_ID}"
 import sys, re
 path, today = sys.argv[1], sys.argv[2]
-with open(path, "r", encoding="utf-8") as f:
+with open(path, "r", encoding="utf-8", newline="") as f:
     content = f.read()
+nl = "\r\n" if "\r\n" in content else "\n"
 # Обновить status: в frontmatter
-content = re.sub(r"^(status:\s*).*$", r"\1done", content, count=1, flags=re.MULTILINE)
+content = re.sub(r"^(status:[ \t]*)[^\r\n]*", r"\1done", content, count=1, flags=re.MULTILINE)
 # Добавить closed_date если нет
 if "closed_date:" not in content:
-    content = re.sub(r"^(created:.*\n)", r"\1closed_date: " + today + "\n", content,
+    content = re.sub(r"^(created:.*\n)", r"\1closed_date: " + today + nl, content,
                      count=1, flags=re.MULTILINE)
 else:
-    content = re.sub(r"^(closed_date:\s*).*$", r"\1" + today, content,
+    content = re.sub(r"^(closed_date:[ \t]*)[^\r\n]*", r"\g<1>" + today, content,
                      count=1, flags=re.MULTILINE)
-with open(path, "w", encoding="utf-8") as f:
+with open(path, "w", encoding="utf-8", newline="") as f:
     f.write(content)
 print(f"   ✅ inbox: status=done, closed_date={today}")
 PYEOF4

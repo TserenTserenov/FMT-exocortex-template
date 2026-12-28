@@ -3,7 +3,9 @@
 # printing "✅" from its inline Python steps, named the archive file after a mis-encoded Cyrillic title and
 # still ended with "закрыт". The console is simulated with PYTHONIOENCODING=cp1251 in the caller's environment.
 # Contract: A) the close is complete under cp1251: exit 0, readable archive name, status ✅ in the registry;
-# B) when a step fails, the script exits non-zero, names the step and does not report the WP as closed.
+# B) when a step fails, the script exits non-zero, names the step and does not report the WP as closed;
+# C) an unknown number changes nothing; D) the status is found by its column, other rows stay as they were;
+# E) CRLF files stay CRLF; F) an older closing section keeps its text.
 #
 # Bash 3.2 compatible. Usage: bash scripts/tests/test_issue_1991_close_wp_cp1251.sh
 set -uo pipefail
@@ -62,6 +64,8 @@ echo "--- #1991 A2: a repeat with the same text changes nothing in the archive f
 run_close "$WS"
 expect_eq "second run: exit 0" 0 "$RC"
 expect_eq "second run: one archive file" 1 "$(find "$WS/$GOV/archive/wp-contexts" -type f | wc -l | tr -d ' ')"
+expect_eq "second run: the closing date in the card is intact" "closed_date: $(date +%Y-%m-%d)" \
+  "$(grep -A1 '^created:' "$WS/$GOV/inbox/WP-031/WP-031.md" | tail -1)"
 expect_eq "second run: the result is not duplicated" 1 "$(grep -c 'Итог проверки' "$WS/$GOV/archive/wp-contexts/WP-031-задания-планировщика.md")"
 
 echo "--- #1991 B: a failed step is an error, not a close ---"
@@ -84,6 +88,82 @@ else
     expect_eq "$path writable again: card status done" "status: done" "$(grep '^status:' "$WS/$GOV/inbox/WP-031/WP-031.md")"
   done
 fi
+
+echo "--- #1991 C: a number missing from the registry changes nothing ---"
+WS=$(new_ws "🔄")
+sed -i.bak '/^| 31 /d' "$WS/$GOV/docs/WP-REGISTRY.md" && rm "$WS/$GOV/docs/WP-REGISTRY.md.bak"
+run_close "$WS"
+if [ "$RC" -ne 0 ]; then ok "unknown number: non-zero exit"; else bad "unknown number: exit 0"; fi
+expect_not "unknown number: not reported as closed" "✅ WP-031 закрыт" "$OUT"
+expect_eq "unknown number: no archive file" "" "$(ls "$WS/$GOV/archive/wp-contexts")"
+expect_eq "unknown number: the card is untouched" "status: in_progress" "$(grep '^status:' "$WS/$GOV/inbox/WP-031/WP-031.md")"
+
+echo "--- #1991 D: status by column; a struck row of the same number stays as it was ---"
+WS=$(new_ws "🔄")
+cat > "$WS/$GOV/docs/WP-REGISTRY.md" <<'REG'
+| # | Название | Статус | Прогресс |
+|---|----------|--------|----------|
+| ~~31~~ | ~~Старое имя~~ | 📦 | ~~итог~~ |
+| 31 | **Задания планировщика** | 🔄 в работе | ⏳ |
+| 310 | **Сосед** | 🔄 | ⏳ |
+REG
+run_close "$WS"
+expect_eq "column order: exit 0" 0 "$RC"
+expect_eq "column order: only the row of the WP changed" "| ~~31~~ | ~~Старое имя~~ | 📦 | ~~итог~~ |
+| ~~31~~ | ~~Задания планировщика~~ | ✅ | ⏳ |
+| 310 | **Сосед** | 🔄 | ⏳ |" "$(sed -n '3,5p' "$WS/$GOV/docs/WP-REGISTRY.md")"
+expect_eq "column order: archive name from the active row" "WP-031-задания-планировщика.md" "$(ls "$WS/$GOV/archive/wp-contexts")"
+
+echo "--- #1991 E: CRLF files stay CRLF ---"
+WS=$(new_ws "🔄")
+for f in docs/WP-REGISTRY.md inbox/WP-031/WP-031.md; do
+  awk '{printf "%s\r\n", $0}' "$WS/$GOV/$f" > "$TMP/crlf" && cat "$TMP/crlf" > "$WS/$GOV/$f"
+done
+run_close "$WS"
+expect_eq "CRLF: exit 0" 0 "$RC"
+for f in docs/WP-REGISTRY.md inbox/WP-031/WP-031.md; do
+  expect_eq "CRLF: every line of $f" "$(wc -l < "$WS/$GOV/$f" | tr -d ' ')" "$(grep -c $'\r$' "$WS/$GOV/$f")"
+done
+
+echo "--- #1991 F: an older closing section followed by another one keeps its text ---"
+WS=$(new_ws "🔄")
+OLD="$WS/$GOV/archive/wp-contexts/WP-031-старое-имя.md"
+printf '# WP-31\n\n## Закрытие\n\n**Дата:** 2026-01-01\n**Итог:** Прежний итог\n\n## Уроки\n\nУрок\n' > "$OLD"
+OUT=$(IWE_ROOT="$WS" IWE_GOVERNANCE_REPO="$GOV" bash "$CLOSE" --wp 31 --summary 'Путь C:\new\1' 2>&1); RC=$?
+expect_eq "older section: exit 0" 0 "$RC"
+expect_eq "older section: old and new results in order" "# WP-31
+
+## Закрытие
+
+**Дата:** 2026-01-01
+**Итог:** Прежний итог
+
+**Дата:** $(date +%Y-%m-%d)
+**Итог:** Путь C:\\new\\1
+
+## Уроки
+
+Урок" "$(cat "$OLD")"
+
+echo "--- #1991 G: a result that starts a longer recorded one is still written ---"
+OUT=$(IWE_ROOT="$WS" IWE_GOVERNANCE_REPO="$GOV" bash "$CLOSE" --wp 31 --summary 'Путь C:' 2>&1); RC=$?
+expect_eq "shorter result: exit 0" 0 "$RC"
+expect_eq "shorter result: written" 1 "$(grep -c '^\*\*Итог:\*\* Путь C:$' "$OLD")"
+
+echo "--- #1991 H: no status column is reported; a CRLF archive without a closing section stays CRLF ---"
+WS=$(new_ws "🔄")
+cat > "$WS/$GOV/docs/WP-REGISTRY.md" <<'REG'
+| # | Название | Состояние |
+|---|----------|-----------|
+| 31 | **Задания планировщика** | 🔄 |
+REG
+OLD="$WS/$GOV/archive/wp-contexts/WP-031-старое-имя.md"
+printf '# WP-31\r\n\r\nТекст\r\n' > "$OLD"
+run_close "$WS"
+expect_eq "no status column: exit 0" 0 "$RC"
+expect_has "no status column: reported" "Столбец статуса" "$OUT"
+expect_has "CRLF archive: the section is written" "Итог проверки" "$(cat "$OLD")"
+expect_eq "CRLF archive: every line" "$(wc -l < "$OLD" | tr -d ' ')" "$(grep -c $'\r$' "$OLD")"
 
 echo
 echo "passed: $PASSES, failed: $FAILS"
