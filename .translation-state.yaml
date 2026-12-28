@@ -1,6 +1,447 @@
 files_skipped: []
-files_translated: []
-last_run_utc: '2026-12-28T09:31:11Z'
-last_synced_sha: dd31e935a40ec0b1e735cbfc36f31ef3b7e1e28c
+files_translated:
+- README.md
+- docs/releases/0.44/README.md
+last_run_utc: '2026-12-28T12:58:30Z'
+last_synced_sha: 3baecdb31daac69869444f0ad7a49477d448fdaf
 schema_version: 1
-unapproved_terms: []
+unapproved_terms:
+- file: README.md
+  source: local-glossary
+  term_en: Architecture
+  term_ru: Архитектура
+- file: README.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: README.md
+  source: local-glossary
+  term_en: Knowledge
+  term_ru: Знание
+- file: README.md
+  source: local-glossary
+  term_en: pipeline
+  term_ru: Конвейер
+- file: README.md
+  source: local-glossary
+  term_en: Skill
+  term_ru: Навык
+- file: README.md
+  source: local-glossary
+  term_en: Experience
+  term_ru: Опыт
+- file: README.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: README.md
+  source: local-glossary
+  term_en: Assessment
+  term_ru: Оценка
+- file: README.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: README.md
+  source: local-glossary
+  term_en: Platform
+  term_ru: Платформа
+- file: README.md
+  source: local-glossary
+  term_en: Understanding
+  term_ru: Понимание
+- file: README.md
+  source: local-glossary
+  term_en: Progress
+  term_ru: Прогресс
+- file: README.md
+  source: local-glossary
+  term_en: Review
+  term_ru: Ревью
+- file: README.md
+  source: local-glossary
+  term_en: Registry
+  term_ru: Реестр
+- file: README.md
+  source: local-glossary
+  term_en: Repository
+  term_ru: Репозиторий
+- file: README.md
+  source: local-glossary
+  term_en: Refactoring
+  term_ru: Рефакторинг
+- file: README.md
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: README.md
+  source: local-glossary
+  term_en: Environment
+  term_ru: Среда
+- file: README.md
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: README.md
+  source: local-glossary
+  term_en: Step
+  term_ru: Шаг
+- file: README.md
+  source: local-glossary
+  term_en: double output
+  term_ru: Двойной выход
+- file: README.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: README.md
+  source: local-glossary
+  term_en: Seed
+  term_ru: Заготовка
+- file: README.md
+  found_as: манифестов
+  source: local-glossary
+  term_en: Manifest
+  term_ru: Манифест
+- file: README.md
+  found_as: предметной области
+  source: local-glossary
+  term_en: Domain
+  term_ru: Предметная область
+- file: README.md
+  found_as: протоколов
+  source: local-glossary
+  term_en: Protocol
+  term_ru: Протокол
+- file: README.md
+  found_as: рабочих продуктов
+  source: local-glossary
+  term_en: Work Product
+  term_ru: Рабочий продукт
+- file: README.md
+  found_as: изменений
+  source: local-glossary
+  term_en: Change
+  term_ru: Изменение
+- file: README.md
+  source: model
+  term_en: Exocortex
+  term_ru: Экзокортекс
+- file: README.md
+  source: model
+  term_en: ArchGate
+  term_ru: АрхГейт
+- file: README.md
+  source: model
+  term_en: Strategist
+  term_ru: Стратег
+- file: README.md
+  source: model
+  term_en: Extractor
+  term_ru: Экстрактор
+- file: README.md
+  source: model
+  term_en: Synchronizer
+  term_ru: Синхронизатор
+- file: README.md
+  source: model
+  term_en: Auditor
+  term_ru: Аудитор
+- file: README.md
+  source: model
+  term_en: IWE Operating Rules
+  term_ru: Операционные правила IWE
+- file: README.md
+  source: model
+  term_en: IWE multiplier
+  term_ru: Мультипликатор IWE
+- file: README.md
+  source: model
+  term_en: '[Quick Start](docs/QUICK-START.md)'
+  term_ru: '[Быстрый старт](docs/QUICK-START.md)'
+- file: README.md
+  source: model
+  term_en: '[Beginner''s Guide](docs/onboarding/onboarding-guide.md)'
+  term_ru: '[Гайд для новичков](docs/onboarding/onboarding-guide.md)'
+- file: README.md
+  source: model
+  term_en: '[Learning Path](docs/LEARNING-PATH.md)'
+  term_ru: '[Путь изучения](docs/LEARNING-PATH.md)'
+- file: README.md
+  source: model
+  term_en: '[Use Cases](docs/use-cases/USE-CASES.md)'
+  term_ru: '[Сценарии](docs/use-cases/USE-CASES.md)'
+- file: README.md
+  source: model
+  term_en: '[Documentation](docs/README.md)'
+  term_ru: '[Документация](docs/README.md)'
+- file: README.md
+  source: model
+  term_en: Memory across sessions
+  term_ru: Память между сессиями
+- file: README.md
+  source: model
+  term_en: Work rhythm
+  term_ru: Ритм работы
+- file: README.md
+  source: model
+  term_en: Knowledge base
+  term_ru: База знаний
+- file: README.md
+  source: model
+  term_en: Freedom to switch agents
+  term_ru: Свобода выбора агента
+- file: README.md
+  source: model
+  term_en: Your copy of the template on GitHub is public.
+  term_ru: Копия шаблона на GitHub публичная.
+- file: README.md
+  source: model
+  term_en: '"Let us run our first strategy session."'
+  term_ru: «Проведём первую стратегическую сессию»
+- file: README.md
+  source: model
+  term_en: Context is scattered.
+  term_ru: Контекст разбросан.
+- file: README.md
+  source: model
+  term_en: Knowledge does not accumulate.
+  term_ru: Знания не копятся.
+- file: README.md
+  source: model
+  term_en: AI thinks for you.
+  term_ru: ИИ думает вместо тебя.
+- file: README.md
+  source: model
+  term_en: There is no system.
+  term_ru: Нет системы.
+- file: README.md
+  source: model
+  term_en: 'Main principle: an Exoskeleton, not a prosthesis.'
+  term_ru: 'Главный принцип: экзоскелет, а не протез.'
+- file: README.md
+  source: model
+  term_en: ORZ
+  term_ru: ОРЗ
+- file: README.md
+  source: model
+  term_en: 'Entrepreneurs and managers:'
+  term_ru: 'Предприниматели и руководители:'
+- file: README.md
+  source: model
+  term_en: 'Engineers and developers:'
+  term_ru: 'Инженеры и разработчики:'
+- file: README.md
+  source: model
+  term_en: 'Researchers and analysts:'
+  term_ru: 'Исследователи и аналитики:'
+- file: README.md
+  source: model
+  term_en: Product development
+  term_ru: Разработка продукта
+- file: README.md
+  source: model
+  term_en: Maintaining documentation
+  term_ru: Ведение документации
+- file: README.md
+  source: model
+  term_en: Project coordination
+  term_ru: Координация проектов
+- file: README.md
+  source: model
+  term_en: Review and Refactoring
+  term_ru: Ревью и рефакторинг
+- file: README.md
+  source: model
+  term_en: Taking a course
+  term_ru: Прохождение курса
+- file: README.md
+  source: model
+  term_en: Writing articles
+  term_ru: Написание статей
+- file: README.md
+  source: model
+  term_en: Building a knowledge base
+  term_ru: Построение базы знаний
+- file: README.md
+  source: model
+  term_en: Extensions ()
+  term_ru: Расширения ()
+- file: README.md
+  source: model
+  term_en: Parameters ()
+  term_ru: Параметры ()
+- file: README.md
+  source: model
+  term_en: 'Updates:'
+  term_ru: 'Обновления:'
+- file: README.md
+  source: model
+  term_en: '[documentation index](docs/README.md)'
+  term_ru: '[оглавление документации](docs/README.md)'
+- file: README.md
+  source: model
+  term_en: workspace
+  term_ru: рабочую среду
+- file: README.md
+  source: model
+  term_en: 'Private Telegram community for practitioners:'
+  term_ru: 'Закрытое сообщество практиков в Telegram:'
+- file: README.md
+  source: model
+  term_en: '"IWE for Practitioners"'
+  term_ru: «IWE для практиков»
+- file: README.md
+  source: model
+  term_en: 'For IWE developers (T4+):'
+  term_ru: 'Разработчикам команды IWE (уровень T4+):'
+- file: docs/releases/0.44/README.md
+  source: local-glossary
+  term_en: Audit
+  term_ru: Аудит
+- file: docs/releases/0.44/README.md
+  source: local-glossary
+  term_en: Closing
+  term_ru: Закрытие
+- file: docs/releases/0.44/README.md
+  source: local-glossary
+  term_en: Opening
+  term_ru: Открытие
+- file: docs/releases/0.44/README.md
+  source: local-glossary
+  term_en: Memory
+  term_ru: Память
+- file: docs/releases/0.44/README.md
+  source: local-glossary
+  term_en: Verification
+  term_ru: Проверка
+- file: docs/releases/0.44/README.md
+  found_as: знаний
+  source: local-glossary
+  term_en: Knowledge
+  term_ru: Знание
+- file: docs/releases/0.44/README.md
+  found_as: мастерстве
+  source: local-glossary
+  term_en: Mastery
+  term_ru: Мастерство
+- file: docs/releases/0.44/README.md
+  found_as: навыков
+  source: local-glossary
+  term_en: Skill
+  term_ru: Навык
+- file: docs/releases/0.44/README.md
+  found_as: рабочего продукта
+  source: local-glossary
+  term_en: Work Product
+  term_ru: Рабочий продукт
+- file: docs/releases/0.44/README.md
+  found_as: сессии
+  source: local-glossary
+  term_en: Session
+  term_ru: Сессия
+- file: docs/releases/0.44/README.md
+  found_as: шаблона
+  source: local-glossary
+  term_en: Template
+  term_ru: Шаблон
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: In brief.
+  term_ru: Коротко.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: How to update.
+  term_ru: Как обновиться.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Stakeholder Map.
+  term_ru: Карта заинтересованных лиц.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Secrets vault
+  term_ru: Хранилище секретов
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Reminder about exposed secrets.
+  term_ru: Напоминание об открытых секретах.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Google Calendar selection.
+  term_ru: Выбор календарей Google.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: One Repository for personal development.
+  term_ru: Одно хранилище для личного развития.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Invite another agent to a multi-agent conversation.
+  term_ru: Приглашение в беседу нескольких агентов.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Test stand
+  term_ru: Стенд испытаний
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Memory edits.
+  term_ru: Правки в памяти.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Subscribed knowledge bases.
+  term_ru: Подписанные базы знаний.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Knowledge extraction reports
+  term_ru: Ошибки в отчётах извлечения знаний
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Day Open.
+  term_ru: Открытие дня.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Day Close.
+  term_ru: Закрытие дня.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Task List support in Protocols
+  term_ru: Список задач в протоколах
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Daily and weekly activity marks.
+  term_ru: Отметки дня и недели.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Work Product names.
+  term_ru: Название рабочего продукта.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Stage diagnosis
+  term_ru: Диагностика ступени
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Pre-message hints
+  term_ru: Подсказки перед сообщением
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Multi-agent conversations
+  term_ru: Беседы нескольких агентов
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Old Skill copies.
+  term_ru: Старые копии навыков.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Memory files on older installations.
+  term_ru: Файлы памяти на старых установках.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Session Opening.
+  term_ru: Открытие сессии.
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Daily activity marks.
+  term_ru: Отметки дня
+- file: docs/releases/0.44/README.md
+  source: model
+  term_en: Rolling back to 0.43.2
+  term_ru: Возврат на 0.43.2
