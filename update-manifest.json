@@ -1069,7 +1069,7 @@
     },
     {
       "path": ".codex/hooks/kimi_context_adapter.py",
-      "sha256": "663c30d20650ef07480e20ed4165ef6965d363d62be272784d2d3d8ab905de20"
+      "sha256": "0d0016781854493df4f508ac92f8c9cc30b3aac1e1f2ffca674b0ec267732be8"
     },
     {
       "path": ".codex/hooks/kimi_guard_adapter.py",

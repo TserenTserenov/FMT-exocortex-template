@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Kimi Code entry point for the hooks that add context or keep a record (WP-592 F6).
 
 Kimi reads hooks only from the user's own config. Until 0.44 that config named every program, so a
