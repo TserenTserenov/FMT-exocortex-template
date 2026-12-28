@@ -3,7 +3,7 @@ name: practicum-onboarding
 description: "Онбординг практикума S0–S3 в IWE. Запускай по просьбе начать онбординг или продолжить подготовку к практикуму. Определи поток, помоги с ближайшей работой и продолжай по записи в новом чате."
 argument-hint: "[S0, S1, S2 или S3]"
 related: [WP-406, WP-522, WP-608]
-version: 1.6.5
+version: 1.6.6
 layer: L1
 status: active
 browser_safe: true
