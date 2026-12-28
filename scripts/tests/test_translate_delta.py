@@ -5,6 +5,7 @@
 только логику выбора файлов и запись .translation-state.yaml, не перевод.
 """
 
+import json
 import subprocess
 import sys
 from pathlib import Path
@@ -222,3 +223,30 @@ def test_delta_output_passes_delivery_checks(monkeypatch, repo):
 
         content_report = check_content(output_path.read_text(encoding="utf-8"), glossary_terms)
         assert content_report.passed
+
+
+def test_shared_style_rules_are_numbered_without_gaps() -> None:
+    """The pack pipeline tracks a rule by its number, so a lost or unnumbered rule would go unnoticed."""
+    style = (Path(__file__).resolve().parents[2] / "translation" / "en-doc-style.md").read_text(encoding="utf-8")
+    section = style.split("## Rules for every translated text\n", 1)[1]
+    lines = section[section.index("\n1. ") :].splitlines()
+    numbers = [int(line.split(".", 1)[0]) for line in lines if line[:1].isdigit()]
+    unnumbered = [line for line in lines if line and not line[0].isdigit() and not line.startswith(" ")]
+
+    assert numbers == list(range(1, len(numbers) + 1))
+    assert unnumbered == []
+
+
+def test_prompt_lets_style_rules_drop_work_product_references() -> None:
+    """An unconditional "keep verbatim" for WP-NNN would contradict the rule that drops these references."""
+    prompt = translate._build_system_prompt(Path("absent.md"), {}, {"exclusions": {"id_patterns": ["WP-\\d+"]}})
+
+    heading = next(line for line in prompt.splitlines() if line.startswith("## Identifier patterns"))
+    assert "which references to drop" in heading
+
+
+def test_style_rules_are_not_delivered() -> None:
+    """They quote Russian words: a delivered copy would stop the English publication."""
+    manifest = json.loads((Path(__file__).resolve().parents[2] / "update-manifest.json").read_text(encoding="utf-8"))
+
+    assert "translation/en-doc-style.md" not in {entry["path"] for entry in manifest["files"]}

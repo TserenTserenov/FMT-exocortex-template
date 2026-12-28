@@ -1129,7 +1129,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "026c648064370508895076c85ac09ca6bbe4c49deed811157772849f5593ef91"
+      "sha256": "8a58ea335d4f61c760b285ccf5724a444abdba44e6dff6ddf5bb4fc8bc05c06a"
     },
     {
       "path": "CLAUDE.md",
@@ -1549,7 +1549,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "92d5364bfe6876ff53ed559cfcc56bc946a5dda5cba37d6e1180cc7a461a7ce3"
+      "sha256": "0ee5fc4ad9922a6ff8d58861a0d79b7c0cef0ee950629c257fa8c8d8f6914369"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -3924,10 +3924,6 @@
       "sha256": "ca5451dabb36d9a10b8dced5c6e0472fcc45ee2397f7f63249f28a43682defad"
     },
     {
-      "path": "translation/en-doc-style.md",
-      "sha256": "eb404961303d4d48cefef78ddf543edc6effc03b8f07e25ac30eae36070c39c9"
-    },
-    {
       "path": "update.sh",
       "sha256": "ad2bab845542658b9277b3fe87354b2511a7f979b4ec6e84f0d22aff7e27ca3f"
     }
@@ -4490,6 +4486,7 @@
     "setup/ux-walkthrough-prompt.md",
     "setup/wp529-f21-toggle-required-review.sh",
     "translation-manifest.yaml",
+    "translation/en-doc-style.md",
     "translation/glossary-local.csv",
     "translation/glossary-snapshot-allowlist.yaml",
     "translation/glossary-snapshot.csv",
@@ -4624,6 +4621,11 @@
     {
       "path": "docs/onboarding/web-onboarding.md",
       "reason": "moved to docs/onboarding/archive/web-onboarding-v2.md (WP-406 Ф40): replaced by light onboarding — docs/onboarding/light-onboarding.md + /onboarding skill"
+    },
+    {
+      "path": "translation/en-doc-style.md",
+      "reason": "CI-only since WP-620 Phase 6: the rules of the translator that runs on GitHub; no delivered program reads the file",
+      "excluded_confirmed": true
     },
     {
       "path": "translation/glossary-v0.1.csv",
