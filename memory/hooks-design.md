@@ -12,7 +12,7 @@ originSessionId: WP-273-stage-2
 ---
 # Hooks Design Principles
 
-> **Источник:** WP-273 R4.5 fix (Round 4 red-team Евгения, 26 апр).
+> **Источник:** WP-273 R4.5 fix (Round 4 внешнего red-team, 26 апр).
 > **Применимо:** все hooks в `.claude/hooks/*.sh`.
 
 ## Принцип 1. Trigger = artifact, НЕ TOOL_INPUT текст

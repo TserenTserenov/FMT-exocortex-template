@@ -309,7 +309,7 @@ case "$cmd" in
       [[ "$delivery_id" =~ ^[A-Za-z0-9._:-]{1,80}$ ]] || die "идентификатор доставки: только латиница, цифры и . _ : -, до 80 знаков"
     fi
     if [[ ! -f "$card" ]]; then
-      echo "wp-inbox: у РП-$n нет карточки $card (закрыт или не заведён) — запись не создана; для закрытого РП используйте $repo/inbox/backlog-with-triggers.md" >&2
+      echo "wp-inbox: у РП-$n нет карточки $card (закрыт или не заведён) — запись не создана; для закрытого РП используйте $repo/docs/Backlog.md" >&2
       exit 1
     fi
     # The lock belongs to the checkout, not to TMPDIR (WP-418 F10): writers with

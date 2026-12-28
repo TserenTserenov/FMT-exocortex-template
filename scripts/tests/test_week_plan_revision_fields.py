@@ -6,6 +6,7 @@ without network.
 """
 import hashlib
 import json
+import re
 import subprocess
 import sys
 from pathlib import Path
@@ -21,9 +22,9 @@ def run_git(cwd, *args):
     subprocess.run(["git", "-C", str(cwd), *args], check=True, capture_output=True)
 
 
-def collect(repo, plan=PLAN, week=WEEK):
+def collect(repo, plan=PLAN, week=WEEK, commit=None):
     done = subprocess.run(
-        [sys.executable, str(SCRIPT), "--repo", str(repo), "--plan", plan, "--week", week],
+        [sys.executable, str(SCRIPT), "--repo", str(repo), "--plan", plan, "--week", week, *(["--commit", commit] if commit is not None else [])],
         capture_output=True,
         text=True,
         check=False,
@@ -210,3 +211,124 @@ def test_github_remote_forms_give_the_repository_name(remote):
     spec.loader.exec_module(module)
 
     assert module.GITHUB_REMOTE.search(remote).group(2) == "DS-strategy"
+
+
+def test_confirmed_version_is_collected_after_the_plan_changed_and_moved_to_the_archive(governance):
+    content = "# W52\n\n- **Главное дело:** Слить https://github.com/someone/DS-strategy/pull/7\n".encode("utf-8")
+    confirmed = commit_plan(governance, content)
+    commit_plan(governance, content + b"results\n")
+    (governance / "archive/week-plans").mkdir(parents=True)
+    run_git(governance, "mv", PLAN, "archive/week-plans/")
+    run_git(governance, "commit", "-q", "-m", "archive")
+    run_git(governance, "push", "-q", "origin", "main")
+
+    code, out, err = collect(governance, commit=confirmed)
+
+    assert code == 0, err
+    fields = json.loads(out)
+    assert fields["path"] == PLAN
+    assert fields["commit"] == confirmed
+    assert fields["snapshot_sha256"] == hashlib.sha256(content).hexdigest()
+
+
+def test_confirmed_version_absent_from_the_server_is_refused(governance):
+    commit_plan(governance, b"# plan\n")
+    local_only = commit_plan(governance, b"# plan 2\n", push=False)
+
+    code, out, err = collect(governance, commit=local_only)
+
+    assert code == 3
+    assert out == ""
+    assert "this version of the plan" in err
+
+
+def test_confirmed_version_without_the_plan_file_is_refused(governance):
+    before_plan = subprocess.run(
+        ["git", "-C", str(governance), "rev-parse", "HEAD"], check=True, capture_output=True, text=True
+    ).stdout.strip()
+    commit_plan(governance, b"# plan\n")
+
+    code, _, err = collect(governance, commit=before_plan)
+
+    assert code == 3
+    assert "this version of the plan" in err
+
+
+@pytest.mark.parametrize("commit", ["", "HEAD", "abc1234", "--all"])
+def test_confirmed_version_must_be_a_full_hash(governance, commit):
+    commit_plan(governance, b"# plan\n")
+
+    code, out, _ = collect(governance, commit=commit)
+
+    assert code == 2
+    assert out == ""
+
+
+def test_plan_already_moved_away_on_the_server_is_not_reported_as_an_unpushed_edit(governance):
+    commit_plan(governance, b"# plan\n")
+    (governance / "archive/week-plans").mkdir(parents=True)
+    run_git(governance, "mv", PLAN, "archive/week-plans/")
+    run_git(governance, "commit", "-q", "-m", "archive")
+    run_git(governance, "push", "-q", "origin", "main")
+
+    code, out, err = collect(governance)
+
+    assert code == 6
+    assert out == ""
+    assert "cat-file" in err
+
+
+def test_plan_deleted_only_in_the_working_copy_is_refused(governance):
+    commit_plan(governance, b"# plan\n")
+    (governance / PLAN).unlink()
+
+    code, out, err = collect(governance)
+
+    assert code == 4
+    assert out == ""
+    assert "missing in the working copy" in err
+
+
+def test_confirmed_version_pushed_only_to_another_branch_is_refused(governance):
+    commit_plan(governance, b"# plan\n")
+    run_git(governance, "checkout", "-q", "-b", "draft")
+    on_draft = commit_plan(governance, b"# draft plan\n", push=False)
+    run_git(governance, "push", "-q", "origin", "draft")
+
+    code, out, err = collect(governance, commit=on_draft)
+
+    assert code == 3
+    assert out == ""
+    assert "this version of the plan" in err
+
+
+@pytest.mark.parametrize(
+    ("plan", "week"),
+    [("current/WeekReport W52.md", WEEK), ("../escape.md", WEEK), (PLAN, "2026-W51")],
+)
+def test_path_and_week_rules_also_apply_to_a_confirmed_version(governance, plan, week):
+    confirmed = commit_plan(governance, b"# plan\n")
+
+    code, out, _ = collect(governance, plan=plan, week=week, commit=confirmed)
+
+    assert code == 2
+    assert out == ""
+
+
+@pytest.mark.parametrize(
+    "sample",
+    [
+        "seed/strategy/current/WeekPlan W1.md",
+        "roles/strategist/prompts/session-prep.md",
+        "memory/templates-dayplan.md",
+        ".claude/skills/day-open/templates.md",
+    ],
+)
+def test_main_task_is_the_first_line_after_the_title_in_every_plan_sample(sample):
+    # The server reads the main task only from the first non-empty line after the plan title.
+    text = (SCRIPT.parent.parent / sample).read_text(encoding="utf-8")
+
+    titles = re.findall(r"^# WeekPlan W.*\n\s*(.*)$", text, flags=re.MULTILINE)
+
+    assert titles, "the sample has no plan title"
+    assert all(line.startswith("- **Главное дело:** ") for line in titles)

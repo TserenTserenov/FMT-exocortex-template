@@ -2,7 +2,7 @@
 name: iwe-rules-review
 description: "Weekly review of IWE work culture (element 14 — System Evolution). Runs during Week Close."
 argument-hint: ""
-version: 1.0.0
+version: 1.0.1
 browser_safe: false
 routing:
   executor: haiku
@@ -15,6 +15,7 @@ runs_on: [claude, kimi, codex]
 
 > **Триггер:** Week Close (автоматически) или вручную.
 > **Роль:** R1 Стратег.
+> **Метод:** EM.METHOD.007 «Ретроспектива и эволюция правил системы».
 > **Вход:** DP.M.008 (Pack) + данные за неделю (коммиты, DayPlans, Quick Close отчёты).
 > **Выход:** Предложение изменений → одобрение → обновление DP.M.008 + реализаций.
 

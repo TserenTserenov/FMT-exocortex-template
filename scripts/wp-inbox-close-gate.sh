@@ -24,6 +24,12 @@
 # Compatible: bash 3.2+
 
 set -uo pipefail
+# issue #1894: same workspace as session-guard.sh (scripts/lib/common.sh iwe_semaphore_root).
+_SEM_ROOT="${IWE_ROOT:-}"
+if [ -z "$_SEM_ROOT" ]; then
+  _SEM_ROOT=$(_l="$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"; [ -f "$_l" ] && . "$_l" && iwe_semaphore_root) || _SEM_ROOT=""
+  _SEM_ROOT="${_SEM_ROOT:-$HOME/IWE}"
+fi
 
 ZERO_SHA=0000000000000000000000000000000000000000
 INBOX_RE='^inbox/WP-[0-9]+/INBOX\.md$'
@@ -95,7 +101,7 @@ check_archive_growth() {
   [ -n "$added" ] || return 0
   echo "❌ РП-$num закрыт, а в архивную копию его ящика пришла запись «новое» (слияние или rebase устаревшей ветки):" >&2
   printf '%s\n' "$added" >&2
-  echo "   Уберите её из архивной копии и подайте заново: в ящик действующего РП (wp-inbox.sh add --to WP-M) или в inbox/backlog-with-triggers.md (правило отправителя, protocol-work §2в)." >&2
+  echo "   Уберите её из архивной копии и подайте заново: в ящик действующего РП (wp-inbox.sh add --to WP-M) или в docs/Backlog.md (правило отправителя, protocol-work §2в)." >&2
   return 1
 }
 
@@ -125,7 +131,7 @@ sender_hint() {
   local top sem own changed num
   top=$(git rev-parse --show-toplevel 2>/dev/null) || return 0
   sem=$(grep -lxE "(isolated_worktree|governance_worktree): ${top}" \
-        "${IWE_ROOT:-$HOME/IWE}"/.iwe-runtime/sessions/*.open 2>/dev/null | head -1)
+        "$_SEM_ROOT"/.iwe-runtime/sessions/*.open 2>/dev/null | head -1)
   [ -n "$sem" ] || return 0
   own=$(sed -nE 's/^wp: *WP-?([0-9]+).*/\1/p' "$sem" | head -1)
   [ -n "$own" ] || return 0
@@ -350,7 +356,7 @@ check_merges() {
         [ -n "$added" ] || continue
         echo "❌ РП-$num закрыт на другой стороне слияния ${commit:0:9}, а вливаемая ветка добавила в его ящик записи «новое» — слияние их теряет:" >&2
         printf '%s\n' "$added" >&2
-        echo "   Подайте их заново в ящик действующего РП (wp-inbox.sh add --to WP-M) или в inbox/backlog-with-triggers.md." >&2
+        echo "   Подайте их заново в ящик действующего РП (wp-inbox.sh add --to WP-M) или в docs/Backlog.md." >&2
         refused=1
       done
     done

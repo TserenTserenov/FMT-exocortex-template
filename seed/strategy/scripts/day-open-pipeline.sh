@@ -1265,6 +1265,32 @@ abort() {
   exit "$code"
 }
 
+# --- Helper: the user's Claude subscription instead of a gateway (issue #1478) ---
+# Opt-in (params.yaml day_open_subscription: true) and only without a gateway.
+# Returns 1 when not allowed; otherwise sets SUBSCRIPTION_CLI and SUBSCRIPTION_MODEL
+# after one real short call: a dead login must stop the run here with its own reason,
+# not surface as every section failing one by one. Exit 12 = allowed but not working,
+# the strategist's alarm names that reason (roles/synchronizer/scripts/templates/strategist.sh).
+# see DP.SC.001
+SUBSCRIPTION_CLI=""
+SUBSCRIPTION_MODEL=""
+select_subscription_model() {
+  local python check_error
+  # Subshells: common.sh defines its own tg_notify(), see the note at the gateway address.
+  ( . "$SCRIPT_HOME/lib/common.sh" && iwe_day_open_subscription "$IWE/params.yaml" ) || return 1
+  # The path from the strategist first, then the installation's own record of programs.
+  # Absolute only: the CLI is started from an empty directory of its own.
+  case "${CLAUDE_CLI_PATH:-}" in /*) [ -x "$CLAUDE_CLI_PATH" ] && SUBSCRIPTION_CLI="$CLAUDE_CLI_PATH" ;; esac
+  [ -n "$SUBSCRIPTION_CLI" ] || SUBSCRIPTION_CLI=$( WORKSPACE_DIR="$IWE"; . "$SCRIPT_HOME/lib/iwe-capabilities.sh" && cap_resolve claude_cli )
+  [ -n "$SUBSCRIPTION_CLI" ] || abort "Утренний план через подписку Claude включён (day_open_subscription), но программа claude не найдена. Установите Claude Code или укажите путь в CLAUDE_CLI_PATH." 12
+  SUBSCRIPTION_MODEL=$( . "$SCRIPT_HOME/lib/common.sh" && iwe_scheduler_model scheduler_model_day_plan sonnet "$IWE/params.yaml" ) \
+    || abort "Утренний план через подписку Claude: ключ scheduler_model_day_plan в params.yaml пуст." 12
+  python=$("$SCRIPT_HOME/lib/find-python3.sh" 2>/dev/null) || python=python3
+  check_error=$("$python" "$SCRIPT_HOME/lib/claude_cli.py" --check --cli "$SUBSCRIPTION_CLI" --model "$SUBSCRIPTION_MODEL" 2>&1) \
+    || abort "Утренний план через подписку Claude: пробный запрос не прошёл (${check_error}). Проверьте вход: bash \$IWE_TEMPLATE/roles/extractor/scripts/connect.sh" 12
+  echo "  Gateway is not configured - using the Claude subscription (day_open_subscription: true, model $SUBSCRIPTION_MODEL)"
+}
+
 # Cleanup proxy on exit
 cleanup() {
   if [ -n "$PROXY_PID" ]; then
@@ -1584,6 +1610,9 @@ for _f_rel in current/priorities.yaml docs/WP-REGISTRY.md; do
     echo "  skipped (origin/${GOV_BRANCH} unreadable, e.g. offline): $_f_rel"
   elif cmp -s "$_f_tmp" "$_f_abs"; then
     echo "  already fresh: $_f_rel"
+  elif [ "${PROBE:-false}" = "true" ]; then
+    # issue #1917: --probe promises not to touch the governance tree, so it only reports.
+    echo "  would refresh from origin/${GOV_BRANCH} (probe: not written, this probe plans from the stale local copy): $_f_rel"
   elif cat "$_f_tmp" > "$_f_abs"; then
     echo "  refreshed from origin/${GOV_BRANCH} (local was stale): $_f_rel"
   else
@@ -1599,6 +1628,7 @@ done
 # below actually needs the proxy; the deterministic scaffold (step 3) does not.
 if [ "$SCAFFOLD_ONLY" != "true" ]; then
 echo "=== 2. LLM Proxy healthcheck ==="
+if [ -n "$LLM_PROXY_URL" ] || ! select_subscription_model; then
 # issue #877: no gateway address resolved (see the resolution chain near the top).
 # Say so directly instead of probing an empty URL, and do not send the reader
 # hunting for a key rotation - there is no key problem, there is no gateway.
@@ -1606,7 +1636,7 @@ if [ -z "$LLM_PROXY_URL" ]; then
   echo "  LLM gateway is not configured: LLM_PROXY_URL and PLATFORM_LLM_PROXY_URL are both empty."
   # exit 9 = no gateway configured -> caller should retry with --scaffold-only
   # (issue #893), same contract class as exit 7/8 elsewhere in this file.
-  abort "LLM gateway is not configured - set LLM_PROXY_URL to your gateway (or PLATFORM_LLM_PROXY_URL). This is not an API-key problem. Use --scaffold-only to build the plan without the LLM fill." 9
+  abort "LLM gateway is not configured - set LLM_PROXY_URL to your gateway (or PLATFORM_LLM_PROXY_URL). This is not an API-key problem. Use --scaffold-only to build the plan without the LLM fill, or day_open_subscription: true in params.yaml to use your Claude subscription." 9
 fi
 PROXY_HEALTH=$(curl -s "${LLM_PROXY_URL}/v1/health" 2>/dev/null | grep -q "ok" && echo "ok" || echo "fail")
 if [ "$PROXY_HEALTH" != "ok" ]; then
@@ -1702,6 +1732,7 @@ if [ "$AUTH_CODE" != "200" ]; then
 else
   echo "  Proxy authorized probe OK"
 fi
+fi  # gateway path
 else
   echo "=== 2. LLM Proxy healthcheck — SKIPPED (--scaffold-only) ==="
 fi
@@ -1849,6 +1880,11 @@ if [ -z "$_RESOLVED_PYTHON3" ]; then
   echo "[ERROR] no python3 with PyYAML found (checked PATH and the resolver's standard candidate list, see scripts/lib/find-python3.sh)" > "$FILL_ERR_TMP"
   FILL_EXIT=1
 else
+  if [ -n "$SUBSCRIPTION_CLI" ]; then
+    MODEL_ARGS=(--claude-cli "$SUBSCRIPTION_CLI" --claude-model "$SUBSCRIPTION_MODEL")
+  else
+    MODEL_ARGS=(--proxy-url "$LLM_PROXY_URL" --proxy-secret "$LLM_PROXY_SECRET")
+  fi
   "$_RESOLVED_PYTHON3" "$SCRIPT_HOME/day-open-llm-fill.py" \
     --scaffold "$DAYPLAN_PATH" \
     --weekplan "$WEEKPLAN_PATH" \
@@ -1859,8 +1895,7 @@ else
     --fleeting-notes "$DS_STRATEGY/inbox/fleeting-notes.md" \
     --priorities "$DS_STRATEGY/current/priorities.yaml" \
     --out "$DAYPLAN_PATH" \
-    --proxy-url "$LLM_PROXY_URL" \
-    --proxy-secret "$LLM_PROXY_SECRET" 2> "$FILL_ERR_TMP" || FILL_EXIT=$?
+    "${MODEL_ARGS[@]}" 2> "$FILL_ERR_TMP" || FILL_EXIT=$?
 fi
 cat "$FILL_ERR_TMP" >&2
 { echo "=== LLM Fill $(date '+%H:%M:%S') exit=$FILL_EXIT ==="; cat "$FILL_ERR_TMP"; } >> "$DAY_OPEN_LOG"
@@ -1929,6 +1964,7 @@ echo "=== 4.3. Ledger render ==="
 # --scaffold-only like 4.59: the draft has no model table to rebuild yet.
 # ============================================
 BUDGET_HOURS_SCOPE=day
+WEEK_SYNC_PLAN=""
 if [ "$SCAFFOLD_ONLY" = "true" ]; then
   echo "=== 4.45. Week sync patch — SKIPPED (scaffold-only) ==="
 else
@@ -1945,6 +1981,7 @@ else
   else
     echo "  skipped: no week plan for the week of $DATE, hours stay daily"
     WEEK_SYNC_OUT=""
+    WEEK_SYNC_PLAN=""
   fi
   case "$WEEK_SYNC_OUT" in
     *hours-scope=week*) BUDGET_HOURS_SCOPE=week ;;
@@ -1954,14 +1991,16 @@ fi
 # ============================================
 # 4.5. Budget patch (deterministic: sum h column, no LLM hallucination)
 # After 4.45 the «h» column holds week-plan hours: --hours-scope week compares
-# them with a week of phys_hours instead of one day.
+# the whole week plan with a working week of phys_hours (issue #1956).
 # ============================================
 echo "=== 4.5. Budget patch ==="
 python3 "$SCRIPT_HOME/day-open-budget-patch.py" \
   --dayplan "$DAYPLAN_PATH" \
   --priorities "$DS_STRATEGY/current/priorities.yaml" \
   --hours-scope "$BUDGET_HOURS_SCOPE" \
-  --params "$IWE/params.yaml" 2>&1 || true
+  --params "$IWE/params.yaml" \
+  --weekplan "$WEEK_SYNC_PLAN" \
+  --day-rhythm-config "$IWE/memory/day-rhythm-config.yaml" 2>&1 || true
 
 # ============================================
 # 4.55. Priorities patch (deterministic — WP-484, pilot instruction 16.08: Day

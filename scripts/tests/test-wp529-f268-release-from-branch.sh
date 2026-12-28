@@ -4,7 +4,7 @@
 # Runs the shell of the real workflow steps (extracted from the YAML, not copied) against
 # throwaway repositories with a local bare "origin" and a stub `gh`; no network:
 #   release.yml          — tag on the latest rc commit of release/vX.Y.Z; refusals (no rc, tip
-#                          after the rc, wrong sha, no green Validate run, bad ref, manifest);
+#                          after the rc, wrong sha, no green Validate or upgrade run, bad ref, manifest);
 #                          "latest" only for the highest version; existing tag and release
 #                          is a no-op; a tag without a release (0.43.0) gets only its page,
 #                          and only when the tag stands on the latest rc;
@@ -82,7 +82,12 @@ cat > "$TMP/bin/gh" <<'EOF'
 #!/usr/bin/env bash
 printf '%s\n' "$*" >> "$GH_LOG"
 case "$1" in
-  api) cat "$GH_RUNS_FIXTURE" ;;
+  api)
+    case "$2" in
+      */release-candidate.yml/runs*) cat "$GH_RC_RUNS_FIXTURE" ;;
+      */jobs*) cat "$GH_JOBS_FIXTURE" ;;
+      *) cat "$GH_RUNS_FIXTURE" ;;
+    esac ;;
   # Releases made by the stub are remembered, so "release view" sees them.
   release)
     case "$2" in
@@ -95,7 +100,7 @@ case "$1" in
 esac
 EOF
 chmod +x "$TMP/bin/gh"
-export PATH="$TMP/bin:$PATH" GH_LOG="$TMP/gh.log" GH_RUNS_FIXTURE="$TMP/runs.json" GH_RELEASES="$TMP/releases"
+export PATH="$TMP/bin:$PATH" GH_LOG="$TMP/gh.log" GH_RUNS_FIXTURE="$TMP/runs.json" GH_RC_RUNS_FIXTURE="$TMP/rc-runs.json" GH_JOBS_FIXTURE="$TMP/jobs.json" GH_RELEASES="$TMP/releases"
 
 # runs_fixture <branch> <sha> <event> <conclusion> [<event> <conclusion> ...]
 runs_fixture() {
@@ -108,6 +113,15 @@ runs = [{"head_branch": branch, "head_sha": sha, "event": e, "conclusion": c}
         for e, c in zip(rest[::2], rest[1::2])]
 print(json.dumps({"total_count": len(runs), "workflow_runs": runs}))
 PY
+}
+
+# upgrade_fixture <branch> <Linux conclusion> [<macOS conclusion>]: one candidate run and its jobs
+upgrade_fixture() {
+    jq -n --arg branch "$1" '{workflow_runs: [{id: 7, head_branch: $branch}]}' > "$GH_RC_RUNS_FIXTURE"
+    jq -n --arg linux "$2" --arg macos "${3:-}" '{jobs: ([{name: "next-rc", conclusion: "success"},
+        {name: "upgrade-from-release (ubuntu-latest, latest)", conclusion: $linux}]
+        + (if $macos == "" then [] else [{name: "upgrade-from-release (macos-latest, latest)", conclusion: $macos}] end))}' \
+        > "$GH_JOBS_FIXTURE"
 }
 
 # ---------------------------------------------------------------- fixture
@@ -151,6 +165,7 @@ new_fixture() {
     RC1=$(git -C "$W" rev-parse 'v0.43.0-rc.1^{commit}')
     RC2=$(git -C "$W" rev-parse 'v0.43.0-rc.2^{commit}')
     runs_fixture release/v0.43.0 "$RC2" pull_request success push success
+    upgrade_fixture release/v0.43.0 success success
     rm -rf "$GH_RELEASES"
     : > "$GH_LOG"
 }
@@ -161,6 +176,7 @@ RELEASE_STEPS=(
     "Check if tag and release already exist"
     "Check out the latest release candidate (WP-529 Ф239, Ф240, Ф268)"
     "Check that Validate Template passed on the candidate commit"
+    "Check that the candidate upgraded from the published releases"
     "Build the release page text"
     "Decide the latest mark"
     "Create tag and GitHub release"
@@ -229,6 +245,7 @@ git -C "$W" tag -a v0.42.1-rc.1 -m rc
 git -C "$W" push -q origin release/v0.42.1 v0.42.1-rc.1
 git -C "$W" checkout -q main
 runs_fixture release/v0.42.1 "$(git -C "$W" rev-parse 'v0.42.1-rc.1^{commit}')" push success
+upgrade_fixture release/v0.42.1 success success
 : > "$GH_LOG"
 if release_flow 0.42.1 && grep -q -- "release create v0.42.1 .*--latest=false" "$GH_LOG"; then
   ok "0.42.1 after 0.43.0 -> --latest=false"
@@ -270,6 +287,16 @@ runs_fixture main "$RC2" push success
 expect_refusal "green run on another branch -> refused" "${RELEASE_STEPS[3]}" "нет успешной проверки" 0.43.0
 
 new_fixture
+upgrade_fixture release/v0.43.0 success failure
+expect_refusal "upgrade failed on macOS -> refused" "${RELEASE_STEPS[4]}" "нет запуска release-candidate.yml" 0.43.0
+upgrade_fixture release/v0.43.0 success
+expect_refusal "no macOS upgrade job -> refused" "${RELEASE_STEPS[4]}" "нет запуска release-candidate.yml" 0.43.0
+upgrade_fixture release/v0.43.0 skipped skipped
+expect_refusal "a cut run, upgrade jobs skipped -> refused" "${RELEASE_STEPS[4]}" "нет запуска release-candidate.yml" 0.43.0
+upgrade_fixture main success success
+expect_refusal "upgrade run on another branch -> refused" "${RELEASE_STEPS[4]}" "нет запуска release-candidate.yml" 0.43.0
+
+new_fixture
 git -C "$W" tag -a v0.43.0 -m "stray" "$RC1"
 git -C "$W" push -q origin v0.43.0
 if release_flow 0.43.0; then fail "tag on rc.1 without a release: expected a refusal"
@@ -308,6 +335,30 @@ git -C "$W" push -q origin main
 if cut_check; then ok "release PR merged back -> cut allowed"; else fail "cut after the back-merge: $(cat "$TMP/cut.log")"; fi
 
 # ---------------------------------------------------------------- notify-update.yml
+echo "== notify-update: subscribers are mailed only by a manual run =="
+if python3 - "$WF/notify-update.yml" <<'PY'
+import sys, yaml
+jobs = yaml.safe_load(open(sys.argv[1], encoding='utf-8'))['jobs']
+preview = next(s for s in jobs['build']['steps'] if s.get('name') == 'Send preview to the author')
+def runs(expr, event, dry_run):
+    for old, new in (("needs.build.outputs.ready == 'true'", 'True'),
+                     ("steps.notice.outputs.ready == 'true'", 'True'),
+                     ('github.event_name', repr(event)), ('inputs.dry_run == false', repr(not dry_run)),
+                     ('&&', ' and '), ('||', ' or ')):
+        expr = expr.replace(old, new)
+    return eval(expr, {'__builtins__': {}})
+# (event, dry_run) -> (preview to the author, mailing to subscribers). A scheduled run has no
+# inputs, and GitHub reads null == false as true.
+want = {('schedule', None): (True, False), ('workflow_dispatch', True): (False, False),
+        ('workflow_dispatch', False): (True, True)}
+got = {k: (runs(preview['if'], *k), runs(jobs['send']['if'], *k)) for k in want}
+webhook = [n for n, j in jobs.items() for s in j['steps'] if '/api/template-update' in s.get('run', '')]
+print(got, webhook)
+sys.exit(got != want or webhook != ['build', 'send'])
+PY
+then ok "schedule -> preview only; manual dry run -> nothing; manual run -> preview and mailing"
+else fail "who gets the announcement"; fi
+
 echo "== notify-update: the announcement comes from the release tag =="
 mkdir -p "$TMP/nt"
 extract_step "$WF/notify-update.yml" build "Find releases to announce" "$TMP/nt-find.sh" "$TMP/nt" \

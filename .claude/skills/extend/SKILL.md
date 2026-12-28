@@ -77,6 +77,10 @@ cat ${IWE_WORKSPACE:-$HOME/IWE}/params.yaml 2>/dev/null
 и `WARN` для `after`. Если среди `archgate.after` есть повреждённый или
 рекурсивный файл, все остальные корректные файлы всё равно выполняются.
 
+**Фоновый Экстрактор (не протокол, поэтому не в таблице).** Свои правила для него пишут в файл
+`extensions/extractor-<сценарий>.before.md`: `extractor-session-close-feed`, `extractor-git-diff-feed`,
+`extractor-inbox-check`. Текст дописывается к инструкции Экстрактора; при расхождении действует ваше правило.
+
 **Несколько файлов одного hook** — загружаются в алфавитном порядке.
 Пример: `day-close.after.md` + `day-close.after.health.md` — оба выполнятся.
 

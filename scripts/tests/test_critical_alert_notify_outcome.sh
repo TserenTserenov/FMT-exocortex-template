@@ -14,8 +14,12 @@ WORK=$(mktemp -d)
 # coreutils live elsewhere (NixOS keeps them in /run/current-system/sw/bin).
 # It may hold real gh/curl: keep SYS_PATH after $WORK/bin so the stubs win.
 SYS_PATH="/usr/bin:/bin"
-RM_DIR=$(dirname "$(command -v rm)")
-case ":$SYS_PATH:" in *":$RM_DIR:"*) ;; *) SYS_PATH="$SYS_PATH:$RM_DIR" ;; esac
+# Every directory that holds an rm, not just the first: the first rm on PATH can be a
+# wrapper (an agent shell's guard) that runs the next rm on PATH.
+while IFS= read -r RM_BIN; do
+  RM_DIR=$(dirname "$RM_BIN")
+  case ":$SYS_PATH:" in *":$RM_DIR:"*) ;; *) SYS_PATH="$SYS_PATH:$RM_DIR" ;; esac
+done < <(type -ap rm)
 trap 'rm -rf "$WORK"' EXIT
 # A copy of the script WITHOUT iwe-notify next to it: the real copy in the
 # template would otherwise be found and could reach the real gateway or Telegram.

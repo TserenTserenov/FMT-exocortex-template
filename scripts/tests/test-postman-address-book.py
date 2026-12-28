@@ -48,7 +48,7 @@ with tempfile.TemporaryDirectory() as ws:
     expect("open WP executor filled", out.get("executor") == "script:scripts/wp-inbox.sh add --to WP-7", r.stdout)
     r = run("resolve", "РП-8", env=env)
     out = json.loads(r.stdout or "{}")
-    expect("closed WP goes to deferred list", out.get("address") == f"{gov}/inbox/backlog-with-triggers.md" and out.get("closed") is True, r.stdout + r.stderr)
+    expect("closed WP goes to deferred list", out.get("address") == f"{gov}/docs/Backlog.md" and out.get("closed") is True, r.stdout + r.stderr)
     expect("closed WP not handed to wp-inbox.sh", out.get("executor", "").startswith("external:"), r.stdout)
     r = run("resolve", "owner", env=env)
     out = json.loads(r.stdout or "{}")

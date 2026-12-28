@@ -114,6 +114,11 @@ if ! command -v launchctl >/dev/null 2>&1; then
         echo "Uninstall: systemctl --user disable --now iwe-extractor-inbox-check.timer && rm $SYSTEMD_USER_DIR/iwe-extractor-inbox-check.{service,timer}"
         exit 0
     fi
+    # issue #1917: on Windows say loudly that nothing is scheduled and how to schedule it.
+    source "$(cd "$SCRIPT_DIR/../lib" && pwd)/windows-schedule-notice.sh"
+    if iwe_windows_schedule_notice; then
+        exit 0
+    fi
     echo "  ⊠ launchctl not available (non-macOS/Linux), skipping $ROLE_NAME install"
     exit 0
 fi

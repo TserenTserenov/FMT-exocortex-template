@@ -17,6 +17,7 @@
 # 7. settings.json hooks ↔ .claude/hooks/ cross-ref (issue #13)   [pristine + installed]
 # 8. No stale FPF semantic references                             [pristine + staged]
 # 9. SKILL.md claims of an active hook match settings.json (#1109) [pristine + installed]
+# 11. No personal e-mail or phone in any text file (WP-526)        [pristine + staged]
 
 set -euo pipefail
 
@@ -702,6 +703,22 @@ for entry in json.load(open(sys.argv[1])).get("files", []):
         printf '%s\n' "$FMT_VALIDATOR_OUT" | grep -E '❌|⚠|^[[:space:]]+[0-9]+:' | head -20 | sed 's/^/  /'
         FAIL=1
     fi
+fi
+
+# WP-526 Ф17: the template is public, so nobody's e-mail or phone number may ship in it. Not run
+# in installed mode, where the owner's own address is legitimate.
+echo -n "[11/11] No personal contacts... "
+CONTACTS_CHECK="$TEMPLATE_DIR/scripts/check-personal-contacts.sh"
+if [ "$MODE" = "installed" ]; then
+    echo "SKIP (installed mode)"
+elif [ ! -f "$CONTACTS_CHECK" ]; then
+    echo "SKIP (no check-personal-contacts.sh)"
+elif CONTACTS_OUT=$(bash "$CONTACTS_CHECK" "$SCAN_ROOT" 2>&1); then
+    echo "PASS"
+else
+    echo "FAIL"
+    printf '%s\n' "$CONTACTS_OUT" | sed 's/^/  /'
+    FAIL=1
 fi
 
 echo ""

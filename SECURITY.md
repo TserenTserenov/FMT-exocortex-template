@@ -8,7 +8,7 @@ IWE распространяется как rolling-release (`update.sh` под�
 
 Основной канал — приватный: вкладка **Security → Report a vulnerability** в этом репозитории ([GitHub Private Vulnerability Reporting](https://github.com/TserenTserenov/FMT-exocortex-template/security/advisories/new)). Не создавайте публичный Issue для уязвимостей, которые ещё не исправлены.
 
-Если приватная форма недоступна — напишите на **aisystant@gmail.com**.
+Если приватная форма недоступна — напишите на **support@system-school.ru**.
 
 При обращении укажите: версию IWE (`bash update.sh --check`), сценарий воспроизведения, ожидаемое и фактическое поведение, потенциальное воздействие. Ответ — в течение 1 недели; после подтверждения — координированное раскрытие после выпуска фикса.
 

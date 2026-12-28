@@ -106,7 +106,7 @@ skills:
   - id: bottleneck-pick
     name: "bottleneck-pick"
     description: "Аналитик ограничений (DP.ROLE.054): находит главное ограничение (bottleneck) конкретного конвейера через TOC Five Steps + EC + NBR и строит Stage Dependency Map. Используй ТОЛЬКО при работе с конкретным WP, эпиком, проектом или weekplan (--target WP-NNN|weekplan|pilot:id). НЕ используй для общих вопросов приоритизации без явного системного контекста."
-    version: 1.0.0
+    version: 1.1.0
     layer: L1
     status: active
     triggers:
@@ -146,7 +146,7 @@ skills:
   - id: day-close
     name: "day-close"
     description: "Протокол закрытия дня (Day Close). Алиас для /run-protocol close day — симметрия с /day-open."
-    version: 1.1.0
+    version: 1.1.2
     layer: L1
     status: active
     triggers:
@@ -166,7 +166,7 @@ skills:
   - id: day-open
     name: "day-open"
     description: "Day Open protocol. Collects yesterday's commits, issues, notes, calendar, bot QA, Scout, world events — builds DayPlan and compact dashboard."
-    version: 1.2.0
+    version: 1.2.4
     layer: L1
     status: active
     triggers:
@@ -217,8 +217,8 @@ skills:
     - pack-creator
   - id: discovery-session
     name: "discovery-session"
-    description: "Разбор неудовлетворённостей (метод DP.METHOD.053 «Разбор неудовлетворённостей», Dissatisfaction Analysis). Вопросами ведёт человека от смутного беспокойства к таблице «проблема — роль — неудовлетворённость — эмоция — сила» и одному ближайшему действию; приоритеты месяца — дальше по стратегированию (PD.METHOD.008, `/strategy-session`). Роль R1 Стратег. Триггеры — «разбери неудовлетворённости», «помоги со стратегией месяца», «что для меня сейчас важно», «/discovery-session»."
-    version: 2.0.0
+    description: "Разбор неудовлетворённостей в своей IWE — привязка к карточке библиотеки методов DP.METHOD.053 («Метод извлечения НЭП»). Навык собирает сырьё из входящих и прошлых разборов, ведёт по карточке только первую стадию (таблица «проблема — роль — неудовлетворённость — эмоция — сила» и одно ближайшее действие) и записывает форму с датой пересмотра в файл неудовлетворённостей; приоритеты месяца — на стратегической сессии (`/strategy-session`). Без библиотеки записывает сырьё кандидатом. Роль R1 Стратег. Триггеры — «разбери неудовлетворённости», «помоги со стратегией месяца», «что для меня сейчас важно», «/discovery-session»."
+    version: 3.0.0
     layer: L1
     status: active
     triggers:
@@ -241,8 +241,8 @@ skills:
     - extend
   - id: find-method
     name: "find-method"
-    description: "Подобрать способ действия под затруднение человека из локальных FPF/DPFs, SPF и своих паков и провести по нему; честно сказать, если метода нет или в нём нет шагов. Используй, когда человек спрашивает «как подойти к …», «есть ли метод для …», «найди метод»."
-    version: 0.2.1
+    description: "Подобрать способ действия под затруднение человека — сначала в библиотеке методов (если подключена), затем в локальных FPF/DPFs, SPF и своих паках — и провести по нему; честно сказать, если метода нет или в нём нет шагов. Используй, когда человек спрашивает «как подойти к …», «есть ли метод для …», «найди метод»."
+    version: 0.3.0
     layer: L1
     status: experimental
     triggers:
@@ -323,7 +323,7 @@ skills:
   - id: iwe-rules-review
     name: "iwe-rules-review"
     description: "Weekly review of IWE work culture (element 14 — System Evolution). Runs during Week Close."
-    version: 1.0.0
+    version: 1.0.1
     layer: unknown
     status: active
     triggers:
@@ -414,8 +414,8 @@ skills:
     - month-close
   - id: onboarding
     name: "onboarding"
-    description: "Лёгкий онбординг: за один разговор — маленький полезный результат на задаче человека методом из локальной библиотеки (FPF и паки), итог — квитанция «было → стало». Без аккаунта, без подписки, без обращений к MCP с подпиской. Запускай на ЛЮБУЮ реплику нового человека, пока `.claude/scripts/light-onboarding-state.sh status` печатает active (онбординг не пройден, признаков работы в среде ещё нет) — включая «подключилось?», «платно?», вопросы о сервисе и посторонние просьбы; а также по /onboarding и когда человек просит разобрать свою задачу методом."
-    version: 1.1.0
+    description: "Лёгкий онбординг: за один разговор — маленький полезный результат на задаче человека методом из библиотеки методов (открытый сервер, если подключён; иначе локальные FPF и паки), итог — квитанция «было → стало». Без аккаунта, без подписки, без обращений к MCP с подпиской. Запускай на ЛЮБУЮ реплику нового человека, пока `.claude/scripts/light-onboarding-state.sh status` печатает active (онбординг не пройден, признаков работы в среде ещё нет) — включая «подключилось?», «платно?», вопросы о сервисе и посторонние просьбы; а также по /onboarding и когда человек просит разобрать свою задачу методом."
+    version: 1.2.0
     layer: L1
     status: active
     triggers:
@@ -425,6 +425,7 @@ skills:
     invoked_by:
     - CLAUDE.md
     - diagnose
+    - practicum-onboarding
     - onboarding
   - id: org-dev
     name: "org-dev"
@@ -544,6 +545,19 @@ skills:
     depends_on: []
     invoked_by:
     - platform-bottleneck
+  - id: practicum-onboarding
+    name: "practicum-onboarding"
+    description: "Онбординг практикума S0–S3 в IWE. Запускай по просьбе начать онбординг или продолжить подготовку к практикуму. Определи поток, помоги с ближайшей работой и продолжай по записи в новом чате."
+    version: 1.6.4
+    layer: L1
+    status: active
+    triggers:
+      slash:
+        - /practicum-onboarding
+    depends_on: []
+    invoked_by:
+    - practicum-onboarding
+    - onboarding
   - id: project-analysis
     name: "project-analysis"
     description: "Анализ проекта (Аудитор VR.R.002, VR.SC.007): за один проход проверяет проект по блоку «дела и проекты» Чек-листа защиты этапа S0–S3 программы «Личное развитие», ставит уровень со свидетельством по каждому пункту, называет три главных пробела и по каждому даёт направление «роль + метод» (скилл — если есть). Используй, когда участник, наставник или автор просит проверить или проанализировать конкретный проект."

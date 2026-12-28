@@ -108,6 +108,38 @@ iwe_md5() {
   fi
 }
 
+# iwe_semaphore_root — workspace root for session marks and runtime state (issue #1894).
+# The guard and every reader of its marks must agree on the workspace the session runs
+# in, which is not always the install the calling script belongs to: skills call the
+# guard as ${IWE_SCRIPTS:-$HOME/IWE/scripts}/session-guard.sh, so with the variables
+# unset the script of another install in $HOME/IWE can run for a session elsewhere.
+# Order: IWE_ROOT (a caller that sets it sees no change), IWE_WORKSPACE, the nearest
+# directory at or above the working directory that holds .iwe-runtime or
+# FMT-exocortex-template, then iwe_resolve_root (.exocortex.env, the layout of this
+# library), $HOME/IWE last. The two guessed steps accept only a directory inside $HOME
+# (not $HOME itself): a run with a substituted HOME (tests) keeps writing under that
+# HOME, as before, and a workspace outside $HOME is named by IWE_WORKSPACE.
+iwe_semaphore_root() {
+  [ -n "${IWE_ROOT:-}" ] && { printf '%s\n' "$IWE_ROOT"; return 0; }
+  [ -n "${IWE_WORKSPACE:-}" ] && { printf '%s\n' "$IWE_WORKSPACE"; return 0; }
+  local home_real dir guess
+  home_real=$(cd "$HOME" 2>/dev/null && pwd -P) || home_real=""
+  if [ -n "$home_real" ]; then
+    dir=$(pwd -P 2>/dev/null) || dir=""
+    while [ -n "$dir" ] && [ "$dir" != / ] && [ "$dir" != "$home_real" ]; do
+      if [ -d "$dir/.iwe-runtime" ] || [ -d "$dir/FMT-exocortex-template" ]; then
+        case "$dir/" in "$home_real"/?*) printf '%s\n' "$dir"; return 0 ;; esac
+      fi
+      dir=$(dirname "$dir")
+    done
+    guess=$(iwe_resolve_root 2>/dev/null) || guess=""
+    # cd "" succeeds and stays put: an empty guess must not become the working directory.
+    [ -n "$guess" ] && guess=$(cd "$guess" 2>/dev/null && pwd -P) || guess=""
+    case "$guess/" in "$home_real"/?*) printf '%s\n' "$guess"; return 0 ;; esac
+  fi
+  printf '%s\n' "$HOME/IWE"
+}
+
 # iwe_file_mtime_date FILE — date YYYY-MM-DD without mixing the stdout of two
 # incompatible stat implementations. GNU and BSD branches are chosen explicitly (#300).
 iwe_file_mtime_date() {
@@ -565,6 +597,24 @@ iwe_scheduler_model() {
     return 1
   fi
   printf '%s\n' "$value"
+}
+
+# iwe_day_open_subscription [PARAMS_FILE] — 0 when the user allowed the scheduled day
+# plan to use their Claude subscription (`day_open_subscription: true`, issue #1478).
+# Only a literal true switches it on: it spends the user's own limits. Any other
+# non-empty value except false warns, so a typo does not look like a broken plan.
+iwe_day_open_subscription() {
+  local file="${1:-}" value
+  [ -f "$file" ] || return 1
+  value=$(grep -E '^day_open_subscription:' "$file" 2>/dev/null | head -1 \
+    | sed -E 's/^day_open_subscription:[[:space:]]*//; s/(^|[[:space:]]+)#.*$//; s/[[:space:]]+$//')
+  case "$value" in
+    true) return 0 ;;
+    ''|false) return 1 ;;
+    *)
+      echo "WARN: params.yaml: day_open_subscription «${value}» неизвестно (true|false, без кавычек), подписка не используется" >&2
+      return 1 ;;
+  esac
 }
 
 # iwe_timeout DURATION CMD [ARGS...] — portable `timeout`. Delegates to the

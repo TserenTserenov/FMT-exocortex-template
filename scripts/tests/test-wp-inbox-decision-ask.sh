@@ -235,4 +235,29 @@ check "итог первым полем распознан: «Учтено: outc
 rc=0; bash "$INBOX_SH" check-text --wp 22 < "$REPO/inbox/WP-22/INBOX.md" >/dev/null 2>&1 || rc=$?
 check "WP-22: И-4 с итогом не держит, И-1 и И-3 «новое» держат: код 1" "1" "$rc"
 
+# WP-484 И-105: a zero-padded folder (WP-030) is found by --wp 30, on disk and in a commit.
+mkdir -p "$REPO/inbox/WP-030"
+printf -- '---\nwp: 30\nphases:\n  Ф1: in_progress\n---\n\n# WP-30\n\n### Ф1 — работа\n\n- И-1: сделать; исполнитель: РП-30; срок: 20.12\n' > "$REPO/inbox/WP-030/WP-030.md"
+bash "$INBOX_SH" add --repo "$REPO" --to WP-30 --from "РП-1" --pointer p --summary s --ask "задача" >/dev/null
+snap
+rc=0; "$PY" "$HELPER" hash --repo "$REPO" --wp 30 --id 1 --rev HEAD >/dev/null 2>&1 || rc=$?
+check "папка WP-030: письмо читается из снимка" "0" "$rc"
+rc=0; "$PY" "$HELPER" record --repo "$REPO" --wp 30 --rev HEAD --session s1 --consent "пилот" --id 1 --place "Ф1" --outcome accepted >/dev/null 2>&1 || rc=$?
+check "папка WP-030: решение по письму записывается" "0" "$rc"
+mkdir -p "$REPO/inbox/WP-30"
+rc=0; "$PY" "$HELPER" hash --repo "$REPO" --wp 030 --id 1 >/dev/null 2>&1 || rc=$?
+check "пустая папка WP-30 рядом не перехватывает ящик" "0" "$rc"
+
+rm -r "$REPO/inbox/WP-30"
+bash "$INBOX_SH" add --repo "$REPO" --to WP-30 --from "РП-1" --pointer p --summary s2 --ask "задача 2" >/dev/null
+snap
+for pair in "30 030" "030 30"; do
+  read -r own other <<<"$pair"
+  rc=0; ERR=$("$PY" "$HELPER" resolve --repo "$REPO" --wp "$own" --id 1 --rev HEAD --session s2 --outcome forwarded --forward "И-2 РП-$other" 2>&1) || rc=$?
+  check "пересылка из РП-$own в РП-$other: тот же ящик, отказ" "1 1" "$rc $(grep -c 'в ящик другого РП' <<<"$ERR")"
+done
+mkdir -p "$REPO/inbox/WP-31"
+ERR=$("$PY" "$HELPER" hash --repo "$REPO" --wp 31 --id 1 2>&1) || true
+check "голая папка WP-31 без WP-031: путь в отказе указывает на неё" "1" "$(grep -c 'inbox/WP-31/INBOX.md' <<<"$ERR")"
+
 exit "$fail"

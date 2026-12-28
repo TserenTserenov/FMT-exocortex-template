@@ -75,6 +75,10 @@ fi
 | `archgate` | `checks` | После DRR, до единственной публикации вердикта; ошибка блокирует публикацию |
 | `archgate` | `after` | После публикации; ошибка только предупреждает и не меняет вердикт |
 
+**Фоновый Экстрактор (не протокол, поэтому не в таблице).** Свои правила для него пишут в файл
+`extensions/extractor-<сценарий>.before.md`: `extractor-session-close-feed`, `extractor-git-diff-feed`,
+`extractor-inbox-check`. Текст дописывается к инструкции Экстрактора; при расхождении действует ваше правило.
+
 **Контракт исхода АрхГейта:** `archgate.before` и `archgate.checks` завершаются
 маркером `ARCHGATE_EXTENSION: PASS` либо
 `ARCHGATE_EXTENSION: BLOCK — <причина>`. `BLOCK` — содержательное возражение,
@@ -195,7 +199,7 @@ cp my-extension-pack/extensions/* ~/IWE/extensions/
 
 | Префикс | Кто | Примеры |
 |---------|-----|---------|
-| без префикса | Платформенные (зарезервированы) | `iwe-knowledge` (Gateway, агрегирует knowledge + digital-twin) |
+| без префикса | Платформенные (зарезервированы) | `iwe-knowledge` (Gateway, агрегирует knowledge + digital-twin), `method-library` (открытая библиотека методов; текст запроса поиска уходит на её сервер и в OpenAI; включение и отказ — по вашему решению в `.claude/state/method-library.json`, не через `mcp-user.json`) |
 | `ext-*` | Вендорские | `ext-google-calendar`, `ext-linear`, `ext-slack` |
 | `<ваш префикс>-*` | Ваши MCP | `<ваш-префикс>-notes`, `<ваш-префикс>-obsidian` |
 

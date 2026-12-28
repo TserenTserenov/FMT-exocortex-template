@@ -21,6 +21,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 from plan_hours import parse_hours_cell  # noqa: E402 — lib path set above
+from week_pool import extract_pool_rows  # noqa: E402
 
 try:
     import yaml as _yaml
@@ -57,9 +58,16 @@ BUDGET_RE = re.compile(
 
 ATTENTION_HEADER_RE = re.compile(r"(<summary><b>Требует внимания</b></summary>\s*\n)")
 
-# phys_hours in priorities.yaml is per day; a week-scope «h» column is compared
-# with a week of them (template release 0.43, day-open-week-sync-patch.py).
-DAYS_PER_WEEK = 7
+# phys_hours in priorities.yaml is per day; week-plan hours are compared with a
+# working week of them (issue #1956: a fixed 7 counted days off as working days).
+# The default is the documented one of budget_spread.working_days, mon..fri.
+WEEKDAY_CODES = frozenset(("mon", "tue", "wed", "thu", "fri", "sat", "sun"))
+DEFAULT_WORKING_DAYS = 5
+
+# A WP number anywhere in a `today` entry needs its prefix; a bare number counts only as
+# the whole entry or before a dash or colon («348 — …»): «25.12: …» is a date, not WP-25.
+TODAY_PREFIXED_RE = re.compile(r"(?<!\w)(?:WP|РП)-?0*(\d+)", re.IGNORECASE)
+TODAY_BARE_RE = re.compile(r"\s*0*(\d+)\s*(?:$|[—–:-](?=\s|$))")
 
 
 def parse_args():
@@ -69,7 +77,16 @@ def parse_args():
     p.add_argument(
         "--hours-scope", choices=("day", "week"), default="day",
         help="week: the «h» column holds week-plan hours (day-open-week-sync-patch.py rebuilt "
-             "the table), so they are compared with phys_hours x DAYS_PER_WEEK, not with one day",
+             "the table), so they are compared with a working week of phys_hours, not with one day",
+    )
+    p.add_argument(
+        "--weekplan", default=None,
+        help="Path to the week plan; with --hours-scope week its whole pool is the week's hours "
+             "(the day table holds only a part of the week)",
+    )
+    p.add_argument(
+        "--day-rhythm-config", default=None,
+        help="Path to day-rhythm-config.yaml; budget_spread.working_days sets the working week",
     )
     p.add_argument(
         "--params", default=None,
@@ -126,8 +143,21 @@ def sum_plan_hours(text):
     return total, in_table, rows_seen, rows_matched
 
 
-def today_scoped_hours(text, today_wps):
-    """Sum of the "h" column restricted to rows whose WP-ID is in today_wps —
+def today_wp_numbers(today):
+    """WP numbers named in the `today` entries, without leading zeros or repeats.
+
+    An unquoted «text: more text» entry is parsed by YAML as a one-key dict, so both
+    the key and the value are searched."""
+    nums = []
+    for item in today:
+        label = " ".join(f"{k}: {v}" for k, v in item.items()) if isinstance(item, dict) else str(item)
+        bare = TODAY_BARE_RE.match(label)
+        nums += ([bare.group(1)] if bare else []) + TODAY_PREFIXED_RE.findall(label)
+    return list(dict.fromkeys(nums))
+
+
+def today_scoped_hours(text, nums):
+    """Sum of the "h" column restricted to rows whose WP number is in nums —
     the pilot's own `today` list in priorities.yaml, not every WP that
     happens to be in_progress somewhere in the active portfolio table.
 
@@ -136,17 +166,15 @@ def today_scoped_hours(text, today_wps):
     different question than "how many hours am I actually planning today"
     (14h for the 2 WPs he'd actually marked `today`) — showing only the
     portfolio-wide number left that question unanswered in the file itself.
-    Returns None if today_wps is empty (nothing to scope to)."""
-    if not today_wps:
-        return None
+    Returns None when no table row belongs to today's WPs: that is missing data,
+    not zero hours (issue #1956)."""
     # A number with or without leading zeros is one work product: «WP-044» in priorities.yaml
     # and «WP-44» in the plan table gave about 0 hours before (0.43.0 code audit).
-    nums = [str(int(m.group(1))) for m in (re.match(r"\s*(?:WP-)?(\d+)", str(wp)) for wp in today_wps) if m]
-    wp_res = [re.compile(rf"WP-0*{num}(?!\d)") for num in nums]
+    wp_res = [re.compile(rf"(?:WP|РП)-0*{num}(?!\d)") for num in nums]
     in_table = False
     h_col = None
     num_col = None
-    total = 0.0
+    total = None
     for line in text.splitlines():
         stripped = line.strip()
         if not stripped.startswith("|"):
@@ -165,11 +193,49 @@ def today_scoped_hours(text, today_wps):
             continue
         num_cell = cells[num_col].strip("* ") if num_col is not None and len(cells) > num_col else ""
         in_num_col = num_cell.isdigit() and str(int(num_cell)) in nums
-        if h_col is not None and len(cells) > h_col and (in_num_col or any(r.search(stripped) for r in wp_res)):
+        # A number in «#» names the row's WP; other WPs mentioned in the row do not own its hours.
+        named_in = num_cell if re.search(r"\d", num_cell) else stripped
+        if h_col is not None and len(cells) > h_col and (in_num_col or any(r.search(named_in) for r in wp_res)):
             hours = parse_hours_cell(cells[h_col])
             if hours is not None:
-                total += hours
+                total = (total or 0.0) + hours
     return total
+
+
+def read_working_days(config_path):
+    """Number of working days in budget_spread.working_days; the default without the key,
+    without the file, or when the value is not a list of weekday codes."""
+    if not config_path or not _YAML_AVAILABLE or not Path(config_path).is_file():
+        return DEFAULT_WORKING_DAYS
+    try:
+        data = _yaml.safe_load(Path(config_path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, _yaml.YAMLError) as exc:
+        print(f"budget-patch: day-rhythm-config unreadable ({exc.__class__.__name__}), "
+              f"{DEFAULT_WORKING_DAYS} working days assumed", file=sys.stderr)
+        return DEFAULT_WORKING_DAYS
+    spread = data.get("budget_spread") if isinstance(data, dict) else None
+    days = spread.get("working_days") if isinstance(spread, dict) else None
+    if days is None:
+        return DEFAULT_WORKING_DAYS
+    codes = {str(d).strip().lower() for d in days} if isinstance(days, list) else set()
+    if not codes or not codes <= WEEKDAY_CODES:
+        print(f"budget-patch: working_days is not a list of weekday codes: {days!r}, "
+              f"{DEFAULT_WORKING_DAYS} working days assumed", file=sys.stderr)
+        return DEFAULT_WORKING_DAYS
+    return len(codes)
+
+
+def read_week_hours(weekplan_path):
+    """(sum of the week plan pool or None, WPs of the pool without an hour value)."""
+    if not weekplan_path:
+        return None, []
+    try:
+        rows = extract_pool_rows(Path(weekplan_path).read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError) as exc:
+        print(f"budget-patch: week plan unreadable: {exc}", file=sys.stderr)
+        return None, []
+    hours = [r.hours for r in rows if r.hours is not None]
+    return (sum(hours) if hours else None), [r.wp for r in rows if r.hours is None]
 
 
 def read_today_wps(priorities_path):
@@ -237,16 +303,19 @@ def append_attention_finding(text, finding):
     into the DayPlan's own «Требует внимания» section instead of failing the
     pipeline. Returns (patched_text, written: bool)."""
     line = f"- ⚠️ {finding}\n"
+    if line in text:  # a rerun must not repeat the line
+        return text, True
     patched, n = ATTENTION_HEADER_RE.subn(r"\1" + line, text, count=1)
     return (patched, True) if n else (text, False)
 
 
-def patch_budget_off(text, h_rp):
+def patch_budget_off(text, h_rp, reason=""):
     """multiplier:off form: the work-product hours and the disclaimer the commit check asks for."""
-    return BUDGET_RE.sub(f"**Портфель в работе:** ~{h_rp:.0f}h РП всего; мультипликатор не считаю", text)
+    return BUDGET_RE.sub(
+        f"**Портфель в работе:** ~{h_rp:.0f}h РП всего; мультипликатор не считаю{reason}", text)
 
 
-def patch_budget(text, h_rp, h_phys, today_h=None, week_scope=False):
+def patch_budget(text, h_rp, h_phys, today_h=None, week_scope=False, today_set=False):
     # RELABEL (2026-09-01, Phase 148/WP-484, peer-session consensus with Codex):
     # h_rp is the sum of remaining-effort estimates across every in-flight WP
     # in the plan table — a portfolio-load figure, not a day's capacity (a
@@ -262,7 +331,10 @@ def patch_budget(text, h_rp, h_phys, today_h=None, week_scope=False):
         f" / ~{h_phys:.0f}h {phys_label}"
         f" / Плановый мультипликатор ~{mult:.1f}x"
     )
-    if today_h is not None:
+    if today_set and today_h is None:
+        label = "сумма оценок РП на сегодня" if week_scope else "РП на сегодня"
+        replacement += f" / {label}: нет данных"
+    elif today_h is not None:
         # Separate day-scoped figure (same-day follow-up, pilot caught the
         # portfolio-wide number wasn't a day claim) — sourced from
         # priorities.yaml's `today` list, not this table's full row set.
@@ -305,12 +377,30 @@ def main():
         print(f"budget-patch: {finding}", file=sys.stderr)
         return
 
-    if h_rp == 0.0:
-        print("budget-patch: plan table has no rows — skipping", file=sys.stderr)
+    week_scope = args.hours_scope == "week"
+    week_hours = None
+    if week_scope:
+        # The day table holds only today's part of the week: compare the whole pool of the
+        # week plan with the week, not that part (issue #1956: 0.1x on an ordinary day).
+        week_hours, without_hours = read_week_hours(args.weekplan)
+        if week_hours is not None:
+            h_rp = week_hours
+        if without_hours:
+            text, _ = append_attention_finding(
+                text, "в плане недели нет часов у дел, в сумму недели они не вошли: "
+                      + ", ".join(without_hours))
+            dayplan.write_text(text, encoding="utf-8")
+
+    if h_rp == 0.0 and week_hours is None:
+        print("budget-patch: plan table has no hours — skipping", file=sys.stderr)
         return
 
-    if not read_multiplier_enabled(args.params):
-        patched = patch_budget_off(text, h_rp)
+    multiplier_on = read_multiplier_enabled(args.params)
+    week_unknown = bool(args.weekplan) and week_scope and week_hours is None
+    if week_unknown or not multiplier_on:
+        # A day table against a physical week is the 0.1x of issue #1956: say it is unknown.
+        reason = ": нет часов в плане недели" if week_unknown and multiplier_on else ""
+        patched = patch_budget_off(text, h_rp, reason)
         if patched == text:
             print(f"budget-patch: budget line not found or already correct (h_rp={h_rp})", file=sys.stderr)
             return
@@ -319,11 +409,12 @@ def main():
         return
 
     phys_day = read_phys_hours(args.priorities)
-    week_scope = args.hours_scope == "week" and bool(phys_day)
-    h_phys = phys_day * DAYS_PER_WEEK if week_scope else (phys_day or h_rp)
-    today_wps = read_today_wps(args.priorities)
-    today_h = today_scoped_hours(text, today_wps)
-    patched = patch_budget(text, h_rp, h_phys, today_h, week_scope)
+    if phys_day and week_scope:
+        phys_day *= read_working_days(args.day_rhythm_config)
+    h_phys = phys_day or h_rp
+    today = read_today_wps(args.priorities)
+    today_h = today_scoped_hours(text, today_wp_numbers(today))
+    patched = patch_budget(text, h_rp, h_phys, today_h, week_scope, today_set=bool(today))
 
     if patched == text:
         print(f"budget-patch: budget line not found or already correct (h_rp={h_rp})", file=sys.stderr)

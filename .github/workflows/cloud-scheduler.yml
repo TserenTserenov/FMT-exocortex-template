@@ -225,15 +225,18 @@ jobs:
             fi
           fi
 
-          # ── 4. Сессии: незакрытые ──
+          # ── 4. Сессии: записи об открытии за вчера (информационно) ──
+          # issue #1925: open-sessions.log is an append-only journal of `open` calls
+          # (session-guard.sh writes no close line and never trims it), and the
+          # semaphores that know which sessions are open live in .iwe-runtime, which
+          # this cloud check does not see. So no warning here: only an honest count of
+          # the open records of the last complete day in the workflow zone (TZ above;
+          # the check runs at night, so "today" would almost always be empty).
           if [ -f "inbox/open-sessions.log" ]; then
-            OPEN_SESSIONS=$(grep -c "^[0-9]" inbox/open-sessions.log 2>/dev/null || true); OPEN_SESSIONS=${OPEN_SESSIONS:-0}
-            if [ "$OPEN_SESSIONS" -gt 0 ]; then
-              echo "⚠️ Незакрытых сессий: $OPEN_SESSIONS" >> /tmp/health.txt
-              WARNINGS=$((WARNINGS + 1))
-            else
-              echo "✅ Незакрытых сессий: 0" >> /tmp/health.txt
-            fi
+            OPEN_DAY_TZ="${TZ:-UTC}"
+            OPEN_DAY=$(TZ="$OPEN_DAY_TZ" date -d yesterday +%Y-%m-%d)
+            OPEN_RECORDS=$(grep -c "^${OPEN_DAY} " inbox/open-sessions.log 2>/dev/null || true); OPEN_RECORDS=${OPEN_RECORDS:-0}
+            echo "ℹ️ Записей об открытии сессий за ${OPEN_DAY} (${OPEN_DAY_TZ}): ${OPEN_RECORDS} (журнал открытий; активные сейчас облако не видит)" >> /tmp/health.txt
           fi
 
           # ── 5. Бот: health endpoint (опционально) ──

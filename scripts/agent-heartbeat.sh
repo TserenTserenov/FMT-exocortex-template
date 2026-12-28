@@ -9,7 +9,11 @@
 
 set -euo pipefail
 
-IWE_ROOT="${IWE_ROOT:-$HOME/IWE}"
+# issue #1894: same workspace as session-guard.sh (scripts/lib/common.sh iwe_semaphore_root).
+if [ -z "${IWE_ROOT:-}" ]; then
+  IWE_ROOT=$(_l="$(dirname "${BASH_SOURCE[0]}")/lib/common.sh"; [ -f "$_l" ] && . "$_l" && iwe_semaphore_root) || IWE_ROOT=""
+  IWE_ROOT="${IWE_ROOT:-$HOME/IWE}"
+fi
 SESSION_DIR="$IWE_ROOT/.iwe-runtime/sessions"
 SESSION_GUARD="$IWE_ROOT/scripts/session-guard.sh"
 # Parse args
