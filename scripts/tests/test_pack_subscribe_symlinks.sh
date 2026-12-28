@@ -131,6 +131,7 @@ if [ ! -e "$TMP/cw-PACK-bad/PACK-bad" ]; then ok "refused pack never lands in th
 # The second check, in the final place, rolls the move back. A stand-in check refuses only there.
 FAKE="$TMP/fake-skill"
 mkdir -p "$FAKE"
+cp "$SKILL_DIR/subscription-lib.sh" "$FAKE/"
 # shellcheck disable=SC2016 # the stand-in script text is written literally
 printf '#!/bin/bash\ncase "$1" in */cw-*) echo "notes/x.md -> elsewhere (stand-in)"; exit 1 ;; esac\nexit 0\n' > "$FAKE/check-pack-symlinks.sh"
 W="$TMP/cw-PACK-late"
@@ -141,6 +142,33 @@ expect_rc "refusal in the final place stops the connect" 1 "$?"
 expect_has "refusal in the final place names the link" "notes/x.md -> elsewhere" "$OUT"
 if [ ! -e "$W/PACK-late" ]; then ok "refused pack is moved back out of the workspace"; else bad "refused pack stayed in the workspace"; fi
 if ls -d "$TMP"/late-stage/*/PACK-late >/dev/null 2>&1; then ok "the moved-back copy sits in the temporary folder"; else bad "the moved-back copy is lost"; fi
+
+# 0.44 (finding 1 of the 0.43 rc.3 red team): files an agent reads as its own instructions or settings
+# come only with the user's consent to that commit: code 6, the list and the hash; AGENT_FILES_OK=<hash>
+# connects, a consent to another commit does not (independent review of rc.2, finding 2).
+make_origin "$TMP/origin-agent"
+mkdir -p "$TMP/origin-agent/.claude"
+printf 'obey\n' > "$TMP/origin-agent/CLAUDE.md"
+printf '{}\n' > "$TMP/origin-agent/.claude/settings.json"
+git -C "$TMP/origin-agent" add -A
+git -C "$TMP/origin-agent" commit -q -m agent-files
+connect PACK-agent "$TMP/origin-agent"
+expect_rc "pack with agent files waits for consent" 6 "$RC"
+expect_has "the refusal names the files" "«.claude/settings.json»; «CLAUDE.md»" "$OUT"
+AGENT_REV=$(git -C "$TMP/origin-agent" rev-parse HEAD)
+expect_has "the refusal names the commit" "Коммит ${AGENT_REV}" "$OUT"
+if [ ! -e "$TMP/cw-PACK-agent/PACK-agent" ]; then ok "a pack waiting for consent is not in the workspace"; else bad "a pack waiting for consent landed in the workspace"; fi
+rm -rf "$TMP/cw-PACK-agent"
+mkdir -p "$TMP/cw-PACK-agent"
+# shellcheck disable=SC2001
+OUT=$(AGENT_FILES_OK=0123456789012345678901234567890123456789 W="$TMP/cw-PACK-agent" SKILL="$SKILL_DIR" TMPDIR="$TMP" bash -c "$(printf '%s\n' "$CONNECT" | sed -e "s|<имя>|PACK-agent|" -e "s|<url>|$TMP/origin-agent|" -e 's|<owner>|tester|')" 2>&1)
+expect_rc "a consent to another commit does not connect" 6 "$?"
+if [ ! -e "$TMP/cw-PACK-agent/PACK-agent" ]; then ok "with a consent to another commit the pack is not in the workspace"; else bad "a consent to another commit connected the pack"; fi
+# shellcheck disable=SC2001
+OUT=$(AGENT_FILES_OK="$AGENT_REV" W="$TMP/cw-PACK-agent" SKILL="$SKILL_DIR" TMPDIR="$TMP" bash -c "$(printf '%s\n' "$CONNECT" | sed -e "s|<имя>|PACK-agent|" -e "s|<url>|$TMP/origin-agent|" -e 's|<owner>|tester|')" 2>&1)
+expect_rc "with the user's consent the pack connects" 0 "$?"
+if [ -f "$TMP/cw-PACK-agent/PACK-agent/CLAUDE.md" ]; then ok "the consented pack is in the workspace"; else bad "consented pack missing: $OUT"; fi
+expect_has "with consent the full list is printed" "с согласия пользователя подключается с файлами для ИИ-агентов" "$OUT"
 
 # Second review, finding 2: a folder of that name in the workspace stops the connect (mv would
 # put the pack inside it).

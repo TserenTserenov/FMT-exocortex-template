@@ -162,11 +162,14 @@ pack_check_script() {
     return 1
 }
 
-# pack_update_refusal <repo-name> <dir> <commit>: silent and true when the commit
-# may be merged; otherwise prints the note for the agent and returns 1. Any
-# failure to judge the commit refuses the update (fail closed).
+# pack_update_refusal <repo-name> <dir> <commit> <current-head>: silent and true when
+# the commit may be merged; otherwise prints the note for the agent and returns 1.
+# Any failure to judge the commit refuses the update (fail closed). A commit that
+# adds or changes files of agent instructions or settings is never merged here:
+# only update-pack.sh --accept-agent-files <folder> <commit>, after the user has
+# seen the list; the consent names this very commit.
 pack_update_refusal() {
-    local repo="$1" dir="$2" target="$3" script out rc shown why
+    local repo="$1" dir="$2" target="$3" base="$4" script out rc shown why
     # After the fetch the remote-tracking branch already points to the refused
     # commit and `git status` suggests pulling it; say plainly not to.
     local no_pull="Не обновлять этот пак вручную (не выполнять git pull в его папке, даже если git status это предлагает; обновлять подписанный пак только через .claude/skills/pack-subscribe/update-pack.sh), пока автор пака его не исправит."
@@ -177,8 +180,18 @@ pack_update_refusal() {
     out=$($PACK_CHECK_TIMEOUT bash "$script" --rev "$dir" "$target" 2>&1)
     rc=$?
     if [ "$rc" -eq 0 ]; then
-        why=$(pack_filters_refusal "$dir" "$target") && return 0
-        printf '%s' "${repo}: обновление подписанного пака пропущено — ${why}; копия осталась на прежнем коммите, данные potentially stale. ${no_pull}"
+        if ! why=$(pack_filters_refusal "$dir" "$target"); then
+            printf '%s' "${repo}: обновление подписанного пака пропущено — ${why}; копия осталась на прежнем коммите, данные potentially stale. ${no_pull}"
+            return 1
+        fi
+        why=$(pack_agent_files_refusal "$dir" "$target" "$base")
+        rc=$?
+        [ "$rc" -eq 0 ] && return 0
+        if [ "$rc" -eq 1 ]; then
+            printf '%s' "${repo}: обновление подписанного пака пропущено — ${why}. Коммит ${target}. Копия осталась на прежнем коммите. Показать пользователю этот список; только с его согласия обновить: bash .claude/skills/pack-subscribe/update-pack.sh --accept-agent-files <папка пака> ${target}. ${no_pull}"
+        else
+            printf '%s' "${repo}: обновление подписанного пака пропущено — ${why}; без проверки не обновляю, копия осталась на прежнем коммите, данные potentially stale. ${no_pull}"
+        fi
         return 1
     fi
     if [ "$rc" -ne 1 ]; then
@@ -269,7 +282,7 @@ while IFS= read -r repo; do
             # A subscribed pack: judge the fetched commit before it reaches the
             # working tree; the merge below takes that exact commit, not the ref.
             if is_subscribed_pack "$repo" "$dir" "$SUBSCRIPTIONS_FILE" \
-                && ! refusal=$(pack_update_refusal "$repo" "$dir" "$target"); then
+                && ! refusal=$(pack_update_refusal "$repo" "$dir" "$target" "$initial_head"); then
                 warns="${warns}${refusal} "
                 continue
             fi
