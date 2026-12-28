@@ -1125,7 +1125,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "83c405177ca02d0c43a4eea1abba57edb57eaa36cf5ea574f36f592241f9f94a"
+      "sha256": "2e58c6db1f5a06c97ad637c2a295a9ebda5aea112a2bb822b06080b940b4a3e6"
     },
     {
       "path": "CLAUDE.md",
@@ -1357,7 +1357,7 @@
     },
     {
       "path": "docs/releases/0.44/README.md",
-      "sha256": "e74e41eab9cf4692d514f39bfac385f49e373e6690a04cb16dafa3972b91be33"
+      "sha256": "59bd44fbc6a3fff3160d840f5fb6b0b5252b231144294eb45024d7491f40a72f"
     },
     {
       "path": "docs/releases/0.44/notice.html",
