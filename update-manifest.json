@@ -3101,7 +3101,7 @@
     },
     {
       "path": "scripts/lib/session-guard-isolate-lib.sh",
-      "sha256": "1c6ca49bbeb38c99e920f018b5cedfaeaa4d6039530d31c4e2cfe653f7ead40a"
+      "sha256": "e41beb262637b90efe1393ca0da90f7a68f0ea3aa5f2b8f42bd12837632d955f"
     },
     {
       "path": "scripts/lib/session-index-draft.sh",

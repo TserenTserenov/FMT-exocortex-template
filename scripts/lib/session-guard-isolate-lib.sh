@@ -140,10 +140,11 @@ def published_tip():
 
 
 def unpushed(paths):
-    """Paths changed by commits of the main checkout that no server branch has: clean for
-    `status`, still not sent. A pushed branch of another task is not an unsent edit."""
+    """Paths changed by commits of the main checkout that neither a server branch nor the
+    session copy has: clean for `status`, still not sent. A pushed branch of another task is
+    not an unsent edit; without server branches the history shared with the copy is not either."""
     names = git(main_dir, "log", "--format=", "--name-only", "-z", "-m", "--no-renames",
-                "HEAD", "--not", "--remotes", "--", *paths)
+                "HEAD", "--not", "--remotes", git(copy, "rev-parse", "HEAD").strip(), "--", *paths)
     return {name.lstrip("\n") for name in names.split("\0")} - {""}
 
 

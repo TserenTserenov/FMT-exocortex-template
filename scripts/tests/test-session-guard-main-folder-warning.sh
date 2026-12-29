@@ -87,6 +87,13 @@ git -C "$GOV" checkout -q --orphan unrelated && git -C "$GOV" commit -q -m unrel
 close_case
 check "a clean main folder without a common ancestor: no warning" silent
 
+open_case noremote
+git -C "$GOV" remote remove origin
+echo "edit in the copy" > "$COPY/report.md"; note "$COPY/report.md"
+git -C "$COPY" commit -q -m work -- report.md; touch "$GOV/report.md"
+close_case
+check "no server branches, a clean main folder with a touched file: no warning" silent
+
 open_case claims
 git init -q -b main "$WS" # the workspace itself may be a repository
 rm "$GOV/report.md" "$GOV/$CARD"
