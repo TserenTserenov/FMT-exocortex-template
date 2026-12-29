@@ -41,6 +41,10 @@ REG
   printf '%s\n' "$d"
 }
 
+drop_card() {  # <workspace>: without a card the closing section goes to a file in the archive
+  rm -r "$1/$GOV/inbox/WP-031"
+}
+
 run_close() {  # <workspace> -> sets OUT and RC
   OUT=$(PYTHONIOENCODING=cp1251 IWE_ROOT="$1" IWE_GOVERNANCE_REPO="$GOV" \
     bash "$CLOSE" --wp 31 --summary "Итог проверки" --reason "Готово" 2>&1)
@@ -53,20 +57,31 @@ for icon in "⏳" "🔄"; do
   run_close "$WS"
   expect_eq "exit 0" 0 "$RC"
   expect_not "no Unicode error" "UnicodeEncodeError" "$OUT"
-  expect_eq "readable archive name" "WP-031-задания-планировщика.md" "$(ls "$WS/$GOV/archive/wp-contexts")"
+  expect_eq "no second context beside the card" "" "$(ls "$WS/$GOV/archive/wp-contexts")"
+  expect_has "the result is in the card" "**Итог:** Итог проверки" "$(cat "$WS/$GOV/inbox/WP-031/WP-031.md")"
   expect_eq "row struck, status ✅" "| ~~31~~ | ~~P2~~ | ~~Задания планировщика~~ | ✅ | ~~DS-strategy~~ | ~~2h~~ |" \
     "$(grep '31' "$WS/$GOV/docs/WP-REGISTRY.md")"
   expect_has "the neighbour row is untouched" "| 30 | P2 | **Сосед** | ⏳ | DS-strategy | 1h |" "$(cat "$WS/$GOV/docs/WP-REGISTRY.md")"
   expect_eq "card status done" "status: done" "$(grep '^status:' "$WS/$GOV/inbox/WP-031/WP-031.md")"
 done
 
-echo "--- #1991 A2: a repeat with the same text changes nothing in the archive file ---"
+echo "--- #1991 A2: a repeat with the same text changes nothing in the card ---"
+before=$(cat "$WS/$GOV/inbox/WP-031/WP-031.md")
 run_close "$WS"
 expect_eq "second run: exit 0" 0 "$RC"
-expect_eq "second run: one archive file" 1 "$(find "$WS/$GOV/archive/wp-contexts" -type f | wc -l | tr -d ' ')"
+expect_eq "second run: the card is the same" "$before" "$(cat "$WS/$GOV/inbox/WP-031/WP-031.md")"
 expect_eq "second run: the closing date in the card is intact" "closed_date: $(date +%Y-%m-%d)" \
   "$(grep -A1 '^created:' "$WS/$GOV/inbox/WP-031/WP-031.md" | tail -1)"
-expect_eq "second run: the result is not duplicated" 1 "$(grep -c 'Итог проверки' "$WS/$GOV/archive/wp-contexts/WP-031-задания-планировщика.md")"
+expect_eq "second run: the result is not duplicated" 1 "$(grep -c 'Итог проверки' "$WS/$GOV/inbox/WP-031/WP-031.md")"
+
+echo "--- #1991 A3: cp1251 console, no card: readable name of the archive file ---"
+WS=$(new_ws "🔄")
+drop_card "$WS"
+run_close "$WS"
+run_close "$WS"
+expect_eq "no card: exit 0" 0 "$RC"
+expect_eq "no card: one file with a readable name" "WP-031-задания-планировщика.md" "$(ls "$WS/$GOV/archive/wp-contexts")"
+expect_eq "no card: the result is written once" 1 "$(grep -c 'Итог проверки' "$WS/$GOV/archive/wp-contexts/WP-031-задания-планировщика.md")"
 
 echo "--- #1991 B: a failed step is an error, not a close ---"
 if [ "$(id -u)" -eq 0 ]; then
@@ -76,6 +91,7 @@ else
     path=${step%%|*}
     name=${step##*|}
     WS=$(new_ws "🔄")
+    if [ "$name" = archive ]; then drop_card "$WS"; fi
     chmod a-w "$WS/$GOV/$path"
     run_close "$WS"
     if [ "$RC" -ne 0 ]; then ok "$path read-only: non-zero exit"; else bad "$path read-only: exit 0"; fi
@@ -84,8 +100,12 @@ else
     chmod u+w "$WS/$GOV/$path"
     run_close "$WS"
     expect_eq "$path writable again: the repeat closes the WP" 0 "$RC"
-    expect_eq "$path writable again: archive name" "WP-031-задания-планировщика.md" "$(ls "$WS/$GOV/archive/wp-contexts")"
-    expect_eq "$path writable again: card status done" "status: done" "$(grep '^status:' "$WS/$GOV/inbox/WP-031/WP-031.md")"
+    if [ "$name" = archive ]; then
+      expect_eq "$path writable again: archive name" "WP-031-задания-планировщика.md" "$(ls "$WS/$GOV/archive/wp-contexts")"
+    else
+      expect_eq "$path writable again: card status done" "status: done" "$(grep '^status:' "$WS/$GOV/inbox/WP-031/WP-031.md")"
+      expect_eq "$path writable again: the result is written once" 1 "$(grep -c 'Итог проверки' "$WS/$GOV/inbox/WP-031/WP-031.md")"
+    fi
   done
 fi
 
@@ -107,6 +127,7 @@ cat > "$WS/$GOV/docs/WP-REGISTRY.md" <<'REG'
 | 31 | **Задания планировщика** | 🔄 в работе | ⏳ |
 | 310 | **Сосед** | 🔄 | ⏳ |
 REG
+drop_card "$WS"
 run_close "$WS"
 expect_eq "column order: exit 0" 0 "$RC"
 expect_eq "column order: only the row of the WP changed" "| ~~31~~ | ~~Старое имя~~ | 📦 | ~~итог~~ |
@@ -127,6 +148,7 @@ done
 
 echo "--- #1991 F: an older closing section followed by another one keeps its text ---"
 WS=$(new_ws "🔄")
+drop_card "$WS"
 OLD="$WS/$GOV/archive/wp-contexts/WP-031-старое-имя.md"
 printf '# WP-31\n\n## Закрытие\n\n**Дата:** 2026-01-01\n**Итог:** Прежний итог\n\n## Уроки\n\nУрок\n' > "$OLD"
 OUT=$(IWE_ROOT="$WS" IWE_GOVERNANCE_REPO="$GOV" bash "$CLOSE" --wp 31 --summary 'Путь C:\new\1' 2>&1); RC=$?
@@ -157,6 +179,7 @@ cat > "$WS/$GOV/docs/WP-REGISTRY.md" <<'REG'
 |---|----------|-----------|
 | 31 | **Задания планировщика** | 🔄 |
 REG
+drop_card "$WS"
 OLD="$WS/$GOV/archive/wp-contexts/WP-031-старое-имя.md"
 printf '# WP-31\r\n\r\nТекст\r\n' > "$OLD"
 run_close "$WS"

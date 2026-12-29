@@ -17,6 +17,7 @@
 #   3. Run check-wp-transfer-completeness.sh (warn-not-block).
 #   4. Update frontmatter: status → done.
 #   5. git mv the folder (or file) inbox/ → archive/wp-contexts/.
+#   6. Point the links of the WP's own registry row at the archive.
 #
 # Usage:
 #   bash archive-done-wp.sh <WP_NUM> [IWE_ROOT]
@@ -31,6 +32,8 @@
 set -uo pipefail
 # BSD grep (macOS) still honours GREP_OPTIONS; the checks below must not be inverted by it.
 unset GREP_OPTIONS
+# Issue #1991: on a Windows console (cp1251) the inline Python died printing "✅".
+export PYTHONIOENCODING=utf-8
 
 WP_NUM="${1:-}"
 IWE="${2:-${IWE_ROOT:-$HOME/IWE}}"
@@ -272,6 +275,42 @@ if ! git -C "$STRATEGY_REPO" mv -f "$MOVE_SRC" "$MOVE_DST" 2>/dev/null; then
 fi
 
 echo "✅ WP-${WP_NUM} → $MOVE_DST"
+
+# 3. The registry row still links to inbox/, where nothing is left. Other documents are only
+# listed: a dated plan or report may name the old place on purpose.
+REGISTRY="$STRATEGY_REPO/docs/WP-REGISTRY.md"
+if [[ -f "$REGISTRY" ]]; then
+  python3 - "$REGISTRY" "$(wp_num_registry_cell_regex "$WP_NUM")" "$MOVE_SRC" "$MOVE_DST" <<'PYEOF' \
+    || echo "⚠️  Ссылку в WP-REGISTRY.md обновить не удалось: замените $MOVE_SRC на $MOVE_DST вручную" >&2
+import re, sys
+path, cell_re, src, dst = sys.argv[1:5]
+with open(path, "r", encoding="utf-8", newline="") as f:
+    lines = f.readlines()
+row = re.compile(r"^\|\s*(?:" + cell_re + r")\s*\|")
+# WP-005 and WP-5 name one folder; WP-50 and WP-005-notes do not.
+link = re.sub(r"WP-0*(\d+)", r"WP-0*\1", re.escape(src).replace(r"\-", "-"))
+link = re.compile(r"(?<![\w-])" + link + r"(?![\w-])")
+new_lines = [link.sub(lambda _: dst, line) if row.match(line) else line for line in lines]
+if new_lines != lines:
+    with open(path, "w", encoding="utf-8", newline="") as f:
+        f.writelines(new_lines)
+    print("   ✅ Ссылка в WP-REGISTRY.md ведёт в архив")
+PYEOF
+fi
+# The number in either spelling, as in the row above; names with Cyrillic are printed as they are.
+OLD_LINK_RE=$(printf '%s' "$MOVE_SRC" | sed 's/WP-0*\([0-9]\)/WP-0*\1/')
+OLD_LINKS=$(git -C "$STRATEGY_REPO" -c core.quotePath=false grep --untracked -lE "$OLD_LINK_RE([^[:alnum:]_-]|\$)" -- '*.md' 2>/dev/null | grep -vE '^(docs/WP-REGISTRY\.md$|archive/)' || true)
+if [[ -n "$OLD_LINKS" ]]; then
+  echo "   ℹ️  Старый путь $MOVE_SRC ещё упомянут, проверьте ссылки:"
+  while IFS= read -r old_link; do echo "      $old_link"; done <<< "$OLD_LINKS"
+fi
+# A separate closing file left by an older close-wp.sh is a second context of the same WP.
+if [[ "$MODE" == "folder" ]]; then
+  while IFS= read -r extra_context; do
+    [[ -n "$extra_context" ]] || continue
+    echo "⚠️  В архиве есть отдельный файл этого же РП: archive/wp-contexts/$(basename "$extra_context"). Перенесите его итог в карточку $MOVE_DST/$FOLDER_NAME.md и удалите файл" >&2
+  done <<< "$(wp_num_flat_cards "$ARCHIVE" "$WP_NUM")"
+fi
 echo "   Следующий шаг: сверить WP-REGISTRY.md (если статус там ещё не done) + коммит"
 
 # OPT-7: related.enables notification

@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # routing: helper  skill=wp-close  called-by=agent
-# WP closure: strikes through the row in REGISTRY, appends ## Closure to archive/wp-contexts/
+# WP closure: strikes through the row in REGISTRY, appends ## Closure to the WP card
+# (to archive/wp-contexts/ when there is no card)
 # see DP.SC.159, DP.ROLE.037
 #
 # Usage:
@@ -186,7 +187,7 @@ echo "1/3 Обновляю REGISTRY..."
 python3 - "$REGISTRY" "$WP_NUM" "$CELL_RE" <<'PYEOF' || step_failed "REGISTRY"
 import sys, re
 registry_path, wp_num, cell_re = sys.argv[1], sys.argv[2], sys.argv[3]
-STATUS_COLUMNS = ("Ст", "Статус", "Status")
+STATUS_COLUMNS = ("Ст", "Статус", "St", "Status")
 SEPARATOR = re.compile(r"^\|\s*:?-{3,}")
 
 # newline="": the file keeps its own line endings, LF or CRLF, on every system
@@ -255,12 +256,19 @@ if status_idx is None:
     print("   ⚠️  Столбец статуса («Ст», «Статус», «Status») не найден, значок статуса поправьте сами", file=sys.stderr)
 PYEOF
 
-# --- Step 2: create the archive/wp-contexts file ---
-# issue #280: previously this looked for an existing stub from create-wp.sh (Step 2/6,
-# removed after TIF7) — with it close-wp.sh appended the summary there, and git mv from
-# protocol-close.md failed on "destination exists". The stub is no longer created —
-# the file in archive/wp-contexts is always created here, anew, at closure.
-echo "2/3 Создаю archive/wp-contexts..."
+# --- Step 2: write the closing section ---
+# The section goes into the card itself: archiving moves the card to archive/wp-contexts, and a
+# separate file written there now would leave two contexts of one WP. Only a WP without a card
+# gets a flat file in the archive.
+echo "2/3 Записываю итог закрытия..."
+
+# The folder card in either spelling (WP-044/ is canonical, WP-44/ legacy), else a flat legacy
+# card WP-044-<slug>.md / WP-44.md in inbox (#954: the flat spelling with zeros was not found).
+INBOX_FILE=$(wp_num_card_path "$STRATEGY/inbox" "$WP_NUM" || true)
+if [[ -z "$INBOX_FILE" ]]; then
+  INBOX_FILE=$(wp_num_flat_cards "$STRATEGY/inbox" "$WP_NUM" | head -1)
+fi
+ARCHIVED_CARD=$(wp_num_card_path "$ARCHIVE_DIR" "$WP_NUM" || true)
 
 mkdir -p "$ARCHIVE_DIR" || step_failed "archive/wp-contexts"
 
@@ -268,17 +276,22 @@ CANONICAL_CONTEXT_FILE="$ARCHIVE_DIR/WP-${WP_ID}-${SLUG}.md"
 # An older context written under another title (or with the number spelled differently,
 # WP-044-old-title.md vs WP-44-old-title.md) is appended to, not shadowed by a second file (#954).
 LEGACY_CONTEXT_FILE=$(wp_num_flat_cards "$ARCHIVE_DIR" "$WP_NUM" | head -1)
-if [[ -f "$CANONICAL_CONTEXT_FILE" ]]; then
+if [[ -n "$INBOX_FILE" ]]; then
+  CONTEXT_FILE="$INBOX_FILE"
+elif [[ -n "$ARCHIVED_CARD" ]]; then
+  CONTEXT_FILE="$ARCHIVED_CARD"
+elif [[ -f "$CANONICAL_CONTEXT_FILE" ]]; then
   CONTEXT_FILE="$CANONICAL_CONTEXT_FILE"
 elif [[ -n "$LEGACY_CONTEXT_FILE" ]]; then
   CONTEXT_FILE="$LEGACY_CONTEXT_FILE"
 else
   CONTEXT_FILE="$CANONICAL_CONTEXT_FILE"
 fi
+CONTEXT_REL="${CONTEXT_FILE#"$STRATEGY"/}"
 if [[ -f "$CONTEXT_FILE" ]]; then
-  echo "   ℹ️  Файл уже существует (повторный запуск close-wp.sh?), дописываю в него"
+  echo "   ℹ️  Дописываю в $CONTEXT_REL"
 else
-  cat > "$CONTEXT_FILE" <<CTXEOF || step_failed "archive/wp-contexts"
+  cat > "$CONTEXT_FILE" <<CTXEOF || step_failed "$CONTEXT_REL"
 ---
 wp: ${WP_NUM}
 created: ${TODAY}
@@ -308,10 +321,11 @@ else
 fi
 
 # Check whether a Закрытие/Closure section already exists
-if grep -q "^## Закрытие\|^## Closure" "$CONTEXT_FILE" 2>/dev/null; then
+# ("## Закрытие фаз" of a card is another section).
+if grep -qE "^## (Закрытие|Closure)[[:space:]]*($|—|[(:0-9])" "$CONTEXT_FILE" 2>/dev/null; then
   echo "   ℹ️  Секция '${LANG_HEADER}' уже есть, дописываю..."
   # Append to the existing section
-  python3 - "$CONTEXT_FILE" "$TODAY" "$SUMMARY" "$REASON" <<'PYEOF3' || step_failed "archive/wp-contexts"
+  python3 - "$CONTEXT_FILE" "$TODAY" "$SUMMARY" "$REASON" <<'PYEOF3' || step_failed "$CONTEXT_REL"
 import re, sys
 path, today, summary, reason = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
 with open(path, "r", encoding="utf-8", newline="") as f:
@@ -327,7 +341,7 @@ if re.search(re.escape(addition) + r"(?=\r?\n|\Z)", content):  # whole lines, no
     print("   ℹ️  Этот итог уже записан, файл не изменён")
     sys.exit(0)
 # The section ends at the next H2 or at the end of the file; its old text stays.
-section = re.search(r"^## (?:Закрытие|Closure).*?(?=^## |\Z)", content, re.MULTILINE | re.DOTALL)
+section = re.search(r"^## (?:Закрытие|Closure)[ \t]*(?:\r?$|[(—:0-9]).*?(?=^## |\Z)", content, re.MULTILINE | re.DOTALL)
 tail = content[section.end():]
 content = content[:section.end()].rstrip() + nl * 2 + addition + nl + (nl + tail if tail else "")
 with open(path, "w", encoding="utf-8", newline="") as f:
@@ -346,45 +360,57 @@ else
     [[ -n "$SUMMARY" ]] && echo "**Итог:** ${SUMMARY}"
     [[ -n "$REASON" ]] && echo "**Причина закрытия:** ${REASON}"
     echo ""
-  } | awk -v eol="$EOL" '{ printf "%s%s\n", $0, eol }' >> "$CONTEXT_FILE" || step_failed "archive/wp-contexts"
+  } | awk -v eol="$EOL" '{ printf "%s%s\n", $0, eol }' >> "$CONTEXT_FILE" || step_failed "$CONTEXT_REL"
   echo "   ✅ Добавлена секция '${LANG_HEADER}'"
 fi
 
 # --- Step 3: update the status in inbox/WP-NNN*.md ---
 echo "3/3 Обновляю inbox/WP-${WP_ID}..."
 
-# The folder card in either spelling (WP-044/ is canonical, WP-44/ legacy), else a flat legacy
-# card WP-044-<slug>.md / WP-44.md in inbox (#954: the flat spelling with zeros was not found).
-INBOX_FILE=$(wp_num_card_path "$STRATEGY/inbox" "$WP_NUM" || true)
-if [[ -z "$INBOX_FILE" ]]; then
-  INBOX_FILE=$(wp_num_flat_cards "$STRATEGY/inbox" "$WP_NUM" | head -1)
-fi
-
 if [[ -n "$INBOX_FILE" ]]; then
-  python3 - "$INBOX_FILE" "$TODAY" <<'PYEOF4' || step_failed "inbox/WP-${WP_ID}"
+  python3 - "$INBOX_FILE" "$TODAY" "$WP_NUM" <<'PYEOF4' || step_failed "inbox/WP-${WP_ID}"
 import sys, re
-path, today = sys.argv[1], sys.argv[2]
+path, today, wp_num = sys.argv[1:4]
 with open(path, "r", encoding="utf-8", newline="") as f:
     content = f.read()
 nl = "\r\n" if "\r\n" in content else "\n"
-# Обновить status: в frontmatter
-content = re.sub(r"^(status:[ \t]*)[^\r\n]*", r"\1done", content, count=1, flags=re.MULTILINE)
-# Добавить closed_date если нет
-if "closed_date:" not in content:
-    content = re.sub(r"^(created:.*\n)", r"\1closed_date: " + today + nl, content,
-                     count=1, flags=re.MULTILINE)
-else:
-    content = re.sub(r"^(closed_date:[ \t]*)[^\r\n]*", r"\g<1>" + today, content,
-                     count=1, flags=re.MULTILINE)
+head = re.match(r"\ufeff?---[ \t]*\r?\n(.*?)(?=^---[ \t]*\r?$)", content, re.MULTILINE | re.DOTALL)
+if head:
+    before, fields, after = content[:head.start(1)], head.group(1), content[head.end(1):]
+else:  # a card without frontmatter gets one: the date must land somewhere
+    bom = "\ufeff" if content.startswith("\ufeff") else ""
+    before, fields, after = bom + "---" + nl, f"wp: {wp_num}" + nl, "---" + nl * 2 + content[len(bom):]
+
+
+def set_field(fields, name, value):
+    """Replace the field, or add it after `created`, or at the end when there is no `created`."""
+    line = f"{name}: {value}"
+    fields, found = re.subn(rf"^{name}:[^\r\n]*", line, fields, count=1, flags=re.MULTILINE)
+    if not found:
+        fields, found = re.subn(r"^created:[^\r\n]*\r?\n", lambda m: m.group() + line + nl, fields,
+                                count=1, flags=re.MULTILINE)
+    return fields if found else fields + line + nl
+
+
+fields = set_field(fields, "status", "done")
+fields = set_field(fields, "closed_date", today)
+content = before + fields + after
 with open(path, "w", encoding="utf-8", newline="") as f:
     f.write(content)
 print(f"   ✅ inbox: status=done, closed_date={today}")
 PYEOF4
+elif [[ -n "$ARCHIVED_CARD" ]]; then
+  echo "   ℹ️  Карточка уже в архиве, её статус не меняю"
 else
   echo "   ⚠️  inbox/WP-${WP_ID}*.md не найден — обновить вручную"
 fi
 
 echo ""
 echo "✅ WP-${WP_ID} закрыт"
-echo "   Контекст: $(basename "${CONTEXT_FILE}")"
-echo "   Следующий шаг: git add + commit оба файла"
+echo "   Итог записан: $CONTEXT_REL"
+if [[ -n "$INBOX_FILE" ]]; then
+  echo "   Следующий шаг: перенести карточку в архив этой командой, затем git add + commit:"
+  echo "   IWE_GOVERNANCE_REPO=\"$GOV_REPO\" bash \"$_wpn_dir/archive-done-wp.sh\" $WP_NUM \"$IWE\""
+else
+  echo "   Следующий шаг: git add + commit"
+fi

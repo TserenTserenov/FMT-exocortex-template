@@ -1458,6 +1458,6 @@ fi
 echo ""
 echo "✅ WP-${WP_ID} создан: $TITLE"
 echo "   context: inbox/WP-${WP_ID}/WP-${WP_ID}.md"
-echo "   archive: будет создан close-wp.sh при закрытии РП"
+echo "   archive: карточка переедет туда после закрытия РП"
 echo "   Следующий шаг: заполнить «Проблема», «Артефакт», «Фазы» в context file"
 echo "   Не забыть: issue во внешнем трекере (если подключён)"

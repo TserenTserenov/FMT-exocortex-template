@@ -403,11 +403,8 @@ EOF
   expect_has "close-wp --wp $arg: the '| WP-044 |' row is struck" "| ~~WP-044~~ |" "$(sed -n '4p' "$WS/$GOV/docs/WP-REGISTRY.md")"
   expect_has "close-wp --wp $arg: the neighbour row 440 is untouched" "| 440 | P2 | **Neighbour** |" "$(sed -n '3p' "$WS/$GOV/docs/WP-REGISTRY.md")"
   expect_lacks "close-wp --wp $arg: no 'row not found' warning" "не найдена" "$out"
-  if [ -f "$WS/$GOV/archive/wp-contexts/WP-044-demo-wp.md" ]; then
-    ok "close-wp --wp $arg: the context file takes its slug from the struck row"
-  else
-    bad "close-wp --wp $arg: expected archive/wp-contexts/WP-044-demo-wp.md, got: $(ls "$WS/$GOV/archive/wp-contexts")"
-  fi
+  expect_eq "close-wp --wp $arg: no second context beside the card" "" "$(ls "$WS/$GOV/archive/wp-contexts")"
+  expect_has "close-wp --wp $arg: the closure is in the card" "**Итог:** closed by the test" "$(cat "$WS/$GOV/inbox/WP-044/WP-044.md")"
   expect_has "close-wp --wp $arg: card status is done" "status: done" "$(cat "$WS/$GOV/inbox/WP-044/WP-044.md")"
 done
 WS=$(new_ws)
@@ -429,7 +426,6 @@ for arg in 44 044; do
 |---|-----------|---------|--------|------|--------|--------|
 | WP-044 | P2 | **Demo WP** | 🔄 in_progress | DS-strategy | 3h | W38 |
 EOF
-  card "$WS/$GOV/inbox/WP-044/WP-044.md" 44 in_progress
   card "$WS/$GOV/archive/wp-contexts/WP-044-old-title.md" 44 "done"
   out=$(IWE_ROOT="$WS" IWE_GOVERNANCE_REPO="$GOV" bash "$CLOSE" --wp "$arg" --summary "second closure" 2>&1); rc=$?
   expect_eq "close-wp --wp $arg (older context WP-044-old-title.md) exits 0" 0 "$rc"
