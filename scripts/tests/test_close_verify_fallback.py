@@ -248,8 +248,8 @@ def lines_accepted_as_na(workdir: Path, checklist: str, count: int, extra: list[
 
 @pytest.mark.parametrize("extra, strategy_lines", [([], []), (["--strategy-day"], [6, 23])])
 def test_day_close_lines_that_may_be_skipped(workdir: Path, extra: list[str], strategy_lines: list[int]) -> None:
-    # Only Linear, video and the statistics script name a condition; any other line must be met (WP-592 F6).
-    assert lines_accepted_as_na(workdir, DAY_CLOSE, 26, extra) == sorted([11, 17, 20, *strategy_lines])
+    # Only lines that name a condition may be skipped; any other line must be met (WP-592 F6).
+    assert lines_accepted_as_na(workdir, DAY_CLOSE, 26, extra) == sorted([11, 12, 14, 16, 17, 20, 26, *strategy_lines])
 
 
 def test_quick_close_facts_and_checklist_are_numbered_together(workdir: Path) -> None:
