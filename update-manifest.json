@@ -605,11 +605,11 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "b708fcab9dbb179a2dc18b8dc7f6119f805842817f6656856a81982f20541dd2"
+      "sha256": "68438d5c30a1ce9916e5121e4e900dfbebf1b0775280cca4cc78233faf45f991"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "2d52dba563541665506eb6784ac149b61a5f817b1caa90a9ac901a3baf3ededb"
+      "sha256": "cc7855edcd8e3bb23820f8059c3d874eaab8d8f7ae8824c2464c8a2c8cb22b69"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "2792490657e81071d24650c4e67ab861bc43b0e6f72b54644d9b383165d0dae0"
+      "sha256": "0d3c341c75e485760c1d16be875d02fcfaead111807d7dd7420d171b5ae7dbdb"
     },
     {
       "path": "CLAUDE.md",
