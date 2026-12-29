@@ -352,6 +352,7 @@ def test_glossary_loader_has_no_network_imports():
 ALLOWED_URL_HOSTS = {"github.com", "openrouter.ai", "raw.githubusercontent.com"}
 ALLOWED_WORKFLOW_REFERENCES = {
     "secrets.CANON_SYNC_APP_KEY",
+    "secrets.EN_WITHHELD_NAMES",  # a grep pattern over en-draft, never an address
     "secrets.OPENROUTER_API_KEY",
     "vars.CANON_SYNC_APP_ID",
     "vars.EN_DISTRIBUTION_ASSEMBLE",

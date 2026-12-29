@@ -421,6 +421,31 @@ jobs:
           fi
           echo 'PASS: en-draft contains no Cyrillic.'
 
+      # Names that must not reach the English distribution. The list is a secret, not code or a
+      # variable: this repository and its run logs are public. Only places are printed, never the text. Warning for now;
+      # it becomes a failure once the documents about services of one organization have moved out (WP-581).
+      - name: Withheld names in en-draft (warning)
+        if: always() && steps.en_draft.outcome == 'success'
+        env:
+          WITHHELD_NAMES: ${{ secrets.EN_WITHHELD_NAMES }}
+        run: |
+          if [ -z "$WITHHELD_NAMES" ]; then
+            echo '::warning::EN_WITHHELD_NAMES is not set: withheld names were not checked.'
+            exit 0
+          fi
+          status=0
+          found=$(git -C ../en-draft grep --untracked -nIP -e "$WITHHELD_NAMES" -- . ':!.translation-state.yaml' 2>/dev/null) || status=$?
+          if [ "$status" -gt 1 ]; then
+            echo '::error::EN_WITHHELD_NAMES is not a valid pattern.'
+            exit 1
+          fi
+          if [ -z "$found" ]; then
+            echo 'PASS: en-draft contains no withheld names.'
+            exit 0
+          fi
+          printf '%s\n' "$found" | cut -d: -f1,2
+          echo "::warning::$(printf '%s\n' "$found" | wc -l | tr -d ' ') lines of en-draft contain withheld names; fix the Russian source."
+
       # Tripwire (WP-483 Ф4): the vendored guide-kit/ copy must never reach the
       # EN distribution — the original already lives at iwesys/guide-kit, and a
       # second copy inside iwesys/IWE would be a diverging duplicate. Today this
