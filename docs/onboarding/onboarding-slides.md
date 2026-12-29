@@ -101,155 +101,155 @@ theme: default
 
 <!-- _class: title -->
 
-# IWE for Beginners
+# IWE for beginners
 
-## The Operating System for Intellectual Work
+## An operating system for intellectual work
 
-*Not a program. Not an app. Methodology + tool + community.*
+*Not a program. Not an app. A methodology + a tool + a community.*
 
 ---
 
-# What to Expect
+# What to expect
 
-1. **IWE Map** — what it consists of (visual overview)
+1. **IWE map** — a visual guide to the components
 2. **Your problem** — why your current approach does not work
-3. **How IWE solves it** — connection between problems and components
-4. **Path from zero** — 5 steps to a working OS
-5. **Do not be afraid** — why this is simpler than it looks
-6. **Theories and IWE Work Culture** — the foundation that changes everything
+3. **How IWE helps** — which components address which problems
+4. **Start from scratch** — 5 steps to a working setup
+5. **No need to worry** — why this is easier than it looks
+6. **Theories and work culture** — the foundation that changes how you work
 
 ---
 
 <!-- _class: accent -->
 
-# IWE Map
+# IWE map
 
-## Four components. Theories + culture + tool.
+## Four components. Theories + culture + a tool.
 
 ---
 
-# What IWE Consists Of
+# What makes up IWE
 
 <div style="display: flex; gap: 24px; justify-content: center; flex-wrap: wrap; margin-top: 20px;">
   <div class="box box-red" style="width: 180px;">
-    <b style="color: #e53935 !important;">Thinking Core</b><br/>
+    <b style="color: #e53935 !important;">Thinking core</b><br/>
     <span style="font-size: 0.85em;">Theories, principles<br/>Exocortex, Pack</span>
   </div>
   <div class="box box-orange" style="width: 180px;">
-    <b style="color: #fb8c00 !important;">IWE Work Culture</b><br/>
+    <b style="color: #fb8c00 !important;">Work culture</b><br/>
     <span style="font-size: 0.85em;">Protocols, skills<br/>Formats (14 elements)</span>
   </div>
   <div class="box box-green" style="width: 180px;">
-    <b style="color: #43a047 !important;">Mastery Model</b><br/>
-    <span style="font-size: 0.85em;">Learner → … → Enlightener<br/>Where you grow</span>
+    <b style="color: #43a047 !important;">Mastery model</b><br/>
+    <span style="font-size: 0.85em;">Learner→…→Educator<br/>Where you can grow</span>
   </div>
   <div class="box box-blue" style="width: 180px;">
     <b style="color: #1e88e5 !important;">Community</b><br/>
-    <span style="font-size: 0.85em;">Creator environment<br/>Exchange, review</span>
+    <span style="font-size: 0.85em;">A community of creators<br/>Sharing and review</span>
   </div>
 </div>
 
-> IWE is a **tool**. But behind the tool stand **theories** and **IWE Work Culture**. Without them — it is just a notepad with AI.
+> IWE is a **tool** built on **theories** and a **work culture**. Without them, it is just a notebook with AI.
 
 ---
 
-# Thinking Core — What You Think With
+# Thinking core — what you think with
 
-| What | Why | Source |
-|------|-----|--------|
-| **Theories** | Systems Thinking, methodology, management | Courses from the Masters of Engineering Management school |
-| **Exocortex** | Your second memory. AI reads and updates it | IWE distribution |
-| **Pack** | Structured knowledge base for a domain | You create it |
+| What | What it does | Where it comes from |
+|-----|-------|--------|
+| **Theories** | Systems Thinking, methodology, management | Courses from the Community of Engineer-Managers |
+| **Exocortex** | Your second memory. AI reads and updates it. | IWE distribution |
+| **Pack** | A structured knowledge base for a domain | You create it. |
 
-> Theories are built into AI rules (ZP → FPF principles). You study the same theories — one shared set of principles for both of you.
-
----
-
-# IWE Work Culture — How You Work
-
-| Type | What it is | Examples |
-|------|-----------|---------|
-| **Protocols** | Follow step-by-step | Work Rhythm (ORZ), ArchGate, Day Open/Close |
-| **Skills** | Develop through practice | Capture, self-correction, distinctions |
-| **Formats** | Produce to a standard | Pack structure, WP context |
-
-> IWE Work Culture is what people pay for. A tool can be copied. An established work culture cannot.
+> The AI follows rules based on the theories (ZP principles → FPF). You study the same theories, so you and the AI work from the same principles.
 
 ---
 
-# Tools (Delivery Means)
+# Work culture — how you work
 
-| What | Why | Analogy |
-|------|-----|---------|
-| **Claude Code** | AI assistant that reads your files and remembers context | Peer partner, not a search engine |
-| **VS Code** | Free editor — you write ordinary text | A notepad, but smarter |
-| **GitHub** | Cloud storage with full change history | Google Drive + time machine |
-| **Bot @aist_me_bot** | Assistant in Telegram: questions, reminders | Mentor in your pocket |
+| Type | What you do | Examples |
+|-----|---------|---------|
+| **Protocols** | Follow a sequence of steps. | Work Rhythm (ORZ), Architecture Gate, Day Open/Close |
+| **Skills** | Build them through practice. | Capture, Self-correction, distinctions |
+| **Formats** | Follow a standard. | Pack structure, WP-context |
 
-> The tools are not IWE. They are the delivery means for the four components — like the hardware the OS runs on.
+> Work culture is what people pay for. You can copy the tool. You cannot copy the habits people build through practice.
+
+---
+
+# Tools (how you access IWE)
+
+| What | What it does | Analogy |
+|-----|-------|----------|
+| **Claude Code** | An AI assistant that reads your files and remembers the context | A peer partner, not a search engine |
+| **VS Code** | A free editor for writing plain text | A smarter notepad |
+| **GitHub** | Cloud storage with a complete change history | Google Drive + a time machine |
+| **Telegram bot** | An Assistant in Telegram that answers questions and sends reminders | A mentor in your pocket |
+
+> The tools are not IWE itself. They give you access to its four components, much like hardware runs an operating system.
 
 ---
 
 <!-- _class: accent -->
 
-# Your Problem
+# Your problem
 
 ## (and it is real)
 
 ---
 
-# Knowledge Gets Lost
+# Knowledge gets lost
 
-- You read a book, take notes, and cannot find them a month later
-- Notion, notebook, phone, napkin — **everywhere and nowhere**
-- No structure, no connections between ideas
-- You "start from scratch" every time
-
----
-
-# Plans Do Not Work
-
-- You make a weekly plan, and by Wednesday it is already outdated
-- New tasks push out old ones
-- No review — the feeling of "never getting anything done"
-- No priority system
+- You read a book → take notes → cannot find them a month later
+- Notion, a notebook, your phone, a napkin — notes are **everywhere and nowhere**
+- There is no structure and no connection between ideas
+- You start from scratch every time
 
 ---
 
-# AI Does Not Truly Help
+# Plans do not work
 
-- ChatGPT / Claude gives polished but **generic** answers
-- Every time you **start from zero**
-- AI does not know your projects, goals, or what you have already tried
-- It is like talking to a new person every day
+- You plan your week → by Wednesday, the plan is out of date
+- New tasks crowd out old ones
+- You skip the review and feel like you never get anything done
+- You have no system for setting priorities
+
+---
+
+# AI does not really help
+
+- ChatGPT / Claude give polished but **generic** answers
+- You start **from scratch** each time
+- The AI does not know your projects, your goals, or what you have already tried
+- It feels like talking to someone new every day
 
 ---
 
 <!-- _class: accent -->
 
-# How IWE Solves This
+# How IWE helps
 
 ---
 
 # Problem → Solution
 
-| Problem | IWE Component | How |
-|---------|--------------|-----|
-| Knowledge gets lost | **Thinking Core** (Exocortex + Pack) | Every unit of knowledge has its place. History in GitHub |
-| Plans do not work | **IWE Work Culture** (Work Rhythm (ORZ) rituals) | Morning plan, evening results, weekly review |
-| AI does not help | **Core + culture** (Claude Code + Exocortex) | Reads YOUR files, knows YOUR goals, remembers YOUR history |
+| Problem | IWE component | How it helps |
+|----------|--------------|-----|
+| Knowledge gets lost | **Thinking core** (exocortex + Pack) | Every piece of knowledge has a place. GitHub keeps the change history. |
+| Plans do not work | **Work culture** (ORZ rituals) | Plan in the morning, sum up in the evening, and review every week. |
+| AI does not help | **Thinking core + work culture** (Claude Code + exocortex) | The AI reads YOUR files, knows YOUR goals, and remembers YOUR history. |
 
 ---
 
 <!-- _class: accent -->
 
-# Your Path
+# Your path
 
-## From zero to a working IWE
+## From scratch to a working IWE setup
 
 ---
 
-# 5 Steps
+# 5 steps
 
 <div style="display: flex; align-items: center; gap: 12px; justify-content: center; margin-top: 30px;">
   <div class="box box-blue" style="width: 150px;">
@@ -279,7 +279,7 @@ theme: default
   <div class="box box-red" style="width: 150px;">
     <span class="big-number">5</span><br/>
     <b>Thinking</b><br/>
-    <em>your pace</em>
+    <em>At your own pace</em>
   </div>
 </div>
 
@@ -289,196 +289,196 @@ theme: default
 
 **You do not need to know how to code.**
 
-Three actions:
+Three steps:
 1. Install VS Code and Claude Code *(free)*
 2. Create a GitHub account *(free)*
 3. Run one command
 
-> **AI will help.** Tell Claude Code: "Help me install IWE" — it will walk you through every step.
+> **AI can help.** Tell Claude Code, "Help me install IWE." It guides you through each step.
 
 *Detailed instructions: SETUP-GUIDE.md*
 
 ---
 
-# Step 3. First Session (~30 min)
+# Step 3. First session (~30 min)
 
-After installation you:
+After installation:
 
-- Fill in a strategic document *(who you are, what matters, where you are going)*
-- Formulate 3–5 tasks for the coming week
-- AI structures this into a plan
+- Fill in your strategy document *(who you are, what matters, and where you are headed)*
+- Define 3–5 tasks for the coming week
+- Let the AI organize them into a plan
 
-> This is not an abstract exercise — you immediately get a working plan.
+> This is not an abstract exercise. You get a plan you can use right away.
 
 ---
 
-# Step 4. Daily Practice
+# Step 4. Daily practice
 
-Every day — one rhythm:
+Follow the same rhythm every day:
 
 | Time | Action | What happens |
-|------|--------|-------------|
-| **Morning** | "Open the day" | Claude shows the plan, events, context |
-| **Work** | You work | Capture conclusions at work milestones |
-| **Evening** | "Close the day" | Claude records results, updates plans |
+|-------|----------|---------------|
+| **Morning** | "Open the day" | Claude shows the plan, events, and context. |
+| **Work** | Do your work | Record what you learned at each work milestone. |
+| **Evening** | "Close the day" | Claude records the results and updates your plans. |
 
-> After one week: nothing gets lost. Everything is in its place.
+> After a week, you can still find everything where it belongs.
 
 ---
 
 <!-- _class: accent -->
 
-# Do Not Be Afraid
+# No need to worry
 
 ---
 
-# "I Am Not a Developer"
+# "I am not a programmer"
 
 You do not need to be.
 
-- VS Code is simply a convenient editor for **text**
-- GitHub is simply reliable **storage**
-- You **will not** write code
+- VS Code is a convenient **text** editor.
+- GitHub is reliable **storage**.
+- You **do not need to write code**.
 
-> IWE is an OS for intellectual work, not for programming.
+> IWE is an operating system for intellectual work, not for programming.
 
 ---
 
-# "GitHub, CLI, Terminal — That Sounds Scary"
+# "GitHub, CLI, the terminal — it all sounds intimidating"
 
 Only the first time.
 
-| Term | What it actually is |
-|------|-------------------|
-| **GitHub** | Google Drive with change history |
-| **Terminal** | A window where you type text (Claude will tell you what) |
-| **CLI** | Communicating with a computer via text instead of buttons |
+| Term | What it means |
+|--------|----------------------|
+| **GitHub** | Google Drive with a change history |
+| **Terminal** | A window where you type text. Claude tells you what to enter. |
+| **CLI** | A way to interact with your computer by typing instead of clicking buttons |
 
-> After installation you communicate with Claude Code **in plain English**.
-
----
-
-# This Is Not a Monolith — It Is a Constructor
-
-The IWE onboarding path — add components as you need them:
-
-| Stage | What you add | What you get |
-|-------|-------------|-------------|
-| **Stage 1** | Claude Code + Exocortex | AI assistant that remembers you |
-| **Stage 2** | + Work Rhythm (ORZ) rituals | Structured work |
-| **Stage 3** | + Pack + bot | Knowledge base + mobile access |
-| **Stage 4** | + roles + automation | AI agents work autonomously |
-
-> This is a local environment assembly, not a platform tier (T0→T4, DP.ARCH.002) and not a mastery stage (FORM.089).
+> After installation, you can talk to Claude Code **in Russian**.
 
 ---
 
-# Exoskeleton, Not a Prosthetic
+# Build it one component at a time
+
+Add IWE components as you need them:
+
+| Phase | What you add | What you get |
+|------|----------------|---------------|
+| **Phase 1** | Claude Code + exocortex | An AI assistant that remembers you |
+| **Phase 2** | + ORZ rituals | Structured work |
+| **Phase 3** | + Pack + bot | A knowledge base and mobile access |
+| **Phase 4** | + roles + automation | AI agents that work independently |
+
+> These phases describe how you build a local environment. They are not access tiers (T0→T4, DP.ARCH.002) or mastery stages (FORM.089).
+
+---
+
+# An exobody, not a prosthesis
 
 <div style="display: flex; gap: 40px; justify-content: center; margin-top: 30px;">
   <div class="box box-red" style="width: 280px; text-align: left;">
-    <b style="color: #e53935 !important;">Prosthetic</b><br/><br/>
+    <b style="color: #e53935 !important;">Prosthesis</b><br/><br/>
     Replaces a capability.<br/>
-    AI thinks <b>for you</b>.<br/>
-    You stop developing.
+    The AI thinks <b>for you</b>.<br/>
+    You stop developing that capability.
   </div>
   <div class="box box-green" style="width: 280px; text-align: left;">
-    <b style="color: #43a047 !important;">Exoskeleton (IWE)</b><br/><br/>
+    <b style="color: #43a047 !important;">Exobody (IWE)</b><br/><br/>
     Extends a capability.<br/>
-    Partner on your laptop, phone, in a robot.<br/>
-    AI handles <b>routine</b>, you think better.
+    A partner on your laptop, on your phone, or in a robot.<br/>
+    The AI handles <b>routine work</b>, so you can think better.
   </div>
 </div>
 
-> Your thinking is the primary resource. AI helps you not to waste it.
+> Your ability to think is your most valuable resource. AI helps you save it for work that needs it.
 
 ---
 
 <!-- _class: accent -->
 
-# Theories and IWE Work Culture
+# Theories and work culture
 
-## The foundation that works for both — you and AI
-
----
-
-# Theories Stand Behind the Tool
-
-| Theory | What it provides | Where in IWE |
-|--------|----------------|-------------|
-| **Systems Thinking** | See the whole, not just parts | Planning, distinctions |
-| **Methodology** | Method descriptions, work products | Work Rhythm (ORZ), formats, Pack |
-| **Management** | Roles, leadership, strategizing | Roles, strategy sessions |
-| **Enterprise Engineering** | How organizations are structured | Architecture, integrations |
-
-> Courses: [Masters of Engineering Management school](https://system-school.ru/) — "Systemic Self-Development", "Systems Thinking", "Methodology".
+## A shared foundation for you and the AI
 
 ---
 
-# Four Levels of Principles
+# The theories behind the tool
 
-| Level | Who creates | Who uses | Example |
-|-------|------------|---------|---------|
-| **Zero (ZP)** | IWE | You + AI | Base thinking rules |
-| **First (FPF)** | IWE | You + AI | Framework, distinctions |
+| Theory | What it helps you do | Where it appears in IWE |
+|--------|---------|-----------|
+| **Systems Thinking** | See the whole, not just the parts | Planning, distinctions |
+| **Methodology** | Describe methods and define work products | ORZ, formats, Pack |
+| **Management** | Work with roles, leadership, and strategizing | Roles, strategy sessions |
+| **Enterprise engineering** | Understand how organizations work | Architecture, integrations |
+
+> Courses from the Community of Engineer-Managers: "Systemic Self-Development", "Systems Thinking", and "Methodology".
+
+---
+
+# Four levels of principles
+
+| Level | Who creates them | Who uses them | Example |
+|---------|-------------|---------------|--------|
+| **Zero (ZP)** | IWE | You + AI | Basic rules for thinking |
+| **First (FPF)** | IWE | You + AI | A framework and distinctions |
 | **Second (Pack)** | **You** | You + AI | Your domain knowledge |
 | **Third (DS)** | You + AI | You + AI | Plans, code, processes |
 
-> Principles flow **top-down** (from zero to third). Knowledge flows **bottom-up** (from your experience back into Pack).
+> Principles flow **top down** (from the zero level to the third). Knowledge flows **bottom up** (from your experience back into the Pack).
 
 ---
 
-# You + AI = A Pair on Shared Principles
+# You and AI work from the same principles
 
 <div style="display: flex; gap: 40px; justify-content: center; margin-top: 30px;">
   <div class="box" style="width: 280px; text-align: left; border-color: #8e24aa; background: #f3e5f5;">
     <b style="color: #8e24aa !important;">You</b><br/><br/>
-    Study principles →<br/>
-    gain <b>Systems Thinking</b>.<br/>
+    Study the principles →<br/>
+    develop <b>Systems Thinking</b>.<br/>
     Make decisions.<br/>
     Create knowledge (Pack).
   </div>
   <div class="box box-blue" style="width: 280px; text-align: left;">
-    <b style="color: #1e88e5 !important;">AI Assistant</b><br/><br/>
-    Principles <b>built in</b> to rules.<br/>
-    Amplifies, structures.<br/>
-    Uses your knowledge (Pack).<br/>
-    Grows smarter alongside you.
+    <b style="color: #1e88e5 !important;">AI assistant</b><br/><br/>
+    The principles are <b>built into</b> its rules.<br/>
+    It supports your thinking and organizes information.<br/>
+    It uses your knowledge (Pack).<br/>
+    It becomes more useful as you learn.
   </div>
 </div>
 
-> The more you study — the smarter your AI peer partner becomes, because you fill Pack with knowledge.
+> The more you learn, the more useful your AI peer partner becomes, because you add what you learn to the Pack.
 
 ---
 
-# Systems Thinking = Result of Theories + Culture
+# Systems Thinking comes from theories and work culture
 
-The ability to see the **whole**, not just parts.
+You learn to see the **whole**, not just the parts.
 
-| Without | With theories and IWE Work Culture |
-|---------|-----------------------------------|
-| Week = list of tasks | Week = connected tasks with priorities |
-| Book = collection of quotes | Book = principles applicable in different contexts |
-| AI = random questions | AI = precise queries based on structure |
+| Without theories and work culture | With theories and work culture |
+|-----|-------------------------------|
+| A week = a task list | A week = related tasks with priorities |
+| A book = a collection of quotes | A book = principles you can apply in different contexts |
+| AI = random questions | AI = precise requests based on structured information |
 
-> Systems Thinking is not a subject to memorize. It is the **result** of studying theories and applying IWE Work Culture in practice inside IWE.
+> Systems Thinking is not something you memorize. It is the **result** of studying the theories and putting the work culture into practice in IWE.
 
 ---
 
-# How to Start Learning
+# How to start learning
 
 <div style="display: flex; gap: 24px; justify-content: center; margin-top: 30px;">
   <div class="box box-blue" style="width: 240px;">
     <b>Week 1</b><br/>
-    <span style="font-size: 0.85em;">Just use IWE.<br/>Get used to the rituals.</span>
+    <span style="font-size: 0.85em;">Use IWE.<br/>Get used to the rituals.</span>
   </div>
   <div class="box box-green" style="width: 240px;">
     <b>Week 2</b><br/>
-    <span style="font-size: 0.85em;">Read "Principles vs Skills"<br/>(10 minutes).</span>
+    <span style="font-size: 0.85em;">Read "Principles vs. Skills"<br/>(10 minutes).</span>
   </div>
   <div class="box box-orange" style="width: 240px;">
     <b>After that</b><br/>
-    <span style="font-size: 0.85em;">LEARNING-PATH §3 at your own pace.<br/>The bot will help with questions.</span>
+    <span style="font-size: 0.85em;">Work through LEARNING-PATH §3 at your own pace.<br/>Ask the bot if you have questions.</span>
   </div>
 </div>
 
@@ -486,27 +486,27 @@ The ability to see the **whole**, not just parts.
 
 <!-- _class: title -->
 
-# Start Now
+# Get started now
 
-## Installation: SETUP-GUIDE.md
+## Setup: SETUP-GUIDE.md
 ## Learning: LEARNING-PATH.md
-## Questions: @aist_me_bot on Telegram
+## Questions: the platform bot in Telegram
 
-*IWE is a tool. But behind it stand theories and IWE Work Culture that change the way you think and work.*
+*IWE is a tool. The theories and work culture behind it change how you think and work.*
 
 ---
 
 # Resources
 
 | What | Link |
-|------|------|
-| Step-by-step installation (7 stages) | SETUP-GUIDE.md |
+|-----|--------|
+| Step-by-step setup (7 phases) | SETUP-GUIDE.md |
 | Learning path (11 sections) | LEARNING-PATH.md |
 | What IWE is (definition) | DP.IWE.001 |
-| Principles vs Skills | principles-vs-skills.md |
-| Usage scenarios | DP.SC.001 — DP.SC.005 |
-| OS compatibility | PLATFORM-COMPAT.md |
+| Principles vs. Skills | principles-vs-skills.md |
+| Use cases | DP.SC.001 — DP.SC.005 |
+| Operating system compatibility | PLATFORM-COMPAT.md |
 
-**Cost:** the IWE template and lightweight onboarding are free, no MIM account required. The AI client terms (for example, a Claude plan) are set by the provider.
-**Is coding required:** No.
+**Cost:** The IWE template and basic onboarding are free and do not require an account. The AI client provider sets its own terms, such as Claude plan pricing.
+**Do you need to code?** No.
 

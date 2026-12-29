@@ -1,18 +1,18 @@
-# Quick Start: From Zero to First Session in 15 Minutes
+# Quick start: from zero to your first session in 15 minutes
 
-> **Who this is for:** you already have Git, Node.js, GitHub CLI, and Claude Code CLI installed.
-> If anything is missing — first complete [Stage 0 from SETUP-GUIDE](SETUP-GUIDE.md).
-> Not on macOS, or not using Claude Code? → **[PORTABILITY.md](PORTABILITY.md)**
+> **Who this is for:** You already have Git, Node.js, GitHub CLI, and Claude Code CLI installed.
+> If any are missing, start with [Phase 0 of the SETUP-GUIDE](SETUP-GUIDE.md).
+> Not using macOS or Claude Code? → **[PORTABILITY.md](PORTABILITY.md)**
 
 ---
 
-## 1. Fork and Install (5 min)
+## 1. Fork and install (5 min)
 
-> **Terminal** is a program for entering text commands.
-> - **macOS:** `Cmd + Space` → type `Terminal` → Enter. Or: Finder → Applications → Utilities → Terminal.
-> - **Windows:** first install [WSL](https://learn.microsoft.com/en-us/windows/wsl/install), then Start → `Ubuntu` → Enter.
+> A **terminal** is a program where you enter text commands.
+> - **macOS:** `Cmd + Space` → type `Terminal` → press Enter. Or go to Finder → Applications → Utilities → Terminal.
+> - **Windows:** Install [WSL](https://learn.microsoft.com/en-us/windows/wsl/install) first. Then open Start → type `Ubuntu` → press Enter.
 
-The `~/IWE` folder is your workspace. All IWE repositories will live inside it. This is the folder you will open in VS Code.
+The `~/IWE` folder is your workspace. It contains all your IWE repositories. Open this folder in VS Code.
 
 ```bash
 mkdir -p ~/IWE && cd ~/IWE
@@ -21,35 +21,35 @@ cd IWE
 bash setup.sh
 ```
 
-The script will ask:
+The script asks for:
 
-- **GitHub username** — your GitHub handle. You can see it in the top-right corner of github.com after signing in. For example: `ivan_petrov`
-- **Time zone** — enter in the format `Europe/London` (London), `America/New_York` (New York), `America/Chicago` (Chicago), `America/Los_Angeles` (Los Angeles). If you are unsure of your zone — ask an AI.
+- **GitHub username** — your username on GitHub. It appears in the top-right corner of github.com after you sign in. Example: `ivan_petrov`
+- **Time zone** — enter a value such as `Europe/Moscow` (Moscow), `Europe/Minsk` (Minsk), `Asia/Novosibirsk` (Novosibirsk), or `Asia/Yekaterinburg` (Yekaterinburg). If you do not know your time zone, ask AI.
 
-For all other prompts — just press Enter.
+Press Enter for the remaining questions.
 
-If anything is unclear — open another browser window at claude.ai and ask.
+If anything is unclear, open claude.ai in another browser window and ask.
 
-**Verification:**
+**Check the installation:**
 ```bash
 ls ~/IWE/CLAUDE.md && echo "OK: CLAUDE.md is in place"
-ls ~/IWE/DS-strategy/ && echo "OK: DS-strategy created"
+ls ~/IWE/DS-strategy/ && echo "OK: DS-strategy is ready"
 ```
 
 ---
 
 ## 2. Open Claude Code (1 min)
 
-**Primary option — VS Code:**
+**Recommended: VS Code**
 
-1. Install [VS Code](https://code.visualstudio.com) if you do not have it yet
-2. In VS Code: press `Cmd+Shift+X` (macOS) or `Ctrl+Shift+X` (Windows) → find the **Claude Code** extension by Anthropic → install it
-3. `File → Open Folder` → select the `~/IWE` folder
-4. Press `Cmd+Shift+P` (macOS) or `Ctrl+Shift+P` (Windows) → type **Claude Code: Open** → Enter
+1. Install [VS Code](https://code.visualstudio.com) if you do not already have it.
+2. In VS Code, press `Cmd+Shift+X` (macOS) or `Ctrl+Shift+X` (Windows). Find and install the **Claude Code** extension from Anthropic.
+3. Select `File → Open Folder` and choose `~/IWE`.
+4. Press `Cmd+Shift+P` (macOS) or `Ctrl+Shift+P` (Windows), type **Claude Code: Open**, and press Enter.
 
-A chat panel with Claude will appear on the right side of the screen — this is your main working window.
+The Claude chat panel opens on the right. This is where you work with Claude.
 
-**Alternative option — terminal:**
+**Alternative: terminal**
 ```bash
 cd ~/IWE
 claude
@@ -57,95 +57,95 @@ claude
 
 ---
 
-## 3. First Session (10–30 min)
+## 3. Run your first session (10–30 min)
 
 **Make sure VS Code is open with the ~/IWE folder:**
 
-1. Launch VS Code
-2. `File → Open Folder` → select the `~/IWE` folder (on macOS and Linux the tilde `~` means the home folder; on Windows enter `C:\Users\your-name\IWE`)
-3. If the Claude Code panel is not visible — press `Cmd+Shift+P` → **Claude Code: Open** → Enter
-4. A chat panel will appear at the bottom or on the right — this is the input field for communicating with Claude
+1. Start VS Code.
+2. Select `File → Open Folder` and choose `~/IWE`. On macOS and Linux, `~` means your home folder. On Windows, enter `C:\Users\your-name\IWE`.
+3. If you do not see the Claude Code panel, press `Cmd+Shift+P`, type **Claude Code: Open**, and press Enter.
+4. The chat panel opens at the bottom or on the right. Use its input field to talk to Claude.
 
 In the chat input field, type:
 
-> **Let's run the first strategy session**
+> **Let us run our first strategy session**
 
-(or explicitly `/strategy-session`, or any of: "let's strategize", "strategy session", "open strategy session")
+You can also enter `/strategy-session` or say “let us do some strategizing,” “strategy session,” or “start a strategy session.”
 
-If Claude asks for permission to read files — click **Allow**. This is expected: it needs to read the settings and notes in the `~/IWE` folder.
+If Claude asks for permission to read files, click **Allow**. Claude needs to read the settings and notes in `~/IWE`.
 
-Claude will read CLAUDE.md and memory/, then guide you through the stages, pausing after each one:
+Claude reads CLAUDE.md and memory/, then guides you through these steps, pausing after each one:
 
-1. **Mapping what you already have** — if you have placed your projects and notes, Claude will display them in groups and ask whether it understood correctly (if there are no records — this stage takes one line)
+1. **Organize what you already have** — if you add your projects and notes, Claude groups them and asks whether it understood them correctly. If you have no notes, this step takes one line.
 2. **Goals** — who do you want to be in a year? What do you want to learn?
-3. **Dissatisfactions** — what is in the way? Where is the gap?
-4. **First WeekPlan** — tasks for the week with time budgets, starting from commitments already made
-5. **Updating MEMORY.md** — Work Products will appear in the table
-6. **Closing** — session record saved
+3. **Dissatisfactions** — what is getting in the way? Where is the gap?
+4. **First WeekPlan** — list tasks for the week and allocate time to them, starting with existing commitments.
+5. **Update MEMORY.md** — add the work products to the table.
+6. **Finish** — save a record of the session.
 
-The more of your own material there is, the longer the first stage takes; if there is a lot, Claude will offer to map it in a separate conversation.
+The more material you bring, the longer the first step takes. If you have a lot of material, Claude suggests organizing it in a separate conversation.
 
-**Result:** filled files in `DS-strategy/`:
+**Result:** Completed files in `DS-strategy/`:
 - `docs/Strategy.md` — your strategy
-- `docs/Dissatisfactions.md` — Dissatisfactions
-- `current/WeekPlan W{N}...md` — weekly plan
+- `docs/Dissatisfactions.md` — your dissatisfactions
+- `current/WeekPlan W{N}...md` — your WeekPlan
 
-> **Developers at T4+:** single entry point — `docs/developer/`. Open it, and in 10 minutes you will understand the IWE development pipeline and complete your first task.
+> **For T4+ developers:** Start at `docs/developer/`. In 10 minutes, you can understand the IWE development pipeline and complete your first task.
 
 ---
 
-## 4. Start Working
+## 4. Start working
 
-Tomorrow morning Claude (in the Strategist role) will prepare a DayPlan on its own. Or ask right now:
+Tomorrow morning, Claude acts as the strategist and prepares a DayPlan for you. Or ask now:
 
 > **Open the day**
 
-Claude will gather information from all repositories, the calendar, and notes — and propose a plan.
+Claude gathers information from all your repositories, your calendar, and your notes, then proposes a plan.
 
-Every work session follows the **ORZ** protocol:
+Each work session follows the **ORZ** protocol:
 
-| Stage | What happens | You do |
-|-------|-------------|--------|
-| **Opening** | Claude checks the plan and identifies the task | You name the task — Claude agrees on the approach |
-| **Work** | Claude captures valuable knowledge along the way | You work as usual |
-| **Closing** | Result is recorded, plan is updated | You say "close" |
-
----
-
-## 5. Continue from Your Phone (Remote Control)
-
-A session on your computer does not have to end when you get up from your desk.
-
-**Connection:**
-1. In the terminal on the computer where Claude Code is already open, run `/remote-control` (or start a session with the flag directly: `claude --remote-control`).
-2. A link and QR code will appear — scan it with the Claude app on your phone or open the link in a browser.
-3. If you are signed in to claude.ai with the same account — the app may offer to open the already-running session automatically, without scanning.
-
-**What this gives you:** your phone becomes a remote view of the same session — the same repositories, the same Memory, the same history. It is a mirror, not a separate copy: without a running process on the computer there is nothing to connect to.
-
-**When to use it:** you step away from your computer mid-task and want to check progress, confirm a step, or point Claude in a direction — from your phone, without sitting back down at your desk.
-
-**Important limitation:** a Claude Max subscription is required, and the computer must remain on and must not go to sleep (including when the laptop lid is closed — otherwise use the "always on" power mode).
-
-**A different scenario — working from your phone without your own computer at all** (new device, computer is off, you only need one specific repository) — this is not Remote Control, but a separate product **claude.ai/code**: it works on a standard Pro subscription, but without accumulated Memory and with only one repository per session. Details → [BROWSER-CI-TEMPLATE.md](BROWSER-CI-TEMPLATE.md).
+| Phase | What happens | What you do |
+|--------|---------------|------------|
+| **Opening** | Claude checks the plan and identifies the task | Name the task, then agree on an approach with Claude |
+| **Work** | Claude captures valuable knowledge as you work | Work as usual |
+| **Closing** | Claude records the result and updates the plan | Say “close the session” |
 
 ---
 
-## What's Next
+## 5. Continue from your phone (Remote Control)
+
+Your computer session does not have to end when you step away from your desk.
+
+**Connect:**
+1. In the terminal where Claude Code is already running, enter `/remote-control`. Or start a session with `claude --remote-control`.
+2. A link and a QR code appear. Scan the code with the Claude app on your phone or open the link in a browser.
+3. If you sign in to claude.ai with the same account, the app may offer to open the running session without a scan.
+
+**What you get:** Your phone gives you a remote view of the same session, with the same repositories, memory, and history. It mirrors the session rather than creating a copy. If the process stops on your computer, there is nothing to connect to.
+
+**When to use it:** Step away from your desk in the middle of a task and use your phone to check progress, agree on the next step, or give Claude further direction.
+
+**Important limitation:** You need a Claude Max plan, and your computer must stay on and awake, even when the laptop lid is closed. Use an “always on” power setting if needed.
+
+**To work from your phone without your computer** (for example, if you use a new device, your computer is off, or you only need one repository), use **claude.ai/code** instead of Remote Control. It works with the standard Pro plan but does not carry over your accumulated memory and supports only one repository per session. Details → [BROWSER-CI-TEMPLATE.md](BROWSER-CI-TEMPLATE.md).
+
+---
+
+## What is next
 
 | When | What to do | How |
-|------|-----------|-----|
-| **Right away** | Try a method on your own task | Type `/onboarding` or "where do I start?" to Claude — in one conversation: task analysis using a method from the library and a "before → after" summary |
-| **Right away, if needed** | Continue the session from your phone | [Section 5 above](#5-continue-from-your-phone-remote-control) — Remote Control (requires Claude Max) |
-| **After a day** | Connect notes from Telegram | Bot @aist_me_bot (requires a MIM account), send `.note text` |
-| **After a week** | Connect WakaTime (time tracking) | Tell Claude: `/setup-wakatime` |
-| **Once you are comfortable** | Connect background assistants: the Extractor (records knowledge to the base automatically) and the Synchronizer (schedule, notifications) | `bash roles/extractor/install.sh` |
-| **When you want to go deeper** | Study the IWE Architecture | [LEARNING-PATH.md](LEARNING-PATH.md) |
+|-------|-----------|-----|
+| **Right away** | Try a method on one of your own tasks | Send Claude `/onboarding` or ask “Where do I start?” In one conversation, you work through your task using a method from the Method Library and get a before-and-after summary. |
+| **Right away, if needed** | Continue your session from your phone | [Section 5 above](#5-continue-from-your-phone-remote-control) — Remote Control (requires Claude Max) |
+| **After a day** | Connect your Telegram notes | Use the platform's Telegram bot ([how to find it](SETUP-GUIDE.md)). You need your own account. Send `.note text`. |
+| **After a week** | Connect WakaTime for time tracking | Tell Claude: `/setup-wakatime` |
+| **Once you are comfortable** | Set up the background assistants: the Extractor (adds knowledge to the knowledge base) and the Synchronizer (handles scheduling and notifications) | `bash roles/extractor/install.sh` |
+| **When you want to go deeper** | Explore the IWE architecture | [LEARNING-PATH.md](LEARNING-PATH.md) |
 
 ---
 
-> **Stuck?** Tell Claude: `/help` or check [IWE-HELP.md](IWE-HELP.md).
-> **Full installation** from scratch (including Git, Node.js, VS Code): [SETUP-GUIDE.md](SETUP-GUIDE.md).
-> **No VS Code, using the browser (claude.ai)?** IWE works that way too — paste the instructions template from [BROWSER-CI-TEMPLATE.md](BROWSER-CI-TEMPLATE.md).
-> **Why do I need IWE?** Ask Claude: "why do I need IWE".
+> **Stuck?** Send Claude `/help` or see [IWE-HELP.md](IWE-HELP.md).
+> **Full setup** from scratch, including Git, Node.js, and VS Code: [SETUP-GUIDE.md](SETUP-GUIDE.md).
+> **Using a browser (claude.ai) without VS Code?** IWE works there too. Paste the instruction template from [BROWSER-CI-TEMPLATE.md](BROWSER-CI-TEMPLATE.md).
+> **What is IWE for?** Ask Claude: “What is IWE for?”
 

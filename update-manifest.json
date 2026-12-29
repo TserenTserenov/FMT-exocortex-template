@@ -429,7 +429,7 @@
     },
     {
       "path": ".claude/skills/diagnose/SKILL.md",
-      "sha256": "0be413631ce4d627402fbd2918cf754d912f1c6598cae9a578ec2c985416c98e"
+      "sha256": "229c8d8125200e8275de8338d97ffec3131258ab31adc8028001ae660a297846"
     },
     {
       "path": ".claude/skills/discovery-session/SKILL.md",
@@ -853,7 +853,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "05c709464a2de0793f6a227f164bef00adc51674bda0be83f79683657b8e8e92"
+      "sha256": "f73a240bf8ec2568878960a8df4f4778e3a16d97e02301ffc7cee4ddc6ebe822"
     },
     {
       "path": "REPO-TYPE.md",
@@ -873,7 +873,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "956e4160d1224a4bc2d82436f896903ce49bca8acf5418421c51f0c98cf6ca76"
+      "sha256": "a3ba47bfd6291b0e8afdd0c0ac8cb5e2b905a0e898b68f5dfa8b3c6778d99a9e"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -901,7 +901,7 @@
     },
     {
       "path": "docs/IWE-HELP.md",
-      "sha256": "e896c7733e321086a037ee5f056743da0c6224a070b3b78f39d7d6155f0b8cba"
+      "sha256": "9124bb04d5080c7ca27ca534ee887c3152c7aa075b6fa2075698e0ab0328f0ce"
     },
     {
       "path": "docs/KIMI-BROWSER-SETUP.md",
@@ -929,11 +929,11 @@
     },
     {
       "path": "docs/QUICK-START.md",
-      "sha256": "3a32a4316fe3c76292cf823956288766b37d50f9b85f452516329e3676781a2b"
+      "sha256": "88ff6c5b513b6a3774669c08dd54089a6b0e4d6ead776560b5078891f45ff1e1"
     },
     {
       "path": "docs/README.md",
-      "sha256": "42e7e831496157e5c5943d648635cbb98bceeaaaaefcb7ce0b8ccf05856824ac"
+      "sha256": "81d89153eac0628f8c772557b1554d7c70c5e781d4baed2be381be6bd2223191"
     },
     {
       "path": "docs/RESIDENCY-GATE-USAGE.md",
@@ -941,7 +941,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "1511c7911781f688db2dc7f96a2ce04339a28e671eea577e0a59f737f731934e"
+      "sha256": "53e9df7b751236e40a3438ff4ddddf53021df79ea7d6c5e4ec6f7c3dc9c3b563"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
@@ -961,7 +961,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "be7570a71be74a61574cd64055a06d9d963780a2e28186e88045424df5f9a9c4"
+      "sha256": "ff4a85d5f3954a8e3f6ca436d8fcc3cff811bf16fe41c27f2746eb97f7c41c6a"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
@@ -1037,11 +1037,11 @@
     },
     {
       "path": "docs/learning-path/01-what-is-iwe.md",
-      "sha256": "3da9bad09a402c6acf027fdb891d5c3cc805a23664522e80d894ea25a51e9b0d"
+      "sha256": "07da48f566db8030155fd674dc9e7b5c68cf8f6711bb9ef432cfe029a7da74a4"
     },
     {
       "path": "docs/learning-path/02-architecture.md",
-      "sha256": "05783ee5f73b9aed9c02765444e70fff70e59fcc9fc07351f8329cab3f8b1557"
+      "sha256": "6a0221a95229eee404c86696591964e3bd5b3e823f1f53ba30e9da78dfe63150"
     },
     {
       "path": "docs/learning-path/03-thinking-foundation.md",
@@ -1069,7 +1069,7 @@
     },
     {
       "path": "docs/learning-path/09-platform.md",
-      "sha256": "cdfd4aabcfdba06b2956029d83ad5e25019e3ea70430b1cc0c4dc59986038ff7"
+      "sha256": "8e9876a67db6292ab7366f4e897a82d1a3b8c8f6dc909bdb0396971c911906bc"
     },
     {
       "path": "docs/learning-path/10-growth.md",
@@ -1097,19 +1097,19 @@
     },
     {
       "path": "docs/onboarding/light-onboarding.md",
-      "sha256": "e149d0809d6aa7e4f91d67a02f2fbe5ddeab5fde533e0d80b84833a055c354cc"
+      "sha256": "d6219abcce5042ce00b1a586d84d988df69747e12dfcba073dfd69800a8970c6"
     },
     {
       "path": "docs/onboarding/onboarding-diagrams.md",
-      "sha256": "fc9619e93113f6683389f8ef1d24fa0218cd4e766860b2f15551ad7dc6b902a6"
+      "sha256": "0d21f740625bd4ddac3acc35acee125a8873f9d06f77b2b95a8cc0c2f30b65c0"
     },
     {
       "path": "docs/onboarding/onboarding-guide.md",
-      "sha256": "aa0d71905240dd6ddd8b2cc0b098d1a461c0972620839a241b35374f04657a2a"
+      "sha256": "80ca775c79bd17f8fdcf54ea7b885f138a94f80eebdfcf5cb57752de322f6585"
     },
     {
       "path": "docs/onboarding/onboarding-slides.md",
-      "sha256": "1d063413c77d9d6095a4765ff9eb39c5f03e3bbf1180f7d786f9dee542f46e96"
+      "sha256": "753e347650292fde0d849dde09fb0022993edbbbddcacd512d65bac97fc621f3"
     },
     {
       "path": "docs/onboarding/web-connect-guide.md",
@@ -1121,11 +1121,11 @@
     },
     {
       "path": "docs/principles-vs-skills.md",
-      "sha256": "2761f187e6e08580b2827fb99d24149e34da3ebeab41cb1fb5157d799350e4b3"
+      "sha256": "864f2564435efd34a8682127ca8cd071d653e3167f60124fbf04322fcd89e218"
     },
     {
       "path": "docs/releases/0.42/README.md",
-      "sha256": "97bda860cde16098c13f69ce92695922cd1914732dffa241f8682588d6ab2d78"
+      "sha256": "00060cae2909498da3543081e46d75fa20102306cb1bc710253b7aec249f77ca"
     },
     {
       "path": "docs/releases/0.43.1/README.md",

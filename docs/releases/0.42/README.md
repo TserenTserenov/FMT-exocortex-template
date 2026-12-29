@@ -1,120 +1,120 @@
-# IWE 0.42: What Is New and How to Use It
+# IWE 0.42: What is new and how to use it
 
-**Summary.** You can now try IWE on your own task in a single conversation: no account and no MIM subscription required. A trial skill is available that matches a method to your difficulty. Fixed causes that blocked updates and trial runs in Git Bash on Windows. IWE now stops an agent command that searches for files and immediately deletes them. Many fixes in day and session closing, knowledge review, and the English version.
+**In brief.** You can now try IWE on your own task in a single conversation, with no account or subscription. A trial skill finds a method for the problem you are facing. This release fixes issues that prevented updates and trial runs in Git Bash on Windows. IWE now blocks agent commands that find and immediately delete files. This release also includes fixes for day and session closing, knowledge review, and the English edition.
 
-**How to update.** Tell your Claude "update my exocortex" (the assistant's name for your IWE folder) or run `bash update.sh` in the terminal. Most changes take effect immediately after the update. If you need to make changes yourself, see the last section.
+**How to update.** Tell Claude “update my exocortex” (the Assistant uses “exocortex” to refer to your IWE folder), or run `bash update.sh` in your terminal. Most changes take effect immediately after the update. See the last section for changes you may need to make yourself.
 
-### Try IWE in a Single Conversation
+### Get started with IWE in one conversation
 
-**What you can do now.** A new person can try IWE on their own task in a single conversation. The assistant will work through it using a suitable method from the library on your computer and will compile a "before → after" summary from your own words at the end. No account and no MIM subscription are required for this introduction; progress storage and add-on services are separate. References to subscriptions and pricing have been removed from the introduction pages; a "try a method on your own task" step has been added to the quick start.
+**What you can do now.** If you are new to IWE, you can try it on your own task in a single conversation. The Assistant helps you work through the task using a suitable method from a library on your computer. At the end, it summarizes what changed in a “before → after” comparison using your own words. You do not need an account or the subscription to try this. Saving progress and connecting services are separate. The introductory pages no longer mention the subscription or pricing. The quick start now includes a step to try a method on your own task.
 
-**How to use.** Open a new conversation with Claude in the IWE folder and type `/onboarding` — or simply ask "where do I start?" and describe what is slowing you down right now.
+**How to use it.** Start a new conversation with Claude in your IWE folder and type `/onboarding`. Or just ask “Where should I start?” and describe what is holding you up.
 
-**Example prompt.** "/onboarding — I keep missing project deadlines and want to understand why."
+**Example request.** “/onboarding — I keep missing deadlines on my project and want to figure out why.”
 
-### Match a Method to Your Difficulty (Trial Version)
+### Find a method for a problem you are facing (trial version)
 
-**What you can do now.** The `/find-method` skill searches for an approach that fits your situation in the libraries on your computer — in the principles body and in your own knowledge bases. It shows matching methods with a quote from the source and walks you through the steps of the chosen method. Steps are shown verbatim, in the source language (often English); a Russian explanation follows the quote. If no method exists or the source contains only a description without step-by-step instructions, the skill says so. For search it uses only the libraries on your computer and does not access the network or paid tools.
+**What you can do now.** The `/find-method` skill searches the libraries on your computer for a method that fits your situation. These libraries include the collection of principles and your own knowledge bases. The skill shows suitable methods with a quote from the source, then walks you through the steps of the method you choose. It quotes the steps verbatim in the source language (often English), then gives an explanation in Russian. If it cannot find a method, or if the source only describes the method without giving step-by-step instructions, the skill says so. It searches only the libraries on your computer. It does not use the network or paid tools.
 
-**How to use.** Type `/find-method` and describe your difficulty in your own words.
+**How to use it.** Type `/find-method` and describe the problem in your own words.
 
 **Examples.**
-- "/find-method do I need research to answer my question, or is what I already know enough" — the skill will suggest a research method and, after selection, show all eight steps.
-- "/find-method how to start a sourdough starter for bread" — on the standard libraries the skill will respond that no method is available.
+- “/find-method Do I need to do research to answer my question, or is what I already know enough?” — The skill suggests a research method. If you choose it, the skill shows all eight steps.
+- “/find-method How do I make a sourdough starter?” — With the standard libraries, the skill reports that it cannot find a method.
 
-### Update
+### Updating
 
-- **Git Bash on Windows:** fixed the cause that stopped the update after the first file written (not verified on a live Windows machine; see "What Has Not Been Verified").
-- **Rollback.** A confirmed rollback (`ROLLBACK`) restores the installation to the previous release and preserves your edits; files delivered only by the newer release that you did not modify are moved to a backup. Without confirmation the update changes nothing.
-- The update no longer replaces itself with an older version on an installation that is newer than the release, and stops with a clear message if the server returns a different `update.sh` again immediately after a restart.
-- Update from 0.36: the initial basket check connects once instead of twice, and dozens of memory files are no longer labelled "your edit." An installation made with version 0.38.3 or older restores normal edit mode for the agent: it again asks for confirmation before changing files.
-- An edit made directly in a memory file inside the template folder is saved to a backup before the file is replaced.
-- A minimal installation (`setup.sh --core`) remembers its mode, and the update does not install the background notes processor for it; the update will tell you how to enable it manually.
-- If the update could not safely update your `CLAUDE.md`, it no longer reports it as updated — verify it using the update prompt.
-- The knowledge-candidate review skill (`apply-captures`) no longer fails at steps 1 and 6, and runs duplicate checks against your own knowledge base.
-- You can opt out of automatically adding a new Work Product to the week plan: set `wp_new_add_to_weekplan: false` in the `params.yaml` settings file. The default behaviour is unchanged.
+- **Git Bash on Windows:** This release fixes an issue that stopped the update after it wrote the first file. The fix has not been tested on a live Windows installation (see “What we have not tested”).
+- **Rollback.** A confirmed rollback (`ROLLBACK`) returns the installation to an earlier release and keeps your edits. The updater moves files that came only with a newer release and that you did not edit into a backup. Without confirmation, the updater makes no changes.
+- The updater no longer replaces itself with an older version when the installation is newer than the release. It stops with a clear message if the server sends a different `update.sh` again immediately after the updater restarts.
+- When updating from 0.36, the updater enables the startup trash check once, not twice, and no longer reports dozens of memory files as your edits. On installations set up with version 0.38.3 or earlier, the update restores the agent's normal editing mode: it asks for confirmation before changing files.
+- If you edit a memory file directly in the template folder, the updater backs it up before replacing it.
+- A core-only installation (`setup.sh --core`) remembers its mode. The updater does not install background note review and tells you how to enable it manually.
+- If the updater cannot safely update your `CLAUDE.md`, it no longer reports the file as updated. Follow the updater's instructions to check it manually.
+- The knowledge candidate review skill (`apply-captures`) no longer fails at steps 1 and 6. It checks for duplicates against your own knowledge base.
+- To stop the updater from automatically adding a new work product to the WeekPlan, set `wp_new_add_to_weekplan: false` in `params.yaml`. The default behavior is unchanged.
 
-### Installation Check and Trial Run
+### Installation check and trial run
 
-- **Git Bash on Windows:** fixed the cause that prevented a trial run from starting (not verified on a live Windows machine).
-- The installation check (`/audit-installation`) no longer requires you to type the path manually, and shows a GitHub check without a subscription as a pause rather than an error.
-- Day closing in the trial run no longer stops during the memory count.
-- The memory count is faster on large memory, and files without a date are no longer silently skipped — they are listed in the report.
+- **Git Bash on Windows:** This release fixes an issue that prevented the trial run from starting. The fix has not been tested on a live Windows installation.
+- The installation check (`/audit-installation`) no longer requires you to add a path manually. It shows the GitHub check as paused without the subscription rather than reporting an error.
+- Day Close no longer stops at the memory tally during a trial run.
+- The memory tally runs faster on large collections. It now lists undated files in the report instead of silently skipping them.
 - The repository freshness check no longer fails on a standard installation.
-- The trial run more strictly blocks launching scripts by path and writing through IWE tools and Google Calendar in Kimi Code.
-- On macOS, morning and weekly planning no longer launch a second time alongside the general scheduler after an update.
+- During a trial run in Kimi Code, IWE enforces stricter blocks on running scripts by path and writing through IWE and Google Calendar tools.
+- On macOS, after an update, morning and weekly planning no longer run a second time alongside the shared scheduler.
 
-### Security
+### Safety
 
-- **Reduced risk of losing files.** Previously, an agent could find files and immediately delete them in a single command (for example, `find … -delete` or `find … -exec rm`), and IWE did not stop it. Such a command is now stopped before execution, and the agent receives an explanation. Normal file search works as before.
-- **What this looks like.** You ask "clean up temporary files in the project folder," the agent tries to find and immediately delete them in a single command — IWE does not execute that command and tells the agent why. The files remain in place.
-- The agent can no longer write a file in a single command via `git diff --output`, `find -fprint`, and similar forms, rewrite a branch binding (`git branch -u`), or modify the remote repository list (`git remote add/remove`) without your request.
-- If the security rules list cannot be read, the agent receives a refusal with a reason rather than silently working without checks.
+- **Less risk of losing files.** An agent could previously find and immediately delete files with one command (for example, `find … -delete` or `find … -exec rm`), and IWE did not stop it. IWE now blocks that command before it runs and tells the agent why. Ordinary file searches still work as before.
+- **What this looks like.** You ask the agent to “clean up temporary files in the project folder.” The agent tries to find and delete them in one command. IWE blocks the command and tells the agent why. The files stay in place.
+- Without a request from you, the agent can no longer use a single command to write a file with `git diff --output`, `find -fprint`, or similar forms, change a branch's upstream (`git branch -u`), or modify the list of remotes (`git remote add/remove`).
+- If IWE cannot read the safety rules, it denies the action and tells the agent why instead of silently letting it proceed without checks.
 
-### Sessions and Work Products
+### Sessions and work products
 
-- **"Push" no longer closes a session:** the agent saves and sends changes, and closes on "close" or "push and close." The word in quotation marks ("I did not write 'close'") is not treated as a command.
-- Session closing no longer fails if its changes were already sent earlier.
-- Day opening and closing mark only their own checkpoint and do not touch the checkpoint of a parallel session.
-- When a Work Product is opened, incoming records are verified against the server, not against a stale local copy.
+- **“Push” no longer closes the session:** the agent saves and pushes changes. To close the session, say “close” or “push and close.” A word in quotation marks, as in “I did not write ‘close’,” does not count as a command.
+- Closing a session no longer fails if its changes have already been pushed.
+- Day Open and Day Close clear only their own markers and leave a parallel session's marker alone.
+- When you open a work product, IWE checks incoming records against the server rather than a stale copy.
 
-### Knowledge Review
+### Knowledge review
 
-- Fixed a bug that caused two simultaneous knowledge reviews to interfere with each other.
-- If the publication verification file is not present on the installation, the review result is saved locally and a notification asks you to update. After the update, the next run will send the saved result or re-process the notes.
+- This release fixes a bug that caused two simultaneous knowledge reviews to interfere with each other.
+- If the installation lacks the publication check file, IWE saves the review result locally and sends a notification asking you to update. After the update, the next run sends the saved result or reviews the notes again.
 
-### Telegram Notifications
+### Telegram notifications
 
-- All template messages in Telegram are now sent with a single command. On a standard installation they still arrive directly in Telegram.
+- The template now sends all Telegram messages through a single command. On a standard installation, messages still arrive directly in Telegram.
 
 ### Linux and WSL2
 
-- The installation again sets up background roles by itself (for example, morning planning): they select systemd or cron. If no scheduler is available, the installation does not abort but names the command to set up the role later.
+- The installer once again sets up background roles automatically, including morning planning. The roles use systemd or cron. If neither is available, the installer continues and shows the command to install the role later.
 
 ### WakaTime
 
-- WakaTime stopped accepting the plugin key for summaries. The script retrieves today's time via a different request; for previous days without a personal token it shows the reason instead of a number.
-- **How to restore time for previous days:** obtain a personal token at https://wakatime.com/oauth and set it in the `WAKATIME_OAUTH_TOKEN` environment variable. You can tell your Claude `/setup-wakatime` — the skill will walk you through the steps. Do not send the token itself in the chat.
+- WakaTime no longer accepts the plugin key for summaries. The script uses a different request to get today's time. For past days, it shows an explanation instead of a number if you have not set a personal token.
+- **How to restore time totals for past days:** Get a personal token at https://wakatime.com/oauth and set it in the `WAKATIME_OAUTH_TOKEN` environment variable. You can also type `/setup-wakatime` in Claude to get step-by-step instructions. Do not paste the token into the chat.
 
-### English Version
+### English edition
 
-- Template translation to English again reaches publication. Terms are taken from the shared glossary, and the translator lists any new English terms that have not been approved in the report.
-- `IWE_LANG=en` enables English messages for session-closing checks and translated day-plan elements; the check also recognises English closing phrases.
+- The English translation of the template is published again. The Translator uses the shared glossary and lists new English terms that have not been approved in its report.
+- `IWE_LANG=en` enables English messages for the session closing check and translated DayPlan elements. The check also recognizes English closing phrases.
 
-### What Has Not Been Verified
+### What we have not tested
 
-The release passed automated checks on Linux and macOS and an independent security review (verdict: approved; no medium or high findings). We have not verified on a live machine:
+The release passed automated checks on Linux and macOS and an independent adversarial security test. The verdict was “approved,” with no medium- or high-severity findings. We have not tested the following in live use:
 
-- **Windows** — no guarantee: Git Bash fixes are included, but no Windows tester was available.
-- **Update from 0.36** — passed the automated check and a re-update without changes, but no byte-level file comparison after the re-update.
-- **Day opening and closing** — no live run on this build; verified by tests.
-- **Protective checks in Kimi Code** — logic verified, but not the launching of hooks by Kimi itself (known limitation #1124); ritual "rehearsals" are reliable only in Claude Code.
-- **Nine improvements from the section above** — confirmed by code tests, but not by live conversations.
-- **Access modes in Claude Desktop and ChatGPT**, half of the IWE introduction in ChatGPT — not verified.
+- **Windows** — The release includes fixes for Git Bash, but we had no Windows tester and make no compatibility promise.
+- **Updating from 0.36** — The update passed automated checks, and running it again made no changes. We did not compare the files byte for byte after the second run.
+- **Day Open and Day Close** — Automated tests covered both, but we did not run either live on this build.
+- **Safety checks in Kimi Code** — We tested the logic but did not test whether Kimi runs the hooks (known limitation #1124). Trial runs of these routines are reliable only in Claude Code.
+- **Nine improvements described above** — Code tests confirm them, but we did not test them in live conversations.
+- **Access modes in Claude Desktop and ChatGPT** — We did not test these modes or half of the IWE onboarding flow in ChatGPT.
 
-If any of this breaks for you, please report it — this will help improve 0.42.1.
+If any of these features fail for you, let us know. Your report helps us improve 0.42.1.
 
-### What You Need to Change Yourself
+### Changes you may need to make yourself
 
-- **WakaTime time for previous days** — set a personal token (see the "WakaTime" section).
-- **Russian links in the IWE introduction** — add `region: ru` to `params.yaml`; without it aisystant.com links are used.
-- **Your own language catalog** (if you created one) — add the keys `recognition.push_only` and `agent.close_gate.push`; otherwise the closing check will not load it.
-- **`CLAUDE.md` that the update did not touch** — verify manually using the update prompt.
-- **Linux and WSL2, if roles were not installed earlier** — run the role installation command named by the installer.
+- **WakaTime totals for past days** — Set a personal token (see “WakaTime”).
+- **Russian links in IWE onboarding** — Add `region: ru` to `params.yaml`. Without it, onboarding uses aisystant.com links.
+- **Custom language catalog** (if you created one) — Add the `recognition.push_only` and `agent.close_gate.push` keys. Otherwise, the session closing check does not load the catalog.
+- **`CLAUDE.md` if the updater leaves it unchanged** — Follow the updater's instructions to check it manually.
+- **Linux and WSL2 if background roles did not install before** — Run the role installation command shown by the installer.
 
-All release notes are in the template changelog, section 0.42.0.
+See the 0.42.0 section of the template changelog for the full release notes.
 
-## How to Roll Back to 0.41.11
+## How to go back to 0.41.11
 
-An update that restores the installation to an older release calls this a rollback and waits for you to enter `ROLLBACK`. With the `--yes` flag the rollback is never executed. After confirmation:
+The updater treats a move to an earlier release as a rollback and waits for you to enter `ROLLBACK`. The `--yes` flag never authorizes a rollback. After you confirm:
 
-- the installation matches 0.41.11;
-- files that existed only in 0.42 and that you did not modify are moved to `.backups/deprecated/`;
-- files you modified remain in place, and the output names them.
+- the installation returns to 0.41.11;
+- files that came only with 0.42 and that you did not edit move to `.backups/deprecated/`;
+- files you edited stay in place, and the updater lists them.
 
-## Known Limitations
+## Known limitations
 
-- **The agent can read your secrets without asking.** Read commands are allowed without confirmation: `cat`, `git show`, and others. The agent can therefore read a file containing keys, such as `.env`, inside the IWE folder. Store keys outside the IWE folder, for example in `~/.secrets/`, and do not ask the agent to display them. This was present in 0.41.11 as well; a fix is being prepared separately.
-- **The dangerous-command check sees only the command text.** A path hidden in a variable is not recognised. This is a last line of defense, not a substitute for your own attention to what the agent proposes to run.
-- **macOS and Windows.** The build was verified by automated checks on GitHub servers (macOS, Windows, Linux), manually on Linux, and by an independent review on Linux. No manual verification on macOS or Windows was performed on this build: Windows is not guaranteed by the release, and on macOS there may be findings that automated checks did not catch. If anything is found, it will appear here.
+- **The agent can read your secrets without asking.** Read commands such as `cat` and `git show` do not require confirmation. The agent can therefore read a file that contains keys, such as `.env`, inside the IWE folder. Keep keys outside the IWE folder, for example in `~/.secrets/`, and do not ask the agent to display them. This limitation also applies to 0.41.11. A separate fix is in progress.
+- **The dangerous-command check sees only the command text.** It does not resolve paths stored in variables. This check is a last line of defense, not a substitute for reviewing what the agent proposes to run.
+- **macOS and Windows.** The build went through automated checks on GitHub runners for macOS, Windows, and Linux. It also went through manual testing and independent adversarial testing on Linux. We did not test this build manually on macOS or Windows. The release makes no compatibility promise for Windows, and macOS may still have issues the automated checks missed. We will list any issues we find here.
 
