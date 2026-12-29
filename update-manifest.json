@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "5cb7178bd21d2528b8abb156e7fa7f4199f68ec8af19d0acfc57814dc33c47cb"
+      "sha256": "3ae0731bc4627156ecfaaee9e8f322db615c1d40c19002bd2406371448d1ded1"
     },
     {
       "path": "CLAUDE.md",
@@ -3101,7 +3101,7 @@
     },
     {
       "path": "scripts/lib/session-guard-isolate-lib.sh",
-      "sha256": "b2295193da63e76cf68e47e95c63dfd1a5f2495b2c392bf3d16235e4d530948b"
+      "sha256": "1c6ca49bbeb38c99e920f018b5cedfaeaa4d6039530d31c4e2cfe653f7ead40a"
     },
     {
       "path": "scripts/lib/session-index-draft.sh",
@@ -3273,7 +3273,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "928e751acc723ce24d2d5c99e160d0b7f73faf1c537c4e8cf3aa46cd3e96478a"
+      "sha256": "832f8ffc7126b05c2f187a58b7defcdf49f664bc9c7c70a0b22504553c3f5a48"
     },
     {
       "path": "scripts/session-manifest-write.sh",
@@ -3377,7 +3377,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "409fc49a0a2cb1574490d6bec530d85dd0c28a42ebf630754a9eeeb7657f7a1f"
+      "sha256": "27ed4365d6a02af2d73b99fd37f1f43a47cf83360c8b3cdaae68f8975d7a693b"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -4062,6 +4062,7 @@
     "scripts/tests/test-scheduler-interval-slack.sh",
     "scripts/tests/test-session-guard-auto-isolate-1896.sh",
     "scripts/tests/test-session-guard-iwe-root-1894.sh",
+    "scripts/tests/test-session-guard-main-folder-warning.sh",
     "scripts/tests/test-session-guard-yaml-task-escaping.sh",
     "scripts/tests/test-session-prep-leftover-changes.sh",
     "scripts/tests/test-setup-extractor-feeders-linux-env.sh",

@@ -108,3 +108,107 @@ release_isolate_locks() {
   _ISOLATE_LOCKS_HELD=()
 }
 
+# warn_edits_left_in_main_checkout <semaphore> <isolated-copy>
+# Close delivers only the isolated copy. A file of this session edited by its absolute path in
+# the main checkout stays unsent, and the copy looks clean (WP-616 Phase 30). Prints a warning
+# with the names; never refuses and never fails the close. Must run before the copy is removed.
+warn_edits_left_in_main_checkout() {
+  python3 - "$1" "$2" <<'PY' || echo "⚠️  не удалось проверить, остались ли в общей папке неотправленные правки этой сессии" >&2 || true
+import datetime, os, subprocess, sys
+
+semaphore, copy = sys.argv[1:]
+env = dict(os.environ, GIT_LITERAL_PATHSPECS="1", GIT_OPTIONAL_LOCKS="0")
+SHOWN = 5
+# One line with the reason instead of a traceback in the close output.
+sys.excepthook = lambda kind, exc, trace: print("%s: %s" % (kind.__name__, exc), file=sys.stderr)
+
+
+def git(directory, *args):
+    done = subprocess.run(["git", "-C", directory, *args], env=env, capture_output=True)
+    if done.returncode:
+        sys.exit(done.stderr.decode("utf-8", "replace").strip() or "git %s failed" % args[0])
+    return done.stdout.decode("utf-8", "surrogateescape")
+
+
+def published_tip():
+    for ref in ("refs/remotes/origin/HEAD", "refs/remotes/origin/main", "@{u}"):
+        done = subprocess.run(["git", "-C", copy, "rev-parse", "--verify", "--quiet", ref + "^{commit}"],
+                              env=env, capture_output=True, text=True)
+        if done.returncode == 0:
+            return done.stdout.strip()
+    return None
+
+
+def unpushed(paths):
+    """Paths changed by commits of the main checkout that no server branch has: clean for
+    `status`, still not sent. A pushed branch of another task is not an unsent edit."""
+    names = git(main_dir, "log", "--format=", "--name-only", "-z", "-m", "--no-renames",
+                "HEAD", "--not", "--remotes", "--", *paths)
+    return {name.lstrip("\n") for name in names.split("\0")} - {""}
+
+
+def repo_relative(path):
+    """Path inside the repository; None for a claim outside it. A file claimed after it was
+    deleted is recorded by its absolute path, from the copy (`../..`) or from the workspace
+    repository (with the name of this one in front)."""
+    if path.startswith(os.path.basename(main_dir) + os.sep):
+        path = os.path.join(os.path.dirname(main_dir), path)
+    elif os.path.normpath(path).split(os.sep)[0] != ".." and not os.path.isabs(path):
+        return path
+    full = os.path.normpath(os.path.join(copy, path))
+    real = os.path.join(os.path.realpath(os.path.dirname(full)), os.path.basename(full))
+    # The copy may live under the main checkout, so it is tried first.
+    for root in map(os.path.realpath, (copy, main_dir)):
+        if real.startswith(root + os.sep):
+            return os.path.relpath(real, root)
+    return None
+
+
+def changed_at(full):
+    """ctime: `cp -p` and `mv` keep an old mtime. A deleted file is dated by its directory."""
+    while not os.path.lexists(full):
+        full = os.path.dirname(full)
+    return os.lstat(full).st_ctime
+
+
+def unsent(path):
+    full, twin = os.path.join(main_dir, path), os.path.join(copy, path)
+    if changed_at(full) < started:
+        return False
+    if not os.path.lexists(full):
+        return os.path.lexists(twin)
+    if os.path.islink(full) or not os.path.isfile(full):
+        return True
+    blob = git(main_dir, "hash-object", "--", path).strip()
+    if os.path.isfile(twin) and git(copy, "hash-object", "--", path).strip() == blob:
+        return False
+    # The main checkout may lag behind: a version from published history is not an edit.
+    return not (tip and git(copy, "log", "-1", "--format=%H", "--find-object=" + blob, tip, "--", path))
+
+
+common = git(copy, "rev-parse", "--path-format=absolute", "--git-common-dir").strip()
+main_dir = os.path.dirname(common)
+started, claimed = 0.0, []
+with open(semaphore, encoding="utf-8") as stream:
+    for line in stream.read().splitlines():
+        if line.startswith("opened_at: "):
+            stamp = line.split(": ", 1)[1].strip().replace("Z", "+00:00")
+            started = datetime.datetime.fromisoformat(stamp).timestamp()
+        elif line.startswith("file: "):
+            path = repo_relative(line[len("file: "):])
+            # The open log is written by this guard itself.
+            if path not in (None, "inbox/open-sessions.log"):
+                claimed.append(path)
+if claimed and os.path.basename(common) == ".git" and not os.path.samefile(main_dir, copy):
+    entries = git(main_dir, "status", "--porcelain=v1", "-z", "-uall", "--no-renames", "--", *claimed)
+    changed = {entry[3:] for entry in entries.split("\0") if entry}
+    tip = published_tip()
+    left = [path for path in sorted(changed | unpushed(claimed)) if unsent(path)]
+    if left:
+        names = ", ".join(left[:SHOWN]) + (" и ещё %d" % (len(left) - SHOWN) if len(left) > SHOWN else "")
+        message = ("⚠️  В общей папке %s остались неотправленные правки файлов этой сессии: %s. "
+                   "Закрытие отправляет только отдельную копию сессии. Файлы на месте; чтобы отправить их, "
+                   "откройте сессию и перенесите правки в её копию.\n" % (main_dir, names))
+        sys.stderr.buffer.write(message.encode("utf-8", "surrogateescape"))
+PY
+}
