@@ -1,8 +1,8 @@
 files_skipped: []
 files_translated:
 - docs/KIMI-SETUP.md
-last_run_utc: '2026-12-29T06:38:42Z'
-last_synced_sha: d1a0460549701e8cc36440719dbd01e1843e2f65
+last_run_utc: '2026-12-29T07:55:06Z'
+last_synced_sha: e8a359925125ebce2ec60cd33f0b1bd807a87ecf
 schema_version: 1
 unapproved_terms:
 - file: docs/KIMI-SETUP.md
@@ -83,7 +83,7 @@ unapproved_terms:
   term_ru: вашего репо
 - file: docs/KIMI-SETUP.md
   source: model
-  term_en: Claude CLI is available
+  term_en: Claude Code CLI is available
   term_ru: Claude CLI доступен
 - file: docs/KIMI-SETUP.md
   source: model
@@ -95,8 +95,8 @@ unapproved_terms:
   term_ru: Скилл откликается в Kimi Code
 - file: docs/KIMI-SETUP.md
   source: model
-  term_en: By enabling an event, you agree that an IWE update can add a new template
-    program to that event without asking again.
+  term_en: When you enable an event, you agree that an IWE update can add a new template
+    program for it without asking you again.
   term_ru: Подключая событие, вы соглашаетесь, что обновление IWE может добавить на
     него новую программу шаблона без отдельного вопроса;
 - file: docs/KIMI-SETUP.md
@@ -105,11 +105,11 @@ unapproved_terms:
   term_ru: Память и стиль в Kimi Code.
 - file: docs/KIMI-SETUP.md
   source: model
-  term_en: What the checks cover
+  term_en: What the guards check
   term_ru: Что проверяется
 - file: docs/KIMI-SETUP.md
   source: model
-  term_en: 'What these checks do not cover:'
+  term_en: 'What the guards do not cover:'
   term_ru: 'Чего эта защита не делает:'
 - file: docs/KIMI-SETUP.md
   source: model
