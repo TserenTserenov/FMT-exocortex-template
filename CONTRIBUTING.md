@@ -106,7 +106,7 @@ first reading the developer-guide. If either check fails, it belongs in the deve
 
 - **Shell scripts:** Follow existing style. Use `shellcheck` if available
 - **Markdown:** Russian for user-facing docs (with English translations where needed). Technical comments in English are fine
-- **Commit messages:** `feat:`, `fix:`, `docs:`, `chore:` prefixes. Brief, in English or Russian
+- **Commit messages:** `feat:`, `fix:`, `docs:`, `chore:` prefixes, in English or Russian. The title says what is different now; below it, why and what was checked. Write for a reader who has not seen the task
 
 ### What Makes a Good PR
 
