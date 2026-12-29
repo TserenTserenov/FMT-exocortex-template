@@ -293,7 +293,7 @@ Obsidian хранит заметки, а IWE даёт **рабочую сред�
 
 - [GitHub Discussions](https://github.com/TserenTserenov/FMT-exocortex-template/discussions): вопросы, идеи, показать свою настройку.
 - [Issues](https://github.com/TserenTserenov/FMT-exocortex-template/issues): ошибки и запросы возможностей.
-- **Закрытое сообщество практиков в Telegram:** разборы рабочих продуктов, опыт настройки, прямая поддержка. Вход через семинар **«IWE для практиков»** (5000₽) в боте [@aist_me_bot](https://t.me/aist_me_bot).
+- **Закрытое сообщество практиков в Telegram:** разборы рабочих продуктов, опыт настройки, прямая поддержка. Вход через семинар **«IWE для практиков»**, запись и условия — в Telegram-боте платформы ([как его найти](docs/SETUP-GUIDE.md)).
 
 ## Участие в разработке
 

@@ -581,7 +581,7 @@
     },
     {
       "path": ".claude/skills/audit-installation/SKILL.md",
-      "sha256": "55040d003e3788bf4d0d5125f0d41b04bba8f32dee6e38c2db752929b8de78e1"
+      "sha256": "5ff8dff18d456208a0ffa8a9b4ac6f9b13542c3de3ff780835f21e148b365338"
     },
     {
       "path": ".claude/skills/author-mode/SKILL.md",
@@ -633,7 +633,7 @@
     },
     {
       "path": ".claude/skills/diagnose/SKILL.md",
-      "sha256": "85733e3d0dd2bf210cd433176c14a20fdf03cf3ba3e3ef70a31db83da70becc1"
+      "sha256": "56f7cdcb050284430351543a2a3e31d9c4aeefbeb15391dbcfa7e5487e815cb6"
     },
     {
       "path": ".claude/skills/diagnose/evidence-review.md",
@@ -769,11 +769,11 @@
     },
     {
       "path": ".claude/skills/month-close/SKILL.md",
-      "sha256": "e899635f15130c3fa3bf15583ac776bb081f343423e88529a71810a0d3cbd18c"
+      "sha256": "443753b4fd9128997cd58e65f08feda87a300002a9fef2e97998d852461f7c09"
     },
     {
       "path": ".claude/skills/onboarding/SKILL.md",
-      "sha256": "f4c4184abf72f54bb04bad8998fb268bf53be9da0f5ad3e00caba835aba2f3aa"
+      "sha256": "31a02e693e620948991626ba7fe52cd5b03156f67dc7b29b3625eb250a67859f"
     },
     {
       "path": ".claude/skills/org-dev/SKILL.md",
@@ -845,7 +845,7 @@
     },
     {
       "path": ".claude/skills/personal-guide-start/SKILL.md",
-      "sha256": "266bc08a4d21472b3cc2d319e85c9b19f9b856f98d0d3c79fb4c2f25495c8701"
+      "sha256": "4b1f059aa16a46a845db0b93228522d70935cf542a7b81575b728629afb5f933"
     },
     {
       "path": ".claude/skills/platform-bottleneck/SKILL.md",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "a94e55fa34b2977682bd3fd2fc50aab677b7065df0552a7f866c30ded8c3a8bc"
+      "sha256": "1a910a20a43d5e63ac56b7b3d92552ea4cbd45ef35a911675b9cf43caed6721a"
     },
     {
       "path": "CLAUDE.md",
@@ -1153,7 +1153,7 @@
     },
     {
       "path": "docs/AGENT-VENDOR-SETUP.md",
-      "sha256": "1a9930b90fc222745d3fbd016b3cb32b4e8149535cd640d35402231465afe177"
+      "sha256": "7e2655ca3386b84246970740ab4006acdf3a34a155df3a1a936a6c732c36ad79"
     },
     {
       "path": "docs/BROWSER-CI-TEMPLATE.md",
@@ -1161,7 +1161,7 @@
     },
     {
       "path": "docs/CHATGPT-CODEX-SETUP.md",
-      "sha256": "41a4f13bed13f00da0d14dc6dc98f0574a596ad8dbe39757979d329cc54e84ef"
+      "sha256": "fbc3a576282f252c8e2410998079e4d7c224e59cd77db052c33d838171f3f3d1"
     },
     {
       "path": "docs/CLOUD-SCHEDULER.md",
@@ -1185,7 +1185,7 @@
     },
     {
       "path": "docs/IWE-HELP.md",
-      "sha256": "c5ccf1bf2f59a727fddf60d2346f239eab0dc39d6b3efad4ad2d4de98a49c1b2"
+      "sha256": "78ddc5c2549a541222082bf7780b5c5a70dedcff0e4d421275d70dab704174dc"
     },
     {
       "path": "docs/KIMI-BROWSER-SETUP.md",
@@ -1213,11 +1213,11 @@
     },
     {
       "path": "docs/QUICK-START.md",
-      "sha256": "817439a9e8a35f85d985671fbc0374960eb95759ea5bfa7f0298ab7b292010bb"
+      "sha256": "c46db70ca649c400e7d4ad93cc41352baacd62fbbce6bb9322ca1ffced1b3ea1"
     },
     {
       "path": "docs/README.md",
-      "sha256": "843a8251790a4a6b3ffedc4fc34c47a107ee4b9ebef5eb6406cce7311945d310"
+      "sha256": "afe7ad2b03e50d13a4d9f5f741b7e6e6c9ef5b9f2fbda33007e7e2419c73ca64"
     },
     {
       "path": "docs/RESIDENCY-GATE-USAGE.md",
@@ -1225,7 +1225,7 @@
     },
     {
       "path": "docs/SETUP-GUIDE.md",
-      "sha256": "c16a24d7cc874f15175b02adf3a10a3fc0e91ad208b061caacdfe23d5e0f6ef9"
+      "sha256": "14d6e7404912f289c4dcbd766b85cdef9562b1e827a5577b2c5d8a0ebbfb15ff"
     },
     {
       "path": "docs/VERIFY-KNOWLEDGE-MCP.md",
@@ -1245,7 +1245,7 @@
     },
     {
       "path": "docs/adr/ADR-004-data-domain-map.md",
-      "sha256": "88a003173e9b172061c9fb6bb50b1b93a3cdad48f7d3c8d8045a320a0dc42428"
+      "sha256": "79fcf94c84d6719711ffb419cf29cf78a9ae4849ff95cec8a7e9a2c0e0cdf920"
     },
     {
       "path": "docs/agent-coordination-manifest.md",
@@ -1269,11 +1269,11 @@
     },
     {
       "path": "docs/learning-path/01-what-is-iwe.md",
-      "sha256": "d7659e3ff16e67fcbb34778b9b5578175966a2187340765df4078bfcb3e2cd70"
+      "sha256": "8abe1c398cb345b2a6caea32f1ca505da88442411e1fb91068749f2780f621b8"
     },
     {
       "path": "docs/learning-path/02-architecture.md",
-      "sha256": "74796d8888da68ca66fdb5db75c19f174519f97a07a0df41e84bc33c3f2cdbd8"
+      "sha256": "d29f9faa30affb47c45310ecc00befe0fbfa849944c8e0e2b389223e70c116ca"
     },
     {
       "path": "docs/learning-path/03-thinking-foundation.md",
@@ -1301,7 +1301,7 @@
     },
     {
       "path": "docs/learning-path/09-platform.md",
-      "sha256": "c513612516a77dfb0da7fdf634fb397363f4041856b8200c0c9ca968b8106d29"
+      "sha256": "af09fb865616a11f23ee10b3ba509acd6870df33668927c9ab19e722e2459b51"
     },
     {
       "path": "docs/learning-path/10-growth.md",
@@ -1329,31 +1329,31 @@
     },
     {
       "path": "docs/onboarding/light-onboarding.md",
-      "sha256": "e8f003293b312ff3ba493f78aaa15334a79480264c7247485db40b01fe73375a"
+      "sha256": "b207643a128028b29af306dd4fb149b8ac2d0ede57457fa5624f7bf535afc64c"
     },
     {
       "path": "docs/onboarding/onboarding-diagrams.md",
-      "sha256": "a5ecabdceae8eea408535a4753f47163a80fdd2ea578f30b081dfba0c9d1f1ef"
+      "sha256": "0521a5e2b6e003f5e72740db95fb8a64921001800bca76abb66344d02ff1707e"
     },
     {
       "path": "docs/onboarding/onboarding-guide.md",
-      "sha256": "43a1f97c38cecb8bcc01858dff0d0b3d7484de49f2897625f215a138adba6cd9"
+      "sha256": "ea402bc5876e9cf02ede86a191537427529c4ac8291bd95f09a99f9811422a4e"
     },
     {
       "path": "docs/onboarding/onboarding-slides.md",
-      "sha256": "61a39487b36920e26f297e0c35f7cbfbd9160a6b7618124839c2bf46cc62836a"
+      "sha256": "f77dc7fb1e96f6f096260ffcfd084d38bd02dbc77547721dfea2c4c23c5cda56"
     },
     {
       "path": "docs/onboarding/web-connect-guide.md",
-      "sha256": "ff6958dc6e2c82e8dc815fd4cdb151d16478c98ab664a28d06413cdd0088db8f"
+      "sha256": "d16c5980f8a06ddeaff172e2fb5aead24e2377aa4777b5d2889ec36733e7afa3"
     },
     {
       "path": "docs/principles-vs-skills.md",
-      "sha256": "099ad5c7e76e4ace427e78c72d54fb871e19f554019e2d4b8291585a0f3ba009"
+      "sha256": "2382e3797ee8b3e1f4f6849d417cd2e9dfc7b71b0175aed98a8923a49f6e0d3e"
     },
     {
       "path": "docs/releases/0.42/README.md",
-      "sha256": "e956702f90374c2a734566d600901ade3a624c5432661deabd561c821395495e"
+      "sha256": "6cac4be0afab0cd0f00f862f7113ef4439948a12dc01bf8dc62383596ef0a2dc"
     },
     {
       "path": "docs/releases/0.43.1/README.md",
@@ -1553,7 +1553,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "92d5364bfe6876ff53ed559cfcc56bc946a5dda5cba37d6e1180cc7a461a7ce3"
+      "sha256": "c005582b32e85af8cdfb84671a4796b336529e8fa49d1943a051b21099695827"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -1885,7 +1885,7 @@
     },
     {
       "path": "memory/communication-style-base.md",
-      "sha256": "77f2de73e0ebaa71417022c15788ae7e8bf56816f023f89efa77b16b037c2b1d"
+      "sha256": "72201d29a48e89960c3e0b160de1a167c11a20a9e20a09a6dfc13f45688ac80a"
     },
     {
       "path": "memory/communication-style-downstream-template.md",
@@ -1929,7 +1929,7 @@
     },
     {
       "path": "memory/hard-distinctions.md",
-      "sha256": "e6c2da932fd93f0a973ba556cb6242bfd9e014bdef866d5e39bd944f503f5139"
+      "sha256": "d80c7e1857ed501a3823ca556a274af649d6a6812b17ea64c28227c83a1064bf"
     },
     {
       "path": "memory/hooks-design.md",
@@ -1993,7 +1993,7 @@
     },
     {
       "path": "memory/roles.md",
-      "sha256": "d7ceccbd456d5c9328baf41521a92d31dd9c51c5325ccdc7c132be32d8d965d9"
+      "sha256": "abe7970bd413869ee075948a694322d2e8a83760083ddb99ed22224077681f35"
     },
     {
       "path": "memory/routing-vocab.md",
@@ -2661,7 +2661,7 @@
     },
     {
       "path": "scripts/close-wp.sh",
-      "sha256": "343deaae3b5ffcc588ec44a4177b34ade73f168727db6915c7ba3922609a15c9"
+      "sha256": "8d3dc54e835995df30a91ffa7f465d9547a2c08ec746b21147235bdd344b1cf1"
     },
     {
       "path": "scripts/close_verify_fallback.py",
@@ -3932,10 +3932,6 @@
       "sha256": "ca5451dabb36d9a10b8dced5c6e0472fcc45ee2397f7f63249f28a43682defad"
     },
     {
-      "path": "translation/en-doc-style.md",
-      "sha256": "eb404961303d4d48cefef78ddf543edc6effc03b8f07e25ac30eae36070c39c9"
-    },
-    {
       "path": "update.sh",
       "sha256": "a3f313714d949bc68e0dac51f8e1fcea5d09724f39c35ebd2cd3a04a54f3bc6d"
     }
@@ -4275,6 +4271,7 @@
     "scripts/tests/test_issue_1915.py",
     "scripts/tests/test_issue_1918.py",
     "scripts/tests/test_issue_1956_budget_scale.py",
+    "scripts/tests/test_issue_1991_close_wp_cp1251.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",
@@ -4499,6 +4496,7 @@
     "setup/ux-walkthrough-prompt.md",
     "setup/wp529-f21-toggle-required-review.sh",
     "translation-manifest.yaml",
+    "translation/en-doc-style.md",
     "translation/glossary-local.csv",
     "translation/glossary-snapshot-allowlist.yaml",
     "translation/glossary-snapshot.csv",
@@ -4633,6 +4631,11 @@
     {
       "path": "docs/onboarding/web-onboarding.md",
       "reason": "moved to docs/onboarding/archive/web-onboarding-v2.md (WP-406 Ф40): replaced by light onboarding — docs/onboarding/light-onboarding.md + /onboarding skill"
+    },
+    {
+      "path": "translation/en-doc-style.md",
+      "reason": "CI-only since WP-620 Phase 6: the rules of the translator that runs on GitHub; no delivered program reads the file",
+      "excluded_confirmed": true
     },
     {
       "path": "translation/glossary-v0.1.csv",

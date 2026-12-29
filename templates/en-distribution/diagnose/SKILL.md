@@ -32,7 +32,7 @@ The person asks for the diagnosis or their stage, or see "Proactive trigger".
 
 ## Skill contract
 
-- **Input:** a request for the diagnosis; Aisystant connected with a MIM account.
+- **Input:** a request for the diagnosis; Aisystant connected and signed in with their own account.
 - **Output:** the result shown by the tool; the platform saves it if the person agrees.
 - **Does not:** ask its own questions, compute the stage, answer for the person, save a result outside the survey, recommend how to develop (that is the Navigator R27).
 
@@ -62,7 +62,7 @@ Call `learning_ctx_get_my_cp_assessment` and `learning_ctx_get_my_stage`, name t
 | Asks to start over | Call with `restart: true`, only on a direct request |
 | Wants to skip a question or take a break | Say that the stage cannot be computed without the answer; the answers are kept for up to seven days, and the survey can be continued in any chat with Aisystant |
 | The tool returned an error | Call it once without `question` and `answer` and go on from what it shows. Failed again: say that the diagnosis is unavailable now. Do not run the survey yourself |
-| There is no tool `learning_ctx_diagnostic_step` | Say that Aisystant (MCP) has to be connected and signed in with a MIM account; the diagnosis is also in the MIM bot (command /diagnose). Do not run the survey yourself |
+| There is no tool `learning_ctx_diagnostic_step` | Say that Aisystant (MCP) has to be connected and signed in with their own account; the diagnosis is also in the platform's Telegram bot (command /diagnose). Do not run the survey yourself |
 
 After the result offer one next step: "Navigator, how do I develop my weakest side?"
 
@@ -70,7 +70,7 @@ After the result offer one next step: "Navigator, how do I develop my weakest si
 
 Offer `/diagnose` without a request when:
 1. `learning_ctx_get_my_cp_assessment` returned `null` or a profile with `expired: true`.
-2. The person asks "where do I start", "how do I develop" or "what should I do next", the stage is unknown, **and they are signed in with a MIM account**. Without a sign-in "where do I start" is answered by the light onboarding (`/onboarding`).
+2. The person asks "where do I start", "how do I develop" or "what should I do next", the stage is unknown, **and they are signed in with their own account**. Without a sign-in "where do I start" is answered by the light onboarding (`/onboarding`).
 
 Suggested wording: "Your development profile is empty (or has expired). Would you like to take the stage diagnosis? Six questions, about three minutes."
 
