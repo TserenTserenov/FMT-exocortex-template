@@ -61,7 +61,7 @@ problems += [f"no row: {path}" for path in sorted(needed - set(rows))]
 
 reported = function_body(update_text, "report_outdated_connections") or ""
 for step, seen in rows.items():
-    if not (root / step.removeprefix("doc:")).is_file():
+    if not (root / step.removeprefix("doc:").split("#")[0]).is_file():
         problems.append(f"no such file: {step}")
     if not step.startswith("doc:") and step not in needed:
         problems.append(f"stale row, an update runs it: {step}")
@@ -154,6 +154,45 @@ printf '[sandbox_workspace_write]\nwritable_roots = ["/opt/own"]\n' > "$HOME/.co
 expect "the user has a list of their own by now: reminds" yes
 bash "$INSTALLER" --workspace "$WS" >/dev/null 2>&1
 expect "the command took our section back: silent" no
+
+# The command refuses or has nothing to open, and still takes back a section that no longer fits.
+# opened NAME — the access is opened with the ordinary memory folder; the caller then changes the setup
+opened() {
+  rm -f "$HOME/.codex/config.toml"
+  cp "$ROOT/.codex/config.toml" "$CONFIG"
+  point_memory old
+  bash "$INSTALLER" --workspace "$WS" >/dev/null || fail "$1: the installer refused"
+}
+# taken_back NAME — reminded before the command, silent after it, the config is the template's again
+taken_back() {
+  expect "$1: reminds" yes
+  bash "$INSTALLER" --workspace "$WS" >/dev/null 2>&1
+  expect "$1: silent after the command" no
+  if cmp -s "$ROOT/.codex/config.toml" "$CONFIG"; then ok "$1: only our section is gone"; else fail "$1: config differs"; fi
+}
+opened inside
+rm "$WS/memory"
+mkdir "$WS/memory"
+: > "$WS/memory/MEMORY.md"
+taken_back "the memory is inside the workspace now"
+rm "$WS/memory/MEMORY.md"
+rmdir "$WS/memory"
+opened elsewhere
+mkdir -p "$TMP/vault"
+: > "$TMP/vault/MEMORY.md"
+rm "$WS/memory"
+ln -s "$TMP/vault" "$WS/memory"
+taken_back "the memory link leads to another folder"
+opened empty
+rm "$HOME/.claude/projects/new/memory/MEMORY.md"
+point_memory new
+taken_back "the new memory folder has no MEMORY.md"
+opened linked
+mv "$CONFIG" "$TMP/own-config.toml"
+ln -s "$TMP/own-config.toml" "$CONFIG"
+: > "$HOME/.claude/projects/new/memory/MEMORY.md"
+point_memory new
+expect "the config is the user's own file behind a link: silent" no
 
 echo
 if [ "$FAILS" -gt 0 ]; then

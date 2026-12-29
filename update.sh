@@ -2917,8 +2917,8 @@ report_outdated_codex_memory() {
     [ -f "$installer" ] && grep -qF 'check_grant' "$installer" || return 0
     bash "$installer" --workspace "$WORKSPACE_DIR" --check >/dev/null 2>&1 || rc=$?
     [ "$rc" -eq 4 ] || return 0
-    echo "  ⚠ Доступ Codex к памяти IWE устарел: Codex может не записать в неё новое."
-    echo "    Обновите доступ и перезапустите Codex:"
+    echo "  ⚠ Раздел IWE в настройках Codex больше не подходит: папка памяти переехала или у вас появились свои настройки."
+    echo "    Выполните команду (она обновит раздел или уберёт его) и перезапустите Codex:"
     echo "      bash \"$installer\" --workspace \"$WORKSPACE_DIR\""
 }
 
@@ -2926,20 +2926,25 @@ report_outdated_codex_memory() {
 # older installer keeps what it had: until 0.44 memory and style did not reach a connected Kimi, and the
 # update said nothing (WP-592 F6). Prints the command when a Kimi config holds an outdated block of this
 # workspace, or none and a block of a folder that is gone (the workspace was moved: Kimi works in it without
-# guards). Someone who never connected Kimi is not reminded, and the result of the update never changes.
+# guards; noticed only with Python 3.11+). Someone who never connected Kimi is not reminded, and the result of the update never changes.
 report_outdated_kimi_connection() {
-    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py" ws configs config rc=3 any=0
+    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py" ws configs config rc=3 answer=""
     [ -f "$installer" ] || return 0
     ws=$(cd "$WORKSPACE_DIR" 2>/dev/null && pwd -P) || ws="$WORKSPACE_DIR"
     configs=$(kimi_configs_naming_workspace) || configs=""
     if py_available; then
-        "$PY_BIN" "$installer" --workspace "$WORKSPACE_DIR" --check >/dev/null 2>&1 && rc=0 || rc=$?
+        answer=$("$PY_BIN" "$installer" --workspace "$WORKSPACE_DIR" --check 2>/dev/null) && rc=0 || rc=$?
     fi
     # The current installer has its own answer for "outdated"; its 1 means "not connected". The installer of
     # an older release (a rollback) answers 1 to both.
     [ "$rc" -eq 1 ] && grep -qF kimi_context_adapter.py "$installer" && return 0
     case "$rc" in
-        4) "$PY_BIN" "$installer" --workspace "$WORKSPACE_DIR" --check-any >/dev/null 2>&1 || any=$? ;;
+        4) ;;
+        5)
+            # The installer explains it: which folder is gone and both ways out.
+            printf '%s\n' "$answer" | sed -n '/^Kimi /,$p' | sed 's/^Kimi /⚠ Kimi /; s/^/  /'
+            return 0
+            ;;
         0) return 0 ;;
         *)
             # No answer (a Python without tomllib) or an older installer: compare as text whether the block
@@ -2956,11 +2961,7 @@ report_outdated_kimi_connection() {
             [ "$rc" -eq 4 ] || return 0
             ;;
     esac
-    if [ "$any" -ne 1 ]; then
-        echo "  ⚠ Kimi подключён к этой папке в прежнем виде: часть возможностей IWE до него не доходит."
-    else
-        echo "  ⚠ Kimi подключён к папке IWE, которой больше нет, а к этой не подключён: защитные проверки IWE в нём не работают."
-    fi
+    echo "  ⚠ Kimi подключён к этой папке в прежнем виде: часть возможностей IWE до него не доходит."
     echo "    Обновите подключение (нужен Python 3.11 или новее) и начните в Kimi новую беседу:"
     echo "      python3 \"$installer\" --workspace \"$WORKSPACE_DIR\""
 }

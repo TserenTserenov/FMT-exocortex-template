@@ -24,9 +24,9 @@ old one in nothing but our hooks. Our hooks are recognised by their command, not
 Kimi drops comments when it saves its config.
 
 Exit codes: 0 done / connected, 1 refused (nothing written) or --check found no block, 2 usage. --check
-also: 4 - a config holds an outdated block of this workspace, or none of it and a block of a folder that is
-gone (a moved workspace: its guards would silently stop), 3 - none is outdated, but one could not be
-read. update.sh and session-guard.sh remind the person on 4 only.
+also: 4 - a config holds an outdated block of this workspace, 5 - none holds a block of it and one names a
+folder that is gone (a moved workspace: Kimi works here without guards), 3 - neither, but one could not be
+read. update.sh and session-guard.sh remind the person on 4 and 5 only.
 """
 import argparse
 import os
@@ -45,7 +45,7 @@ CONTEXT_ADAPTER = ".codex/hooks/kimi_context_adapter.py"
 CONTEXT_EVENTS = ("SessionStart", "UserPromptSubmit")
 REQUIRED = (ADAPTER, ".codex/hooks/guard_adapter.py", ".codex/hooks/kimi_housekeeping.py", CONTEXT_ADAPTER,
             ".claude/hooks/destructive-guard.sh")
-OUTDATED, UNREADABLE = 4, 3  # answers of --check
+MOVED, OUTDATED, UNREADABLE = 5, 4, 3  # answers of --check
 GUARD_COMMAND = re.compile(r'W=(.+?); A="\$W/' + re.escape(ADAPTER))  # see command_head
 BEGIN = "# >>> IWE guards (install-kimi-guards): "
 END = "# <<< IWE guards: "
@@ -140,18 +140,24 @@ def our_hooks(data, workspace):
             if isinstance(hook, dict) and str(hook.get("command", "")).startswith(heads)]
 
 
-def missing_workspaces(data):
-    """The folders our guard hooks name that are not there any more, in the order of the config."""
+def named_workspaces(data):
+    """The folders our guard hooks name, in the order of the config."""
     hooks = data.get("hooks")
     named = []
     for hook in hooks if isinstance(hooks, list) else []:
         match = GUARD_COMMAND.match(str(hook.get("command", ""))) if isinstance(hook, dict) else None
         if match:
             try:
-                named += shlex.split(match.group(1))
+                folder, = shlex.split(match.group(1))
             except ValueError:
                 continue  # edited by hand: not a command this script has written
-    return [folder for folder in dict.fromkeys(named) if not os.path.isdir(folder)]
+            named.append(folder)
+    return list(dict.fromkeys(named))
+
+
+def gone(folder):
+    """The folder is not there, its parent is: an unplugged disk takes the parent away as well."""
+    return not os.path.isdir(folder) and os.path.isdir(os.path.dirname(folder))
 
 
 def others(data, workspace):
@@ -256,23 +262,17 @@ def write(path, old_text, new_text):
     return copy
 
 
+def connected_parts(code_home):
+    return "защитные проверки, память, стиль и журнал сообщений" if code_home else "защитные проверки"
+
+
 def process(config, workspace, mode):
     """(exit code, line to show) for one config file."""
     path = Path(os.path.realpath(config))  # a symlinked config stays a link
     code_home = is_code_home(Path(config).parent)
-    what = "защитные проверки, память, стиль и журнал сообщений" if code_home else "защитные проверки"
+    what = connected_parts(code_home)
     with open(path, encoding="utf-8", newline="") as handle:
         text = handle.read()
-    if mode == "check":
-        data = parse(text)
-        if connected(data, workspace, code_home):
-            return 0, f"{config}: подключено ({what})"
-        if our_hooks(data, workspace):
-            return OUTDATED, f"{config}: подключена старая версия, запустите команду установки"
-        missing = missing_workspaces(data)
-        if missing:
-            return OUTDATED, f"{config}: подключена папка, которой больше нет ({', '.join(missing)}), а эта — нет"
-        return 1, f"{config}: не подключено"
     new = change(text, workspace, mode, code_home)
     if new is None:
         return 0, f"{config}: менять нечего"
@@ -288,8 +288,7 @@ def check_any(configs, workspace):
     found, unknown = [], False
     for config in configs:
         try:
-            with open(os.path.realpath(config), encoding="utf-8", newline="") as handle:
-                data = parse(handle.read())
+            data = load(config)
         except (Refuse, OSError, UnicodeDecodeError) as exc:
             print(f"✗ {config}: не прочитан — {exc}", file=sys.stderr)
             unknown = True
@@ -301,6 +300,52 @@ def check_any(configs, workspace):
     if found:
         return 0
     return 3 if unknown else 1
+
+
+def load(config):
+    with open(os.path.realpath(config), encoding="utf-8", newline="") as handle:
+        return parse(handle.read())
+
+
+def check(configs, workspace):
+    """Print the state of every config; the answer is described in the module text."""
+    codes, missing = [], []
+    for config in configs:
+        code_home = is_code_home(config.parent)
+        try:
+            data = load(config)
+        except (Refuse, OSError, UnicodeDecodeError) as exc:
+            codes.append(UNREADABLE)
+            print(f"✗ {config}: не прочитан — {exc}")
+            continue
+        named = named_workspaces(data)
+        # An old path that still leads here through a link: the guard works, the context hooks do not.
+        linked = any(folder != str(workspace) and os.path.realpath(folder) == str(workspace) for folder in named)
+        if connected(data, workspace, code_home):
+            codes.append(0)
+            print(f"✓ {config}: подключено ({connected_parts(code_home)})")
+        elif our_hooks(data, workspace) or linked:
+            codes.append(OUTDATED)
+            print(f"✗ {config}: подключена старая версия, запустите команду установки")
+        else:
+            codes.append(1)
+            missing += [folder for folder in named if gone(folder)]
+            print(f"✗ {config}: не подключено")
+    if missing and not {0, OUTDATED} & set(codes):
+        print_moved(list(dict.fromkeys(missing)), workspace)
+        return MOVED
+    return max(codes)
+
+
+def print_moved(missing, workspace):
+    command = f"python3 {shlex.quote(os.path.abspath(__file__))}"
+    print("Kimi подключён к папке IWE, которой больше нет, а к этой не подключён: "
+          "защитные проверки IWE здесь в нём не работают.")
+    print("  Если вы перенесли папку, подключите её и начните в Kimi новую беседу:")
+    print(f"    {command} --workspace {shlex.quote(str(workspace))}")
+    print("  Прежнюю запись можно убрать, если та папка больше не нужна:")
+    for folder in missing:
+        print(f"    {command} --workspace {shlex.quote(folder)} --remove")
 
 
 def main(argv):
@@ -336,12 +381,14 @@ def main(argv):
         print("✗ файл настроек Kimi не найден: запустите Kimi один раз и повторите", file=sys.stderr)
         return 1
 
-    worst = 0  # the answers of --check are ordered: outdated, unreadable, not connected, connected
+    if mode == "check":
+        return check(configs, workspace)
+    worst = 0
     for config in configs:
         try:
             code, line = process(config, workspace, mode)
         except (Refuse, OSError, UnicodeDecodeError) as exc:
-            code, line = (UNREADABLE if mode == "check" else 1), f"{config}: не изменён — {exc}"
+            code, line = 1, f"{config}: не изменён — {exc}"
         worst = max(worst, code)
         print(("✗ " if code else "✓ ") + line)
     if worst == 0 and mode == "install":

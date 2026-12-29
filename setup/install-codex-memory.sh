@@ -89,9 +89,12 @@ own_settings() {
 # codex_path DIR — DIR in the form Codex needs (Git Bash on Windows: with a drive letter).
 codex_path() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
 
+# is_linked CONFIG — the config is the user's own file behind a link; the command never rewrites it.
+is_linked() { [ -L "$1" ] || [ -L "$(dirname "$1")" ]; }
+
 check_grant() {
     local config="$1/.codex/config.toml" memory
-    if [ ! -f "$config" ] || ! has_grant "$config"; then return 0; fi
+    if [ ! -f "$config" ] || is_linked "$config" || ! has_grant "$config"; then return 0; fi
     memory=$(cd "$1/memory" 2>/dev/null && pwd -P) || return 0
     memory=$(codex_path "$memory")
     grep -qxF "writable_roots = [\"$memory\"]" "$config" || return 4
@@ -103,6 +106,11 @@ grant() {
     config="$workspace/.codex/config.toml"
     user_config="${CODEX_HOME:-$HOME/.codex}/config.toml"
     [ -f "$config" ] || refuse "нет файла $config (запустите установку или обновление IWE)."
+    # First, so that no refusal below leaves a section that no longer fits (and a reminder nothing removes).
+    if ! check_grant "$workspace"; then
+        write_config "$config"
+        echo "  Прежний раздел IWE убран из $config: он больше не подходит."
+    fi
     [ -f "$workspace/memory/MEMORY.md" ] || refuse "нет файла $workspace/memory/MEMORY.md."
     memory=$(cd "$workspace/memory" && pwd -P)
     workspace_real=$(cd "$workspace" && pwd -P)
@@ -118,7 +126,7 @@ grant() {
         *[[:cntrl:]\"\\]*) refuse "в пути к памяти есть кавычка, обратная черта или перевод строки." ;;
     esac
     $expected || refuse "memory ведёт не в папку памяти Claude Code, а в $memory." "$config" "$memory"
-    if [ -L "$config" ] || [ -L "$workspace/.codex" ]; then
+    if is_linked "$config"; then
         refuse "$config подключён ссылкой, это ваш файл." "$config" "$memory"
     fi
 
@@ -128,10 +136,6 @@ grant() {
     local theirs
     theirs=$(own_settings "$config" "$user_config")
     if [ -n "$theirs" ]; then
-        if has_grant "$config"; then
-            write_config "$config"
-            echo "  Раздел IWE убран из $config: у вас появились свои настройки песочницы."
-        fi
         refuse "в $theirs есть ваши настройки песочницы, команда их не меняет." "$theirs" "$memory"
     fi
     write_config "$config" "$memory"

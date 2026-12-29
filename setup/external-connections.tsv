@@ -1,10 +1,11 @@
 # Registry of IWE connections that an update does not refresh (WP-592 F6). Checked by
 # scripts/tests/test_wp592_external_connections.sh. Why: a connection made once keeps what it had, and after
 # 0.43.2 -> 0.44 a connected Kimi silently worked without memory and style.
-# Must have a row: every program setup.sh runs and update.sh does not, every setup/install-* program that
-# setup.sh does not run, and every connection the person makes by hand from the docs (no program).
+# The test requires a row for every program of the template folder that setup.sh runs and update.sh does not,
+# and for every setup/install-* program that setup.sh does not run. It cannot see a step written inside
+# setup.sh itself or a connection the person makes by hand: add those rows (doc:) yourself.
 # Columns (tab-separated): step <TAB> where <TAB> seen <TAB> notes
-# step: path of the program, or doc:PATH of the page that describes the hand-made connection.
+# step: path of the program, or doc:PATH#NAME: the page that describes a hand-made connection and its short name.
 # where: what the step changes.
 # seen: how a person learns that the connection is outdated:
 #       fn:NAME = function of update.sh, called by report_outdated_connections;
@@ -16,8 +17,14 @@ setup.sh	nothing	static	--validate, offered at the end of the install: reads onl
 setup/validate-template.sh	nothing	static	reads only
 scripts/kimi-lock-prepare.sh	lock folder of the Kimi peer adapter	tells	kimi-peer-adapter.sh refuses the call and prints the command (oauth-v4-cutover-required)
 scripts/setup-vscode-auto-mode.sh	VS Code user settings.json	static	one value of the person's choice, names no IWE file or folder
-scripts/windows-role-schedule.sh	Windows Task Scheduler	update	prints commands only; every update repeats the notice while the task is missing (#1917)
+scripts/windows-role-schedule.sh	Windows Task Scheduler	update	prints commands only; every update repeats the notice while the task is missing (#1917); a task that names a moved folder is not noticed
 setup/install-kimi-guards.py	~/.kimi/config.toml, ~/.kimi-code/config.toml	fn:report_outdated_kimi_connection	also a moved workspace; session-guard.sh open --agent kimi says the same
 setup/install-codex-memory.sh	writable_roots in <workspace>/.codex/config.toml	fn:report_outdated_codex_memory	an update keeps the user's .codex/config.toml, so a moved memory folder stays unnoticed without the check
-doc:docs/CHATGPT-CODEX-SETUP.md	trust of the project and of the hooks in ~/.codex	tells	Codex asks again when .codex/hooks.json changes (/hooks)
-doc:docs/KIMI-SETUP.md	extra_skill_dirs in ~/.kimi/config.toml (terminal Kimi)	manual	holds the path of the template folder: repeat after moving it; new skills appear without a repeat
+doc:docs/CHATGPT-CODEX-SETUP.md#trust	trust of the project and of the hooks in ~/.codex	tells	Codex asks again when .codex/hooks.json changes (/hooks)
+doc:docs/KIMI-SETUP.md#terminal-skills	extra_skill_dirs in ~/.kimi/config.toml (terminal Kimi)	manual	holds the path of the template folder: repeat after moving it; new skills appear without a repeat
+doc:docs/CHATGPT-CODEX-SETUP.md#mcp	MCP servers iwe and method-library in ~/.codex/config.toml	static	addresses of services, no IWE file or folder
+doc:docs/AGENT-VENDOR-SETUP.md#local-gateway	MCP server iwe-local-gateway in the agent's own config	manual	holds the path of the workspace: repeat after moving it
+doc:docs/AGENT-VENDOR-SETUP.md#sandbox-list	the person's own writable_roots in ~/.codex/config.toml	manual	holds the path of the memory folder: correct it after moving the workspace
+doc:docs/AGENT-VENDOR-SETUP.md#skills-path	path of .claude/skills in the config of another agent	manual	holds the path of the workspace: correct it after moving it
+doc:docs/AGENT-VENDOR-SETUP.md#agent-name	IWE_AGENT in the person's shell	static	a name, no IWE file or folder
+doc:setup/optional/README.md#pomodoro	launchd or systemd user unit	manual	holds the path of the workspace: install again after moving it
