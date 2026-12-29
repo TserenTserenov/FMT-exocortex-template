@@ -2,7 +2,7 @@
 Тесты day-close-prepare.sh (issue #234, token-discipline Day Close).
 
 Скрипт запускается как subprocess в синтетическом workspace (tmp_path):
-  1. Digest-режим печатает все 11 секций и выходит с 0.
+  1. Digest-режим печатает все секции и выходит с 0.
   2. --verify без итогов дня — FAIL по 9a/9b, exit 1.
   3. --verify с заархивированным DayPlan (итоги есть) и WeekReport — exit 0,
      включая английский заголовок "Day summary" (языко-толерантность 1c62621).
@@ -12,21 +12,27 @@
      в сводке и логе (#559).
   6. Закрытие дня после полуночи (РП-7 Ф286): все датированные секции и
      --verify берут закрываемый день (--date или day_boundary), не часы.
+  7. Копия отстала от сервера (РП-592): сводка говорит об этом до первой
+     записи, а --verify находит план дня, который пришёл с сервера при отправке.
 """
 
 import datetime
 import os
+import shutil
 import subprocess
 from pathlib import Path
+
+import pytest
 
 SCRIPT = Path(__file__).parent.parent / "day-close-prepare.sh"
 DAY_CLOSE_SCRIPT = Path(__file__).parent.parent / "day-close.sh"
 
 DIGEST_SECTIONS = [
+    "0. STRATEGY REPO VS SERVER",
     "1. COMMITS TODAY", "2. DIRTY REPOS", "3. OPEN SESSIONS LOG",
     "4. MEMORY DRIFT", "5. INDEX HEALTH", "6. LESSON / MEMORY STATS",
     "7. WAKATIME", "8. PEER SESSIONS TODAY", "9. DAYPLANS IN current/",
-    "10. DONE WP CONTEXTS IN inbox/", "11. WEEKREPORT",
+    "10. DONE WP CONTEXTS IN inbox/", "11. WEEKREPORT", "12. NEW LETTERS TO WPS",
 ]
 
 
@@ -246,6 +252,200 @@ def test_verify_checks_the_closed_day_not_the_clock(tmp_path):
     assert result.returncode == 0, result.stdout
     assert f"9a OK: day summary present in archived DayPlan {CLOSED}" in result.stdout
     assert "9b OK" in result.stdout
+
+
+IN_SYNC = "OK: strategy repo has every commit of the server's main branch"
+BEHIND = "папка репозитория стратегии отстала от сервера"
+
+
+def _strategy_repo_with_server(ws: Path, tmp_path: Path) -> Path:
+    """DS-strategy tracks a bare server; returns a second clone ("another computer")."""
+    gov, server, other = ws / "DS-strategy", tmp_path / "server.git", tmp_path / "other"
+    (gov / "README.md").write_text("strategy\n", encoding="utf-8")
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(server)], check=True)
+    _git(gov, "init", "-q", "-b", "main")
+    _git(gov, "add", "README.md")
+    _git(gov, "commit", "-q", "-m", "init")
+    _git(gov, "remote", "add", "origin", str(server))
+    _git(gov, "push", "-q", "-u", "origin", "main")
+    subprocess.run(["git", "clone", "-q", str(server), str(other)], check=True)
+    return other
+
+
+def _git(repo: Path, *args: str) -> None:
+    subprocess.run(
+        ["git", "-C", str(repo), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True
+    )
+
+
+def _refs(repo: Path) -> str:
+    return subprocess.run(
+        ["git", "-C", str(repo), "show-ref", "--head"], check=True, capture_output=True, text=True
+    ).stdout
+
+
+def _push_old_plan(other: Path) -> None:
+    (other / "current").mkdir()
+    (other / "current" / "DayPlan 2026-10-30.md").write_text("# DayPlan\n", encoding="utf-8")
+    _git(other, "add", "current")
+    _git(other, "commit", "-q", "-m", "plan from another computer")
+    _git(other, "push", "-q", "origin", "main")
+
+
+def test_digest_says_when_the_strategy_copy_is_behind_the_server(tmp_path):
+    ws = _make_workspace(tmp_path)
+    other = _strategy_repo_with_server(ws, tmp_path)
+    in_sync = _run_live_path(ws, tmp_path, "--date", CLOSED)
+    assert IN_SYNC in in_sync.stdout
+    _push_old_plan(other)
+    gov = ws / "DS-strategy"
+    refs = _refs(gov)
+    behind = _run_live_path(ws, tmp_path, "--date", CLOSED)
+    assert behind.returncode == 0, behind.stderr
+    assert BEHIND in behind.stdout
+    assert IN_SYNC not in behind.stdout
+    # The digest only reports: neither the files nor the refs change.
+    assert _refs(gov) == refs
+    assert not (gov / "current/DayPlan 2026-10-30.md").exists()
+    # The command it prints does catch up.
+    command = behind.stdout.split("запусти сводку заново: ")[1].splitlines()[0]
+    subprocess.run(["bash", "-c", command], check=True, capture_output=True)
+    assert (gov / "current/DayPlan 2026-10-30.md").exists()
+    assert IN_SYNC in _run_live_path(ws, tmp_path, "--date", CLOSED).stdout
+
+
+@pytest.mark.parametrize("setup", [
+    [("branch", "local-base"), ("branch", "-q", "--set-upstream-to=local-base")],
+    [("checkout", "-q", "-b", "feature"), ("push", "-q", "-u", "origin", "feature")],
+    [("checkout", "-q", "--detach")],
+    [("branch", "--unset-upstream")],
+], ids=["tracks-a-local-branch", "tracks-another-server-branch", "detached", "no-upstream"])
+def test_lag_is_seen_whatever_the_branch_tracks(tmp_path, setup):
+    ws = _make_workspace(tmp_path)
+    other = _strategy_repo_with_server(ws, tmp_path)
+    for args in setup:
+        _git(ws / "DS-strategy", *args)
+    _push_old_plan(other)
+    result = _run_live_path(ws, tmp_path, "--date", CLOSED)
+    assert BEHIND in result.stdout
+    assert IN_SYNC not in result.stdout
+
+
+def test_the_server_names_its_main_branch(tmp_path):
+    ws = _make_workspace(tmp_path)
+    _strategy_repo_with_server(ws, tmp_path)
+    gov, server = ws / "DS-strategy", tmp_path / "server.git"
+    _git(gov, "commit", "-q", "--allow-empty", "-m", "only on trunk")
+    _git(gov, "push", "-q", "origin", "HEAD:refs/heads/trunk")
+    _git(server, "symbolic-ref", "HEAD", "refs/heads/trunk")
+    in_sync = _run_live_path(ws, tmp_path, "--date", CLOSED)
+    assert f"{IN_SYNC} (trunk)" in in_sync.stdout
+    # The old main is all this copy has now, trunk is ahead of it.
+    _git(gov, "reset", "-q", "--hard", "HEAD~1")
+    assert f"{BEHIND} (ветка trunk)" in _run_live_path(ws, tmp_path, "--date", CLOSED).stdout
+
+
+def test_an_unanswered_question_about_the_main_branch_is_not_ok(tmp_path):
+    ws = _make_workspace(tmp_path)
+    _strategy_repo_with_server(ws, tmp_path)
+    stub = tmp_path / "bin" / "git"
+    stub.parent.mkdir()
+    stub.write_text(
+        f'#!/bin/bash\ncase "$*" in *--symref*) exit 128 ;; esac\nexec {shutil.which("git")} "$@"\n',
+        encoding="utf-8",
+    )
+    stub.chmod(0o755)
+    path = f"{stub.parent}:{os.environ['PATH']}"
+    result = _run(ws, tmp_path, "--date", CLOSED, env_overrides={"PATH": path})
+    assert "с сервером не удалось (reason=main_branch_unknown)" in result.stdout
+    assert IN_SYNC not in result.stdout
+
+
+def test_a_strategy_repo_without_a_server_is_not_a_warning(tmp_path):
+    ws = _make_workspace(tmp_path)
+    _git(ws / "DS-strategy", "init", "-q", "-b", "main")
+    result = _run_live_path(ws, tmp_path, "--date", CLOSED)
+    assert "(no server: the strategy repo has no origin)" in result.stdout
+
+
+def test_digest_says_when_the_server_does_not_answer(tmp_path):
+    ws = _make_workspace(tmp_path)
+    _strategy_repo_with_server(ws, tmp_path)
+    (tmp_path / "server.git").rename(tmp_path / "moved.git")
+    result = _run_live_path(ws, tmp_path, "--date", CLOSED)
+    assert result.returncode == 0, result.stderr
+    assert "с сервером не удалось" in result.stdout
+    assert IN_SYNC not in result.stdout
+
+
+@pytest.mark.parametrize("name", [
+    "DayPlan 2026-10-30.md", f"DayPlan {CLOSED}.md", "DayPlan 2026-10-30 (conflicted copy).md",
+])
+def test_verify_fails_on_a_plan_left_in_current(tmp_path, name):
+    ws = _make_workspace(tmp_path)
+    current = ws / "DS-strategy" / "current"
+    (current / name).write_text("# DayPlan\n", encoding="utf-8")
+    # Tomorrow's plan is not a leftover.
+    (current / f"DayPlan {NEXT}.md").write_text("# DayPlan\n", encoding="utf-8")
+    result = _run_live_path(ws, tmp_path, "--verify", "--date", CLOSED)
+    assert result.returncode == 1
+    assert f"9c FAIL: DayPlan not archived, still in current/: «{name}»\n" in result.stdout
+    (current / name).unlink()
+    assert "9c OK" in _run_live_path(ws, tmp_path, "--verify", "--date", CLOSED).stdout
+
+
+@pytest.mark.parametrize("template", [None, SCRIPT.parent.parent], ids=["fallback", "scanner"])
+def test_verify_fails_when_the_push_was_rejected(tmp_path, template):
+    ws = _make_workspace(tmp_path)
+    _push_old_plan(_strategy_repo_with_server(ws, tmp_path))
+    gov = ws / "DS-strategy"
+    (gov / "README.md").write_text("day results\n", encoding="utf-8")
+    _git(gov, "commit", "-q", "-am", "day close")
+    rejected = subprocess.run(["git", "-C", str(gov), "push", "-q"], capture_output=True)
+    assert rejected.returncode != 0
+    env = {"IWE_TEMPLATE": str(template)} if template else {}
+    result = _run(ws, tmp_path, "--verify", "--date", CLOSED, env_overrides=env)
+    assert result.returncode == 1
+    assert "dirty FAIL:" in result.stdout
+    assert "↗️  DS-strategy: 1 " in result.stdout
+
+
+def test_fallback_scan_sees_an_unsent_commit_two_levels_deep(tmp_path):
+    ws = _make_workspace(tmp_path)
+    server, nested = tmp_path / "nested.git", ws / "group" / "nested"
+    nested.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(server)], check=True)
+    _git(nested, "init", "-q", "-b", "main")
+    _git(nested, "commit", "-q", "--allow-empty", "-m", "init")
+    _git(nested, "remote", "add", "origin", str(server))
+    _git(nested, "push", "-q", "-u", "origin", "main")
+    assert "dirty OK" in _run(ws, tmp_path, "--verify").stdout
+    _git(nested, "commit", "-q", "--allow-empty", "-m", "unsent")
+    assert "↗️  nested: 1 " in _run(ws, tmp_path, "--verify").stdout
+
+
+def test_verify_does_not_pass_when_the_repository_scan_is_silent(tmp_path):
+    ws, template = _make_workspace(tmp_path), tmp_path / "template"
+    scanner = template / "scripts" / "check-dirty-repos.sh"
+    scanner.parent.mkdir(parents=True)
+    scanner.write_text("#!/bin/bash\nexit 1\n", encoding="utf-8")
+    scanner.chmod(0o755)
+    result = _run(ws, tmp_path, "--verify", env_overrides={"IWE_TEMPLATE": str(template)})
+    assert "dirty FAIL: the repository scan gave no output" in result.stdout
+
+
+def test_digest_names_wps_with_new_letters(tmp_path):
+    ws = _make_workspace(tmp_path)
+    assert "--- 12. NEW LETTERS TO WPS ---\n(none)\n" in _run_live_path(ws, tmp_path).stdout
+    box = ws / "DS-strategy" / "inbox" / "WP-7"
+    box.mkdir()
+    (box / "WP-7.md").write_text("---\nwp: 7\nstatus: in_progress\n---\n", encoding="utf-8")
+    (box / "INBOX.md").write_text(
+        "# Входящие\n\n## И-1 · 2026-10-30 · из магазин · учтено\nВыжимка: a\n"
+        "\n## И-2 · 2026-10-31 · из магазин · новое\nВыжимка: b\n",
+        encoding="utf-8",
+    )
+    assert "\nWP-7: новых писем 1, старейшее от 2026-10-31\n" in _run_live_path(ws, tmp_path).stdout
 
 
 def test_invalid_date_is_rejected(tmp_path):

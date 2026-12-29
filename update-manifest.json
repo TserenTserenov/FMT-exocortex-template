@@ -605,11 +605,11 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "78990ad9ac5b8db1726d23d11dad57e75bebb3c94dd1d67e0e8327f770a50452"
+      "sha256": "68438d5c30a1ce9916e5121e4e900dfbebf1b0775280cca4cc78233faf45f991"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "d7115da8133d1cf3af3b3045cb4a6fa9688b68b70a885398d130861575ebac7c"
+      "sha256": "cc7855edcd8e3bb23820f8059c3d874eaab8d8f7ae8824c2464c8a2c8cb22b69"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -937,7 +937,7 @@
     },
     {
       "path": ".claude/skills/run-protocol/SKILL.md",
-      "sha256": "d29e411cfcaf41351f0211154e6e79cdc7c62d070f480ab5554b86aa23cb2ca2"
+      "sha256": "861338069623dec52455581201f488737f266f07e7df10a4be82b044b3ae2706"
     },
     {
       "path": ".claude/skills/setup-wakatime/SKILL.md",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "63f31c4c2565e95b50417486014a9f52b7afd1f5b02a01105d98975c9cdcf66b"
+      "sha256": "494cc17bb50c527b52d450d1281b2153a546431b27c36ea9f5c8acc2b89e310a"
     },
     {
       "path": "CLAUDE.md",
@@ -1905,7 +1905,7 @@
     },
     {
       "path": "memory/dry-run-contract.md",
-      "sha256": "e28fa4c1e1ed170ff302dbf4c767f37615eceee062ec9a2e9f42944fbc14bdbb"
+      "sha256": "25254b03dfbaf0010233547e8096567e31ce34bd182a4a42f14a30d6c7fb9e23"
     },
     {
       "path": "memory/feedback_community_communication_style.md",
@@ -2701,7 +2701,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "4257a67944081d0b92dafc3580dc37c20c73dcb590785939c7e3e7cfecffc9cd"
+      "sha256": "d6ea5832c6e6b39bd934ee2668d54948224567ebb62b409d0a4ef139faaf4da1"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -2709,7 +2709,7 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "408ed27d911064e26c9f4a9d0716c21197bfb19a38aaed8755d64a278c937622"
+      "sha256": "940bbc1717ef61f045549574ac3b1e41089c2d5b63da76f168fe7ebe2d261d8d"
     },
     {
       "path": "scripts/day-close.sh",
@@ -3101,7 +3101,7 @@
     },
     {
       "path": "scripts/lib/session-guard-isolate-lib.sh",
-      "sha256": "b2295193da63e76cf68e47e95c63dfd1a5f2495b2c392bf3d16235e4d530948b"
+      "sha256": "e41beb262637b90efe1393ca0da90f7a68f0ea3aa5f2b8f42bd12837632d955f"
     },
     {
       "path": "scripts/lib/session-index-draft.sh",
@@ -3273,7 +3273,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "928e751acc723ce24d2d5c99e160d0b7f73faf1c537c4e8cf3aa46cd3e96478a"
+      "sha256": "832f8ffc7126b05c2f187a58b7defcdf49f664bc9c7c70a0b22504553c3f5a48"
     },
     {
       "path": "scripts/session-manifest-write.sh",
@@ -3377,7 +3377,7 @@
     },
     {
       "path": "scripts/tests/run-issue-tests.sh",
-      "sha256": "409fc49a0a2cb1574490d6bec530d85dd0c28a42ebf630754a9eeeb7657f7a1f"
+      "sha256": "27ed4365d6a02af2d73b99fd37f1f43a47cf83360c8b3cdaae68f8975d7a693b"
     },
     {
       "path": "scripts/tests/test_capture_bus_contract.sh",
@@ -4062,6 +4062,7 @@
     "scripts/tests/test-scheduler-interval-slack.sh",
     "scripts/tests/test-session-guard-auto-isolate-1896.sh",
     "scripts/tests/test-session-guard-iwe-root-1894.sh",
+    "scripts/tests/test-session-guard-main-folder-warning.sh",
     "scripts/tests/test-session-guard-yaml-task-escaping.sh",
     "scripts/tests/test-session-prep-leftover-changes.sh",
     "scripts/tests/test-setup-extractor-feeders-linux-env.sh",
