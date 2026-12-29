@@ -6,6 +6,7 @@
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+PYTHON3=$("$ROOT/scripts/lib/find-python3.sh" --stdlib-only) || exit 1
 TMP="$(mktemp -d "${TMPDIR:-/tmp}/close-archive.XXXXXX")"
 trap 'rm -rf -- "$TMP"' EXIT
 mkdir -p "$TMP/home"
@@ -107,9 +108,9 @@ expect_has "other documents with the old path are listed" "current/WeekPlan W53.
 expect_eq "other documents are not changed" "See inbox/WP-005/WP-005.md" "$(cat "$WS/$GOV/current/WeekPlan W53.md")"
 
 echo "--- the registry readers accept the same header ---"
-OUT=$(python3 "$ROOT/scripts/check-wp-format.py" --registry "$WS/$GOV/docs/WP-REGISTRY.md" 2>&1)
+OUT=$("$PYTHON3" "$ROOT/scripts/check-wp-format.py" --registry "$WS/$GOV/docs/WP-REGISTRY.md" 2>&1)
 case "$OUT" in *fallback*) bad "check-wp-format falls back to fixed positions: $OUT" ;; *) ok "check-wp-format reads the header" ;; esac
-OUT=$(python3 - "$ROOT/scripts/build-active-wp.py" "$WS/$GOV/docs/WP-REGISTRY.md" <<'PY'
+OUT=$("$PYTHON3" - "$ROOT/scripts/build-active-wp.py" "$WS/$GOV/docs/WP-REGISTRY.md" <<'PY'
 import importlib.util, sys
 spec = importlib.util.spec_from_file_location("active", sys.argv[1])
 module = importlib.util.module_from_spec(spec)
