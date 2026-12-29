@@ -605,7 +605,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "b19bec8051ef5456ef34a918e2654313067ea640ea58c580ae76b901c3d9a173"
+      "sha256": "78990ad9ac5b8db1726d23d11dad57e75bebb3c94dd1d67e0e8327f770a50452"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -937,7 +937,7 @@
     },
     {
       "path": ".claude/skills/run-protocol/SKILL.md",
-      "sha256": "17adfb7e28e871e2b5e1e60064a7c47c1945375aeccfebf01fc38bb011d03c15"
+      "sha256": "d29e411cfcaf41351f0211154e6e79cdc7c62d070f480ab5554b86aa23cb2ca2"
     },
     {
       "path": ".claude/skills/setup-wakatime/SKILL.md",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "aac065464f0831730618fd3eb9ed8b72f568b46c447eb3b243bea47c5258ebdc"
+      "sha256": "8d5e1dc810f5cf1e399b5727ae1d9390eccf15ab226d6f2861b6b619aa976699"
     },
     {
       "path": "CLAUDE.md",
@@ -1949,7 +1949,7 @@
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "5ed70e3d6ddadf17a02173262abcf8db9ddd5ef9afe2b5da8602c05c2919d969"
+      "sha256": "1c0965a0c80b8ea4f5f8ed3bf9043d083c9bb44936f3301e475d2883e1c41ab6"
     },
     {
       "path": "memory/protocol-dt-integration.md",
@@ -2525,7 +2525,7 @@
     },
     {
       "path": "scripts/build-active-wp.py",
-      "sha256": "53187aaf977082b2733136194d8439476830be8237124a40520055a296245f10"
+      "sha256": "2cfcd02b3af1055c3307bdd914366d9e09ac93d0617ac74a5e9eb7a1fd77dade"
     },
     {
       "path": "scripts/canon-dirty-proposals.sh",
@@ -2665,7 +2665,7 @@
     },
     {
       "path": "scripts/close_verify_fallback.py",
-      "sha256": "4dcba31be994277ad6d5da2c396dd8b8a8702dc4a364acf0b780fe1d919f9730"
+      "sha256": "fe4c58708becc8e284227100ffdda1ea286cfe0768326207020882eacd4824c8"
     },
     {
       "path": "scripts/codex-peer-adapter.sh",
@@ -2713,7 +2713,7 @@
     },
     {
       "path": "scripts/day-close.sh",
-      "sha256": "a88faa7c497d7d076496f476877917fc90b66c3dceed969239da4cdf39f2f459"
+      "sha256": "c9f19072ddfcbe559cc472a1063bf03856a6dadbeed3b16ccb4d6e0fae882de5"
     },
     {
       "path": "scripts/day-open-bottleneck-patch.sh",
@@ -2793,7 +2793,7 @@
     },
     {
       "path": "scripts/exocortex-publish.sh",
-      "sha256": "aa54d930ceae7fb595256b3e8270b8d51dd876fee10c515871e1e3bae19f5248"
+      "sha256": "98ee32d9faa14dbfc4d957451e9dc060dd71530d97d22bad1a5f6af0c945b815"
     },
     {
       "path": "scripts/external-tracker.py",
@@ -3361,7 +3361,7 @@
     },
     {
       "path": "scripts/tests/fixtures/python-resolver-baseline.txt",
-      "sha256": "9aad818ab9f9ca3f8fed3ca15e14972c3a5970fb0d0200b00e1005ebc8a05cb7"
+      "sha256": "c7c5ee7451e36dadf44b82168177908007e72f94dcafa7fbd92265023220beff"
     },
     {
       "path": "scripts/tests/lib/capture_fixture.sh",
