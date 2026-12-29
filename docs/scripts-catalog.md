@@ -30,7 +30,7 @@
 | `check-wp-format.py` | `scripts/check-wp-format.py` | check-wp-format.py — линтер WP-REGISTRY.md (WP-7 T2 + name contamination guard) |
 | `check-wp-registered.sh` | `scripts/check-wp-registered.sh` | blocking check: a WP is registered consistently (issue #1257). |
 | `check-wp-transfer-completeness.sh` | `scripts/check-wp-transfer-completeness.sh` | check before archiving inbox/WP-N/: |
-| `close-wp.sh` | `scripts/close-wp.sh` | WP closure: strikes through the row in REGISTRY, appends ## Closure to archive/wp-contexts/ |
+| `close-wp.sh` | `scripts/close-wp.sh` | WP closure: strikes through the row in REGISTRY, appends ## Closure to the WP card |
 | `create-wp.sh` | `scripts/create-wp.sh` | atomic creation of a WP in local locations (inbox, REGISTRY, WeekPlan); |
 | `external-tracker.py` | `scripts/external-tracker.py` | External tracker adapter for IWE work products. |
 | `pending-phases-sweep.sh` | `scripts/pending-phases-sweep.sh` | walks active WP-context files and prints pending phases |

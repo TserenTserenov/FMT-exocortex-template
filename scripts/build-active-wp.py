@@ -94,13 +94,14 @@ WP_NAME_RE = re.compile(r"^WP-(\d{1,4})(?:[-.].*|/)?$")
 # in a different order) - the rigid position silently read the wrong column. The index
 # is now determined by the column name from the header row.
 HEADER_RE = re.compile(r"^\|\s*#\s*\|")
+# The names cover both template editions and the long spellings create-wp.sh accepts.
 _COLUMN_ALIASES = {
     "wp": {"#", "№"},
-    "name": {"название"},
-    "status": {"статус", "ст"},
-    "repo": {"репо"},
-    "budget": {"бюджет"},
-    "project": {"p", "п"},
+    "name": {"название", "name", "title"},
+    "status": {"статус", "ст", "status", "st"},
+    "repo": {"репо", "репозиторий", "репозитории", "repo", "repository", "repositories"},
+    "budget": {"бюджет", "budget"},
+    "project": {"p", "п", "приоритет", "priority"},
 }
 _REQUIRED_COLUMNS = {"name", "status"}
 

@@ -122,9 +122,10 @@ for line in registry_lines:
         continue
     row = cells(line)
     names = [plain(c) for c in row]
-    if '#' in names and 'Название' in names:
+    title_name = next((n for n in ('Название', 'Name', 'Title') if n in names), None)
+    if '#' in names and title_name:
         number_col = names.index('#')
-        registry_title_col = names.index('Название')
+        registry_title_col = names.index(title_name)
         continue
     if number_col is not None and number_col < len(row) and cell_number(row[number_col]) == number:
         registry_rows.append(row[registry_title_col] if registry_title_col < len(row) else '')

@@ -56,7 +56,16 @@ def parse_cells(line):
 # Fallback indices for the canonical 6-column schema
 # (# | P | Название | Ст | Репо | Бюджет) — used only if the table header
 # is not found/not recognized (see find_column_indices).
-FALLBACK_INDICES = {"#": 0, "P": 1, "Название": 2, "Ст": 3, "Репо": 4, "Бюджет": 5}
+# Each column: its position and its other spellings, lower case (long names, the English edition).
+COLUMNS = {
+    "#": (0, set()),
+    "P": (1, {"приоритет", "priority"}),
+    "Название": (2, {"name", "title"}),
+    "Ст": (3, {"статус", "st", "status"}),
+    "Репо": (4, {"репозиторий", "репозитории", "repo", "repository", "repositories"}),
+    "Бюджет": (5, {"budget"}),
+}
+FALLBACK_INDICES = {name: index for name, (index, _) in COLUMNS.items()}
 
 def find_column_indices(lines):
     """Определить позиции колонок по строке заголовка (| # | P | Название | ... |).
@@ -74,7 +83,11 @@ def find_column_indices(lines):
         stripped = line.strip()
         if stripped.startswith("| #"):
             cells = parse_cells(line)
-            found = {name: i for i, name in enumerate(cells)}
+            found = {}
+            for i, cell in enumerate(cells):
+                for name, (_, aliases) in COLUMNS.items():
+                    if cell.lower() == name.lower() or cell.lower() in aliases:
+                        found.setdefault(name, i)
             # Targeted fallback: a column missing from the header of this particular
             # table is filled from the canonical schema — but the columns found
             # (e.g. «Название» in the old 4-column schema) are not lost for the sake of
