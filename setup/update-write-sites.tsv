@@ -27,6 +27,7 @@ fn:prune_memory_backups	A	not-covered	deletes old memory backup directories unde
 fn:backup_governance_script_before_overwrite	A	plan	copy of a governance script into .backups before overwrite
 fn:apply_governance_script_policy	A	plan	installs a governance-repo script through atomic_copy_executable
 fn:detect_release_rollback	R	none	git merge-base, read only
+fn:report_outdated_codex_memory	R	none	runs setup/install-codex-memory.sh --check, which writes nothing
 fn:report_author_skip	R	none	runs the classifier, reads only
 fn:apply_refresh_stale	A	plan	author-mode refresh of files that fell behind the template: backup, copy, chmod
 fn:apply_settings_merge_if_requested	B	staging	settings-merge-apply.sh rewrites the settings file; run it on a staged copy and apply by plan

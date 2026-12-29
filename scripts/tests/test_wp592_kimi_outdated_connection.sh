@@ -25,12 +25,13 @@ export HOME="$TMP/home"
 unset KIMI_SHARE_DIR KIMI_CODE_HOME
 WS="$TMP/my IWE"
 CONFIG="$HOME/.kimi-code/config.toml"
-mkdir -p "$WS/.codex" "$WS/.claude/hooks" "$HOME/.kimi-code"
+mkdir -p "$WS/.codex" "$WS-old" "$WS/.claude/hooks" "$HOME/.kimi-code"
 cp -R "$ROOT/.codex/hooks" "$WS/.codex/hooks"
 : > "$WS/.claude/hooks/destructive-guard.sh"
 
 # write_config KIND — a config with a block of: current | 0.43 (guard only) | 0.44 (every program named) |
-# other, other-0.44 (a block of a workspace whose path begins with this one's) | none
+# other, other-0.44 (a block of a workspace whose path begins with this one's; its folder exists) |
+# moved, moved-0.44 (the folder is gone) | unplugged (its parent too) | linked (a link to this workspace) | none
 write_config() {
   "$PY" - "$INSTALLER" "$WS" "$1" > "$CONFIG" <<'PYEOF'
 import importlib.util, sys
@@ -41,8 +42,14 @@ spec.loader.exec_module(installer)
 ws, kind = Path(sys.argv[2]), sys.argv[3]
 if kind.startswith("other"):
     ws = Path(str(ws) + "-old")
+if kind.startswith("moved"):
+    ws = Path(str(ws) + "'s \\ gone")
 print('default_model = "mine"\n')
-if kind in ("current", "other"):
+if kind == "unplugged":
+    ws = Path("/no such disk/IWE")
+if kind == "linked":
+    ws = Path(str(ws) + "-link")
+if kind in ("current", "other", "moved", "unplugged", "linked"):
     print(installer.block(ws, True))
 elif kind != "none":
     print(installer.block(ws, False))
@@ -96,6 +103,45 @@ expect "a block of another workspace: silent" other no
 expect "an old block of another workspace: silent" other-0.44 no
 expect "Kimi never connected: silent" none no
 
+echo "== U: a moved workspace =="
+# expect_moved NAME CONFIG_KIND yes|no — the message about a folder that is gone, exit 0, an untouched config
+expect_moved() {
+  local out rc got=no
+  write_config "$2"
+  cp "$CONFIG" "$TMP/before"
+  out=$(report 2>&1); rc=$?
+  grep -qF "которой больше нет" <<<"$out" && got=yes
+  if [ "$rc" -eq 0 ] && [ "$got" = "$3" ] && cmp -s "$TMP/before" "$CONFIG" && { [ "$3" = yes ] || [ -z "$out" ]; }
+  then ok "$1"; else fail "$1: rc=$rc message=$got out=$out"; fi
+}
+expect_moved "a current block of a folder that is gone: told" moved yes
+expect_moved "an old block of a folder that is gone: told" moved-0.44 yes
+# Both printed commands work as printed.
+write_config moved
+report > "$TMP/advice" 2>&1
+connect=$(grep -F -- '--workspace' "$TMP/advice" | grep -vF -- '--remove')
+remove=$(grep -F -- '--remove' "$TMP/advice")
+eval "$remove" > /dev/null
+if [ -z "$(report 2>&1)" ] && ! grep -qF kimi_guard_adapter "$CONFIG"; then ok "the printed removal takes the old block away"
+else fail "removal: $remove"; fi
+write_config moved
+eval "$connect" > /dev/null
+if [ -z "$(report 2>&1)" ] && grep -qF "gone" "$CONFIG"; then ok "the printed connection ends the message, the old block stays"
+else fail "connection: $connect"; fi
+expect_moved "the parent folder is gone as well (an unplugged disk): silent" unplugged no
+mkdir -p "$HOME/.kimi"
+write_config moved
+mv "$CONFIG" "$HOME/.kimi/config.toml"
+expect_moved "terminal Kimi names the gone folder, Kimi Code is connected here: silent" current no
+expect_moved "only terminal Kimi is connected, to the gone folder: told" none yes
+printf 'not = [toml\n' > "$CONFIG"
+if grep -qF "которой больше нет" <<<"$(report 2>&1)"; then ok "an unreadable second config does not change the text"
+else fail "unreadable second config: $(report 2>&1)"; fi
+rm "$HOME/.kimi/config.toml"
+ln -s "$WS" "$WS-link"
+expect "moved, a link is left at the old place: reminds as outdated" linked yes
+
+echo "== U: without Python 3.11 =="
 NO_TOML="$TMP/python-no-tomllib"
 printf '#!/bin/sh\nexit 3\n' > "$NO_TOML"
 chmod +x "$NO_TOML"
@@ -135,6 +181,10 @@ for kind in current none; do
   out=$(opened kimi 2>&1); rc=$?
   if [ "$rc" -eq 0 ] && [ -z "$out" ]; then ok "kimi, config '$kind': silent"; else fail "kimi, $kind: rc=$rc $out"; fi
 done
+write_config moved
+out=$(opened kimi 2>&1); rc=$?
+if [ "$rc" -eq 0 ] && grep -qF "которой больше нет" <<<"$out" && [ -z "$(opened kimi 2>/dev/null)" ]
+then ok "kimi, a moved workspace: told on stderr"; else fail "kimi, moved: rc=$rc $out"; fi
 printf 'not = [toml\n' > "$CONFIG"
 out=$(opened kimi 2>&1); rc=$?
 if [ "$rc" -eq 0 ] && [ -z "$out" ]; then ok "an unreadable config never stops the open"; else fail "unreadable: rc=$rc $out"; fi
@@ -142,8 +192,8 @@ calls=$(grep -c '^ *_warn_outdated_kimi_connection$' "$ROOT/scripts/session-guar
 if [ "$calls" -eq 2 ]; then ok "called by the WP open and by the housekeeping open"; else fail "calls: $calls"; fi
 
 echo "== P: places in update.sh =="
-first=$(grep -n '^    \$CHECK_ONLY || report_outdated_kimi_connection$' "$ROOT/update.sh" | cut -d: -f1)
-last=$(grep -n '^report_outdated_kimi_connection$' "$ROOT/update.sh" | cut -d: -f1)
+first=$(grep -n '^    \$CHECK_ONLY || report_outdated_connections$' "$ROOT/update.sh" | cut -d: -f1)
+last=$(grep -n '^report_outdated_connections$' "$ROOT/update.sh" | cut -d: -f1)
 conflict=$(grep -n '^if \$CLAUDE_CONFLICT_DETECTED; then$' "$ROOT/update.sh" | tail -1 | cut -d: -f1)
 if [ -n "$first" ]; then ok "nothing to update: reported, not in --check"; else fail "no call in the no-changes summary"; fi
 if [ -n "$last" ] && [ -n "$conflict" ] && [ "$last" -lt "$conflict" ]; then ok "after an update: before the conflict exit"

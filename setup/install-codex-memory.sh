@@ -9,7 +9,10 @@
 # the project list replaces the user's one (checked 2026-12-08, codex-cli 0.169). So the
 # section is written only while no other list exists, and removed once the user has one.
 #
-# Usage:  install-codex-memory.sh --workspace DIR
+# Usage:  install-codex-memory.sh --workspace DIR [--check]
+# --check changes nothing. Exit 4: our section is there but no longer fits (the memory folder moved, or
+# the user has sandbox settings of their own by now), so the command should be run again. Exit 0: anything
+# else, including "never opened": opening is the person's choice. update.sh reminds on 4.
 # Exit 0: the command opened the memory itself (or it needs no opening). Exit 1: it opened
 # nothing, the output says what to check. The user's own sandbox settings are never read as
 # proof of access: telling that from TOML takes a parser, and a wrong "done" is the worse error.
@@ -74,11 +77,40 @@ write_config() {
     mv -f "$UPDATED_CONFIG" "$config"
 }
 
+# own_settings CONFIG USER_CONFIG — prints the file with the user's own sandbox settings, if there is one.
+own_settings() {
+    if without_grant "$1" | mentions 'sandbox_workspace_write|writable_roots'; then
+        printf '%s' "$1"
+    elif [ -f "$2" ] && mentions 'writable_roots' <"$2"; then
+        printf '%s' "$2"
+    fi
+}
+
+# codex_path DIR — DIR in the form Codex needs (Git Bash on Windows: with a drive letter).
+codex_path() { if command -v cygpath >/dev/null 2>&1; then cygpath -m "$1"; else printf '%s' "$1"; fi; }
+
+# is_linked CONFIG — the config is the user's own file behind a link; the command never rewrites it.
+is_linked() { [ -L "$1" ] || [ -L "$(dirname "$1")" ]; }
+
+check_grant() {
+    local config="$1/.codex/config.toml" memory
+    if [ ! -f "$config" ] || is_linked "$config" || ! has_grant "$config"; then return 0; fi
+    memory=$(cd "$1/memory" 2>/dev/null && pwd -P) || return 0
+    memory=$(codex_path "$memory")
+    grep -qxF "writable_roots = [\"$memory\"]" "$config" || return 4
+    [ -z "$(own_settings "$config" "${CODEX_HOME:-$HOME/.codex}/config.toml")" ] || return 4
+}
+
 grant() {
     local workspace="$1" config user_config memory workspace_real
     config="$workspace/.codex/config.toml"
     user_config="${CODEX_HOME:-$HOME/.codex}/config.toml"
     [ -f "$config" ] || refuse "нет файла $config (запустите установку или обновление IWE)."
+    # First, so that no refusal below leaves a section that no longer fits (and a reminder nothing removes).
+    if ! check_grant "$workspace"; then
+        write_config "$config"
+        echo "  Прежний раздел IWE убран из $config: он больше не подходит."
+    fi
     [ -f "$workspace/memory/MEMORY.md" ] || refuse "нет файла $workspace/memory/MEMORY.md."
     memory=$(cd "$workspace/memory" && pwd -P)
     workspace_real=$(cd "$workspace" && pwd -P)
@@ -89,30 +121,21 @@ grant() {
     # (a home folder, a notes vault) would hand Codex far more than the memory.
     local expected=true
     case "$memory" in */.claude/projects/*/memory) ;; *) expected=false ;; esac
-    # Git Bash on Windows: Codex needs the drive-letter form of the path.
-    if command -v cygpath >/dev/null 2>&1; then memory=$(cygpath -m "$memory"); fi
+    memory=$(codex_path "$memory")
     case "$memory" in
         *[[:cntrl:]\"\\]*) refuse "в пути к памяти есть кавычка, обратная черта или перевод строки." ;;
     esac
     $expected || refuse "memory ведёт не в папку памяти Claude Code, а в $memory." "$config" "$memory"
-    if [ -L "$config" ] || [ -L "$workspace/.codex" ]; then
+    if is_linked "$config"; then
         refuse "$config подключён ссылкой, это ваш файл." "$config" "$memory"
     fi
 
     # Any sandbox setting of the user's wins. A list in the project config replaces the one
     # in the user config, so our section would silently disable theirs, and a second
     # section in the same file breaks it: ours goes away first.
-    local theirs=""
-    if without_grant "$config" | mentions 'sandbox_workspace_write|writable_roots'; then
-        theirs="$config"
-    elif [ -f "$user_config" ] && mentions 'writable_roots' <"$user_config"; then
-        theirs="$user_config"
-    fi
+    local theirs
+    theirs=$(own_settings "$config" "$user_config")
     if [ -n "$theirs" ]; then
-        if has_grant "$config"; then
-            write_config "$config"
-            echo "  Раздел IWE убран из $config: у вас появились свои настройки песочницы."
-        fi
         refuse "в $theirs есть ваши настройки песочницы, команда их не меняет." "$theirs" "$memory"
     fi
     write_config "$config" "$memory"
@@ -120,5 +143,8 @@ grant() {
     echo "    Перезапустите Codex. Действует в доверенном проекте, когда песочница разрешает запись (workspace-write)."
 }
 
-[ $# -eq 2 ] && [ "$1" = --workspace ] || { echo "usage: install-codex-memory.sh --workspace DIR" >&2; exit 2; }
-grant "$2"
+case "$#:${1:-}:${3:-}" in
+    2:--workspace:) grant "$2" ;;
+    3:--workspace:--check) check_grant "$2" ;;
+    *) echo "usage: install-codex-memory.sh --workspace DIR [--check]" >&2; exit 2 ;;
+esac
