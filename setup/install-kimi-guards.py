@@ -24,7 +24,8 @@ old one in nothing but our hooks. Our hooks are recognised by their command, not
 Kimi drops comments when it saves its config.
 
 Exit codes: 0 done / connected, 1 refused (nothing written) or --check found no block, 2 usage. --check
-also: 4 - a config holds an outdated block of this workspace, 3 - none is outdated, but one could not be
+also: 4 - a config holds an outdated block of this workspace, or none of it and a block of a folder that is
+gone (a moved workspace: its guards would silently stop), 3 - none is outdated, but one could not be
 read. update.sh and session-guard.sh remind the person on 4 only.
 """
 import argparse
@@ -45,6 +46,7 @@ CONTEXT_EVENTS = ("SessionStart", "UserPromptSubmit")
 REQUIRED = (ADAPTER, ".codex/hooks/guard_adapter.py", ".codex/hooks/kimi_housekeeping.py", CONTEXT_ADAPTER,
             ".claude/hooks/destructive-guard.sh")
 OUTDATED, UNREADABLE = 4, 3  # answers of --check
+GUARD_COMMAND = re.compile(r'W=(.+?); A="\$W/' + re.escape(ADAPTER))  # see command_head
 BEGIN = "# >>> IWE guards (install-kimi-guards): "
 END = "# <<< IWE guards: "
 
@@ -136,6 +138,20 @@ def our_hooks(data, workspace):
     heads = (command_head(workspace), context_head(workspace))
     return [hook for hook in hooks
             if isinstance(hook, dict) and str(hook.get("command", "")).startswith(heads)]
+
+
+def missing_workspaces(data):
+    """The folders our guard hooks name that are not there any more, in the order of the config."""
+    hooks = data.get("hooks")
+    named = []
+    for hook in hooks if isinstance(hooks, list) else []:
+        match = GUARD_COMMAND.match(str(hook.get("command", ""))) if isinstance(hook, dict) else None
+        if match:
+            try:
+                named += shlex.split(match.group(1))
+            except ValueError:
+                continue  # edited by hand: not a command this script has written
+    return [folder for folder in dict.fromkeys(named) if not os.path.isdir(folder)]
 
 
 def others(data, workspace):
@@ -253,6 +269,9 @@ def process(config, workspace, mode):
             return 0, f"{config}: подключено ({what})"
         if our_hooks(data, workspace):
             return OUTDATED, f"{config}: подключена старая версия, запустите команду установки"
+        missing = missing_workspaces(data)
+        if missing:
+            return OUTDATED, f"{config}: подключена папка, которой больше нет ({', '.join(missing)}), а эта — нет"
         return 1, f"{config}: не подключено"
     new = change(text, workspace, mode, code_home)
     if new is None:

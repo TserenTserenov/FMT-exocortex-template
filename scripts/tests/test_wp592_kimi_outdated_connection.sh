@@ -25,12 +25,13 @@ export HOME="$TMP/home"
 unset KIMI_SHARE_DIR KIMI_CODE_HOME
 WS="$TMP/my IWE"
 CONFIG="$HOME/.kimi-code/config.toml"
-mkdir -p "$WS/.codex" "$WS/.claude/hooks" "$HOME/.kimi-code"
+mkdir -p "$WS/.codex" "$WS-old" "$WS/.claude/hooks" "$HOME/.kimi-code"
 cp -R "$ROOT/.codex/hooks" "$WS/.codex/hooks"
 : > "$WS/.claude/hooks/destructive-guard.sh"
 
 # write_config KIND — a config with a block of: current | 0.43 (guard only) | 0.44 (every program named) |
-# other, other-0.44 (a block of a workspace whose path begins with this one's) | none
+# other, other-0.44 (a block of a workspace whose path begins with this one's; its folder exists) |
+# moved, moved-0.44 (the same, the folder is gone) | none
 write_config() {
   "$PY" - "$INSTALLER" "$WS" "$1" > "$CONFIG" <<'PYEOF'
 import importlib.util, sys
@@ -41,8 +42,10 @@ spec.loader.exec_module(installer)
 ws, kind = Path(sys.argv[2]), sys.argv[3]
 if kind.startswith("other"):
     ws = Path(str(ws) + "-old")
+if kind.startswith("moved"):
+    ws = Path(str(ws) + "'s \\ gone")
 print('default_model = "mine"\n')
-if kind in ("current", "other"):
+if kind in ("current", "other", "moved"):
     print(installer.block(ws, True))
 elif kind != "none":
     print(installer.block(ws, False))
@@ -95,6 +98,12 @@ expect "a current block: silent" current no
 expect "a block of another workspace: silent" other no
 expect "an old block of another workspace: silent" other-0.44 no
 expect "Kimi never connected: silent" none no
+expect "the workspace was moved, a current block of the old folder: reminds" moved yes
+expect "the workspace was moved, an old block of the old folder: reminds" moved-0.44 yes
+write_config moved
+if grep -qF "которой больше нет" <<<"$(report 2>&1)"; then ok "and says the guards do not work here"; else fail "moved: wrong text"; fi
+"$PY" "$INSTALLER" --workspace "$WS" >/dev/null
+if [ -z "$(report 2>&1)" ]; then ok "connected here, the old folder is no longer reported"; else fail "moved, then connected: still reminds"; fi
 
 NO_TOML="$TMP/python-no-tomllib"
 printf '#!/bin/sh\nexit 3\n' > "$NO_TOML"
@@ -142,8 +151,8 @@ calls=$(grep -c '^ *_warn_outdated_kimi_connection$' "$ROOT/scripts/session-guar
 if [ "$calls" -eq 2 ]; then ok "called by the WP open and by the housekeeping open"; else fail "calls: $calls"; fi
 
 echo "== P: places in update.sh =="
-first=$(grep -n '^    \$CHECK_ONLY || report_outdated_kimi_connection$' "$ROOT/update.sh" | cut -d: -f1)
-last=$(grep -n '^report_outdated_kimi_connection$' "$ROOT/update.sh" | cut -d: -f1)
+first=$(grep -n '^    \$CHECK_ONLY || report_outdated_connections$' "$ROOT/update.sh" | cut -d: -f1)
+last=$(grep -n '^report_outdated_connections$' "$ROOT/update.sh" | cut -d: -f1)
 conflict=$(grep -n '^if \$CLAUDE_CONFLICT_DETECTED; then$' "$ROOT/update.sh" | tail -1 | cut -d: -f1)
 if [ -n "$first" ]; then ok "nothing to update: reported, not in --check"; else fail "no call in the no-changes summary"; fi
 if [ -n "$last" ] && [ -n "$conflict" ] && [ "$last" -lt "$conflict" ]; then ok "after an update: before the conflict exit"

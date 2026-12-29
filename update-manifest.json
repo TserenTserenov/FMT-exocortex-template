@@ -1109,7 +1109,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "0a56c3e379a09674f7c874b7975c5df6233913518f1b2a679cfa6fc22995dd76"
+      "sha256": "d084db9bea227daab674e2e76dacbc9df2db58ced5a758db80ce5b2274dd2bf3"
     },
     {
       "path": ".gitignore",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "1a910a20a43d5e63ac56b7b3d92552ea4cbd45ef35a911675b9cf43caed6721a"
+      "sha256": "371174008a1f4b47b936fcb89bca610ab9b3c30de6d70faf71260487eec368f5"
     },
     {
       "path": "CLAUDE.md",
@@ -1193,7 +1193,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "8e91513c02316c40ee51cc1ba59ec97aa610753f74e428848c28ed1c73a54b97"
+      "sha256": "c9a967742b904045577896f93b0cd013a837bee85b284055c904ce52fa7136bd"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -3889,7 +3889,7 @@
     },
     {
       "path": "setup/install-codex-memory.sh",
-      "sha256": "b45f1e1323d1be83d1f70e9340737097ba2ba9e9693ac27799ac5e52e328003e"
+      "sha256": "103f53bfd6bfdf88ede6f083ea5d12310f5688b60ac018cf820b2dbe727951e8"
     },
     {
       "path": "setup/install-dsh-skills.sh",
@@ -3901,7 +3901,7 @@
     },
     {
       "path": "setup/install-kimi-guards.py",
-      "sha256": "cd762e6cf2b81b93b8829fcb7d1be7ca0959e2d4121196729b2b36221f108f8d"
+      "sha256": "7ed75793d4ef817734c38e4a4b3d30f8c459bec081ab1b90c8b372b632a914a9"
     },
     {
       "path": "setup/lib/apply-op.sh",
@@ -3933,7 +3933,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "a3f313714d949bc68e0dac51f8e1fcea5d09724f39c35ebd2cd3a04a54f3bc6d"
+      "sha256": "cb24d96df982620abd2dee2dd9f55741a7c6116dfe55bc0ed3c2041940b0d957"
     }
   ],
   "excluded_paths": [
@@ -4420,6 +4420,7 @@
     "scripts/tests/test_wp529_n9_new_install_dayplan.sh",
     "scripts/tests/test_wp568_strategist_auth_and_retry_message.sh",
     "scripts/tests/test_wp592_caller_identity.sh",
+    "scripts/tests/test_wp592_external_connections.sh",
     "scripts/tests/test_wp592_kimi_day_marker.py",
     "scripts/tests/test_wp592_kimi_outdated_connection.sh",
     "scripts/tests/test_wp_inbox_bundle_signal.sh",
@@ -4446,6 +4447,7 @@
     "setup/detector-fixtures/detector_07/positive_tilde_path.sh",
     "setup/detector-fixtures/detector_07/positive_uppercase.sh",
     "setup/detector-regex.sh",
+    "setup/external-connections.tsv",
     "setup/i18n-fixtures/close-gate-reminder/01.expected",
     "setup/i18n-fixtures/close-gate-reminder/01.prompt",
     "setup/i18n-fixtures/close-gate-reminder/03.expected",

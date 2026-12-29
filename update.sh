@@ -2901,15 +2901,37 @@ kimi_configs_naming_workspace() {
     return "$found"
 }
 
+# report_outdated_connections — some IWE connections live outside the workspace (or widen what an agent may
+# do there), and an update never changes them by itself. setup/external-connections.tsv lists every one;
+# those that can become outdated unnoticed are compared here. Prints the command to run, changes nothing.
+report_outdated_connections() {
+    report_outdated_kimi_connection
+    report_outdated_codex_memory
+}
+
+# report_outdated_codex_memory — the path setup/install-codex-memory.sh once opened for Codex stays as it was
+# when the memory folder moves, and Codex silently stops adding to the memory.
+report_outdated_codex_memory() {
+    local installer="$SCRIPT_DIR/setup/install-codex-memory.sh" rc=0
+    # An older release (a rollback) has no --check: its installer must not be run with it.
+    [ -f "$installer" ] && grep -qF 'check_grant' "$installer" || return 0
+    bash "$installer" --workspace "$WORKSPACE_DIR" --check >/dev/null 2>&1 || rc=$?
+    [ "$rc" -eq 4 ] || return 0
+    echo "  ⚠ Доступ Codex к памяти IWE устарел: Codex может не записать в неё новое."
+    echo "    Обновите доступ и перезапустите Codex:"
+    echo "      bash \"$installer\" --workspace \"$WORKSPACE_DIR\""
+}
+
 # report_outdated_kimi_connection — an update never edits the user's Kimi config, so a block written by an
 # older installer keeps what it had: until 0.44 memory and style did not reach a connected Kimi, and the
 # update said nothing (WP-592 F6). Prints the command when a Kimi config holds an outdated block of this
-# workspace. Someone who never connected Kimi is not reminded, and the result of the update never changes.
+# workspace, or none and a block of a folder that is gone (the workspace was moved: Kimi works in it without
+# guards). Someone who never connected Kimi is not reminded, and the result of the update never changes.
 report_outdated_kimi_connection() {
-    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py" ws configs config rc=3
+    local installer="$SCRIPT_DIR/setup/install-kimi-guards.py" ws configs config rc=3 any=0
     [ -f "$installer" ] || return 0
     ws=$(cd "$WORKSPACE_DIR" 2>/dev/null && pwd -P) || ws="$WORKSPACE_DIR"
-    configs=$(kimi_configs_naming_workspace) || return 0
+    configs=$(kimi_configs_naming_workspace) || configs=""
     if py_available; then
         "$PY_BIN" "$installer" --workspace "$WORKSPACE_DIR" --check >/dev/null 2>&1 && rc=0 || rc=$?
     fi
@@ -2917,7 +2939,7 @@ report_outdated_kimi_connection() {
     # an older release (a rollback) answers 1 to both.
     [ "$rc" -eq 1 ] && grep -qF kimi_context_adapter.py "$installer" && return 0
     case "$rc" in
-        4) ;;
+        4) "$PY_BIN" "$installer" --workspace "$WORKSPACE_DIR" --check-any >/dev/null 2>&1 || any=$? ;;
         0) return 0 ;;
         *)
             # No answer (a Python without tomllib) or an older installer: compare as text whether the block
@@ -2934,7 +2956,11 @@ report_outdated_kimi_connection() {
             [ "$rc" -eq 4 ] || return 0
             ;;
     esac
-    echo "  ⚠ Kimi подключён к этой папке в прежнем виде: часть возможностей IWE до него не доходит."
+    if [ "$any" -ne 1 ]; then
+        echo "  ⚠ Kimi подключён к этой папке в прежнем виде: часть возможностей IWE до него не доходит."
+    else
+        echo "  ⚠ Kimi подключён к папке IWE, которой больше нет, а к этой не подключён: защитные проверки IWE в нём не работают."
+    fi
     echo "    Обновите подключение (нужен Python 3.11 или новее) и начните в Kimi новую беседу:"
     echo "      python3 \"$installer\" --workspace \"$WORKSPACE_DIR\""
 }
@@ -6482,7 +6508,7 @@ if [ "$TOTAL_CHANGES" -eq 0 ]; then
     report_replaced_hooks_summary
     report_replaced_skills_summary
     report_secret_scan_gap_summary
-    $CHECK_ONLY || report_outdated_kimi_connection
+    $CHECK_ONLY || report_outdated_connections
     report_executable_index_mismatches manifest
     # WP-7 F267 stage 1: an install with nothing to update still gets its capability record.
     if ! $CHECK_ONLY && [ -f "$SCRIPT_DIR/scripts/iwe-capabilities.sh" ]; then
@@ -8752,7 +8778,7 @@ report_author_skip_summary
 report_replaced_hooks_summary
 report_replaced_skills_summary
 report_secret_scan_gap_summary
-report_outdated_kimi_connection
+report_outdated_connections
 echo "=========================================="
 echo ""
 echo "Перезапустите Claude Code для применения обновлений в memory/."
