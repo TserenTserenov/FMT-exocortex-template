@@ -1933,6 +1933,10 @@ _publish_isolated_worktree() {
   local sem="$1" wt push_bin target
   wt=$(grep "^isolated_worktree: " "$sem" 2>/dev/null | head -1 | cut -d" " -f2- || true)
   [ -n "$wt" ] && [ -d "$wt" ] || return 0
+  # The helper file is optional above, so an installation without it keeps closing as before.
+  if type warn_edits_left_in_main_checkout >/dev/null 2>&1; then
+    warn_edits_left_in_main_checkout "$sem" "$wt"
+  fi
   if ! push_bin=$(resolve_isolate_push_script); then
     echo "⚠️  isolate-push.sh не найден ($GOV_REPO/scripts, $IWE_ROOT/scripts или $(dirname "$SESSION_GUARD_SELF")) — worktree оставлен: $wt" >&2
     return 0

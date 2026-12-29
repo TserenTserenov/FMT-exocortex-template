@@ -30,6 +30,7 @@ ADDITIONAL_ISSUE_TESTS=(
     "scripts/tests/test-windows-role-schedule-1917.sh"
     "scripts/tests/test-concept-kind-root-1898.sh"
     "scripts/tests/test-session-guard-auto-isolate-1896.sh"
+    "scripts/tests/test-session-guard-main-folder-warning.sh"
     "scripts/tests/test-session-guard-iwe-root-1894.sh"
     "scripts/tests/test-exocortex-publish-empty-dirs-1937.sh"
     "scripts/tests/test_secret_report.sh"
