@@ -605,11 +605,11 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "2680fc432774a50882f68b3a527ceb743fab15fd236b793d499c0f7ae12f16cb"
+      "sha256": "064fbf79297d59c00eb818ec9cf5b34810e16de5eaa8552e3d1950cffc920f03"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "d0736f2df294874142615b9f5200e8066b10e05d76346659dd5a64d736b8c86f"
+      "sha256": "c8518ba22800d431cf910e3a4bad7cefa68c2402539ab528873894fc17e0f1c5"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "c96f96256f2e96d95c3386ff735242360c4b605be9c592c4ac27beb46c0afda8"
+      "sha256": "bf03825af75c2b692e8b196b4eb901c0c09490da5b3f73ac2b8c05015cdbc8e9"
     },
     {
       "path": "CLAUDE.md",
@@ -1905,7 +1905,7 @@
     },
     {
       "path": "memory/dry-run-contract.md",
-      "sha256": "c40163042eaacfa0f3cdf6d3c07dfe6ab34a8d68f7c2c8dc63fb9c974ea6adea"
+      "sha256": "25254b03dfbaf0010233547e8096567e31ce34bd182a4a42f14a30d6c7fb9e23"
     },
     {
       "path": "memory/feedback_community_communication_style.md",
@@ -2701,7 +2701,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "b5659c49c9bc7dab2044607d026584c4109e173493c16546beb3f830b264dc32"
+      "sha256": "53efeba64fafd96d6b15e8526382141499d32c2d6b0eddd389900a4086935a16"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -2709,7 +2709,7 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "a67413072a916855c99ebc893bef98557e3151a985d225582c555808cab22ada"
+      "sha256": "025a023ccb214a159cdcf35c5ba0a5160dcf9f85da04e67981c7f6c1ff99bf11"
     },
     {
       "path": "scripts/day-close.sh",

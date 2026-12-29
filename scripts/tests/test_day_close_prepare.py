@@ -2,7 +2,7 @@
 Тесты day-close-prepare.sh (issue #234, token-discipline Day Close).
 
 Скрипт запускается как subprocess в синтетическом workspace (tmp_path):
-  1. Digest-режим печатает все 11 секций и выходит с 0.
+  1. Digest-режим печатает все секции и выходит с 0.
   2. --verify без итогов дня — FAIL по 9a/9b, exit 1.
   3. --verify с заархивированным DayPlan (итоги есть) и WeekReport — exit 0,
      включая английский заголовок "Day summary" (языко-толерантность 1c62621).
@@ -18,6 +18,7 @@
 
 import datetime
 import os
+import shutil
 import subprocess
 from pathlib import Path
 
@@ -31,7 +32,7 @@ DIGEST_SECTIONS = [
     "1. COMMITS TODAY", "2. DIRTY REPOS", "3. OPEN SESSIONS LOG",
     "4. MEMORY DRIFT", "5. INDEX HEALTH", "6. LESSON / MEMORY STATS",
     "7. WAKATIME", "8. PEER SESSIONS TODAY", "9. DAYPLANS IN current/",
-    "10. DONE WP CONTEXTS IN inbox/", "11. WEEKREPORT",
+    "10. DONE WP CONTEXTS IN inbox/", "11. WEEKREPORT", "12. NEW LETTERS TO WPS",
 ]
 
 
@@ -344,6 +345,22 @@ def test_the_server_names_its_main_branch(tmp_path):
     assert f"{BEHIND} (ветка trunk)" in _run_live_path(ws, tmp_path, "--date", CLOSED).stdout
 
 
+def test_an_unanswered_question_about_the_main_branch_is_not_ok(tmp_path):
+    ws = _make_workspace(tmp_path)
+    _strategy_repo_with_server(ws, tmp_path)
+    stub = tmp_path / "bin" / "git"
+    stub.parent.mkdir()
+    stub.write_text(
+        f'#!/bin/bash\ncase "$*" in *--symref*) exit 128 ;; esac\nexec {shutil.which("git")} "$@"\n',
+        encoding="utf-8",
+    )
+    stub.chmod(0o755)
+    path = f"{stub.parent}:{os.environ['PATH']}"
+    result = _run(ws, tmp_path, "--date", CLOSED, env_overrides={"PATH": path})
+    assert "с сервером не удалось (reason=main_branch_unknown)" in result.stdout
+    assert IN_SYNC not in result.stdout
+
+
 def test_a_strategy_repo_without_a_server_is_not_a_warning(tmp_path):
     ws = _make_workspace(tmp_path)
     _git(ws / "DS-strategy", "init", "-q", "-b", "main")
@@ -375,6 +392,20 @@ def test_verify_fails_on_a_plan_left_in_current(tmp_path, name):
     assert f"9c FAIL: DayPlan not archived, still in current/: «{name}»\n" in result.stdout
     (current / name).unlink()
     assert "9c OK" in _run_live_path(ws, tmp_path, "--verify", "--date", CLOSED).stdout
+
+
+def test_digest_names_wps_with_new_letters(tmp_path):
+    ws = _make_workspace(tmp_path)
+    assert "--- 12. NEW LETTERS TO WPS ---\n(none)\n" in _run_live_path(ws, tmp_path).stdout
+    box = ws / "DS-strategy" / "inbox" / "WP-7"
+    box.mkdir()
+    (box / "WP-7.md").write_text("---\nwp: 7\nstatus: in_progress\n---\n", encoding="utf-8")
+    (box / "INBOX.md").write_text(
+        "# Входящие\n\n## И-1 · 2026-10-30 · из магазин · учтено\nВыжимка: a\n"
+        "\n## И-2 · 2026-10-31 · из магазин · новое\nВыжимка: b\n",
+        encoding="utf-8",
+    )
+    assert "\nWP-7: новых писем 1, старейшее от 2026-10-31\n" in _run_live_path(ws, tmp_path).stdout
 
 
 def test_invalid_date_is_rejected(tmp_path):

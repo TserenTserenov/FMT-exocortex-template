@@ -134,15 +134,20 @@ dirty_scan() {
 # Compared with the server's main branch, not with @{upstream}: a branch can track
 # a local or an outdated one. The checker only asks the server (git ls-remote).
 server_lag() {
-  local branch
+  local answer branch
   # shellcheck source=lib/git-sync-status.sh
   . "$SCRIPT_DIR/lib/git-sync-status.sh"
   export GIT_TERMINAL_PROMPT=0
   # The server names its main branch itself: the local origin/HEAD goes stale.
-  branch=$(_git_sync_run_with_timeout 15 git -C "$GOV" ls-remote --symref origin HEAD 2>/dev/null \
-    | sed -n 's|^ref: refs/heads/\(.*\)[[:space:]]HEAD$|\1|p')
+  # When it names none, main is compared; when it does not answer, nothing is.
+  answer=$(_git_sync_run_with_timeout 15 git -C "$GOV" ls-remote --symref origin HEAD 2>/dev/null) || answer=failed
+  branch=$(printf '%s\n' "$answer" | sed -n 's|^ref: refs/heads/\(.*\)[[:space:]]HEAD$|\1|p')
   branch=${branch:-main}
   GIT_SYNC_PRECOMPUTED_STATUS="" check_git_sync_status "$GOV" "$branch"
+  if [ "$answer" = failed ] && [ "$GIT_SYNC_STATUS" = OK ]; then
+    GIT_SYNC_STATUS=fetch_failed
+    GIT_SYNC_DETAIL="reason=main_branch_unknown"
+  fi
   case "$GIT_SYNC_STATUS:$GIT_SYNC_DETAIL" in
     OK:*)
       echo "OK: strategy repo has every commit of the server's main branch ($branch)" ;;
@@ -349,5 +354,15 @@ grep -lE "^status: (done|closed)" "$GOV/inbox/"WP-*.md "$GOV/inbox/"WP-*/WP-*.md
 
 echo "--- 11. WEEKREPORT ---"
 ls "$GOV/current/"WeekReport*.md 2>/dev/null || echo "(absent — fallback: write day facts to WeekPlan, flag for split)"
+
+echo "--- 12. NEW LETTERS TO WPS ---"
+if LETTERS=$(bash "$SCRIPT_DIR/wp-inbox.sh" pending --repo "$GOV" 2>/dev/null); then
+  [ -z "$LETTERS" ] && echo "(none)"
+  while IFS=$'\t' read -r wp count oldest; do
+    [ -n "$wp" ] && echo "$wp: новых писем $count, старейшее от $oldest"
+  done <<< "$LETTERS"
+else
+  echo "⚠️ ящики писем прочитать не удалось: bash \"$SCRIPT_DIR/wp-inbox.sh\" pending --repo \"$GOV\""
+fi
 
 echo "=== END DIGEST ==="
