@@ -449,8 +449,9 @@ for raw in sorted(snap_owned):
     to_copy.discard(rel)
     skipped[raw] = theirs
     diverged.append(f"{raw}\t{'other' if ours == last else 'both'}")
-next_base_path.write_text(json.dumps(next_base, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
-diverged_path.write_text("".join(f"{line}\n" for line in diverged), encoding="utf-8", newline="\n")
+# Path.write_text(newline=...) needs Python 3.10, macOS ships 3.9; bytes keep "\n" everywhere.
+next_base_path.write_bytes((json.dumps(next_base, indent=1, sort_keys=True) + "\n").encode("utf-8"))
+diverged_path.write_bytes("".join(f"{line}\n" for line in diverged).encode("utf-8"))
 for line in diverged:
     print(f"exocortex-publish: not published, changed on another machine: {line}", file=sys.stderr)
 
@@ -707,7 +708,7 @@ except FileNotFoundError:
 base[name] = digest
 path.parent.mkdir(parents=True, exist_ok=True)
 tmp = path.with_suffix(".tmp")
-tmp.write_text(json.dumps(base, indent=1, sort_keys=True) + "\n", encoding="utf-8", newline="\n")
+tmp.write_bytes((json.dumps(base, indent=1, sort_keys=True) + "\n").encode("utf-8"))
 os.replace(tmp, path)
 ACCEPT
     say "$f: ваша версия будет опубликована при следующей публикации"

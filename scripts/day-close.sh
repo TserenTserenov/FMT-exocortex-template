@@ -1845,7 +1845,7 @@ exocortex_canon_frozen() {
 # here, so a failing publish is never hidden behind a green step.
 do_backup_frozen() {
   local publisher="$SCRIPT_DIR/exocortex-publish.sh" rc=0 last=""
-  log "Шаг 1/3: Backup memory/ → снимок ($GOVERNANCE_REPO заморожен, канон не пишется)"
+  log "Шаг 1/3: Backup memory/ → снимок (копия памяти публикуется в обход рабочей папки $GOVERNANCE_REPO; итоги дня пиши в неё как обычно)"
   if [ ! -f "$publisher" ]; then
     err "  exocortex-publish.sh не найден рядом с day-close.sh — бэкап памяти не выполнен"
     return 1
