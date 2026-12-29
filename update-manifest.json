@@ -1129,7 +1129,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "06ef50494bcbadd10840247cf9bd7f799d0e4e1d1e02b35e4a52c97309841f78"
+      "sha256": "35b00c3d846336d3a99bc271c5ac5e039be033850e0221959cd3ea84386ca4f8"
     },
     {
       "path": "CLAUDE.md",
@@ -2657,7 +2657,7 @@
     },
     {
       "path": "scripts/close-wp.sh",
-      "sha256": "343deaae3b5ffcc588ec44a4177b34ade73f168727db6915c7ba3922609a15c9"
+      "sha256": "8d3dc54e835995df30a91ffa7f465d9547a2c08ec746b21147235bdd344b1cf1"
     },
     {
       "path": "scripts/close_verify_fallback.py",
@@ -4271,6 +4271,7 @@
     "scripts/tests/test_issue_1915.py",
     "scripts/tests/test_issue_1918.py",
     "scripts/tests/test_issue_1956_budget_scale.py",
+    "scripts/tests/test_issue_1991_close_wp_cp1251.sh",
     "scripts/tests/test_issue_496_heading_style.sh",
     "scripts/tests/test_issue_529_owner_integrity.sh",
     "scripts/tests/test_issue_530_staged_self_scan.sh",
