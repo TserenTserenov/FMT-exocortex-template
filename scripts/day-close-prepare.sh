@@ -119,12 +119,14 @@ dirty_scan() {
     bash "$IWE_TEMPLATE/scripts/check-dirty-repos.sh" 2>/dev/null
   else
     local d n
-    for d in "$WORKSPACE_DIR"/*/; do
+    for d in "$WORKSPACE_DIR"/*/ "$WORKSPACE_DIR"/*/*/; do
       [ -d "$d/.git" ] || continue
       n=$(git -C "$d" status --porcelain 2>/dev/null | wc -l | tr -d ' ')
       [ "$n" -gt 0 ] && echo "dirty: $(basename "$d") ($n files)"
+      n=$(git -C "$d" rev-list --count '@{upstream}..HEAD' 2>/dev/null || echo 0)
+      [ "$n" -gt 0 ] && echo "↗️  $(basename "$d"): $n unpushed commits"
     done
-    echo "(fallback scan — top-level repos only)"
+    echo "(fallback scan — repos one and two levels deep)"
   fi
 }
 
@@ -198,12 +200,15 @@ if $VERIFY; then
   fi
 
   DIRTY=$(dirty_scan)
-  if echo "$DIRTY" | grep -qE "⚠️|dirty:"; then
+  if [ -z "$DIRTY" ]; then
+    echo "dirty FAIL: the repository scan gave no output"
+    FAIL=1
+  elif echo "$DIRTY" | grep -qE "⚠️|↗️|dirty:"; then
     echo "dirty FAIL:"
     echo "$DIRTY"
     FAIL=1
   else
-    echo "dirty OK: all repos clean and pushed"
+    echo "dirty OK: nothing uncommitted or unsent in the repos one and two levels inside the workspace (not checked: the workspace folder itself, branches without an upstream, repos listed in IWE_DIRTY_SKIP_REPOS; step 10b-1 item 2 confirms delivery)"
   fi
 
   exit $FAIL

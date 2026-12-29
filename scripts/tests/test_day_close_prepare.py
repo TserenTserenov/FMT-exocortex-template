@@ -394,6 +394,46 @@ def test_verify_fails_on_a_plan_left_in_current(tmp_path, name):
     assert "9c OK" in _run_live_path(ws, tmp_path, "--verify", "--date", CLOSED).stdout
 
 
+@pytest.mark.parametrize("template", [None, SCRIPT.parent.parent], ids=["fallback", "scanner"])
+def test_verify_fails_when_the_push_was_rejected(tmp_path, template):
+    ws = _make_workspace(tmp_path)
+    _push_old_plan(_strategy_repo_with_server(ws, tmp_path))
+    gov = ws / "DS-strategy"
+    (gov / "README.md").write_text("day results\n", encoding="utf-8")
+    _git(gov, "commit", "-q", "-am", "day close")
+    rejected = subprocess.run(["git", "-C", str(gov), "push", "-q"], capture_output=True)
+    assert rejected.returncode != 0
+    env = {"IWE_TEMPLATE": str(template)} if template else {}
+    result = _run(ws, tmp_path, "--verify", "--date", CLOSED, env_overrides=env)
+    assert result.returncode == 1
+    assert "dirty FAIL:" in result.stdout
+    assert "↗️  DS-strategy: 1 " in result.stdout
+
+
+def test_fallback_scan_sees_an_unsent_commit_two_levels_deep(tmp_path):
+    ws = _make_workspace(tmp_path)
+    server, nested = tmp_path / "nested.git", ws / "group" / "nested"
+    nested.mkdir(parents=True)
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", str(server)], check=True)
+    _git(nested, "init", "-q", "-b", "main")
+    _git(nested, "commit", "-q", "--allow-empty", "-m", "init")
+    _git(nested, "remote", "add", "origin", str(server))
+    _git(nested, "push", "-q", "-u", "origin", "main")
+    assert "dirty OK" in _run(ws, tmp_path, "--verify").stdout
+    _git(nested, "commit", "-q", "--allow-empty", "-m", "unsent")
+    assert "↗️  nested: 1 " in _run(ws, tmp_path, "--verify").stdout
+
+
+def test_verify_does_not_pass_when_the_repository_scan_is_silent(tmp_path):
+    ws, template = _make_workspace(tmp_path), tmp_path / "template"
+    scanner = template / "scripts" / "check-dirty-repos.sh"
+    scanner.parent.mkdir(parents=True)
+    scanner.write_text("#!/bin/bash\nexit 1\n", encoding="utf-8")
+    scanner.chmod(0o755)
+    result = _run(ws, tmp_path, "--verify", env_overrides={"IWE_TEMPLATE": str(template)})
+    assert "dirty FAIL: the repository scan gave no output" in result.stdout
+
+
 def test_digest_names_wps_with_new_letters(tmp_path):
     ws = _make_workspace(tmp_path)
     assert "--- 12. NEW LETTERS TO WPS ---\n(none)\n" in _run_live_path(ws, tmp_path).stdout

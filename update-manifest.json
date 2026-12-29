@@ -605,11 +605,11 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "064fbf79297d59c00eb818ec9cf5b34810e16de5eaa8552e3d1950cffc920f03"
+      "sha256": "b708fcab9dbb179a2dc18b8dc7f6119f805842817f6656856a81982f20541dd2"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "c8518ba22800d431cf910e3a4bad7cefa68c2402539ab528873894fc17e0f1c5"
+      "sha256": "2d52dba563541665506eb6784ac149b61a5f817b1caa90a9ac901a3baf3ededb"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -937,7 +937,7 @@
     },
     {
       "path": ".claude/skills/run-protocol/SKILL.md",
-      "sha256": "d29e411cfcaf41351f0211154e6e79cdc7c62d070f480ab5554b86aa23cb2ca2"
+      "sha256": "861338069623dec52455581201f488737f266f07e7df10a4be82b044b3ae2706"
     },
     {
       "path": ".claude/skills/setup-wakatime/SKILL.md",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "bf03825af75c2b692e8b196b4eb901c0c09490da5b3f73ac2b8c05015cdbc8e9"
+      "sha256": "2792490657e81071d24650c4e67ab861bc43b0e6f72b54644d9b383165d0dae0"
     },
     {
       "path": "CLAUDE.md",
@@ -2709,7 +2709,7 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "025a023ccb214a159cdcf35c5ba0a5160dcf9f85da04e67981c7f6c1ff99bf11"
+      "sha256": "940bbc1717ef61f045549574ac3b1e41089c2d5b63da76f168fe7ebe2d261d8d"
     },
     {
       "path": "scripts/day-close.sh",
