@@ -254,7 +254,7 @@ def test_day_close_lines_that_may_be_skipped(workdir: Path, extra: list[str], st
 
 def test_quick_close_facts_and_checklist_are_numbered_together(workdir: Path) -> None:
     # Lines 1-3 are the numbered facts before the checklist; a mix of list styles must not drop them.
-    assert lines_accepted_as_na(workdir, QUICK_CLOSE, 15) == [4, 6, 11, 12, 15]
+    assert lines_accepted_as_na(workdir, QUICK_CLOSE, 15) == [4, 6, 7, 11, 12, 13, 15]
 
 
 @pytest.mark.parametrize("mark", ["✅", "✔️", "-", "X", ""])
