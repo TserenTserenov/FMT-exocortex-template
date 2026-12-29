@@ -9,7 +9,7 @@
 # Usage:
 #   day-close-prepare.sh                      # full digest (SKILL.md step 0б)
 #   day-close-prepare.sh --date 2026-11-01    # the day being closed (Day Close after midnight)
-#   day-close-prepare.sh --verify [--date D]  # postconditions 9a/9b + dirty-repo recheck
+#   day-close-prepare.sh --verify [--date D]  # postconditions 9a/9b/9c + dirty-repo recheck
 #
 # The closed day comes from --date, else from day_boundary in
 # memory/day-rhythm-config.yaml (before that hour the previous calendar day is
@@ -119,13 +119,47 @@ dirty_scan() {
     bash "$IWE_TEMPLATE/scripts/check-dirty-repos.sh" 2>/dev/null
   else
     local d n
-    for d in "$WORKSPACE_DIR"/*/; do
+    for d in "$WORKSPACE_DIR"/*/ "$WORKSPACE_DIR"/*/*/; do
       [ -d "$d/.git" ] || continue
       n=$(git -C "$d" status --porcelain 2>/dev/null | wc -l | tr -d ' ')
       [ "$n" -gt 0 ] && echo "dirty: $(basename "$d") ($n files)"
+      n=$(git -C "$d" rev-list --count '@{upstream}..HEAD' 2>/dev/null || echo 0)
+      [ "$n" -gt 0 ] && echo "↗️  $(basename "$d"): $n unpushed commits"
     done
-    echo "(fallback scan — top-level repos only)"
+    echo "(fallback scan — repos one and two levels deep)"
   fi
+}
+
+# WP-592: a day opened on another computer or by another agent lives only on the
+# server until this copy catches up. A digest of a stale copy does not mention it,
+# so a leftover DayPlan or an inbox letter silently drops out of the close.
+# Compared with the server's main branch, not with @{upstream}: a branch can track
+# a local or an outdated one. The checker only asks the server (git ls-remote).
+server_lag() {
+  local answer branch
+  # shellcheck source=lib/git-sync-status.sh
+  . "$SCRIPT_DIR/lib/git-sync-status.sh"
+  export GIT_TERMINAL_PROMPT=0
+  # The server names its main branch itself: the local origin/HEAD goes stale.
+  # When it names none, main is compared; when it does not answer, nothing is.
+  answer=$(_git_sync_run_with_timeout 15 git -C "$GOV" ls-remote --symref origin HEAD 2>/dev/null) || answer=failed
+  branch=$(printf '%s\n' "$answer" | sed -n 's|^ref: refs/heads/\(.*\)[[:space:]]HEAD$|\1|p')
+  branch=${branch:-main}
+  GIT_SYNC_PRECOMPUTED_STATUS="" check_git_sync_status "$GOV" "$branch"
+  if [ "$answer" = failed ] && [ "$GIT_SYNC_STATUS" = OK ]; then
+    GIT_SYNC_STATUS=fetch_failed
+    GIT_SYNC_DETAIL="reason=main_branch_unknown"
+  fi
+  case "$GIT_SYNC_STATUS:$GIT_SYNC_DETAIL" in
+    OK:*)
+      echo "OK: strategy repo has every commit of the server's main branch ($branch)" ;;
+    NOT_A_REPO:*|NO_UPSTREAM:reason=no_origin_remote)
+      echo "(no server: the strategy repo has no origin)" ;;
+    STALE:*|DIVERGED:*)
+      echo "⚠️ папка репозитория стратегии отстала от сервера (ветка $branch). До первой записи догони сервер (навык day-close, шаг 0г) и запусти сводку заново: git -C \"$GOV\" fetch origin && git -C \"$GOV\" merge --ff-only --no-autostash \"origin/$branch\"" ;;
+    *)
+      echo "⚠️ сверить папку репозитория стратегии с сервером не удалось ($GIT_SYNC_DETAIL): возможно, она отстала и сводка ниже неполная" ;;
+  esac
 }
 
 # ---------------------------------------------------------------- --verify --
@@ -150,13 +184,31 @@ if $VERIFY; then
     FAIL=1
   fi
 
+  # Runs after the push, so plans that arrived from the server are visible here.
+  LEFTOVER=""
+  for plan in "$GOV/current/DayPlan"*.md; do
+    plan=$(basename "$plan")
+    # A sync tool may add a suffix: "DayPlan 2026-10-30 (conflicted copy).md".
+    [[ "$plan" =~ ^DayPlan[^0-9]*([0-9]{4}-[0-9]{2}-[0-9]{2}) ]] || continue
+    [[ "${BASH_REMATCH[1]}" > "$CLOSE_DATE" ]] || LEFTOVER="$LEFTOVER «${plan}»"
+  done
+  if [ -z "$LEFTOVER" ]; then
+    echo "9c OK: no DayPlan up to $CLOSE_DATE left in current/"
+  else
+    echo "9c FAIL: DayPlan not archived, still in current/:$LEFTOVER"
+    FAIL=1
+  fi
+
   DIRTY=$(dirty_scan)
-  if echo "$DIRTY" | grep -qE "⚠️|dirty:"; then
+  if [ -z "$DIRTY" ]; then
+    echo "dirty FAIL: the repository scan gave no output"
+    FAIL=1
+  elif echo "$DIRTY" | grep -qE "⚠️|↗️|dirty:"; then
     echo "dirty FAIL:"
     echo "$DIRTY"
     FAIL=1
   else
-    echo "dirty OK: all repos clean and pushed"
+    echo "dirty OK: nothing uncommitted or unsent in the repos one and two levels inside the workspace (not checked: the workspace folder itself, branches without an upstream, repos listed in IWE_DIRTY_SKIP_REPOS; step 10b-1 item 2 confirms delivery)"
   fi
 
   exit $FAIL
@@ -169,6 +221,9 @@ echo "=== DAY CLOSE DIGEST $CLOSE_DATE (now $(date '+%Y-%m-%d %H:%M'), date from
 if [ "$DATE_SOURCE" = "clock" ] && [ -z "$DAY_BOUNDARY" ] && [ "$(( 10#$(date +%H) ))" -lt 6 ]; then
   echo "⚠️ после полуночи: если закрываешь вчерашний день — перезапусти с --date $(shift_date "$CLOSE_DATE" -1) или задай day_boundary"
 fi
+
+echo "--- 0. STRATEGY REPO VS SERVER ---"
+server_lag
 
 echo "--- 1. COMMITS TODAY (filtered) ---"
 FOUND=0
@@ -304,5 +359,15 @@ grep -lE "^status: (done|closed)" "$GOV/inbox/"WP-*.md "$GOV/inbox/"WP-*/WP-*.md
 
 echo "--- 11. WEEKREPORT ---"
 ls "$GOV/current/"WeekReport*.md 2>/dev/null || echo "(absent — fallback: write day facts to WeekPlan, flag for split)"
+
+echo "--- 12. NEW LETTERS TO WPS ---"
+if LETTERS=$(bash "$SCRIPT_DIR/wp-inbox.sh" pending --repo "$GOV" 2>/dev/null); then
+  [ -z "$LETTERS" ] && echo "(none)"
+  while IFS=$'\t' read -r wp count oldest; do
+    [ -n "$wp" ] && echo "$wp: новых писем $count, старейшее от $oldest"
+  done <<< "$LETTERS"
+else
+  echo "⚠️ ящики писем прочитать не удалось: bash \"$SCRIPT_DIR/wp-inbox.sh\" pending --repo \"$GOV\""
+fi
 
 echo "=== END DIGEST ==="
