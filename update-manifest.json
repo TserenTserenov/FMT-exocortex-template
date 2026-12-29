@@ -105,7 +105,7 @@
     },
     {
       "path": ".claude/hooks/inject-communication-style.sh",
-      "sha256": "55007518a5bb9f5e7862310a688f38e587274de129bea3939d8acafbc4a0e203"
+      "sha256": "a972a3306697982d1d9296dd2143eb20c8180dfcf0314bcf81dfdfbf638388ad"
     },
     {
       "path": ".claude/hooks/inject-fault-profile.sh",
@@ -1129,15 +1129,15 @@
     },
     {
       "path": "AGENTS.md",
-      "sha256": "6e915ce654121b33f75e6cae908acaf6b3f41028a6ab48d8c5b20aeb1e46c901"
+      "sha256": "91b8ea28cb03470301872515fd16708088cb541da74977bfb62ba02f5189b63d"
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "f69447cc277ee704f0ee18be68ecc66c8f91e02376fe76d7f47acbbe0b7a6114"
+      "sha256": "aac065464f0831730618fd3eb9ed8b72f568b46c447eb3b243bea47c5258ebdc"
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "99021f72cd7e5c1946658899f7bead4638d1e94e81454cca0050a72f8f154377"
+      "sha256": "55a514defdc8f8774979bbe454623da8427180593579b41c73a0e63efc0072ae"
     },
     {
       "path": "ONTOLOGY.md",
@@ -1373,7 +1373,7 @@
     },
     {
       "path": "docs/response-clarity-catalog.md",
-      "sha256": "eae087d3c68077a1118e65e0c3fd92c0f7e982fe3e05923357023b5af21fa9f0"
+      "sha256": "9bc952192b933c3386ee195dea9a09db08d773785465fca1f2fc4daf1f4dd789"
     },
     {
       "path": "docs/roles-catalog.md",
@@ -1885,7 +1885,7 @@
     },
     {
       "path": "memory/communication-style-base.md",
-      "sha256": "72201d29a48e89960c3e0b160de1a167c11a20a9e20a09a6dfc13f45688ac80a"
+      "sha256": "ccfe609c1bedba32aad2f746b4f9c5dda614d42b5959e45c81941775a7ed3ecd"
     },
     {
       "path": "memory/communication-style-downstream-template.md",
@@ -1917,7 +1917,7 @@
     },
     {
       "path": "memory/feedback_response_clarity_for_pilot.md",
-      "sha256": "effd901c11091509f73ff8713e99a06f3af423604ca87712b057199a0f31e3a7"
+      "sha256": "78710e9ac7d649fd9508c70c4175a5771076206885ff7936c4e69211b3014be4"
     },
     {
       "path": "memory/fpf-reference.md",
