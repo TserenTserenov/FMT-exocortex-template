@@ -1828,6 +1828,19 @@ if [ -n "$KIMI_CALL" ]; then
   esac
 fi
 
+# An update never edits the user's Kimi config, and its reminder is often read by Claude only: a Kimi whose
+# connection is outdated says so itself when it opens a session (WP-592 F6). Any other answer stays quiet.
+_warn_outdated_kimi_connection() {
+  [ "$AGENT" = kimi ] || return 0
+  local installer="${SESSION_GUARD_SELF%/*}/../setup/install-kimi-guards.py" python rc=0
+  [ -f "$installer" ] || installer="$IWE_ROOT/FMT-exocortex-template/setup/install-kimi-guards.py"
+  [ -f "$installer" ] || return 0
+  python=$(bash "${SESSION_GUARD_SELF%/*}/lib/find-python3.sh" --stdlib-only 2>/dev/null) || return 0
+  "$python" "$installer" --workspace "$IWE_ROOT" --check >/dev/null 2>&1 || rc=$?
+  [ "$rc" -eq 4 ] || return 0
+  echo "⚠️  Подключение Kimi к IWE устарело, часть возможностей не работает. Скажи об этом пилоту: пусть выполнит в терминале python3 \"$installer\" --workspace \"$IWE_ROOT\" и начнёт новую беседу." >&2
+}
+
 _consume_kimi_call() {
   [ -n "$KIMI_CALL" ] || return 0
   local kimi_python
@@ -2116,6 +2129,7 @@ if [ "$CMD" = "open" ]; then
     _publish_open_no_clobber "$HK_TMP" "$HK_FILE" \
       || { rm -f "$HK_TMP"; fail "open --housekeeping: семафор появился параллельно; существующий файл не изменён" 1; }
     echo "Housekeeping OPEN: $HK_FILE (reason: $HOUSEKEEPING)"
+    _warn_outdated_kimi_connection
     if [ -n "${ISOLATED_WORKTREE_PATH:-}" ]; then
       printf '{"worktree_path": "%s", "branch": "%s", "session_id": "%s"}\n' \
         "$ISOLATED_WORKTREE_PATH" "$ISOLATED_WORKTREE_BRANCH" "$HK_SESSION_ID"
@@ -2623,6 +2637,7 @@ EOF
       "$AGENT" working "${WP}: ${TASK:-standalone}" "${FILES:-}" 2>/dev/null || true
   fi
   echo "Session OPEN: $SEM_FILE (WP: $WP, agent: $AGENT, slug: ${SLUG:-$WP})"
+  _warn_outdated_kimi_connection
   if [ "${ISOLATE_FLAG:-0}" = "1" ] && [ -n "${ISOLATED_WORKTREE_PATH:-}" ]; then
     printf '{"worktree_path": "%s", "branch": "%s", "session_id": "%s"}\n' \
       "$ISOLATED_WORKTREE_PATH" "$ISOLATED_WORKTREE_BRANCH" "$SESSION_ID"

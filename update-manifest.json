@@ -45,7 +45,7 @@
     },
     {
       "path": ".claude/hooks/.orphan-allowlist",
-      "sha256": "e7a056c5d7fd5ef29b06976ff499f211065612117653a9b6166490a3d27e2933"
+      "sha256": "b7d84c3a47c118929f0de38cb617b96ba5074f54842df7e83abec2d5e6c37f91"
     },
     {
       "path": ".claude/hooks/agent-trace-recorder.sh",
@@ -129,7 +129,7 @@
     },
     {
       "path": ".claude/hooks/memory-index-for-agent.sh",
-      "sha256": "bcde57ba41ec40be5737129320450b0a78225a8c145152f1f400a98ec2f18278"
+      "sha256": "e5bc609b4c7f1e79e0e7e5a98f78f998419d3f3ea78ec3a61d2e477045d675b2"
     },
     {
       "path": ".claude/hooks/memory-write-permission.sh",
@@ -329,7 +329,7 @@
     },
     {
       "path": ".claude/hooks/tests/test-kimi-guard-adapter.py",
-      "sha256": "621e9a3a277ee8ba431b62ca609071b724e10c4c755ead63740230f87459ca0f"
+      "sha256": "a7413d430cfb95bf1f4ac8d104933868ceabf4c4fefce7d418b9f58201f7f3b8"
     },
     {
       "path": ".claude/hooks/tests/test-memory-write-permission.sh",
@@ -1068,6 +1068,10 @@
       "sha256": "3b202d2c5cb2e323b2fcb71e615b260ed24ce1ac409a8b0398b78a40fd3d290d"
     },
     {
+      "path": ".codex/hooks/kimi_context_adapter.py",
+      "sha256": "0d0016781854493df4f508ac92f8c9cc30b3aac1e1f2ffca674b0ec267732be8"
+    },
+    {
       "path": ".codex/hooks/kimi_guard_adapter.py",
       "sha256": "34430d1c843367620e7f1ed7d875a0c80a9966d6756f729633aa86e981da1ecb"
     },
@@ -1129,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "e5da4cd979388500f38395e7dba1a2d875c7259886c05f48cc25a9e7c6081615"
+      "sha256": "1a910a20a43d5e63ac56b7b3d92552ea4cbd45ef35a911675b9cf43caed6721a"
     },
     {
       "path": "CLAUDE.md",
@@ -1189,7 +1193,7 @@
     },
     {
       "path": "docs/KIMI-SETUP.md",
-      "sha256": "055b71cbadc072fad9131684d6d26a7865329b9e3bade6fd112f9226a3b9ac46"
+      "sha256": "8e91513c02316c40ee51cc1ba59ec97aa610753f74e428848c28ed1c73a54b97"
     },
     {
       "path": "docs/LEARNING-PATH.md",
@@ -3269,7 +3273,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "0fc2a484b6bcce7c299af10de001b276f009a4ad33e7e9e7e3809f3be210bf7a"
+      "sha256": "8d72fc5a6fa7c0f29007e9ce6088d7d93e954e5c1f5ed5f4834944a0c928168d"
     },
     {
       "path": "scripts/session-manifest-write.sh",
@@ -3897,7 +3901,7 @@
     },
     {
       "path": "setup/install-kimi-guards.py",
-      "sha256": "8b7cd88cd1b3e2390824fb50fdeaeb1d48b9adf695729346989025d719fd5416"
+      "sha256": "cd762e6cf2b81b93b8829fcb7d1be7ca0959e2d4121196729b2b36221f108f8d"
     },
     {
       "path": "setup/lib/apply-op.sh",
@@ -3929,7 +3933,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "ad2bab845542658b9277b3fe87354b2511a7f979b4ec6e84f0d22aff7e27ca3f"
+      "sha256": "a3f313714d949bc68e0dac51f8e1fcea5d09724f39c35ebd2cd3a04a54f3bc6d"
     }
   ],
   "excluded_paths": [
@@ -4417,6 +4421,7 @@
     "scripts/tests/test_wp568_strategist_auth_and_retry_message.sh",
     "scripts/tests/test_wp592_caller_identity.sh",
     "scripts/tests/test_wp592_kimi_day_marker.py",
+    "scripts/tests/test_wp592_kimi_outdated_connection.sh",
     "scripts/tests/test_wp_inbox_bundle_signal.sh",
     "scripts/tests/wp-inbox-close-gate-smoke.sh",
     "scripts/tests/wp-sync-bundle-origin-pinned-smoke.sh",

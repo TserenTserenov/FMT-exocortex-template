@@ -4,9 +4,8 @@
 # instruction the model may skip).
 #
 # Claude Code loads memory/MEMORY.md by itself; Codex is told to read it in AGENTS.md (#1802).
-# Kimi Code runs this as a SessionStart hook (setup/install-kimi-guards.py, matcher ^startup$, so a
-# resumed conversation does not get a second copy) and passes hookSpecificOutput.additionalContext
-# to the model without showing it on screen.
+# Kimi Code runs this at the start of a new conversation through .codex/hooks/kimi_context_adapter.py
+# and passes hookSpecificOutput.additionalContext to the model without showing it on screen.
 #
 # Output: one JSON object with the index, or nothing when there is no index (the start goes on).
 # Never fails the start: every error prints nothing and exits 0.
