@@ -231,7 +231,8 @@ sed-подмена литерального (нераскрытого на мо�
 точной документированной команды подтвердило allow).
 
 `day-close-prepare.sh` (issue #315) — read-only дайджест-оркестратор шага 0б
-Day Close (см. код: только `git log`/`grep`/`ls`/`wc`/`python3 <script>`/
+Day Close (см. код: только `git log`/`git ls-remote` (вопрос серверу, без записи
+в репозиторий)/`grep`/`ls`/`wc`/`python3 <script>`/
 `wakatime-cli --today`, ни одного write-пути — redirect в файл, `tee`, `sed -i`,
 `git add|commit|push`, `rm`/`mv` в коде отсутствуют). До фикса узкий whitelist
 (только `load-extensions.sh`) блокировал его как «indirect execution», хотя

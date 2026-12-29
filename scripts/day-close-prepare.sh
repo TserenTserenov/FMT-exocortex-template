@@ -9,7 +9,7 @@
 # Usage:
 #   day-close-prepare.sh                      # full digest (SKILL.md step 0б)
 #   day-close-prepare.sh --date 2026-11-01    # the day being closed (Day Close after midnight)
-#   day-close-prepare.sh --verify [--date D]  # postconditions 9a/9b + dirty-repo recheck
+#   day-close-prepare.sh --verify [--date D]  # postconditions 9a/9b/9c + dirty-repo recheck
 #
 # The closed day comes from --date, else from day_boundary in
 # memory/day-rhythm-config.yaml (before that hour the previous calendar day is
@@ -128,6 +128,33 @@ dirty_scan() {
   fi
 }
 
+# WP-592: a day opened on another computer or by another agent lives only on the
+# server until this copy catches up. A digest of a stale copy does not mention it,
+# so a leftover DayPlan or an inbox letter silently drops out of the close.
+# Compared with the server's main branch, not with @{upstream}: a branch can track
+# a local or an outdated one. The checker only asks the server (git ls-remote).
+server_lag() {
+  local branch
+  # shellcheck source=lib/git-sync-status.sh
+  . "$SCRIPT_DIR/lib/git-sync-status.sh"
+  export GIT_TERMINAL_PROMPT=0
+  # The server names its main branch itself: the local origin/HEAD goes stale.
+  branch=$(_git_sync_run_with_timeout 15 git -C "$GOV" ls-remote --symref origin HEAD 2>/dev/null \
+    | sed -n 's|^ref: refs/heads/\(.*\)[[:space:]]HEAD$|\1|p')
+  branch=${branch:-main}
+  GIT_SYNC_PRECOMPUTED_STATUS="" check_git_sync_status "$GOV" "$branch"
+  case "$GIT_SYNC_STATUS:$GIT_SYNC_DETAIL" in
+    OK:*)
+      echo "OK: strategy repo has every commit of the server's main branch ($branch)" ;;
+    NOT_A_REPO:*|NO_UPSTREAM:reason=no_origin_remote)
+      echo "(no server: the strategy repo has no origin)" ;;
+    STALE:*|DIVERGED:*)
+      echo "⚠️ папка репозитория стратегии отстала от сервера (ветка $branch). До первой записи догони сервер (навык day-close, шаг 0г) и запусти сводку заново: git -C \"$GOV\" fetch origin && git -C \"$GOV\" merge --ff-only --no-autostash \"origin/$branch\"" ;;
+    *)
+      echo "⚠️ сверить папку репозитория стратегии с сервером не удалось ($GIT_SYNC_DETAIL): возможно, она отстала и сводка ниже неполная" ;;
+  esac
+}
+
 # ---------------------------------------------------------------- --verify --
 # Postcondition patterns mirror SKILL.md step 9 (language-tolerant, 1c62621):
 # 9a "Итоги дня|Day summary", 9b "Итоги|Сводка|Results" + day number.
@@ -150,6 +177,21 @@ if $VERIFY; then
     FAIL=1
   fi
 
+  # Runs after the push, so plans that arrived from the server are visible here.
+  LEFTOVER=""
+  for plan in "$GOV/current/DayPlan"*.md; do
+    plan=$(basename "$plan")
+    # A sync tool may add a suffix: "DayPlan 2026-10-30 (conflicted copy).md".
+    [[ "$plan" =~ ^DayPlan[^0-9]*([0-9]{4}-[0-9]{2}-[0-9]{2}) ]] || continue
+    [[ "${BASH_REMATCH[1]}" > "$CLOSE_DATE" ]] || LEFTOVER="$LEFTOVER «${plan}»"
+  done
+  if [ -z "$LEFTOVER" ]; then
+    echo "9c OK: no DayPlan up to $CLOSE_DATE left in current/"
+  else
+    echo "9c FAIL: DayPlan not archived, still in current/:$LEFTOVER"
+    FAIL=1
+  fi
+
   DIRTY=$(dirty_scan)
   if echo "$DIRTY" | grep -qE "⚠️|dirty:"; then
     echo "dirty FAIL:"
@@ -169,6 +211,9 @@ echo "=== DAY CLOSE DIGEST $CLOSE_DATE (now $(date '+%Y-%m-%d %H:%M'), date from
 if [ "$DATE_SOURCE" = "clock" ] && [ -z "$DAY_BOUNDARY" ] && [ "$(( 10#$(date +%H) ))" -lt 6 ]; then
   echo "⚠️ после полуночи: если закрываешь вчерашний день — перезапусти с --date $(shift_date "$CLOSE_DATE" -1) или задай day_boundary"
 fi
+
+echo "--- 0. STRATEGY REPO VS SERVER ---"
+server_lag
 
 echo "--- 1. COMMITS TODAY (filtered) ---"
 FOUND=0

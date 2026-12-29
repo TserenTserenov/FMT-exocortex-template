@@ -605,11 +605,11 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "78990ad9ac5b8db1726d23d11dad57e75bebb3c94dd1d67e0e8327f770a50452"
+      "sha256": "2680fc432774a50882f68b3a527ceb743fab15fd236b793d499c0f7ae12f16cb"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "d7115da8133d1cf3af3b3045cb4a6fa9688b68b70a885398d130861575ebac7c"
+      "sha256": "d0736f2df294874142615b9f5200e8066b10e05d76346659dd5a64d736b8c86f"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "8d5e1dc810f5cf1e399b5727ae1d9390eccf15ab226d6f2861b6b619aa976699"
+      "sha256": "caac222e0293e3819caa3da34d2ad44a19a1f2d294b8f46b146658ab95733298"
     },
     {
       "path": "CLAUDE.md",
@@ -1905,7 +1905,7 @@
     },
     {
       "path": "memory/dry-run-contract.md",
-      "sha256": "e28fa4c1e1ed170ff302dbf4c767f37615eceee062ec9a2e9f42944fbc14bdbb"
+      "sha256": "c40163042eaacfa0f3cdf6d3c07dfe6ab34a8d68f7c2c8dc63fb9c974ea6adea"
     },
     {
       "path": "memory/feedback_community_communication_style.md",
@@ -2709,7 +2709,7 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "408ed27d911064e26c9f4a9d0716c21197bfb19a38aaed8755d64a278c937622"
+      "sha256": "a67413072a916855c99ebc893bef98557e3151a985d225582c555808cab22ada"
     },
     {
       "path": "scripts/day-close.sh",
