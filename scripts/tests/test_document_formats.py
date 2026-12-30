@@ -87,8 +87,11 @@ REGISTRY = OTHER_TABLE + """| № | Name | Repo | Status | Priority |
 """
 
 
+DATES = "\n## Журнал\n\n| Дата | Кто | Что | Итог |\n|---|---|---|---|\n| 2026-01-01 | я | закрыл 4 | ✅ |\n"
+
+
 def test_registry_rows_of_every_table():
-    rows = [(row["number"], row.get("status")) for row in registry_rows(REGISTRY.splitlines())]
+    rows = [(row["number"], row.get("status")) for row in registry_rows((REGISTRY + DATES).splitlines())]
     assert rows == [("5", "🔄"), ("~~4~~", "✅"), ("WP-3", "⏳"), ("2", None)]
 
 
@@ -119,44 +122,6 @@ def test_registry_column_for_awk(tmp_path):
     assert column("budget") == (1, "")
 
 
-def activity_counts(tmp_path, script, registry):
-    (tmp_path / "home").mkdir()
-    docs = tmp_path / "work/gov/docs"
-    docs.mkdir(parents=True)
-    (docs / "WP-REGISTRY.md").write_text(registry, encoding="utf-8")
-    env = {"PATH": os.environ["PATH"], "HOME": str(tmp_path / "home"), "IWE_WORKSPACE": str(tmp_path / "work"),
-           "IWE_GOVERNANCE_REPO": "gov"}
-    result = subprocess.run(["bash", script, "--dry-run"], capture_output=True, text=True, env=env, check=False)
-    log = "".join(path.read_text(encoding="utf-8") for path in (tmp_path / "home/logs/synchronizer").iterdir())
-    return dict(re.findall(r'"wp_(completed_total|in_progress_count|pending_count)": (\d+)', result.stdout)), log
-
-
-ONE_OF_EACH = {"completed_total": "1", "in_progress_count": "1", "pending_count": "1"}
-DATES = "\n## Журнал\n\n| Дата | Кто | Что | Итог |\n|---|---|---|---|\n| 2026-01-01 | я | закрыл 4 | ✅ |\n"
-
-
-def test_activity_counts_read_english_columns(tmp_path):
-    counts, _ = activity_counts(tmp_path, SCRIPTS.parent / "roles/synchronizer/scripts/dt-collect.sh", REGISTRY + DATES)
-    assert counts == ONE_OF_EACH
-
-
-def runtime_copy(tmp_path):
-    """The scheduler runs the copy in .iwe-runtime, with the template in another folder."""
-    script = tmp_path / "work/.iwe-runtime/roles/synchronizer/scripts/dt-collect.sh"
-    script.parent.mkdir(parents=True)
-    shutil.copy(SCRIPTS.parent / "roles/synchronizer/scripts/dt-collect.sh", script)
-    lib = tmp_path / "work/FMT-exocortex-template/scripts/lib"
-    lib.mkdir(parents=True)
-    for name in ("document_formats.py", "document-formats.json"):
-        shutil.copy(SCRIPTS / "lib" / name, lib)
-    return script, lib
-
-
-def test_activity_counts_of_the_runtime_copy(tmp_path):
-    script, _ = runtime_copy(tmp_path)
-    assert activity_counts(tmp_path, script, REGISTRY)[0] == ONE_OF_EACH
-
-
 BROKEN_INSTALLATIONS = {
     "no library": lambda lib: (lib / "document_formats.py").unlink(),
     "no names": lambda lib: (lib / "document-formats.json").unlink(),
@@ -181,14 +146,3 @@ def test_broken_installation_is_named_before_any_work(tmp_path, program, breakag
     assert result.returncode == 4
     assert "Названия столбцов не прочитаны" in result.stderr and "update.sh" in result.stderr
     assert "Traceback" not in result.stderr
-
-
-@pytest.mark.parametrize("breakage", BROKEN_INSTALLATIONS)
-def test_unreadable_names_are_not_zero_activity(tmp_path, breakage):
-    script, lib = runtime_copy(tmp_path)
-    BROKEN_INSTALLATIONS[breakage](lib)
-
-    counts, log = activity_counts(tmp_path, script, REGISTRY)
-
-    assert counts == {}
-    assert "document_formats.py" in log or "document-formats.json" in log

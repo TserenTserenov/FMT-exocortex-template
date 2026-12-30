@@ -1145,7 +1145,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "11d3d2a6db75a995d7e7905b9f636a1acb1d63ddd0e7c488197330473bfbd6a5"
+      "sha256": "9f2cd7b0ef6a5f1f2b2af0f440d1eb88869a695dbee559af051c3fd5386c54dd"
     },
     {
       "path": "CLAUDE.md",
@@ -2405,7 +2405,7 @@
     },
     {
       "path": "roles/synchronizer/scripts/dt-collect.sh",
-      "sha256": "6e6f82c68e3dedaa3cb7abe7f7f2ad8b14b74d6eb2fce0f9b61549bf24684c7a"
+      "sha256": "47cee0fa353ba8d8ba01dcf5e7b88c883b6875b71bf716baee5556fe7eb3da8b"
     },
     {
       "path": "roles/synchronizer/scripts/launchd/com.exocortex.scheduler.plist",
