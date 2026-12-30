@@ -175,7 +175,7 @@ python3 scripts/process-runner.py relocate-card <run_id> \
      git mv inbox/WP-N archive/wp-contexts/WP-N   # папка
      git mv inbox/WP-N-slug.md archive/wp-contexts/WP-N-slug.md  # файл
      # patch frontmatter: status: archived, archived_at: YYYY-MM-DD
-     # ссылку inbox/WP-N в строке РП docs/WP-REGISTRY.md заменить на archive/wp-contexts/WP-N
+     # ссылку inbox/WP-N в строке РП docs/WP-REGISTRY.md и плана недели заменить на archive/wp-contexts/WP-N
      # нет results_in → добавить results_not_captured: true
      ```
      *(Реализует DP.SC.033 инвариант: done-РП не остаётся в inbox дольше одного Day Close)*
