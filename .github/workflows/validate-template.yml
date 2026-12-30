@@ -933,6 +933,8 @@ jobs:
           bash .claude/hooks/tests/test-destructive-guard-monotone.sh
           bash .claude/hooks/tests/test-destructive-guard-legacy-floor.sh
           bash .claude/hooks/tests/test-guard-readiness.sh
+          bash .claude/hooks/tests/test-secret-leak-block-links-search-and-forms.sh
+          bash .claude/hooks/tests/test-secret-file-read-block-names-and-env.sh
           python3 .claude/hooks/tests/test-codex-guard-adapter.py
           python3 .claude/hooks/tests/test-kimi-guard-adapter.py
           python3 scripts/tests/test_wp592_kimi_day_marker.py

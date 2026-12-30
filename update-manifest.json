@@ -193,7 +193,7 @@
     },
     {
       "path": ".claude/hooks/secret-bypass-analyzer.py",
-      "sha256": "89d4a2ab9eaa3ffaf9ebd45f3d597cef5c4305aac8debe8bb8f352469249aa3e"
+      "sha256": "6717de3e04b7063190ca1b1227c886267dd0af2809388baaf3417194a481a8d8"
     },
     {
       "path": ".claude/hooks/secret-bypass-lib.sh",
@@ -201,11 +201,11 @@
     },
     {
       "path": ".claude/hooks/secret-file-read-block.sh",
-      "sha256": "346d0448254e49336ba6d938dd9e9c56765a397b00d87c29c04488d4bf757f2e"
+      "sha256": "7401b9e1e6bca9aec520e44cf0c7ab5227a1dcfcd99d5ad684d302d21c70f96a"
     },
     {
       "path": ".claude/hooks/secret-leak-block.sh",
-      "sha256": "8421763fc63a6f1d2e7945f666903d6bc5f7a15397143ea297c2aace06f24f48"
+      "sha256": "93a158dab8488a8a92737000e6d868fb7834e10a2a8ce0503a293197d9ea4819"
     },
     {
       "path": ".claude/hooks/secret-mcp-dump-guard.sh",
@@ -354,6 +354,10 @@
     {
       "path": ".claude/hooks/tests/test-secret-leak-block-heredoc-in-dollar-paren.sh",
       "sha256": "054c927cee49cec50f456cff67630e32bd90c9d013d3d7ccd76b39f8dbf84fc6"
+    },
+    {
+      "path": ".claude/hooks/tests/test-secret-leak-block-links-search-and-forms.sh",
+      "sha256": "02d156bd9e73df641c5662270d1f483d2c9b6c95bdb145e2c00bd7fcbd0100a2"
     },
     {
       "path": ".claude/hooks/tests/test-secret-leak-block-unparsed-input.sh",
@@ -1109,7 +1113,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "d084db9bea227daab674e2e76dacbc9df2db58ced5a758db80ce5b2274dd2bf3"
+      "sha256": "87a379d9c22c510ea26accbf1a9d770de95cc6ac37c9cbff6da5121273f8bf55"
     },
     {
       "path": ".gitignore",
@@ -1133,7 +1137,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "163a1443d6a919384787e834eb7aa97be659db4dd1ca33333be286162a39a152"
+      "sha256": "463b7dc0bbc6ba8ab277c25944850addc7bf4731b073a1292cbf294d760872f5"
     },
     {
       "path": "CLAUDE.md",
