@@ -55,12 +55,25 @@ def reply_adapter(reply: str) -> str:
     )
 
 
+def write_results(workspace: Path, plan: str = "Отчёт готов.", report: str = "Сводка: отчёт готов.") -> None:
+    """The day's results where the day close leaves them: the archived day plan and the week report."""
+    plans, current = workspace / "DS-strategy/archive/day-plans", workspace / "DS-strategy/current"
+    plans.mkdir(parents=True, exist_ok=True)
+    current.mkdir(parents=True, exist_ok=True)
+    (plans / "DayPlan 2026-10-14.md").write_text(f"# Day Plan\n\n## План\n\nплановая строка\n\n## Итоги дня\n\n{plan}\n", encoding="utf-8")
+    (current / "WeekReport W42 2026-10-12.md").write_text(
+        "# WeekReport W42\n\n## Итоги W42\n\n<details><summary><b>Итоги Среда 14 октября</b></summary>\n\n"
+        f"{report}\n\n</details>\n<details><summary><b>Итоги Вторник 2026-10-13</b></summary>\n\nвчерашнее\n\n</details>\n",
+        encoding="utf-8")
+
+
 @pytest.fixture()
 def workdir(tmp_path: Path) -> Path:
     (tmp_path / "checklist.md").write_text("- Осталось not a template\n- files listed; none → неприменимо\n", encoding="utf-8")
     (tmp_path / "files.txt").write_text("DS-my-strategy/inbox/WP-1/WP-1.md\n", encoding="utf-8")
     (tmp_path / "summary.md").write_text("Closed the session, card updated.\n", encoding="utf-8")
     (tmp_path / "adapters").mkdir()
+    write_results(tmp_path)
     return tmp_path
 
 
@@ -69,7 +82,8 @@ def run(workdir: Path, verifier: str = "kimi", extra: list[str] | None = None) -
            "--checklist", str(workdir / "checklist.md"),
            "--files", str(workdir / "files.txt"),
            "--summary", str(workdir / "summary.md"), *(extra or [])]
-    env = dict(os.environ, IWE_CLOSE_VERIFY_ADAPTER_DIR=str(workdir / "adapters"), WORKSPACE_DIR=str(workdir))
+    env = dict(os.environ, IWE_CLOSE_VERIFY_ADAPTER_DIR=str(workdir / "adapters"), WORKSPACE_DIR=str(workdir),
+               IWE_GOVERNANCE_REPO="DS-strategy", IWE_DS_MY_STRATEGY=str(workdir / "DS-strategy"))
     return subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=60)
 
 
@@ -211,9 +225,9 @@ def test_strategy_day_clause_is_sent_only_on_the_strategy_day(workdir: Path, ext
 def test_line_waiting_for_sending_does_not_fail_the_check(workdir: Path) -> None:
     # The day close sends only after code 0, so this line can never be confirmed before it (WP-592 F6).
     (workdir / "checklist.md").write_text(
-        "## Day Close\n\n- [ ] Всё отправлено — **после отправки** (шаг 10b-1)\n- [ ] Linear: статусы сверены; не подключён → неприменимо\n"
+        "## Day Close\n\n- [ ] Всё отправлено — **после отправки** (шаг 10b-1)\n- [ ] Видео помечены; выключено → неприменимо\n"
         "- [ ] Реестр обновлён\n\nВсе ✅ → «День закрыт.»\n", encoding="utf-8")
-    fake_adapter(workdir / "adapters", "kimi", reply_adapter(reply("after_push", "na", "pass", note="params.yaml: linear off")))
+    fake_adapter(workdir / "adapters", "kimi", reply_adapter(reply("after_push", "na", "pass", note="video: enabled: false")))
     result = run(workdir)
     assert result.returncode == 0, result.stderr
     out = json.loads(result.stdout)
@@ -246,6 +260,29 @@ def test_verifier_of_a_day_gets_the_facts_from_the_records(workdir: Path) -> Non
     assert "Запусков /verify за день: 1" in facts and "out/clean.csv" in facts
 
 
+def test_verifier_of_a_day_reads_the_results_as_written(workdir: Path) -> None:
+    # WP-592 F6: the summary said the /verify run was named in the day plan; it was not, and nobody saw it.
+    write_results(workdir, plan="Проверка /verify запускалась один раз.")
+    seen = workdir / "projection.txt"
+    fake_adapter(workdir / "adapters", "kimi", f"cat > {seen}\ncat <<'REPLY'\n{PASS_REPLY}\nREPLY")
+    assert run(workdir, extra=DAY).returncode == 0
+    results = seen.read_text(encoding="utf-8").split("## Results of the day exactly as written", 1)[1]
+    assert "Проверка /verify запускалась один раз." in results and "Сводка: отчёт готов." in results
+    assert "вчерашнее" not in results and "плановая строка" not in results
+
+
+@pytest.mark.parametrize("missing", ["archive/day-plans/DayPlan 2026-10-14.md", "current/WeekReport W42 2026-10-12.md"])
+def test_day_without_written_results_is_refused_before_sending(workdir: Path, missing: str) -> None:
+    (workdir / "DS-strategy" / missing).unlink()
+    called = workdir / "called"
+    fake_adapter(workdir / "adapters", "kimi", f"touch {called}\n" + reply_adapter(PASS_REPLY))
+    result = run(workdir, extra=DAY)
+    assert result.returncode == 2 and "шаг 9" in result.stderr
+    assert not called.exists()
+    # The strategy day has no day plan, so only the week report is required.
+    assert run(workdir, extra=[*DAY, "--strategy-day"]).returncode == (0 if "DayPlan" in missing else 2)
+
+
 def test_day_close_checklist_without_the_day_is_refused_before_sending(workdir: Path) -> None:
     (workdir / "checklist.md").write_text(DAY_CLOSE, encoding="utf-8")
     called = workdir / "called"
@@ -270,10 +307,10 @@ def lines_accepted_as_na(workdir: Path, checklist: str, count: int, extra: list[
     return accepted
 
 
-@pytest.mark.parametrize("extra, strategy_lines", [([], []), (["--strategy-day"], [6, 23])])
+@pytest.mark.parametrize("extra, strategy_lines", [([], []), (["--strategy-day"], [6, 22])])
 def test_day_close_lines_that_may_be_skipped(workdir: Path, extra: list[str], strategy_lines: list[int]) -> None:
     # Only lines that name a condition may be skipped; any other line must be met (WP-592 F6).
-    assert lines_accepted_as_na(workdir, DAY_CLOSE, 26, [*DAY, *extra]) == sorted([11, 12, 14, 16, 17, 20, 26, *strategy_lines])
+    assert lines_accepted_as_na(workdir, DAY_CLOSE, 25, [*DAY, *extra]) == sorted([11, 13, 15, 16, 19, 25, *strategy_lines])
 
 
 def test_quick_close_facts_and_checklist_are_numbered_together(workdir: Path) -> None:

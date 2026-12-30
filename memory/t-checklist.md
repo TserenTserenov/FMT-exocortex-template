@@ -41,7 +41,7 @@ schema_version: 1
 | T8 | Backup memory/ + CLAUDE.md → `<strategy-repo>/exocortex/` (governance-репо пользователя) | агент | день | экзокортекс отстаёт, recovery ломается |
 | T9 | Архивация старых DayPlan'ов → archive/day-plans/ | агент | день (auto-chore) | current/ забит устаревшими DayPlan |
 | T10 | Downstream sync (update.sh — reindex + pack-project + template) | агент | день при изменениях Pack | MCP-сервер отдаёт устаревший Pack, template-sync ломается |
-| T11 | Linear sync (статусы linear ↔ git) | агент | день | Linear отражает не то, что в git |
+| ~~T11~~ | ~~Linear sync~~ **снят (WP-592, 30.12, решение пилота)** — в закрытие дня Linear пока не входит | — | — | — |
 | T12 | Governance batch: WeekPlan/DayPlan/WP-REGISTRY/open-sessions.log обновлены | агент | день | план-факт расходится |
 | ~~T13~~ | ~~Drift top-3 critical в Day Report~~ **снят (WP-545 Ф5, 21.08, решение пилота)** — дублировал T18 (полная недельная сверка тем же `iwe-drift.sh`); дневная гранулярность поверх недельной избыточна, не встроена в текущий порядок Day Close | — | — | — |
 | T14 | Day Open файл завтра готов (pre-populate календарь, заметки) | агент | конец дня | Day Open утром стартует с нуля |

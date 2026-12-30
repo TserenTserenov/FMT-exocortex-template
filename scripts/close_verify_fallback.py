@@ -10,9 +10,10 @@ passes it through the peer-adapter filter, and asks ANOTHER agent's peer adapter
 
 Design: MC-sessions 2026-11-26-07-wp592-f7-fallback-close (agreed with Kimi).
 No text of the diff is sent: only the checklist, the list of changed file names,
-the summary, when given, the card's remaining-work text and, for a day, the facts
-day-close-prepare.sh --facts takes from the records: without them the verifier saw
-only the closing agent's words and passed false ones.
+the summary, when given, the card's remaining-work text and, for a day, two things
+day-close-prepare.sh takes from the disk: the facts (--facts) and the day's results as
+written (--results). Without them the verifier saw only the closing agent's words and
+passed false ones.
 
 Usage:
   python3 close_verify_fallback.py --verifier kimi|codex|claude|grok \\
@@ -150,20 +151,21 @@ def number_checklist(checklist: str, strategy_day: bool) -> tuple[str, dict[int,
     return "\n".join(numbered), lines
 
 
-def day_facts(day: str) -> str:
-    """The facts of the day as the program prints them; without them the check is not worth starting."""
+def from_day_records(option: str, label: str, day: str, *extra: str) -> str:
+    """What day-close-prepare.sh prints for the day; without it the check is not worth starting."""
     script = Path(__file__).resolve().parent / "day-close-prepare.sh"
     try:
-        proc = subprocess.run(["bash", str(script), "--facts", "--date", day], capture_output=True, text=True,
+        proc = subprocess.run(["bash", str(script), option, "--date", day, *extra], capture_output=True, text=True,
                               encoding="utf-8", errors="replace", timeout=FACTS_TIMEOUT_SEC)
     except subprocess.TimeoutExpired as exc:
-        raise FallbackError(EXIT_USAGE, f"facts of the day not collected in {FACTS_TIMEOUT_SEC}s") from exc
+        raise FallbackError(EXIT_USAGE, f"{label} not collected in {FACTS_TIMEOUT_SEC}s") from exc
     if proc.returncode != 0:
-        raise FallbackError(EXIT_USAGE, f"facts of the day not collected: {(proc.stdout + proc.stderr).strip()[-300:]}")
+        raise FallbackError(EXIT_USAGE, f"{label} not collected: {(proc.stdout + proc.stderr).strip()[-300:]}")
     return proc.stdout.strip()
 
 
-def build_projection(checklist: str, files: str, summary: str, remaining: str, facts: str, strategy_day: bool) -> str:
+def build_projection(checklist: str, files: str, summary: str, remaining: str, facts: str, results: str,
+                     strategy_day: bool) -> str:
     day = (
         "The closing agent states that the day being closed is the strategy day (strategy_day). If the inputs "
         'contradict this, the lines that rely on it are a "fail".\n'
@@ -176,6 +178,12 @@ def build_projection(checklist: str, files: str, summary: str, remaining: str, f
                      "They outrank the summary. Where the summary contradicts one of them (a count, who did a piece of "
                      'work, whether a session is alive, whether /verify ran), the line that relies on it is a "fail"; '
                      "the note quotes both. A fact the program calls unknown must stay unknown in the summary.\n" + facts)
+    if results:
+        parts.append("## Results of the day exactly as written in the files\n"
+                     "This is what the person will read. When a line requires something to be named, written or recorded in "
+                     "the results of the day, look for it here: if it is absent, the line is a \"fail\", even if the summary "
+                     "says it is written. Where this text contradicts the facts taken by a program or the summary, the line "
+                     "that relies on it is a \"fail\"; the note quotes both.\n" + results)
     if remaining:
         parts.append("## Remaining-work text of the work-product card\n" + remaining)
     text = "\n\n".join(parts) + "\n"
@@ -304,10 +312,12 @@ def run(args: argparse.Namespace) -> int:
         raise FallbackError(EXIT_USAGE, f"summary lines {', '.join(bare)} give an opinion instead of a fact")
     if FACTS_MARK in checklist and not args.day:
         raise FallbackError(EXIT_USAGE, "this checklist relies on the facts of the day: add --day YYYY-MM-DD")
-    facts = day_facts(args.day) if args.day else ""
+    facts = from_day_records("--facts", "facts of the day", args.day) if args.day else ""
+    strategy = ["--strategy-day"] if args.strategy_day else []
+    results = from_day_records("--results", "results of the day", args.day, *strategy) if args.day else ""
     numbered, lines = number_checklist(checklist, args.strategy_day)
     adapter = resolve_adapter(args.verifier)
-    filtered = run_filter(build_projection(numbered, files, summary, remaining, facts, args.strategy_day))
+    filtered = run_filter(build_projection(numbered, files, summary, remaining, facts, results, args.strategy_day))
     verdict = parse_verdict(call_adapter(adapter, filtered, args.timeout), lines, args.strategy_day)
     verdict["verifier"] = args.verifier
     verdict["independence"] = independence(args.verifier, args.closer)
@@ -323,7 +333,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--summary", required=True)
     parser.add_argument("--remaining")
     parser.add_argument("--closer", choices=VERIFIERS + ("hermes",), help="the agent that did the closing")
-    parser.add_argument("--day", help="Day Close: the day being closed, its facts are added to the inputs")
+    parser.add_argument("--day", help="Day Close: the day being closed, its facts and written results are added to the inputs")
     parser.add_argument("--strategy-day", action="store_true", help="the day being closed is the strategy day")
     parser.add_argument("--timeout", type=int, default=DEFAULT_TIMEOUT_SEC)
     args = parser.parse_args(argv)

@@ -132,7 +132,7 @@
 - [ ] Repo CLAUDE.md: feat-коммиты → новые правила?
 - [ ] Draft-list: Pack обогащён → предложить черновик?
 - [ ] CHANGELOG шаблона: коммиты в FMT-exocortex-template? → обновить
-- [ ] Session log: удалить строку из open-sessions.log
+- [ ] Отметка сессии: снять командой `session-guard.sh close` (строки `open-sessions.log` не удалять)
 - [ ] Отчёт Close: что сделано, что осталось
 
 ### Exit Protocol (для всех ролей)

@@ -310,3 +310,81 @@ def test_audit_tells_a_broken_session_from_an_open_one(workspace: Path, tmp_path
     assert proc.returncode == 0, proc.stderr
     assert "Работают ли процессы этих сессий:" in proc.stdout
     assert "kimi, WP-7" in proc.stdout and "НЕИЗВЕСТНО, жива ли" in proc.stdout
+
+
+# --- the day's results, as written ---
+
+@pytest.mark.parametrize("title, expected", [
+    ("Итоги Среда 2026-10-14", True), ("Итоги Среда 14 октября 2026", True), ("Итоги Ср 14.10", True), ("Results Wed Oct 14", True),
+    ("Итоги Среда 14", True), ("Итоги 2026-10-13", False), ("Итоги 14 сентября", False), ("Итоги 14.09", False),
+    ("Итоги W14", False), ("Итоги 13 октября 2014", False),
+    ("Итоги Вторник 13 октября: 14 коммитов", False), ("Итоги Среда 14 октября (6.5 ч)", True), ("Итоги Среда 14: декомпозиция и сенсор", True),
+    ("Wed 14 May Summary", False), ("14 октября, среда. Итоги", True), ("14 октября", False),
+    ("Итоги W42: 14 окт — 20 окт 2026", False), ("Итоги Среда 14 октября — 12 коммитов", True)])
+def test_title_names_the_day(title: str, expected: bool) -> None:
+    assert day_facts.names_day(title, DAY) is expected
+
+
+def test_block_ends_with_its_own_details_or_heading() -> None:
+    folded = ["<summary>Итоги дня</summary>", "a", "<details>", "b", "</details>", "c", "</details>", "чужое"]
+    assert day_facts.text_block(folded, 0).splitlines() == folded[:6]
+    headed = ["## Итоги дня", "a", "### Мультипликатор", "b", "## Другое"]
+    assert day_facts.text_block(headed, 0).splitlines() == headed[:4]
+
+
+def results(strategy: Path, *flags: str) -> subprocess.CompletedProcess:
+    return subprocess.run([sys.executable, str(SCRIPTS / "day_facts.py"), "results", "--strategy", str(strategy), "--day", DAY, *flags],
+                          capture_output=True, text=True, encoding="utf-8")
+
+
+def put(path: Path, text: str) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+PLAN = f"archive/day-plans/DayPlan {DAY}.md"
+REPORT = "current/WeekReport W42 2026-10-12.md"
+FILLED_REPORT = "<details><summary><b>Итоги Среда 14 октября</b></summary>\n\nнеделя: сделано\n\n</details>\n"
+
+
+def test_results_print_both_texts_and_nothing_else(tmp_path: Path) -> None:
+    put(tmp_path / PLAN, "## План\n### Записать итоги дня в 18:00\nплановая строка\n## Итоги дня\nдень: сделано\n")
+    put(tmp_path / REPORT, FILLED_REPORT + "<details><summary>Итоги Вторник 13 октября: 14 коммитов</summary>\nвчерашнее\n</details>\n")
+    run = results(tmp_path)
+    assert run.returncode == 0, run.stdout + run.stderr
+    assert "день: сделано" in run.stdout and "неделя: сделано" in run.stdout
+    assert "плановая строка" not in run.stdout and "вчерашнее" not in run.stdout
+
+
+@pytest.mark.parametrize("plan, report", [
+    ("## Итоги дня\n\n### Сводка\n\n## Завтра\nx\n", FILLED_REPORT),
+    ("## Итоги дня\nсделано\n", "<details><summary><b>Итоги Среда 14 октября</b></summary>\n\n</details>\n")])
+def test_empty_results_count_as_not_written(tmp_path: Path, plan: str, report: str) -> None:
+    put(tmp_path / PLAN, plan)
+    put(tmp_path / REPORT, report)
+    run = results(tmp_path)
+    assert run.returncode == 1
+    assert "не найдены" in run.stdout
+
+
+def test_results_of_the_strategy_day_come_from_this_week(tmp_path: Path) -> None:
+    put(tmp_path / "current/WeekReport W38 2026-09-14.md", "## Итоги Понедельник 14\nдругой месяц\n")
+    assert results(tmp_path, "--strategy-day").returncode == 1
+    put(tmp_path / "current/WeekPlan W42 2026-10-12.md", "## Итоги Среда 14\nзапись в плане недели\n")
+    run = results(tmp_path, "--strategy-day")
+    assert run.returncode == 0, run.stdout
+    assert "запись в плане недели" in run.stdout and "другой месяц" not in run.stdout
+
+
+def test_file_without_a_date_needs_the_month_in_the_title(tmp_path: Path) -> None:
+    undated = tmp_path / "current/WeekReport W38.md"
+    put(undated, "## Итоги Понедельник 14\nдругой месяц\n")
+    assert results(tmp_path, "--strategy-day").returncode == 1
+    put(undated, "## Итоги Среда 14 октября\nэтот день\n")
+    assert "этот день" in results(tmp_path, "--strategy-day").stdout
+
+
+def test_entry_on_one_line_ends_there(tmp_path: Path) -> None:
+    put(tmp_path / REPORT, "<details><summary>Итоги Среда 14.10</summary>сделано</details>\n## Другое\nчужое\n")
+    run = results(tmp_path, "--strategy-day")
+    assert "сделано" in run.stdout and "чужое" not in run.stdout

@@ -18,6 +18,7 @@
 
 import datetime
 import os
+import sys
 import shutil
 import subprocess
 from pathlib import Path
@@ -117,7 +118,7 @@ def test_day_close_records_missing_optional_steps_as_skipped(tmp_path):
     assert result.returncode == 0, result.stderr
     assert "selective-reindex.sh не найден" in result.stdout
     assert "linear-sync.sh не найден" in result.stdout
-    assert "Шаг 4/4: Консолидация сессий дня" in result.stdout
+    assert "Шаг 3/3: Консолидация сессий дня" in result.stdout
     assert (
         "Папка " in result.stdout
         or "Консолидация сессий: пропущено — pyyaml не найден" in result.stdout
@@ -128,6 +129,26 @@ def test_day_close_records_missing_optional_steps_as_skipped(tmp_path):
         encoding="utf-8"
     )
     assert "backup=skip reindex=skip linear=skip sessions=skip" in log
+
+
+@pytest.mark.skipif(sys.version_info < (3, 10), reason="find-python3.sh accepts Python 3.10 and later")
+def test_day_close_runs_linear_only_when_its_script_is_configured(tmp_path):
+    # WP-592: Linear is not a step of the day close, but a script the person set up is not dropped.
+    pytest.importorskip("yaml")
+    python = tmp_path / "bin/python3"
+    python.parent.mkdir()
+    python.write_text(f'#!/bin/sh\nexec "{sys.executable}" "$@"\n', encoding="utf-8")
+    python.chmod(0o755)
+    env = {"PATH": f"{python.parent}:/usr/bin:/bin:/usr/sbin:/sbin"}
+    ws = _make_workspace(tmp_path)
+    for value in ('""', ""):
+        (ws / "params.yaml").write_text(f"linear_sync_path: {value}\n", encoding="utf-8")
+        assert "Linear" not in _run(ws, tmp_path, script=DAY_CLOSE_SCRIPT, env_overrides=env).stdout
+    sync = tmp_path / "sync.sh"
+    sync.write_text("#!/bin/sh\necho own-linear-script\n", encoding="utf-8")
+    sync.chmod(0o755)
+    (ws / "params.yaml").write_text(f'linear_sync_path: "{sync}"\n', encoding="utf-8")
+    assert "own-linear-script" in _run(ws, tmp_path, script=DAY_CLOSE_SCRIPT, env_overrides=env).stdout
 
 
 def test_verify_fails_when_day_not_closed(tmp_path):
