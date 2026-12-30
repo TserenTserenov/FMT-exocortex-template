@@ -372,6 +372,10 @@
       "sha256": "d442d7bb2227c50c626b39f3e648d9e7b752559928f2bbcbb3b1d52d4ace83f2"
     },
     {
+      "path": ".claude/hooks/verify-run-record.sh",
+      "sha256": "87e7fd0dccdda6545413cab3c9ad9030a6d403746b37e86e0b1b9c991a681b61"
+    },
+    {
       "path": ".claude/hooks/wp-gate-reminder.sh",
       "sha256": "620bb17dc357185f02bf8160264d30caa9749dea5b6475eeca1345e68bdaecb5"
     },
@@ -541,7 +545,7 @@
     },
     {
       "path": ".claude/settings.json",
-      "sha256": "de9c507cba48f62469c47b4709f391682128d0432e9b382d81c89212417a9298"
+      "sha256": "f6b89519d57099c6b4bb66a5be7826a73d3c9fef218c057661fd59720a8f90b3"
     },
     {
       "path": ".claude/skills-catalog.yaml",
@@ -605,7 +609,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "68438d5c30a1ce9916e5121e4e900dfbebf1b0775280cca4cc78233faf45f991"
+      "sha256": "b09a0cde4f95da41ddd53f5d05be28e9c146567d4198522ea9ce4bfff06d37bb"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -1001,7 +1005,7 @@
     },
     {
       "path": ".claude/skills/verify/SKILL.md",
-      "sha256": "a642a6aa58ae823e95f8f4e2bff24be08f9fe08f42826532eadf535979bbf691"
+      "sha256": "8b67dba30163027b051154ddf09a784fc14442a3ce5871e76ed5d9dd05945eb2"
     },
     {
       "path": ".claude/skills/verify/verify-fpf-subsection.md",
@@ -1109,7 +1113,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "d084db9bea227daab674e2e76dacbc9df2db58ced5a758db80ce5b2274dd2bf3"
+      "sha256": "6be58d4eb8625cd74e32e3c3f0206a22dae9023defed78b0492f46bd7997c3d5"
     },
     {
       "path": ".gitignore",
@@ -1133,7 +1137,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "163a1443d6a919384787e834eb7aa97be659db4dd1ca33333be286162a39a152"
+      "sha256": "d31b1fb2b6b7f43c3b4cdc9c915ff6a9b637731cea34fd1759f7397196c10ae1"
     },
     {
       "path": "CLAUDE.md",
@@ -1381,7 +1385,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "ed8e494bdc2b21165002f299be0f35d68c196ab9e7faee4fd1a3c84668e7224d"
+      "sha256": "e0f778cbdd95cb09fea1b3ef030ee84b385b1f90fe8d6be5706777e38207102f"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -2665,7 +2669,7 @@
     },
     {
       "path": "scripts/close_verify_fallback.py",
-      "sha256": "fe4c58708becc8e284227100ffdda1ea286cfe0768326207020882eacd4824c8"
+      "sha256": "048eee3990d0b46703ac7b5f48c93391386f41c7f321afd798d6e689e8e84204"
     },
     {
       "path": "scripts/codex-peer-adapter.sh",
@@ -2709,7 +2713,7 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "940bbc1717ef61f045549574ac3b1e41089c2d5b63da76f168fe7ebe2d261d8d"
+      "sha256": "18f41ed7190f2caaa2785140ebd500d4c7e3b9d912d53024139a9c2c0a1cffdc"
     },
     {
       "path": "scripts/day-close.sh",
@@ -2782,6 +2786,10 @@
     {
       "path": "scripts/day-open-week-sync-patch.py",
       "sha256": "adf267ff9ae8ac75411210bc0533ef281bebc06e46da0e0bf94ab40c4c0d09ca"
+    },
+    {
+      "path": "scripts/day_facts.py",
+      "sha256": "36402ed805e23882487a00a022a806883204ca5070ebbf0fc0b0d26116d4ad54"
     },
     {
       "path": "scripts/dry-run-begin.sh",
@@ -3277,7 +3285,7 @@
     },
     {
       "path": "scripts/session-guard.sh",
-      "sha256": "832f8ffc7126b05c2f187a58b7defcdf49f664bc9c7c70a0b22504553c3f5a48"
+      "sha256": "35f8a41954ffe9b8e7d689342d582159ba1a3ccd2f01049d0fdd90e6b7d288b6"
     },
     {
       "path": "scripts/session-manifest-write.sh",
@@ -4150,6 +4158,7 @@
     "scripts/tests/test_create_wp_isolated_copy.sh",
     "scripts/tests/test_critical_alert_notify_outcome.sh",
     "scripts/tests/test_day_close_prepare.py",
+    "scripts/tests/test_day_facts.py",
     "scripts/tests/test_day_open_checks_runner_false_positive.sh",
     "scripts/tests/test_day_open_preflight_calendar_path.sh",
     "scripts/tests/test_day_open_week_sync_patch.py",

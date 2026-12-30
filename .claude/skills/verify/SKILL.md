@@ -2,7 +2,7 @@
 name: verify
 description: Верификация артефакта по эталону из Pack. Загружает роль VR.R.001 (Верификатор) с context isolation — проверяет результат, а не процесс создания.
 argument-hint: "[code|archgate|capture|pack|wp|chain|adversarial|subsection|section|guide|auto] [путь или id]"
-version: 1.0.0
+version: 1.1.0
 layer: L1
 status: active
 browser_safe: false
@@ -357,6 +357,15 @@ Sub-agent возвращает verdict:
 - **Принять** → продолжить работу
 - **Исправить** → внести изменения по рекомендациям
 - **Отклонить verdict** → аргументировать почему (→ feedback для обучения)
+
+Записать вердикт в журнал проверок: по нему закрытие дня узнаёт, что проверка была. Подставь вердикт (`PASS`, `CONDITIONAL`, `FAIL`; решить без новых данных нельзя → `UNKNOWN`; проверка не доведена до конца → `NOT_VERIFIABLE`), что проверялось и имя агента (`claude-code`, `kimi`, `codex`):
+
+```bash
+for _c in "$PWD/.iwe-paths" "$HOME/.iwe-paths"; do [ -n "${IWE_SCRIPTS:-}" ] && [ -n "${IWE_WORKSPACE:-}" ] && break; [ -r "$_c" ] && . "$_c"; done
+"$(bash "${IWE_SCRIPTS:-$HOME/IWE/scripts}/lib/find-python3.sh" --stdlib-only)" "${IWE_SCRIPTS:-$HOME/IWE/scripts}/day_facts.py" verify-verdict --workspace "${IWE_WORKSPACE:-$HOME/IWE}" --verdict PASS --subject "что проверялось" --agent claude-code --conversation "${CLAUDE_CODE_SESSION_ID:-${CODEX_THREAD_ID:-}}"
+```
+
+Команда не сработала → назвать это одной строкой и идти дальше: сам вердикт от неё не зависит.
 
 После показа результата выполнить Extensions `after`:
 
