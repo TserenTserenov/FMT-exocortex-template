@@ -3405,6 +3405,11 @@ if [ "$CMD" = "audit" ]; then
       sed 's/^/    /' "$f"
     done
     echo
+    # WP-592: "open" says nothing about whether the session is still running.
+    echo "Работают ли процессы этих сессий:"
+    python3 "$(dirname "$SESSION_GUARD_SELF")/day_facts.py" sessions --workspace "$IWE_ROOT" 2>/dev/null | sed 's/^/  /' \
+      || echo "  (проверить не удалось: day_facts.py не найдена или завершилась с ошибкой)"
+    echo
   fi
 
   # 2. Sessions in open-sessions.log without an ORZ file

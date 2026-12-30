@@ -1,6 +1,6 @@
 # Каталог скриптов IWE
 
-> Автогенерировано `scripts/generate-catalogs.py` · 2026-12-24 · НЕ редактировать вручную.
+> Автогенерировано `scripts/generate-catalogs.py` · 2026-12-30 · НЕ редактировать вручную.
 > Источник: `scripts/*.{sh,py}`, `.claude/scripts/*.{sh,py}` — те, что доставляются в установки. Это вспомогательные скрипты (хелперы, утилиты, серверы), не скиллы. Полноту каталога проверяет `python3 scripts/generate-catalogs.py --check`.
 
 ## Выпуск версий и журнал изменений
@@ -264,6 +264,7 @@
 | Скрипт | Путь | Что делает |
 |--------|------|------------|
 | `concept_dictionaries.py` | `scripts/concept_dictionaries.py` | Find dictionaries kept next to the concept graph (rule AR.352 of PACK-agent-rules, WP-620 F6). |
+| `day_facts.py` | `scripts/day_facts.py` | Facts of a day that a program can establish (WP-592 Ф6). |
 | `iwe-secret-report.sh` | `scripts/iwe-secret-report.sh` | read-only report of secrets lying in open files (stage 1 of agent access to secrets) |
 | `iwe-secret.sh` | `scripts/iwe-secret.sh` | encrypted storage and issuing of secrets by the inventory |
 | `method-library-connection.py` | `scripts/method-library-connection.py` | Method library connection in the workspace .mcp.json and the person's decision about it. |
