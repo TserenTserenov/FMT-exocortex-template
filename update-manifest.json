@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "163a1443d6a919384787e834eb7aa97be659db4dd1ca33333be286162a39a152"
+      "sha256": "35cbdd3aff4430b94e49b74b03f41aa024f5d4d21f295ebec652cfe9b2790d30"
     },
     {
       "path": "CLAUDE.md",
@@ -1880,8 +1880,12 @@
       "sha256": "52a5ecdbc09de1e879f67039b4c7f1b8a83b22c45d997614890365e634b7cdfc"
     },
     {
+      "path": "memory/change-request-rules.md",
+      "sha256": "2ed79e6aa685ca5984e64911190d8d5ee908d0f7f35a6f140dadd44af6ca3380"
+    },
+    {
       "path": "memory/checklists.md",
-      "sha256": "185a32429c067c1b7b923c5cd13abb05e86b1d81196b982db376e07a46d2079a"
+      "sha256": "63566cf1f292c9cf53b1ba3dbd5d5219382f63054e82b1fabcecb7e245ed5c75"
     },
     {
       "path": "memory/communication-style-base.md",
@@ -1945,7 +1949,7 @@
     },
     {
       "path": "memory/navigation.md",
-      "sha256": "3ca0ff19b9fcc3a5efad1af88617ffb2cd02c033ae37e08aa7e2f32b67b516cc"
+      "sha256": "cf96c1770ff0603359cbe6dfe97a958a0320011bf1989852779e4b4552315a45"
     },
     {
       "path": "memory/protocol-close.md",
@@ -1961,11 +1965,11 @@
     },
     {
       "path": "memory/protocol-open.md",
-      "sha256": "c877216fc57bbfa3b562d033e073ee4a591e0e8b4372118146135fa0bce68db1"
+      "sha256": "c4ea0a4b25957e4e9790caffab0bc57a7483b83edd7295503a1a957f7c16bcf1"
     },
     {
       "path": "memory/protocol-work.md",
-      "sha256": "b96210759496507331c943fcb389c721c19691da053c0d26841921beece33308"
+      "sha256": "d88f6fd4e59ab620e63de6a5c7b0eae69f9fd103306dfa49033231b29e8658ca"
     },
     {
       "path": "memory/r-questionnaire.md",
