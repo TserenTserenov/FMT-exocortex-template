@@ -1,16 +1,16 @@
 #!/bin/bash
 # routing: helper  skill=day-close  called-by=haiku
 # see DP.SC.159, DP.ROLE.059
-# day-close.sh — Automatic Day Close steps (backup + reindex + linear sync + sessions)
+# day-close.sh — Automatic Day Close steps (backup + reindex + sessions)
 #
 # Called by Claude from the Day Close protocol (protocol-close.md § Day, step 4).
-# Combines four mechanical operations into one command.
+# Combines three mechanical operations into one command.
 #
 # Usage:
-#   day-close.sh                # all four steps
+#   day-close.sh                # all three steps
 #   day-close.sh --backup       # backup only
 #   day-close.sh --reindex      # reindex only
-#   day-close.sh --linear       # linear sync only
+#   day-close.sh --linear       # own Linear sync script only (linear_sync_path in params.yaml)
 #   day-close.sh --sessions     # day's session consolidation only (DAP1-B, WP-7)
 #
 # Configuration: Paths are set via the variables below — configure at installation.
@@ -122,7 +122,7 @@ BACKUP_WARNING=false
 PARAMS_YAML="$WORKSPACE_DIR/params.yaml"
 LINEAR_SYNC=""
 if [ -n "$RESOLVED_PYTHON3" ] && [ -f "$PARAMS_YAML" ]; then
-  _raw=$("$RESOLVED_PYTHON3" -c "import yaml,sys; d=yaml.safe_load(open(sys.argv[1])); print(d.get('linear_sync_path',''))" "$PARAMS_YAML" 2>/dev/null || echo "")
+  _raw=$("$RESOLVED_PYTHON3" -c "import yaml,sys; d=yaml.safe_load(open(sys.argv[1])); print(d.get('linear_sync_path') or '')" "$PARAMS_YAML" 2>/dev/null || echo "")
   if [ -n "$_raw" ]; then
     LINEAR_SYNC="${_raw/#\~/$HOME}"
   fi
@@ -1995,7 +1995,7 @@ PYEOF
 
 # --- Step 3: Linear sync ---
 do_linear() {
-  log "Шаг 3/3: Linear sync"
+  log "Синхронизация Linear (linear_sync_path в params.yaml)"
 
   if [ ! -x "$LINEAR_SYNC" ]; then
     warn "  linear-sync.sh не найден: $LINEAR_SYNC — пропуск"
@@ -2007,7 +2007,7 @@ do_linear() {
 
 # --- Step 4: Consolidation of the day's sessions (DAP1-B, WP-7) ---
 do_session_consolidation() {
-  log "Шаг 4/4: Консолидация сессий дня"
+  log "Шаг 3/3: Консолидация сессий дня"
 
   if [ -z "$RESOLVED_PYTHON3" ]; then
     warn "  Консолидация сессий: пропущено — pyyaml не найден (см. предупреждение выше)"
@@ -2188,7 +2188,8 @@ main() {
   if $do_all; then
     run_backup=true
     run_reindex=true
-    run_linear=true
+    # Linear is not a step of the day close (WP-592); a script the person configured still runs.
+    [ -z "$LINEAR_SYNC" ] || run_linear=true
     run_sessions=true
   fi
 
