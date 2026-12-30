@@ -36,7 +36,11 @@ LISTED_COMMITS = 60
 SUBJECT_LIMIT = 200
 # `ps` reports whole seconds, and the mark is written a moment after the process starts.
 START_SLACK = timedelta(seconds=5)
+EXTENSION_RE = re.compile(r"day-close\.(?:before|checks|after)(?:\..*)?\.md")
 ETIME_RE = re.compile(r"(?:(?:(\d+)-)?(\d+):)?(\d+):(\d+)")
+# Verifiers took the loader's exit code 0 for "the extension was carried out" (WP-592 F6).
+EXTENSIONS_NOTE = ("Выполнены ли они, программа не знает: код 0 загрузчика значит только «файл найден». Одного имени файла "
+                   "в сводке мало: нужно описание действия или причина пропуска, которую допускает чеклист")
 NO_VERIFY_RUNS = ("Запусков /verify за день: записей нет (журнал ведут Claude Code и сам навык; "
                   "проверки без навыка сюда не попадают)")
 UNSIGNED = "без подписи агента (человек или программа)"
@@ -424,13 +428,27 @@ def append_verdict(args: argparse.Namespace) -> None:
     print(f"записано: вердикт {args.verdict}")
 
 
+def extension_lines(workspace: Path) -> list[str]:
+    """The Day Close extension files load-extensions.sh looks for, a broken link included."""
+    try:
+        names = sorted(path.name for path in (workspace / "extensions").iterdir()
+                       if EXTENSION_RE.fullmatch(path.name))
+    except FileNotFoundError:
+        names = []
+    except OSError as exc:
+        return [f"Расширения закрытия дня: папка extensions/ не прочитана: {exc.strerror}"]
+    header = f"Расширений закрытия дня в папке extensions/: {len(names)}"
+    return [f"{header}. {EXTENSIONS_NOTE}", *(f"- {name}" for name in names)] if names else [header]
+
+
 def report(args: argparse.Namespace) -> None:
     since, until = (datetime.strptime(text, "%Y-%m-%d %H:%M:%S").astimezone() for text in (args.since, args.until))
     print(f"Факты дня по записям программ, на {datetime.now():%d.%m.%Y %H:%M}")
     for block in (commit_lines(args.workspace, day_repos(args.workspace, args.template), args.since, args.until),
                   closed_session_lines(args.workspace, since, until),
                   open_session_lines(args.workspace),
-                  verify_lines(args.workspace, since, until)):
+                  verify_lines(args.workspace, since, until),
+                  extension_lines(args.workspace)):
         print("\n".join(block))
 
 
