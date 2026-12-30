@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "ee539215bd7ddee39aeeb65fe55a96df43cef5d4db588801930cae5e4c027589"
+      "sha256": "4132609f6a69b9db74681360fb36e9b3ec501493b6a2c1a5cbf52096df1720e9"
     },
     {
       "path": "CLAUDE.md",
@@ -1949,7 +1949,7 @@
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "bc3d41f34f8ecf35251808b6b4a606e85878fc9e76ed099181e243f89e4774cf"
+      "sha256": "528fe86f25e965d96ea527d5db0a5f69aefe235a37214fbaff0e9b93143628a6"
     },
     {
       "path": "memory/protocol-dt-integration.md",
@@ -2501,7 +2501,7 @@
     },
     {
       "path": "scripts/archive-done-wp.sh",
-      "sha256": "60cac448d4e5bf94d92979d9922f36cd56230ab766538b38b401a034e6c2c4b9"
+      "sha256": "4a5f1ebd562dd3062231e11b240a834fc91f67416b141e73837c5d440a6078b3"
     },
     {
       "path": "scripts/artifactor.py",
@@ -2661,7 +2661,7 @@
     },
     {
       "path": "scripts/close-wp.sh",
-      "sha256": "5c4b0bb8d0b38120fd5bf7777d077bd309a44ad0a4e5e966b094ab71af7c07d8"
+      "sha256": "c719e36acaa97d991d0391bfffd432a815a23261c6e081bdc3442cf4d322ba32"
     },
     {
       "path": "scripts/close_verify_fallback.py",
@@ -2701,7 +2701,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "d6ea5832c6e6b39bd934ee2668d54948224567ebb62b409d0a4ef139faaf4da1"
+      "sha256": "3bece35a4a6b7310b19718668480b4bfd01755001d59f0c72a263b599c06b873"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -3113,7 +3113,11 @@
     },
     {
       "path": "scripts/lib/week-label.sh",
-      "sha256": "7a85a8825092f9a7ca1ae5b957ec80b4b9d54b4d882d5f472f69f9ae71c78558"
+      "sha256": "28c0bdf99775db7c9fa0736e8095900f16a88ef0d67649c2ee348fb7c5de67ad"
+    },
+    {
+      "path": "scripts/lib/week_plan_done.py",
+      "sha256": "8b09e3a2d21a923c450ac719d92160a5e953506c830a04536fe6ddc64da0bf96"
     },
     {
       "path": "scripts/lib/week_pool.py",
@@ -3849,7 +3853,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/week-label.sh",
-      "sha256": "73f2a8b7dc0907149f5bf3415b471cc4f4418fa8d4e5d77a4365723f8eacd9db"
+      "sha256": "862808a74e7ce55321e2d1653dae7ad09f6f33591486c98e488c142e3960971d"
     },
     {
       "path": "seed/strategy/scripts/lib/week_pool.py",

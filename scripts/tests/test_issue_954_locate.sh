@@ -6,8 +6,8 @@
 #   * Not finding the library is an installation error, not "WP not found": exit 4 (memory/
 #     protocol-open.md reads exit 1 as "РП не найден"), and the message names the searched
 #     places, with the VALUE of IWE_TEMPLATE (or "не задана"), not the literal "${IWE_TEMPLATE}".
-#   * The text between the "wp-num locate" markers is identical in all five files and in
-#     scripts/session-guard.sh (which keeps working without the library: _WPN_OPTIONAL=1); the
+#   * The text between the "wp-num locate" markers is identical in all five files, in
+#     scripts/create-wp.sh and in scripts/session-guard.sh (which keeps working without the library: _WPN_OPTIONAL=1); the
 #     per-file differences, _WPN_ROOT_UP and _WPN_OPTIONAL, sit above the block, and
 #     _WPN_ROOT_UP must match the file's depth.
 #   * A script started through a symlink (absolute, relative, chained) finds the library from
@@ -28,7 +28,7 @@ unset IWE_ROOT IWE_WORKSPACE IWE_GOVERNANCE_REPO IWE_TEMPLATE IWE_SCRIPTS STRATE
 GOV=DS-strategy
 LIB="$ROOT/scripts/lib/wp-num.sh"
 CONSUMERS=".claude/scripts/wp-sync-bundle.sh .claude/scripts/wp-phase-digest.sh scripts/close-wp.sh scripts/archive-done-wp.sh scripts/check-wp-transfer-completeness.sh"
-BLOCK_USERS="$CONSUMERS scripts/session-guard.sh"   # session-guard.sh has the same block, optional there
+BLOCK_USERS="$CONSUMERS scripts/create-wp.sh scripts/session-guard.sh"   # session-guard.sh has the same block, optional there
 PASSES=0
 FAILS=0
 ok()  { echo "  ✅ PASS: $*"; PASSES=$((PASSES + 1)); }
