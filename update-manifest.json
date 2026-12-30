@@ -1109,7 +1109,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "d084db9bea227daab674e2e76dacbc9df2db58ced5a758db80ce5b2274dd2bf3"
+      "sha256": "dbfbc4704e4d33f6c799dcdfebf9ddc10cb2bb692f2eddc6629afe0ee9467fa0"
     },
     {
       "path": ".gitignore",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "494cc17bb50c527b52d450d1281b2153a546431b27c36ea9f5c8acc2b89e310a"
+      "sha256": "ee539215bd7ddee39aeeb65fe55a96df43cef5d4db588801930cae5e4c027589"
     },
     {
       "path": "CLAUDE.md",
@@ -2221,7 +2221,7 @@
     },
     {
       "path": "roles/strategist/prompts/note-review.md",
-      "sha256": "c1ab5614d1b6a5d23aedd3eaaf24d2b1896e8f4f83f4123a2d44d971f015cac8"
+      "sha256": "efa79cc7df45688b188435324a77c7470e4acbe0dc93cfe6469874a76e1a50cb"
     },
     {
       "path": "roles/strategist/prompts/session-prep.md",
@@ -2317,7 +2317,7 @@
     },
     {
       "path": "roles/strategist/scripts/cleanup-processed-notes.py",
-      "sha256": "83d83fcd899626e73a629df2f63222be06eb6e3325f93e5b8edc690f75e98c74"
+      "sha256": "17223809ff4d0e9552a8b4b324e2db9bd83b08141895521c760f77d3bc37740b"
     },
     {
       "path": "roles/strategist/scripts/fetch-wakatime.sh",
@@ -2337,7 +2337,7 @@
     },
     {
       "path": "roles/strategist/scripts/strategist.sh",
-      "sha256": "4b705798e961a235ee9d5546f15309dcec73d4a385b35612800087d73bdc669b"
+      "sha256": "68656dc51ba79c85133b70391d1631d39bf14387c32f806fdd4c5ff5dfd2da6a"
     },
     {
       "path": "roles/strategist/scripts/systemd/iwe-strategist-morning.service",
@@ -2357,7 +2357,7 @@
     },
     {
       "path": "roles/synchronizer/README.md",
-      "sha256": "c95575277cecfac8f75e092c684bbf631bea5d1630568bef2359cd3b929199b8"
+      "sha256": "91396fa558397490e3e19b4cfcfb7e3ab5f3f582284f4a528b1dc7009cfa91ab"
     },
     {
       "path": "roles/synchronizer/config.yaml",
@@ -2401,7 +2401,7 @@
     },
     {
       "path": "roles/synchronizer/scripts/scheduler.sh",
-      "sha256": "0a1210d9565106e23a7653d476f2b8b76ca872674e9946975f3ec430ae51130a"
+      "sha256": "2bff1a52b819762b4a4c0c1682b86aa88915521490d33e71cca563724de2aa62"
     },
     {
       "path": "roles/synchronizer/scripts/sync-files.sh",
@@ -2761,7 +2761,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "6752928aa4c765f5ac56803ef667a20cb0b331fa594c6823099f072805555c9e"
+      "sha256": "498b05219946f0edb4e7ea4ff5c81c7a9bfb3cb46af0dea44c199caf67edaddf"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3741,7 +3741,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "6752928aa4c765f5ac56803ef667a20cb0b331fa594c6823099f072805555c9e"
+      "sha256": "498b05219946f0edb4e7ea4ff5c81c7a9bfb3cb46af0dea44c199caf67edaddf"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",

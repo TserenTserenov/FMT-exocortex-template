@@ -387,7 +387,7 @@ dispatch() {
     # a pilot decision, so BOTH scheduler paths are gone: the evening run (22:00+) and the
     # morning catch-up for "yesterday". A manual `strategist.sh note-review` from a terminal
     # still works, but it has no chat: it only marks notes and writes proposals, the model archives
-    # nothing (only the cleanup safety net may archive a note whose bold the pilot already removed).
+    # nothing (only the cleanup safety net archives, and only a note the pilot struck through or decided on).
 
     # --- Synchronizer: code-scan (daily) ---
     if ! ran_today "synchronizer-code-scan"; then
