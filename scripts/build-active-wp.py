@@ -94,13 +94,14 @@ WP_NAME_RE = re.compile(r"^WP-(\d{1,4})(?:[-.].*|/)?$")
 # in a different order) - a hardcoded position was silently reading the wrong column. Index
 # is now resolved by column name from the header row-header.
 HEADER_RE = re.compile(r"^\|\s*#\s*\|")
+# The names cover the long spellings too (Priority, Title, Repositories).
 _COLUMN_ALIASES = {
     "wp": {"#", "№"},
-    "name": {"name"},
+    "name": {"name", "title"},
     "status": {"status", "st"},
-    "repo": {"repo"},
+    "repo": {"repo", "repository", "repositories"},
     "budget": {"budget"},
-    "project": {"p", "p"},
+    "project": {"p", "priority"},
 }
 _REQUIRED_COLUMNS = {"name", "status"}
 
