@@ -35,6 +35,7 @@ def reply(*statuses: str, verdict: str | None = None, note: str = "ok") -> str:
     return json.dumps({"verdict": verdict or ("fail" if "fail" in statuses else "pass"), "items": items})
 
 
+DAY = ["--day", "2026-10-14"]
 PASS_REPLY = reply("pass", "pass")
 FAIL_REPLY = reply("fail", "pass", note="generic phrase")
 
@@ -68,7 +69,7 @@ def run(workdir: Path, verifier: str = "kimi", extra: list[str] | None = None) -
            "--checklist", str(workdir / "checklist.md"),
            "--files", str(workdir / "files.txt"),
            "--summary", str(workdir / "summary.md"), *(extra or [])]
-    env = dict(os.environ, IWE_CLOSE_VERIFY_ADAPTER_DIR=str(workdir / "adapters"))
+    env = dict(os.environ, IWE_CLOSE_VERIFY_ADAPTER_DIR=str(workdir / "adapters"), WORKSPACE_DIR=str(workdir))
     return subprocess.run(cmd, env=env, capture_output=True, text=True, timeout=60)
 
 
@@ -226,10 +227,33 @@ def test_day_close_checklist_of_the_skill_is_numbered_line_by_line(workdir: Path
     waiting = [n for n, row in enumerate(rows, 1) if "после отправки" in row]
     statuses = ["after_push" if n in waiting else "pass" for n in range(1, len(rows) + 1)]
     fake_adapter(workdir / "adapters", "kimi", f"cat > {seen}\ncat <<'REPLY'\n{reply(*statuses)}\nREPLY")
-    result = run(workdir)
+    result = run(workdir, extra=DAY)
     assert result.returncode == 0, result.stderr
     assert waiting and json.loads(result.stdout)["after_push"] == waiting
     assert f"[{len(rows)}] {rows[-1]}" in seen.read_text(encoding="utf-8")
+
+
+def test_verifier_of_a_day_gets_the_facts_from_the_records(workdir: Path) -> None:
+    # WP-592 F6: the summary said "/verify was not run", and nothing in the inputs contradicted it.
+    log = workdir / ".iwe-runtime/verify-runs.jsonl"
+    log.parent.mkdir()
+    log.write_text(json.dumps({"ts": "2026-10-14T12:00:00Z", "event": "launch", "agent": "claude-code",
+                               "subject": "out/clean.csv"}) + "\n", encoding="utf-8")
+    seen = workdir / "projection.txt"
+    fake_adapter(workdir / "adapters", "kimi", f"cat > {seen}\ncat <<'REPLY'\n{PASS_REPLY}\nREPLY")
+    assert run(workdir, extra=DAY).returncode == 0
+    facts = seen.read_text(encoding="utf-8").split("## Facts taken by a program", 1)[1]
+    assert "Запусков /verify за день: 1" in facts and "out/clean.csv" in facts
+
+
+def test_day_close_checklist_without_the_day_is_refused_before_sending(workdir: Path) -> None:
+    (workdir / "checklist.md").write_text(DAY_CLOSE, encoding="utf-8")
+    called = workdir / "called"
+    fake_adapter(workdir / "adapters", "kimi", f"touch {called}\n" + reply_adapter(PASS_REPLY))
+    result = run(workdir)
+    assert result.returncode == 2 and "--day" in result.stderr
+    assert run(workdir, extra=["--day", "14.10.2026"]).returncode == 2, "facts that cannot be collected stop the check"
+    assert not called.exists()
 
 
 def lines_accepted_as_na(workdir: Path, checklist: str, count: int, extra: list[str] | None = None) -> list[int]:
@@ -249,7 +273,7 @@ def lines_accepted_as_na(workdir: Path, checklist: str, count: int, extra: list[
 @pytest.mark.parametrize("extra, strategy_lines", [([], []), (["--strategy-day"], [6, 23])])
 def test_day_close_lines_that_may_be_skipped(workdir: Path, extra: list[str], strategy_lines: list[int]) -> None:
     # Only lines that name a condition may be skipped; any other line must be met (WP-592 F6).
-    assert lines_accepted_as_na(workdir, DAY_CLOSE, 26, extra) == sorted([11, 12, 14, 16, 17, 20, 26, *strategy_lines])
+    assert lines_accepted_as_na(workdir, DAY_CLOSE, 26, [*DAY, *extra]) == sorted([11, 12, 14, 16, 17, 20, 26, *strategy_lines])
 
 
 def test_quick_close_facts_and_checklist_are_numbered_together(workdir: Path) -> None:

@@ -1211,6 +1211,7 @@ jobs:
             scripts/tests/test_skill_agents.py \
             scripts/tests/test_skill_links.py \
             scripts/tests/test_close_verify_fallback.py \
+            scripts/tests/test_day_facts.py \
             roles/extractor/tests/test_extractor_pipeline.py \
             roles/extractor/tests/test_extractor_branches_prune.py
           # The skill directory contains a hyphen, so pytest cannot import it
