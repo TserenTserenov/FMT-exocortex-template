@@ -20,6 +20,13 @@ import sys
 import re
 import os
 
+_LIB = os.path.join(os.path.dirname(os.path.realpath(__file__)), "lib")
+for _name in ("document_formats.py", "document-formats.json"):
+    if not os.path.isfile(os.path.join(_LIB, _name)):
+        sys.exit(f"❌ Нет {_LIB}/{_name} (ошибка установки). Обновите шаблон: bash update.sh")
+sys.path.insert(0, _LIB)
+from document_formats import load_format  # noqa: E402
+
 # --- Name pollution patterns (NC) ---
 NAME_CONTAMINATION_PATTERNS = [
     re.compile(r"—\s*closed\b", re.IGNORECASE),
@@ -56,16 +63,16 @@ def parse_cells(line):
 # Fallback indices for the canonical 6-column schema
 # (# | P | Название | Ст | Репо | Бюджет) — used only if the table header
 # is not found/not recognized (see find_column_indices).
-# Each column: its position and its other spellings, lower case (long names, the English edition).
+# Each column: its field in lib/document-formats.json, which holds the accepted spellings.
 COLUMNS = {
-    "#": (0, set()),
-    "P": (1, {"приоритет", "priority"}),
-    "Название": (2, {"name", "title"}),
-    "Ст": (3, {"статус", "st", "status"}),
-    "Репо": (4, {"репозиторий", "репозитории", "repo", "repository", "repositories"}),
-    "Бюджет": (5, {"budget"}),
+    "#": "number",
+    "P": "priority",
+    "Название": "title",
+    "Ст": "status",
+    "Репо": "repo",
+    "Бюджет": "budget",
 }
-FALLBACK_INDICES = {name: index for name, (index, _) in COLUMNS.items()}
+FALLBACK_INDICES = {name: index for index, name in enumerate(COLUMNS)}
 
 def find_column_indices(lines):
     """Определить позиции колонок по строке заголовка (| # | P | Название | ... |).
@@ -79,15 +86,12 @@ def find_column_indices(lines):
     Возвращает (indices, warning) — indices всегда заполнен (fallback при неудаче),
     warning — строка с пояснением, если пришлось использовать fallback, иначе None.
     """
+    registry = load_format("registry")
     for line in lines:
-        stripped = line.strip()
-        if stripped.startswith("| #"):
-            cells = parse_cells(line)
-            found = {}
-            for i, cell in enumerate(cells):
-                for name, (_, aliases) in COLUMNS.items():
-                    if cell.lower() == name.lower() or cell.lower() in aliases:
-                        found.setdefault(name, i)
+        header = parse_cells(line) if is_table_row(line) else []
+        if registry.fields(header)[:1] == ["number"]:
+            positions = registry.positions(header)
+            found = {name: positions[field] for name, field in COLUMNS.items() if field in positions}
             # Targeted fallback: a column missing from the header of this particular
             # table is filled from the canonical schema — but the columns found
             # (e.g. «Название» in the old 4-column schema) are not lost for the sake of

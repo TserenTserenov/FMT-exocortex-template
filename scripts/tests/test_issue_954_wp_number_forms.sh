@@ -527,14 +527,18 @@ done
 # ---------------------------------------------------------------------------
 echo "--- library lookup: from the code's own location, never from the data root ---"
 SCRIPTS_USED="close-wp.sh archive-done-wp.sh check-wp-transfer-completeness.sh wp-list.py"
+install_lib() {  # <directory>: the libraries the consumers need next to each other
+  mkdir -p "$1"
+  cp "$LIB" "$1/wp-num.sh"
+  cp "$ROOT/scripts/lib/document_formats.py" "$ROOT/scripts/lib/document-formats.json" "$1/"
+}
 install_code() {  # <layout-root> <with-lib: yes|no> [lib-root-relative-dir]
   local root="$1" libdir="${3:-scripts/lib}" f
   mkdir -p "$root/.claude/scripts" "$root/scripts"
   cp "$BUNDLE" "$DIGEST" "$root/.claude/scripts/"
   for f in $SCRIPTS_USED; do cp "$ROOT/scripts/$f" "$root/scripts/"; done
   if [ "$2" = yes ]; then
-    mkdir -p "$root/$libdir"
-    cp "$LIB" "$root/$libdir/wp-num.sh"
+    install_lib "$root/$libdir"
   fi
 }
 smoke_consumers() {  # <label> <layout-root> <extra env assignments...>: every consumer finds the library and works
@@ -562,15 +566,13 @@ smoke_consumers "layout 1 (repository checkout: <root>/scripts/lib)" "$L1"
 
 L2="$TMP/layout-workspace"
 install_code "$L2" no
-mkdir -p "$L2/FMT-exocortex-template/scripts/lib"
-cp "$LIB" "$L2/FMT-exocortex-template/scripts/lib/wp-num.sh"
+install_lib "$L2/FMT-exocortex-template/scripts/lib"
 smoke_consumers "layout 2 (workspace scripts without lib, template clone next to them)" "$L2"
 
 L3="$TMP/layout-explicit-template"
 install_code "$L3" no
 T3="$TMP/template-elsewhere"
-mkdir -p "$T3/scripts/lib"
-cp "$LIB" "$T3/scripts/lib/wp-num.sh"
+install_lib "$T3/scripts/lib"
 smoke_consumers "layout 3 (library only under IWE_TEMPLATE)" "$L3" "IWE_TEMPLATE=$T3"
 
 # The data root is substituted by fixtures. A copy of the library lying in the data root

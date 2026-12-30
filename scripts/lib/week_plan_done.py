@@ -16,24 +16,9 @@ from __future__ import annotations
 import re
 import sys
 
+from document_formats import load_format, plan_row_columns
 from week_pool import split_row
 
-WP_COLUMNS = ("РП", "WP")
-WORK_COLUMNS = ("Работа", "Work")  # the title, when the WP column holds the number (#1152)
-STATUS_COLUMN = re.compile(r"(?:Статус|Status|Ст|St)\b")
-HOURS_COLUMNS = {
-    "h",
-    "H",
-    "h, ч",
-    "Бюджет",
-    "бюджет",
-    "Бюджет, ч",
-    "Часы",
-    "Часы (потолок)",
-    "Budget",
-    "Hours",
-    "Hours (ceiling)",
-}
 SEPARATOR = re.compile(r"^[ \t]*\|?[ \t:-]*-[ \t:-]*(?:\|[ \t:-]*-[ \t:-]*)+\|?[ \t]*$")
 HEADING = re.compile(r"(#{1,6})\s+(.*)")
 TAG = re.compile(r"<[^>]*>")
@@ -50,19 +35,16 @@ class Table:
     """Column positions of a table that lists WPs with a status; facts: it sits in a day or week summary."""
 
     def __init__(self, header: list[str], facts: bool):
-        names = [c.strip() for c in header]
-        name = next((names.index(c) for c in WP_COLUMNS if c in names), None)
-        self.status = next((i for i, c in enumerate(names) if STATUS_COLUMN.match(c)), None)
+        columns = load_format("week_plan").positions(header)
+        name = columns.get("wp")
+        self.status = columns.get("status")
         self.lists_wps = name is not None and self.status is not None
         if not self.lists_wps:
             return
         self.facts = facts
-        self.has_hours = bool(HOURS_COLUMNS & set(names))
-        self.number = names.index("#") if "#" in names else name
-        self.title = name
-        if self.number == name:
-            self.title = next((names.index(c) for c in WORK_COLUMNS if c in names), name)
-        self.width = len(names)
+        self.has_hours = "hours" in columns
+        self.number, self.title = (columns[field] for field in plan_row_columns(columns))
+        self.width = len(header)
 
 
 def section_is_facts(scopes: list[dict[int, str]]) -> bool:

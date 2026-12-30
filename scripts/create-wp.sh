@@ -102,6 +102,8 @@ fi
   echo "❌ Рядом с $WP_NUM_LIB нет week-label.sh (ошибка установки), РП не создан. Обновите шаблон: bash update.sh" >&2
   exit 4
 }
+LIB_DIR=$(dirname "$WP_NUM_LIB")
+wp_formats_check "РП не создан" || exit 4
 
 IWE="${IWE_ROOT:-$HOME/IWE}"
 
@@ -840,9 +842,12 @@ fi
 # --- Step 2: WP-REGISTRY.md ---
 echo "2/5 WP-REGISTRY.md..."
 
-if ! python3 - "$REGISTRY" "$WP_NUM" "$PRIORITY" "$TITLE" "$REPO" "$BUDGET" "$GOV_REPO_NAME" "$STAKE_CELL" "$WP_ID" <<'PYEOF'
+if ! PYTHONPATH="$LIB_DIR" python3 - "$REGISTRY" "$WP_NUM" "$PRIORITY" "$TITLE" "$REPO" "$BUDGET" "$GOV_REPO_NAME" "$STAKE_CELL" "$WP_ID" <<'PYEOF'
 import re
 import sys
+
+from document_formats import load_format
+
 registry_path, wp_num, priority, title, repo, budget, gov_repo, stake, wp_id = sys.argv[1:10]
 
 with open(registry_path, "r", encoding="utf-8") as f:
@@ -855,11 +860,18 @@ with open(registry_path, "r", encoding="utf-8") as f:
 # creation with a rollback (issue #979).
 TABLE_SEP_RE = re.compile(r"^[ \t]*\|?[ \t:-]*-[ \t:-]*(?:\|[ \t:-]*-[ \t:-]*)+\|?[ \t]*$")
 
-# Find the separator row under the header row (`| # | ...`)
+REGISTRY_FORMAT = load_format("registry")
+
+
+def table_cells(row):
+    return [c.strip() for c in row.strip().strip("|").split("|")]
+
+
+# Find the separator row under the header row (the one that starts with the number column)
 insert_at = None
 header_line = None
 for i, line in enumerate(lines):
-    if TABLE_SEP_RE.match(line.rstrip("\r\n")) and i > 0 and lines[i-1].strip().startswith("| #"):
+    if TABLE_SEP_RE.match(line.rstrip("\r\n")) and i > 0 and REGISTRY_FORMAT.fields(table_cells(lines[i-1]))[0] == "number":
         insert_at = i + 1
         header_line = lines[i-1]
         break
@@ -874,37 +886,18 @@ if insert_at is None:
 # (check-wp-format.py::find_column_indices) уже толерантен к такой вариации.
 # Вместо счёта колонок — строим {имя: индекс} по фактическому заголовку и
 # проверяем наличие 6 канонических имён, не их порядок/количество.
-header_cols = [c.strip() for c in header_line.strip().strip("|").split("|")]
-CANONICAL_NAMES = ["#", "P", "Название", "Ст", "Репо", "Бюджет"]
-# issue #297: вендорский skeleton (templates/strategy-skeleton/docs/WP-REGISTRY.md)
-# пишет полные русские имена («Приоритет», «Статус», «Репозитории»), а не короткие
-# канонические («P», «Ст», «Репо») — та же семантика, другое написание. Раньше
-# сверка требовала буквального совпадения и падала даже на только что созданном
-# из вендорского skeleton реестре. Синонимы резолвятся к канонической колонке до
-# проверки — те же строки find_column_indices() в check-wp-format.py уже читают
-# оба варианта позиционным fallback'ом, здесь та же терпимость явным списком.
-COLUMN_SYNONYMS = {
-    "Приоритет": "P",
-    "Статус": "Ст",
-    "Репозитории": "Репо",
-    "Репозиторий": "Репо",
-    # The English headers the registry readers accept (#2011): without them the writer
-    # appended a second, Russian set of columns to such a registry.
-    "Priority": "P",
-    "Title": "Название",
-    "Name": "Название",
-    "St": "Ст",
-    "Status": "Ст",
-    "Repo": "Репо",
-    "Repository": "Репо",
-    "Repositories": "Репо",
-    "Budget": "Бюджет",
+# Accepted spellings of every column: lib/document-formats.json.
+REQUIRED_COLUMNS = {
+    "number": "#",
+    "priority": "P",
+    "title": "Название",
+    "status": "Ст",
+    "repo": "Репо",
+    "budget": "Бюджет",
 }
-col_index = {}
-for i, name in enumerate(header_cols):
-    canonical = COLUMN_SYNONYMS.get(name, name)
-    col_index.setdefault(canonical, i)
-missing_names = [name for name in CANONICAL_NAMES if name not in col_index]
+header_cols = table_cells(header_line)
+col_index = REGISTRY_FORMAT.positions(header_cols)
+missing_names = [name for field, name in REQUIRED_COLUMNS.items() if field not in col_index]
 if missing_names:
     # issue #364: old installs cannot receive seed/template changes through
     # update.sh, so migrate the first writable registry table in place. Existing
@@ -930,11 +923,8 @@ if missing_names:
         row_idx += 1
 
     header_line = lines[header_idx]
-    header_cols = [c.strip() for c in header_line.strip().strip("|").split("|")]
-    col_index = {}
-    for i, name in enumerate(header_cols):
-        canonical = COLUMN_SYNONYMS.get(name, name)
-        col_index.setdefault(canonical, i)
+    header_cols = table_cells(header_line)
+    col_index = REGISTRY_FORMAT.positions(header_cols)
     print(
         "   ⚠ REGISTRY: добавлены отсутствовавшие колонки {} (legacy-колонки сохранены)".format(
             ", ".join(missing_names)
@@ -942,20 +932,19 @@ if missing_names:
     )
 
 repo_cell = repo if repo else "{}/inbox/WP-{}/".format(gov_repo, wp_id)
-values_by_name = {
-    "#": wp_num,
-    "P": priority,
-    "Название": "**{}**".format(title),
-    "Ст": "⏳",
-    "Репо": repo_cell,
-    "Бюджет": budget,
+values = {
+    "number": wp_num,
+    "priority": priority,
+    "title": "**{}**".format(title),
+    "status": "⏳",
+    "repo": repo_cell,
+    "budget": budget,
     # WP-505: optional column; silently skipped when the header lacks it
-    "Ставка": stake,
+    "stake": stake,
 }
 row_cells = ["—"] * len(header_cols)
-for name, idx in col_index.items():
-    if name in values_by_name:
-        row_cells[idx] = values_by_name[name]
+for field, idx in col_index.items():
+    row_cells[idx] = values.get(field, "—")
 new_row = "| " + " | ".join(row_cells) + " |\n"
 lines.insert(insert_at, new_row)
 
@@ -988,8 +977,12 @@ echo "3/5 WeekPlan..."
 if [[ -n "$WEEKPLAN_OFF_REASON" ]]; then
   echo "   ⏭️  WeekPlan: строка не добавляется ($WEEKPLAN_OFF_REASON)"
 elif [[ -n "$WEEKPLAN" ]]; then
-  if ! python3 - "$WEEKPLAN" "$WP_NUM" "$TITLE" "$PRIORITY" "$BUDGET" "$REPO" "$STAKE_CELL" <<'PYEOF'
+  if ! PYTHONPATH="$LIB_DIR" python3 - "$WEEKPLAN" "$WP_NUM" "$TITLE" "$PRIORITY" "$BUDGET" "$REPO" "$STAKE_CELL" <<'PYEOF'
 import sys, re
+
+from document_formats import load_format, plan_row_columns
+
+PLAN_FORMAT = load_format("week_plan")
 weekplan_path, wp_num, title, priority, budget = sys.argv[1:6]
 # Optional (issue #1152): the writer tests invoke this block with the first five only.
 repo = sys.argv[6] if len(sys.argv) > 6 else ""
@@ -1053,10 +1046,10 @@ with open(weekplan_path, "r", encoding="utf-8") as f:
 # the line it is; an unclosed comment swallows the rest of the file. Code comes before comments:
 # a `<!--` in fenced, indented or inline code is text and opens nothing. The rows are written
 # into the file as it is.
-# A table is a candidate only when its header has the exact cell «РП» and a cell
-# starting with the word «Статус» («Статус (на 3 июля)» counts, and gets «pending» like the
-# plain «Статус» column): «Связанные РП» (the «Стратегическая сверка» table) is not a plan
-# and would receive a nameless row.
+# A table is a candidate only when its header has the WP and the status columns, by the names of
+# lib/document-formats.json («Статус (на 3 июля)» counts, and gets «pending» like the plain
+# «Статус» column): «Связанные РП» (the «Стратегическая сверка» table) is not a plan and would
+# receive a nameless row.
 # Separator rows are matched by pattern, not by the literal `|---` (same as #901).
 #
 # STAGE ORDER. The document is read in five stages and an earlier stage takes its lines first: a
@@ -1102,14 +1095,8 @@ def table_cells(row):
     return [c.strip() for c in row.strip().strip("|").split("|")]
 
 
-def column_key(cell):
-    """Column name without its qualifier: «Статус (на 3 июля)» and «Статус W13» are «Статус»."""
-    return "Статус" if re.match(r"Статус\b", cell) else cell
-
-
 def is_plan_header(cells):
-    keys = [column_key(c) for c in cells]
-    return "РП" in keys and "Статус" in keys
+    return {"wp", "status"} <= PLAN_FORMAT.positions(cells).keys()
 
 
 def plan_distance(ancestors):
@@ -1348,13 +1335,18 @@ for i, line in enumerate(view):
 # A block with a second <summary> is not told by its name: its tables, those above the second
 # <summary> included, are left to the pilot.
 candidates = [c for c in candidates if all(b.summaries < 2 for b in c[3])]
-# The table whose «План» ancestor is the nearest wins; equal distance keeps document order.
-ranked = [(plan_distance(c[2]), n) for n, c in enumerate(candidates)]
+# The table whose «План» ancestor is the nearest wins. At equal distance a table of carried-over WPs
+# («РП | Ст | Причина»: neither a number nor an hours column) gives way to a fuller one; then
+# document order decides.
+full = [bool({"number", "hours"} & PLAN_FORMAT.positions(table_cells(c[0])).keys()) for c in candidates]
+ranked = [(plan_distance(c[2]), not full[n], n) for n, c in enumerate(candidates)]
 ranked = [r for r in ranked if r[0] is not None]
 if ranked:
-    chosen = candidates[min(ranked)[1]]
+    chosen = candidates[min(ranked)[-1]]
 elif len(candidates) == 1:
     chosen = candidates[0]
+elif full.count(True) == 1:
+    chosen = candidates[full.index(True)]
 else:
     chosen = None
 header_line, insert_at = (chosen[0], chosen[1]) if chosen else (None, None)
@@ -1367,31 +1359,23 @@ if insert_at is None:
         print("   ⚠️  WeekPlan: таблица недели (заголовок РП/Статус вне блоков «Итоги») не найдена — добавить вручную", file=sys.stderr)
 else:
     header_cols = table_cells(header_line)
-    header_keys = [column_key(c) for c in header_cols]
-    values_by_name = {
-        "🚦": flag,
-        "#": wp_num,
-        "РП": "**{}** — [описание]".format(title),
-        "h": h_val,
-        "Источник": "—",
-        "P": priority,
-        "Статус": "pending",
-        "Результат": "[заполнить]",
+    fields = PLAN_FORMAT.fields(header_cols)
+    title_cell = "**{}** — [описание]".format(title)
+    values = {
+        "light": flag,
+        "number": wp_num,
+        "wp": title_cell,
+        "hours": h_val,
+        "priority": priority,
+        "status": "pending",
+        "result": "[заполнить]",
     }
     # issue #1152 / #1170: a layout `🚦 | РП | Работа | Часы (потолок) | Источник | Ставка |
     # Статус | Репо` keeps the NUMBER in «РП» and the title in «Работа»; there is no «#»
     # column. Without this the title landed in «РП» and the other columns stayed empty.
-    if "#" not in header_keys and "Работа" in header_keys:
-        values_by_name["РП"] = "WP-{}".format(wp_num)
-        values_by_name["Работа"] = "**{}** — [описание]".format(title)
-        values_by_name["Часы (потолок)"] = h_val
-        values_by_name["Ставка"] = stake
-        values_by_name["Репо"] = repo if repo else "—"
-    row_cells = ["—"] * len(header_cols)
-    for idx, name in enumerate(header_cols):
-        key = column_key(name)  # the same normalization the header detection used
-        if key in values_by_name:
-            row_cells[idx] = values_by_name[key]
+    if plan_row_columns(fields) == ("wp", "work"):
+        values.update(wp="WP-{}".format(wp_num), work=title_cell, stake=stake, repo=repo or "—")
+    row_cells = [values.get(field, "—") for field in fields]
     # The new row keeps the indentation of the table (a table inside a list item stays one).
     indent = re.match(r"[ \t]*", lines[insert_at - 1]).group()
     new_row = indent + "| " + " | ".join(row_cells) + " |\n"

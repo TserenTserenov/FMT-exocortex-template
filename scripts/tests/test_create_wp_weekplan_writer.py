@@ -17,6 +17,7 @@
 не копию логики — иначе тест проверял бы дубликат, не продакшен-код.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -45,6 +46,7 @@ def _run_writer(weekplan_path: Path, wp_num: str, title: str, priority: str, bud
         input=WEEKPLAN_WRITER_SRC,
         capture_output=True,
         text=True,
+        env={**os.environ, "PYTHONPATH": str(CREATE_WP.parent / "lib")},
     )
 
 

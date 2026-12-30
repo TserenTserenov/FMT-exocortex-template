@@ -74,6 +74,11 @@ class ExtractPoolRowsTest(unittest.TestCase):
         text = "## План на неделю W1\n\n| # | РП | Бюджет | Статус |\n|---|---|---|---|\n| 5 | **X** | 3h | pending |\n"
         self.assertEqual([(r.wp, r.hours) for r in extract_pool_rows(text)], [("WP-5", 3.0)])
 
+    def test_hours_split_by_something_else_are_no_pool(self):
+        text = ("## План на неделю W1\n\n| # | Направление | Часы |\n|---|---|---|\n| 1 | Платформа | 20 |\n\n"
+                "| # | WP | Hours | Status |\n|---|---|---|---|\n| 4 | **X** | 1 | pending |\n")
+        self.assertEqual([(r.wp, r.title, r.hours) for r in extract_pool_rows(text)], [("WP-4", "X", 1.0)])
+
     def test_markdown_heading_section_without_source_column(self):
         text = ("## План на неделю W2\n\n| 🚦 | # | РП | h | Статус |\n|---|---|---|---|---|\n"
                 "| 🟡 | WP-7 | **Техдолг** | 2-4 | in_progress |\n\n## Приоритеты месяца\n\n"

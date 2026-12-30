@@ -1113,7 +1113,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "9f9ad58972ce58b7fff6a5ca2683bca66ec5c3933238a2ba830990b6e2a0ef37"
+      "sha256": "ffb904818b05c8db3a8f91526c0fddc62e53269177b6a8f16285ccf10dbb1418"
     },
     {
       "path": ".gitignore",
@@ -1137,7 +1137,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "24b318ba7a3247df9e8891bf417c23051ee8a936c6a91d4997c44f1313326867"
+      "sha256": "812ae24fdc4e769e834821a9d21b55248eed2003dca8664f08eaa91afb6594da"
     },
     {
       "path": "CLAUDE.md",
@@ -1557,7 +1557,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "c005582b32e85af8cdfb84671a4796b336529e8fa49d1943a051b21099695827"
+      "sha256": "cc21e8c02d87bff9cb42f15b3d1727ff4f7517609629717cfe2468f2a4168f70"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -2529,7 +2529,7 @@
     },
     {
       "path": "scripts/build-active-wp.py",
-      "sha256": "5add9a95222ca6b0ada2fba7afc44456ecb9b7960d4ad85e73e7109e1baddcfc"
+      "sha256": "134432816299869484f8d4e9b8133c7fb314065e75512c29f3bf9e3ad25995ce"
     },
     {
       "path": "scripts/canon-dirty-proposals.sh",
@@ -2633,7 +2633,7 @@
     },
     {
       "path": "scripts/check-seed-drift.sh",
-      "sha256": "f700c66bebd32f18ad85b2ddc407ba23754cffbb5d01cde4738471a936feb16b"
+      "sha256": "f22e8d846d372c1d15728d541c4934cfb7b0b0b35767f0dda6505548b8d84aa5"
     },
     {
       "path": "scripts/check-setup-update-parity.sh",
@@ -2649,11 +2649,11 @@
     },
     {
       "path": "scripts/check-wp-format.py",
-      "sha256": "05c0aea6572dd18aea7a331213a75a12d4f2f403b01d30e853944c39a159cb97"
+      "sha256": "3e2dcc98cc76abbafe2f58ec44a920c3affe84343c42fbbe03995e81ba36aa6f"
     },
     {
       "path": "scripts/check-wp-registered.sh",
-      "sha256": "d475a9a5da64478a3410b33709c27b6dc03ad71d8896f5884ff65387cd5e9d05"
+      "sha256": "e49a61c6c4129e6285a29e9a789169bb68ca100aaf5cfcb49845498a4de24b1d"
     },
     {
       "path": "scripts/check-wp-transfer-completeness.sh",
@@ -2665,7 +2665,7 @@
     },
     {
       "path": "scripts/close-wp.sh",
-      "sha256": "c719e36acaa97d991d0391bfffd432a815a23261c6e081bdc3442cf4d322ba32"
+      "sha256": "bc9a49ad9b01c5d1993a1da14908a28c401d25feaa79d297d91ec82c09884e54"
     },
     {
       "path": "scripts/close_verify_fallback.py",
@@ -2705,7 +2705,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "3bece35a4a6b7310b19718668480b4bfd01755001d59f0c72a263b599c06b873"
+      "sha256": "cdb96c0f7f20be6b23713ed07b29a0d13e48c494edc8bc69595aff4e1c254572"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -3044,6 +3044,14 @@
       "sha256": "d9eef343cb0b74c981eca4e16374e472b39e0dcf6c6d71a40cb2a5fbe021508a"
     },
     {
+      "path": "scripts/lib/document-formats.json",
+      "sha256": "0ef5db54d62c9c003ea98f97f075655d470d263b35de69945c9319b2e18498ba"
+    },
+    {
+      "path": "scripts/lib/document_formats.py",
+      "sha256": "dfc52c73d79d67fb9b42aea1e98c943274e2d57e061105b3d5c11991531666f0"
+    },
+    {
       "path": "scripts/lib/find-python3.sh",
       "sha256": "233f8cae21fd95c0ed89af7b690a353159d8dc11c22440b145666272f055b3a9"
     },
@@ -3125,15 +3133,15 @@
     },
     {
       "path": "scripts/lib/week_plan_done.py",
-      "sha256": "8b09e3a2d21a923c450ac719d92160a5e953506c830a04536fe6ddc64da0bf96"
+      "sha256": "1eed64037946e9e1754ee0c50a2996bab9295de958aa828427293fc65c54e97d"
     },
     {
       "path": "scripts/lib/week_pool.py",
-      "sha256": "0880709f2035e724a4ab5458cf2902e93bc093fac987bfdcb79b65cdd08f6ee1"
+      "sha256": "fb50516cb09d507283f1f2f9707a71005ffe8ef192c0c220260cc650003f082f"
     },
     {
       "path": "scripts/lib/wp-num.sh",
-      "sha256": "f242ab37462388bf4ce87fd580d0fbda01624087b25c455ce3d0198939021179"
+      "sha256": "829042ce7778980e607de566265c5b4cfbafb1f1847be317126d75281c943e44"
     },
     {
       "path": "scripts/lib/wp_inbox.py",
@@ -3433,7 +3441,7 @@
     },
     {
       "path": "scripts/tests/test_create_wp_weekplan_writer.py",
-      "sha256": "9248ad8ea3e62341adf5705722d47dae88f70f9ec37287a5d64ad59006381f92"
+      "sha256": "45a532ea0e3b26b200efed74ffc896696a7091104a2aa04ad049ff4a5d5eaffa"
     },
     {
       "path": "scripts/tests/test_critical_alert_contract.sh",
@@ -3521,7 +3529,7 @@
     },
     {
       "path": "scripts/tests/test_issue_473_build_active_wp_columns.py",
-      "sha256": "c315bcc73c7ec5ea5a6b97cfd49439978c67507930bebaea0ff061c176e743b3"
+      "sha256": "19492389767fe48631fee18e91c6a429f2f8d75ff6af835f250dfb066af52830"
     },
     {
       "path": "scripts/tests/test_issue_473_wp_sync_bundle_status.sh",
@@ -3816,6 +3824,14 @@
       "sha256": "97f76e3c6127456d1600eeb68674861c010e821a4663a530f954c7efb69ff0c1"
     },
     {
+      "path": "seed/strategy/scripts/lib/document-formats.json",
+      "sha256": "0ef5db54d62c9c003ea98f97f075655d470d263b35de69945c9319b2e18498ba"
+    },
+    {
+      "path": "seed/strategy/scripts/lib/document_formats.py",
+      "sha256": "3c234b1c8ea564bfec9548e62625f7f79140a073fd4372c564c7f26af17f517c"
+    },
+    {
       "path": "seed/strategy/scripts/lib/find-python3.sh",
       "sha256": "acf0f887ca040d90d2ef6ea604fa7109891a9cd3bcec77dc5354c44a179a92c3"
     },
@@ -3865,7 +3881,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/week_pool.py",
-      "sha256": "bccbe819c599c47c88de8fdb7a72483288d2edf89e42450deda407672613b7d5"
+      "sha256": "985cb23c3258acea0e11eeb5becc3cd50550f3c1059f12333c03c7b5fef96ad0"
     },
     {
       "path": "seed/strategy/scripts/lib/wp_inbox.py",
@@ -4009,6 +4025,7 @@
     "scripts/tests/day-open-world-fill-smoke.sh",
     "scripts/tests/dryrun-gate-knowledge-namespace-regression.sh",
     "scripts/tests/fixtures/discovery-session-pre-f38.SKILL.md",
+    "scripts/tests/fixtures/document-formats-examples.json",
     "scripts/tests/fixtures/ds-publish-637a526.sh",
     "scripts/tests/fixtures/ledger-event-diff-5b7307ed78.py",
     "scripts/tests/git-sync-status-smoke.sh",
@@ -4165,6 +4182,7 @@
     "scripts/tests/test_delivery_content.py",
     "scripts/tests/test_delivery_formal.py",
     "scripts/tests/test_dispatcher_dsh_executor.py",
+    "scripts/tests/test_document_formats.py",
     "scripts/tests/test_dry_run_gate.py",
     "scripts/tests/test_dsh_skills_install.sh",
     "scripts/tests/test_export_glossary_snapshot.py",

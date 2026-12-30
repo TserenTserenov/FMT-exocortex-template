@@ -251,6 +251,9 @@ PLATFORM_HOOKS_EXPLICIT_INCLUDE=(
     "seed/strategy/scripts/lib/plan_hours.py"
     "seed/strategy/scripts/lib/plan_table.py"
     "seed/strategy/scripts/lib/week_pool.py"
+    # column names week_pool.py reads the week plan by
+    "seed/strategy/scripts/lib/document_formats.py"
+    "seed/strategy/scripts/lib/document-formats.json"
     # #1831: week-label rule sourced by day-open-scaffold.sh and day-open-pipeline.sh.
     "seed/strategy/scripts/lib/week-label.sh"
     "seed/strategy/scripts/lib/find-python3.sh"

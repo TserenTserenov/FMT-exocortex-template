@@ -103,3 +103,9 @@ def test_header_lookalike_without_separator_is_not_mistaken_for_real_header():
     assert problems == []
     assert rows[0]["name"] == "Тест"
     assert rows[0]["status"] == "✅"
+
+
+def test_a_small_table_with_the_number_column_elsewhere_is_no_registry():
+    module = load_module()
+    legend = "| Ст | Значение | # |\n|---|---|---|\n| ⏳ | ждёт | 3 |\n\n"
+    assert module.find_header_columns(legend + EXTRA_COLUMN_REGISTRY) == module.find_header_columns(EXTRA_COLUMN_REGISTRY)
