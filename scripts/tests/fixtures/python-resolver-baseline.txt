@@ -30,6 +30,7 @@ scripts/grok-peer-adapter.sh	_LANG_RESULT=$(printf '%s' "$GROK_OUTPUT" | python3
 scripts/grok-peer-adapter.sh	if python3 "$SCRIPT_DIR/content-filter-apply.py" "$CONTENT_FILTER_MAP" \
 scripts/grok-peer-adapter.sh	python3 "$SCRIPT_DIR/peer-adapter-filter.py"
 scripts/hermes-peer-adapter.sh	_LANG_RESULT=$(printf '%s' "$RESPONSE" | python3 "$_LANG_CHECK" 2>/dev/null || true)
+scripts/iwe-secret.sh	bash scripts/iwe-secret.sh allow wakatime-day-total WAKATIME_API_KEY /usr/bin/python3 "$PWD/scripts/wakatime-day-total.py"
 scripts/kimi-peer-adapter.sh	if python3 "$SCRIPT_DIR/content-filter-apply.py" "$CONTENT_FILTER_MAP" \
 scripts/kimi-peer-adapter.sh	python3 "$SCRIPT_DIR/peer-adapter-filter.py"
 scripts/kimi-peer-adapter.sh	| python3 "$HINDSIGHT_SCRIPT" 2>/dev/null || true

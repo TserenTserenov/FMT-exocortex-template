@@ -182,7 +182,7 @@ PY3="$(bash "$S/lib/find-python3.sh")" && "$PY3" "$S/archive-cadence-sweep.py" -
 > **issue #880:** `backup_enabled: false` в `params.yaml` → пользователь ведёт свой бэкап через собственное расширение (`week-close.after.*.md`) — пропустить 7a и 7b целиком, не запускать встроенную проверку/бэкап вообще.
 
 ```bash
-grep -qE '^backup_enabled:[[:space:]]*false([[:space:]]*(#.*)?)?$' "${WORKSPACE_DIR}/params.yaml" 2>/dev/null && BACKUP_DISABLED=1 || BACKUP_DISABLED=0
+grep -qiE "^[[:space:]]*backup_enabled[[:space:]]*:[[:space:]]*[\"']?(false|no|off)[\"']?[[:space:]]*(#.*)?\$" "${IWE_WORKSPACE:-${WORKSPACE_DIR:-$HOME/IWE}}/params.yaml" 2>/dev/null && BACKUP_DISABLED=1 || BACKUP_DISABLED=0
 ```
 
 `BACKUP_DISABLED=1` → пропустить 7a и 7b, перейти к 7c. Иначе:
@@ -297,7 +297,7 @@ fi
 > Только чтение, значения не показываются. Включено по умолчанию (решение пилота 09.12, РП-616 Ф24); `secrets_report_enabled: false` в `params.yaml` выключает шаг. Ключа в файле нет = включено.
 
 ```bash
-grep -qE '^secrets_report_enabled:[[:space:]]*false([[:space:]]*(#.*)?)?$' "${WORKSPACE_DIR}/params.yaml" 2>/dev/null && SECRETS_REPORT_DISABLED=1 || SECRETS_REPORT_DISABLED=0
+grep -qiE "^[[:space:]]*secrets_report_enabled[[:space:]]*:[[:space:]]*[\"']?(false|no|off)[\"']?[[:space:]]*(#.*)?\$" "${IWE_WORKSPACE:-${WORKSPACE_DIR:-$HOME/IWE}}/params.yaml" 2>/dev/null && SECRETS_REPORT_DISABLED=1 || SECRETS_REPORT_DISABLED=0
 [ "$SECRETS_REPORT_DISABLED" = 1 ] || bash "${IWE_SCRIPTS}/iwe-secret-report.sh" --signal || true
 ```
 
