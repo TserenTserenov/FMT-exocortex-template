@@ -7,9 +7,6 @@
 # A: the files changed by #1709 name the current sections together with their titles and no longer name the
 #    old numbers. B: when DP.ARCH.001 is on this machine, every section number the references use exists in it
 #    under the title the reference gives - a next renumbering makes this test fail instead of going unnoticed.
-#
-# Left out on purpose (separate owners): CLAUDE.md section 5 (author-sourced) and the AR.003 message in
-# .claude/hooks/rule-engine.sh still say "DP.ARCH.001 §7".
 set -uo pipefail
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd -P)"
@@ -34,6 +31,11 @@ has   extensions/agent-inbox/SPEC.md 'DP.ARCH.001 §15 «Архитектурн�
 lacks extensions/agent-inbox/SPEC.md 'DP.ARCH.001 §7'
 has   docs/learning-path/08-quality-and-architecture.md 'DP.ARCH.001 § 12.7]'
 lacks docs/learning-path/08-quality-and-architecture.md 'DP.ARCH.001 § 4.7'
+
+has   CLAUDE.md 'принципы DP.ARCH.001 §15'
+lacks CLAUDE.md 'DP.ARCH.001 §7'
+has   .claude/hooks/rule-engine.sh 'DP.ARCH.001 §15'
+lacks .claude/hooks/rule-engine.sh 'DP.ARCH.001 §7'
 
 echo "--- #1709 B: the numbers exist in DP.ARCH.001 under these titles ---"
 DOC="${DP_ARCH_001_FILE:-}"

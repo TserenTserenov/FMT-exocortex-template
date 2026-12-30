@@ -72,6 +72,8 @@ class Report:
     adopted: list[str] = field(default_factory=list)
     adoptable: list[str] = field(default_factory=list)  # conflicts that are real folders of a skill
     backup: Path | None = None
+    workspace: Path | None = None
+    agent: str = ""
 
     def lines(self, dry_run: bool) -> list[str]:
         verb = "would " if dry_run else ""
@@ -85,7 +87,8 @@ class Report:
                        f"remove its link and move the folder back (mv {self.backup}/<name> <the agent folder>/)")
         if self.adoptable:
             out.append(f"HINT: {len(self.adoptable)} old copies ({', '.join(self.adoptable)}); to replace them by links "
-                       "with a backup, run again with --adopt NAME (or --adopt-all); see docs/AGENT-VENDOR-SETUP.md")
+                       f"with a backup, run: python3 \"{Path(__file__).resolve()}\" --workspace \"{self.workspace}\" --agent {self.agent} "
+                       "--adopt NAME (or --adopt-all); update.sh does not take this key; see docs/AGENT-VENDOR-SETUP.md")
         out.append(
             f"skill links: {len(self.created)} new, {len(self.kept)} kept, {len(self.removed)} removed, "
             f"{len(self.conflicts)} conflicts, {len(self.refused)} refused"
@@ -214,7 +217,7 @@ def sync(workspace: Path, agent: str, dry_run: bool = False, adopt: frozenset[st
     folder = workspace / AGENT_FOLDERS[agent]
     wanted = set(skill_agents.select_for(SELECTION_AGENT[agent], skills_root))
     adopt = adopt or frozenset()
-    report = Report()
+    report = Report(workspace=workspace, agent=agent)
     report.backup = workspace / BACKUP_ROOT / f"{agent}-{time.strftime('%Y%m%dT%H%M%SZ', time.gmtime())}"
     problem = folder_problem(folder)
     if problem:

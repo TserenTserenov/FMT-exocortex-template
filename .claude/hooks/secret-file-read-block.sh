@@ -302,13 +302,6 @@ PY_PATH
   base_n=$(printf '%s' "$base" | sed -E 's/[[:space:].]+$//' | tr '[:upper:]' '[:lower:]')
   base_original_n=$(basename "$target_original_n" | sed -E 's/[[:space:].]+$//') || security_failure
 
-  case "$base_original_n" in
-    *.example|*.sample|*.template|*.dist|*.example.*|*.sample.*)
-      template_hit=1
-      return 0
-      ;;
-  esac
-
   # Normalised aliases add denials; they must never remove a denial of the original spelling.
   for candidate_path in "$target_original_n" "$target_written_n" "$target_n"; do
     case "/$candidate_path/" in
@@ -324,6 +317,17 @@ PY_PATH
     fi
     [ -z "$matched" ] || break
   done
+  # A template name (*.example) is an exception to the rules about file names only:
+  # inside .secrets/ and .railway/ every file stays protected.
+  if [ -z "$matched" ] || [ "$matched" = "secrets/ dir (sops)" ]; then
+    case "$base_original_n" in
+      *.example|*.sample|*.template|*.dist|*.example.*|*.sample.*)
+        matched=""
+        template_hit=1
+        return 0
+        ;;
+    esac
+  fi
   if [ -z "$matched" ]; then
     for candidate_base in "$base_original_n" "$base_n"; do
     case "$candidate_base" in
@@ -333,6 +337,8 @@ PY_PATH
       id_rsa|id_rsa.*|id_ed25519|id_ed25519.*|id_ecdsa|id_ecdsa.*) matched="ssh-key" ;;
       *-secret.yaml|*-secret.yml|*-secret.json|*-secret.txt|*-secret.ini|*-secret.conf|secrets.yaml|secrets.yml|secrets.json|credentials.yaml|credentials.yml|credentials.json) matched="secret/creds file" ;;
       .netrc|.proxy-env|.proxy-secret) matched=".netrc/proxy" ;;
+      .npmrc) matched=".npmrc" ;;
+      .envrc) matched=".envrc" ;;
       .git-credentials) matched="git-credentials" ;;
       wrangler.toml) matched="wrangler.toml" ;;
     esac

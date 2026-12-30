@@ -74,7 +74,7 @@ check_at_least "every archive record format carries the pilot decision (step 10 
 check "principle: a note leaves the box only with the pilot decision recorded" "1" "$(count_fixed '**Каждый разбор — запись решения:**' "$PROMPT")"
 check "manual cleanup is the main way to remove a note, with step 10 and the safety net named as the exceptions" "1" "$(count_fixed 'Это основной путь физического удаления из `fleeting-notes.md` (кроме шага 10' "$PROMPT")"
 check "no claim of an 'only way' to remove a note is left (step 10 and the safety net remove too)" "0" "$(count_fixed 'единственный путь физического удаления' "$PROMPT")"
-check "the legend names the safety net as the only writer of a plain note's archive record" "1" "$(count_fixed 'только скриптом-страховкой, запись «auto-cleanup»' "$PROMPT")"
+check "the legend: a note without bold is not a closed one (WP-529)" "1" "$(count_fixed 'bold потерян — решения пилота нет' "$PROMPT")"
 
 echo "== A3: pilot-only contract: no automatic and no headless run =="
 check "the precondition says automatic runs are off" "1" "$(count_fixed 'Автоматические запуски отключены' "$PROMPT")"
@@ -141,13 +141,66 @@ Note H plain, no mark at all
 ~~Note I struck through by the pilot~~ ✅предложено
 
 ---
+
+Note J decided in words
+**Решение пилота:** в шум
+
+---
+
+Note K with an empty decision field
+**Решение пилота:**
+
+---
+
+Note L talks about a decision: спросить, где Решение пилота: устно или в чате
+
+---
+
+Note M1 waits, the decision field holds a filler
+**Решение пилота:** —
+
+---
+
+Note M2 waits, the decision field holds a filler
+**Решение пилота:** ?
+
+---
+
+Note M3 waits, the decision field holds a filler
+Решение пилота: нет
+
+---
+
+Note M4 waits, the decision field holds a filler
+**Разбор:** 2026-12-30 — **Решение пилота:** ожидается
+
+---
+
+Note M5 waits, the decision field holds a filler
+Решение пилота: ждёт решения пилота
+
+---
+
+Note M6 waits, the decision field holds a filler
+Решение пилота: пока не принято
+
+---
+
+Note N decided with a no at the start
+Решение пилота: нет, в шум
+
+---
 EOF
 CLEAN_OUT="$(env HOME="$SB/clean-home" IWE_CLEANUP_REPO_DIR="$SB/clean" "$PY3" "$CLEANUP_PY" 2>&1)"
-check "cleanup run: 3 archived (D, H, I: closed by the pilot or never marked), 6 kept" "Cleaned: 3 archived, 6 kept" "$CLEAN_OUT"
+check "cleanup run: 4 archived (D, I, J, N: closed by the pilot), 15 kept" "Cleaned: 4 archived, 15 kept" "$CLEAN_OUT"
 check "cleanup: the proposed notes and the new note stay in the box" "3" "$(grep -c '^\*\*Note' "$SB/clean/inbox/fleeting-notes.md")"
 check "cleanup: a proposed note without bold stays in the box, typed with a space or with a capital too" "3" "$(grep -cE '^Note [EFG] ' "$SB/clean/inbox/fleeting-notes.md")"
 check "cleanup: the struck-through note went to the archive" "1" "$(count_fixed 'Note D closed by the pilot' "$SB/clean/archive/notes/Notes-Archive.md")"
-check "cleanup control: a plain note without any mark is still archived" "1" "$(count_fixed 'Note H plain, no mark at all' "$SB/clean/archive/notes/Notes-Archive.md")"
+check "cleanup: a plain note without the pilot's decision stays in the box (WP-529)" "1" "$(count_fixed 'Note H plain, no mark at all' "$SB/clean/inbox/fleeting-notes.md")"
+check "cleanup: an empty decision field is no decision" "1" "$(count_fixed 'Note K with an empty decision field' "$SB/clean/inbox/fleeting-notes.md")"
+check "cleanup: a filler in the decision field (dash, ?, none, waiting) is no decision" "6" "$(grep -c '^Note M' "$SB/clean/inbox/fleeting-notes.md")"
+check "cleanup: a note with the pilot's decision in words went to the archive" "1" "$(count_fixed 'Note J decided in words' "$SB/clean/archive/notes/Notes-Archive.md")"
+check "cleanup: the archive record of a struck-through note names the decision" "2" "$(count_fixed '**Решение пилота:** зачёркнута пилотом' "$SB/clean/archive/notes/Notes-Archive.md")"
 check "cleanup: a note the pilot struck through is archived even though the mark is still on its line" "1" "$(count_fixed 'Note I struck through by the pilot' "$SB/clean/archive/notes/Notes-Archive.md")"
 
 # ==== LAYER B: the scheduler never starts note-review ====
@@ -448,6 +501,7 @@ echo "== H: the safety net, the canary and the Day Open scanner answer the same 
 # such as ": задача" or "(шум)", sometimes no bold. The decision the three share: the mark in the FIRST line of a note
 # makes it "waiting for the pilot's decision", unless that line is no note title (a quote, a heading, a timestamp, a
 # list item) or the pilot struck the note through. Every row is the first line of a one-note box; the expectation is
+# (the safety net keeps every line the pilot did not strike through, a plain or an odd one included, WP-529)
 # "kept by the safety net / counted as NEW by the canary / listed for the pilot by the scanner". A note nobody touched
 # is new and listed; a deferred 🔄 note is kept and not listed (the strategy session handles it); a bold line with
 # other text and no mark is the old legacy case (counted new by the canary, not listed by the scanner). The title the
@@ -472,15 +526,15 @@ H_ROWS=(
     'T15|1/0/1|Bare colon ✅предложено: задача'
     'T16|1/0/1|Bare mid ✅предложено в середине строки'
     'T17|1/0/1|Заметка про слово ✅предложено в тексте'
-    'T18|0/0/0|> quoted ✅предложено'
+    'T18|1/0/0|> quoted ✅предложено'
     'T19|0/0/0|~~Struck~~ ✅предложено'
     'T20|0/0/0|~~Struck~~'
-    'T21|0/0/0|- item ✅предложено'
-    'T22|0/0/0|* item ✅предложено'
-    'T23|0/0/0|1. numbered ✅предложено'
-    'T24|0/0/0|# Heading ✅предложено'
-    'T25|0/0/0|<sub>10.09.2026, 15:32</sub> ✅предложено'
-    'T26|0/0/0|Plain note'
+    'T21|1/0/0|- item ✅предложено'
+    'T22|1/0/0|* item ✅предложено'
+    'T23|1/0/0|1. numbered ✅предложено'
+    'T24|1/0/0|# Heading ✅предложено'
+    'T25|1/0/0|<sub>10.09.2026, 15:32</sub> ✅предложено'
+    'T26|1/0/0|Plain note'
     'T27|1/0/0|**Deferred** 🔄'
     'T28|1/0/1|**Both** 🔄 ✅предложено'
     'T29|1/0/0|Plain 🔄'

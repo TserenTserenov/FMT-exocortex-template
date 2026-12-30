@@ -31,15 +31,13 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 SCRIPT = ROOT / "roles" / "strategist" / "scripts" / "cleanup-processed-notes.py"
 
-# The timestamp format below is the one the issue reproduces with; it does not
-# match extract_note_date(), so the "younger than 24h" guard never applies and
-# the result depends only on the keep/archive rules and not on today's date.
+# Only a note closed by the pilot is archived (WP-529), so the notes to archive are struck through.
 HEADER_NO_FRONTMATTER = "# Fleeting Notes\n\n> описание\n\n---\n"
 HEADER_WITH_FRONTMATTER = "---\ntitle: Fleeting\n---\n\n# Fleeting Notes\n\n> описание\n\n---\n"
 
-NOTE_A = "Заметка A (нежирная, старше 24ч)\n<sub>10.09.2026, 15:32</sub>"
-NOTE_B = "Заметка B (нежирная, старше 24ч)\n<sub>10.09.2026, 15:36</sub>"
-NOTE_C = "Заметка C (нежирная, старше 24ч)\n<sub>10.09.2026, 18:30</sub>"
+NOTE_A = "~~Заметка A~~\n<sub>10.09.2026, 15:32</sub>"
+NOTE_B = "~~Заметка B~~\n<sub>10.09.2026, 15:36</sub>"
+NOTE_C = "~~Заметка C~~\n<sub>10.09.2026, 18:30</sub>"
 NOTE_BOLD = "**Новая жирная заметка**\n<sub>30.09.2026, 09:00</sub>"
 
 
@@ -102,9 +100,9 @@ def test_no_frontmatter_header_ends_at_first_rule(cleanup_module):
     assert header == "# Fleeting Notes\n\n> описание\n\n---"
     assert len(blocks) == 3
     assert [b.split("\n")[0] for b in blocks] == [
-        "Заметка A (нежирная, старше 24ч)",
-        "Заметка B (нежирная, старше 24ч)",
-        "Заметка C (нежирная, старше 24ч)",
+        "~~Заметка A~~",
+        "~~Заметка B~~",
+        "~~Заметка C~~",
     ]
 
 
@@ -113,7 +111,7 @@ def test_frontmatter_box_keeps_working_as_before(cleanup_module):
 
     assert header == HEADER_WITH_FRONTMATTER.rstrip("\n")
     assert len(blocks) == 2
-    assert blocks[0].startswith("Заметка A")
+    assert blocks[0].startswith("~~Заметка A~~")
     assert blocks[1].startswith("**Новая жирная заметка**")
 
 
@@ -157,7 +155,7 @@ def test_all_old_notes_are_archived_without_frontmatter(tmp_path):
 def test_live_case_eight_notes_seven_processed(tmp_path):
     # The case from the issue: 8 notes, 7 of them processed. The old splitter saw 6 blocks
     # and would have archived 5, leaving the two oldest in the box for good.
-    processed = [f"Обработанная заметка {n}\n<sub>1{n}.09.2026, 10:00</sub>" for n in range(1, 8)]
+    processed = [f"~~Обработанная заметка {n}~~\n<sub>1{n}.09.2026, 10:00</sub>" for n in range(1, 8)]
     ws = _workspace(tmp_path, _box(HEADER_NO_FRONTMATTER, *processed, NOTE_BOLD))
 
     result = _run_cleanup(tmp_path)
@@ -173,7 +171,7 @@ def test_live_case_eight_notes_seven_processed(tmp_path):
     assert "**Новая жирная заметка**" not in archive
 
 
-def test_frontmatter_box_archives_plain_and_keeps_bold(tmp_path):
+def test_frontmatter_box_archives_closed_and_keeps_bold(tmp_path):
     ws = _workspace(tmp_path, _box(HEADER_WITH_FRONTMATTER, NOTE_BOLD, NOTE_A))
 
     result = _run_cleanup(tmp_path)
@@ -215,3 +213,16 @@ def test_missing_archive_directory_is_created(tmp_path, header):
     assert "Заметка A" in _archive_text(ws)
     assert "Заметка A" not in _fleeting_text(ws)
     assert "**Новая жирная заметка**" in _fleeting_text(ws)
+
+
+def test_plain_old_note_without_a_decision_stays(tmp_path):
+    # WP-529: a note without bold used to go to the archive a day later, although nobody had decided on it.
+    plain = "Простая заметка\n<sub>1 янв, 10:00</sub>"
+    content = _box(HEADER_NO_FRONTMATTER, plain, NOTE_BOLD)
+    ws = _workspace(tmp_path, content)
+
+    result = _run_cleanup(tmp_path)
+
+    assert result.returncode == 0, result.stderr
+    assert _fleeting_text(ws) == content
+    assert _archive_text(ws) == ""

@@ -85,6 +85,7 @@ pattern_ids=$(printf '%s' "$analysis" | "$SECRET_BYPASS_JQ" -r '.pattern_ids | j
 direct_read=$(printf '%s' "$analysis" | "$SECRET_BYPASS_JQ" -r '.direct_sensitive_read')
 direct_upload=$(printf '%s' "$analysis" | "$SECRET_BYPASS_JQ" -r '.direct_sensitive_upload')
 bulk_enumeration=$(printf '%s' "$analysis" | "$SECRET_BYPASS_JQ" -r '.bulk_secret_enumeration // false')
+secret_in_search=$(printf '%s' "$analysis" | "$SECRET_BYPASS_JQ" -r '.secret_in_search_scope // false')
 shell_model=$(printf '%s' "$analysis" | "$SECRET_BYPASS_JQ" -r '.shell_model // "unreported"')
 
 if secret_bypass_check INPUT; then
@@ -130,6 +131,11 @@ if [ "$direct_read" = "true" ]; then
   # so point at that instead of a nonexistent wrapper.
   deny_command "deny-bash-read" "direct-sensitive-read" \
     "Чтение чувствительного файла через Bash заблокировано до попадания значения в контекст. Не называй файл в команде — передай значение через \$VAR/env, программа читает их через os.environ. Разовый обход требует CC_ALLOW_SECRETS_INPUT=1 и срока CC_ALLOW_SECRETS_INPUT_UNTIL не более 15 минут. Блок хука ≠ «доступа нет» — см. lessons_blocked_probe_is_not_verification.md."
+fi
+
+if [ "$secret_in_search" = "true" ]; then
+  deny_command "deny-bash-search" "secret-in-search-scope" \
+    "Поиск по папке заблокирован: внутри лежит файл с секретами (.env, .npmrc, ключ, папка .secrets), и найденные строки из него попали бы в контекст. Сузь поиск: другая папка, --include='*.md', git grep (ищет только в файлах под git) или исключения --exclude='.env*' --exclude=.npmrc --exclude='*.pem' --exclude='*.key' --exclude-dir=.secrets. Если нужны только имена файлов, добавь -l."
 fi
 
 if [ "$bulk_enumeration" = "true" ]; then

@@ -911,6 +911,12 @@ jobs:
       # Issues #919/#920/#929: scheduler row, uninstalled Scout, Day Close recognition.
       - name: Run Day Open traffic-light and Day Close recognition test
         run: bash scripts/tests/test_issues_919_920_929_day_open.sh
+      # WP-529: the week close shows unsaved work and asks; it does not send it on its own.
+      - name: Run week close asks-before-commit test
+        run: bash scripts/tests/test-wp529-week-close-asks-before-commit.sh
+      # Issues #959/#961 (WP-529): the notes cleanup archives only what the pilot closed.
+      - name: Run notes cleanup test
+        run: bash scripts/tests/test_issue_961_note_review_pilot_only.sh
       # Issue #940: the Bash guard and its guarded-rm wrapper. Commands are passed to the hook
       # as data; nothing is executed.
       - name: Run destructive-guard tests
@@ -933,6 +939,8 @@ jobs:
           bash .claude/hooks/tests/test-destructive-guard-monotone.sh
           bash .claude/hooks/tests/test-destructive-guard-legacy-floor.sh
           bash .claude/hooks/tests/test-guard-readiness.sh
+          bash .claude/hooks/tests/test-secret-leak-block-links-search-and-forms.sh
+          bash .claude/hooks/tests/test-secret-file-read-block-names-and-env.sh
           python3 .claude/hooks/tests/test-codex-guard-adapter.py
           python3 .claude/hooks/tests/test-kimi-guard-adapter.py
           python3 scripts/tests/test_wp592_kimi_day_marker.py
