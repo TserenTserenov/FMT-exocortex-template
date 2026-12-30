@@ -105,7 +105,7 @@ iwe_day_window() {
 
 PARAMS_FILE="$IWE/params.yaml"
 MULTIPLIER_ENABLED="true"
-if [ -f "$PARAMS_FILE" ] && grep -qE '^multiplier_enabled:[[:space:]]*false([[:space:]]*(#.*)?)?$' "$PARAMS_FILE"; then
+if [ -f "$PARAMS_FILE" ] && grep -qiE "^multiplier_enabled:[[:space:]]*(false|\"false\"|'false')[[:space:]]*(#.*)?\$" "$PARAMS_FILE"; then
   MULTIPLIER_ENABLED="false"
 fi
 if [ "$MULTIPLIER_ENABLED" = "false" ]; then
@@ -1481,12 +1481,11 @@ render_scout() {
 render_fleeting_notes() {
   local notes_file="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/inbox/fleeting-notes.md"
 
-  # One decision with the safety net (cleanup-processed-notes.py should_keep) and the canary (strategist.sh
-  # count_new_bold_notes): the mark "✅предложено" counts in the FIRST line of a note (the line after a --- rule),
+  # One decision with the canary (strategist.sh count_new_bold_notes): the mark "✅предложено" counts in the FIRST line of a note (the line after a --- rule),
   # with or without bold, wherever it stands in that line. A first line that is a quote, a heading, a timestamp, a
   # struck-through note (~~) or a list item is no note title. A bold title alone on a line (**Title**), or followed
   # by the mark, is taken wherever it stands (the legacy rule): a bold line inside a note body is listed, and counted
-  # by the canary, too; the safety net looks at the first line only. The printed title has the mark and 🔄 cut out;
+  # by the canary, too. The printed title has the mark and 🔄 cut out;
   # a title without them stays as typed, and a line with nothing but the mark keeps it so that the row has a name.
   # awk, not grep -i / tolower: Cyrillic case folding depends on the locale, so the mark is spelled out in
   # (п|П) pairs; the no-break space is spelled in octal because [[:space:]] does not cover it in every locale.

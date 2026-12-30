@@ -102,6 +102,23 @@ resolve_inbox_folder() {
   echo "${bare:-WP-$pad}"
 }
 
+# Two folders of one WP (WP-030 with the card, WP-30 with a mailbox): only the folder chosen above
+# is read, so a mailbox in the other one is named on stderr instead of staying unseen.
+warn_unread_box() {
+  local n sp chosen rel
+  n=$(bare_wp "$1")
+  chosen=$(resolve_inbox_folder "$n")
+  for sp in "$(printf '%03d' "$n")" "$n"; do
+    [[ "WP-$sp" != "$chosen" ]] || continue
+    rel="inbox/WP-$sp/INBOX.md"
+    if [[ -n "$rev" ]]; then git -C "$repo" cat-file -e "$rev:$rel" 2>/dev/null || continue
+    else [[ -f "$repo/$rel" ]] || continue
+    fi
+    echo "wp-inbox: у РП-$n две папки: читается inbox/$chosen, записи из $rel не видны. Объедините папки вручную: перенесите в inbox/$chosen письма (номера И-N могут совпасть, тогда перенумеруйте) и остальные файлы, затем удалите пустую папку" >&2
+    return 0
+  done
+}
+
 sha256_stdin() {
   if command -v sha256sum >/dev/null 2>&1; then sha256sum | cut -d' ' -f1
   else shasum -a 256 | cut -d' ' -f1
@@ -272,6 +289,7 @@ if [[ "$cmd" == "pending" ]]; then
     num=$(printf '%s' "$rel" | sed -E 's|^inbox/WP-([0-9]+)/INBOX\.md$|\1|')
     [[ "$num" =~ ^[0-9]+$ ]] || continue
     num=$(bare_wp "$num")   # report «WP-30» for both inbox/WP-030 and inbox/WP-30
+    [[ "$rel" == "inbox/$(resolve_inbox_folder "$num")/INBOX.md" ]] || warn_unread_box "$num"
     headers=$(entries_with_status "$num" "новое" | grep -E '^## И-[0-9]+ · ' || true)
     [[ -n "$headers" ]] || continue
     oldest=$(printf '%s\n' "$headers" | sed -E 's/^## И-[0-9]+ · ([0-9-]+) · .*/\1/' | sort | head -1)
@@ -284,6 +302,7 @@ target="${to:-$wp}"
 [[ -n "$target" ]] || die "укажите --to (add) или --wp (остальные команды)"
 n=$(normalize_wp "$target")
 folder=$(resolve_inbox_folder "$n")
+warn_unread_box "$n"
 dir="$repo/inbox/$folder"
 card="$dir/$folder.md"
 box="$dir/INBOX.md"

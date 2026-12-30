@@ -382,14 +382,18 @@ echo "--- 11. WEEKREPORT ---"
 ls "$GOV/current/"WeekReport*.md 2>/dev/null || echo "(absent — fallback: write day facts to WeekPlan, flag for split)"
 
 echo "--- 12. NEW LETTERS TO WPS ---"
-if LETTERS=$(bash "$SCRIPT_DIR/wp-inbox.sh" pending --repo "$GOV" 2>/dev/null); then
+LETTER_NOTES=$(mktemp)
+if LETTERS=$(bash "$SCRIPT_DIR/wp-inbox.sh" pending --repo "$GOV" 2>"$LETTER_NOTES"); then
   [ -z "$LETTERS" ] && echo "(none)"
+  # A mailbox in a second folder of the same WP is not read; the mailbox program names it on stderr.
+  sed -n 's/^wp-inbox: \(.*две папки.*\)$/⚠️ \1/p' "$LETTER_NOTES"
   while IFS=$'\t' read -r wp count oldest; do
     [ -n "$wp" ] && echo "$wp: новых писем $count, старейшее от $oldest"
   done <<< "$LETTERS"
 else
   echo "⚠️ ящики писем прочитать не удалось: bash \"$SCRIPT_DIR/wp-inbox.sh\" pending --repo \"$GOV\""
 fi
+rm -f "$LETTER_NOTES"
 
 echo "--- 13. FACTS OF THE DAY (records of programs) ---"
 day_facts

@@ -17,6 +17,8 @@
   "format.month_genitive.9": "сентября",
   "recognition.close_day": "итоги дня|закрываю день|закрывай день",
   "recognition.close_session": "закрывай|закрываю|закрывай сессию",
+  "recognition.close_other_object": "(закрывай|закрываю) +((этот|эту|эти|данный|данную|ещё|еще) +)?((ф|#|№)[ -]?[0-9]+|pr|issue|(шаг|этап|фаз|пункт|вопрос|тикет|баг|ошибк|файл|ветк|запрос|обращени)[^ .,;:!?]*( +(ф|#|№)?[ -]?[0-9]+)?)|(^|[.,;:!?]) *(ф|#|№)[ -]?[0-9]+ +(закрывай|закрываю)",
+  "recognition.close_session_named": "сесси|рефлекси|(^|[ .,;:!?])чат(а|е|у|ом)?([ .,;:!?]|$)|на сегодня",
   "recognition.dayplan.section.attention": "Требует внимания",
   "recognition.dayplan.section.calendar": "Календарь",
   "recognition.dayplan.section.notes_review": "Разбор заметок",

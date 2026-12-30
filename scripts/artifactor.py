@@ -465,13 +465,13 @@ def _starts_with_command(command: str, keyword: str) -> bool:
 
     A protocol keyword matched anywhere in the text classified descriptions of other
     work ("audit ... protocols Day Open / Day Close") as a protocol run. Now the
-    normalized request must begin with the command, optionally after one launch word
-    from LAUNCH_PREFIXES ("запусти day open", "day open, пожалуйста",
+    normalized request must begin with the command, optionally after launch words
+    from LAUNCH_PREFIXES ("пожалуйста, запусти day open", "day open, пожалуйста",
     "открывай день и собери план"). A negation or a topic before it ("не запускай
     day open", "расскажи про day open") leaves the request to the LLM path.
     """
     words = command.split(" ")
-    if words and words[0] in LAUNCH_PREFIXES:
+    while words and words[0] in LAUNCH_PREFIXES:
         words = words[1:]
     keyword_words = keyword.split(" ")
     return words[: len(keyword_words)] == keyword_words

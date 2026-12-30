@@ -182,7 +182,7 @@ cap_probe_gateway() {
 # The key is matched exactly like week-close step 7 matches it. params.yaml.example
 # ships backup_enabled: true, so "true" is a default, not a decision.
 cap_backup_off() {
-    grep -qE '^backup_enabled:[[:space:]]*false([[:space:]]*(#.*)?)?$' "${WORKSPACE_DIR:-}/params.yaml" 2>/dev/null
+    grep -qiE "^[[:space:]]*backup_enabled[[:space:]]*:[[:space:]]*[\"']?(false|no|off)[\"']?[[:space:]]*(#.*)?\$" "${WORKSPACE_DIR:-}/params.yaml" 2>/dev/null
 }
 
 # A target inside iCloud Drive works only while iCloud Drive exists. The macOS default points

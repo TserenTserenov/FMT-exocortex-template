@@ -187,7 +187,7 @@ check_arch_gate() {
         local archgate_done
         archgate_done=$(echo "$ctx" | python3 -c 'import sys,json; d=json.loads(sys.stdin.read() or "{}"); print(str(d.get("archgate_done",False)).lower())' 2>/dev/null)
         if [ "$archgate_done" != "true" ]; then
-            emit_verdict "warn" "AR.003" "создание новой системы без /archgate — запусти /archgate ДО реализации (CLAUDE.md §5, DP.ARCH.001 §7)"
+            emit_verdict "warn" "AR.003" "создание новой системы без /archgate — запусти /archgate ДО реализации (CLAUDE.md §5, DP.ARCH.001 §15)"
             return
         fi
     fi

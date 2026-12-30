@@ -253,7 +253,7 @@ shown = "; ".join("«" + clean(p) + "»" for p in found[:SHOW])
 if len(found) > SHOW:
     shown += "; и ещё %d, всего %d" % (len(found) - SHOW, len(found))
 if blanket:
-    shown += "; в паке есть ссылка с именем файла или папки агента («%s»), поэтому согласия требует любое изменение пака" % clean(blanket[0])
+    shown += "; в паке есть ссылка с именем файла или папки агента («%s»), поэтому согласия требует любое добавление или изменение файла пака" % clean(blanket[0])
 print(shown)
 sys.exit(1)
 PY

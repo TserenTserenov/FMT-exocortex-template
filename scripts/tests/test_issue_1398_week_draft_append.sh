@@ -64,7 +64,7 @@ for case in "21 mins|21min" "4 hrs 22 mins|4h 22min" "1 hr 5 mins|1h 05min" "2 h
             "Today: 4 hrs 22 mins|4h 22min" "|—" "0 secs|—"; do
   in=${case%%|*}; want=${case##*|}
   got=$(FAKE_WAKA="$in" run --date "$TODAY" --dry-run | grep '^|' | awk -F' [|] ' '{print $2}')
-  [ "$got" = "$want" ] && ok "«$in» -> $want" || fail "«$in» -> want $want, got $got"
+  [ "$got" = "$want" ] && ok "«${in}» -> $want" || fail "«${in}» -> want $want, got $got"
 done
 FAKE_WAKA="" run --date "$TODAY" --dry-run >/dev/null
 grep -q "нет значения" "$TMP/err" && ok "empty value is logged on stderr" || fail "empty value not logged"

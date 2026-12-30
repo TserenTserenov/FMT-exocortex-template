@@ -449,6 +449,18 @@ def test_digest_names_wps_with_new_letters(tmp_path):
     assert "\nWP-7: новых писем 1, старейшее от 2026-10-31\n" in _run_live_path(ws, tmp_path).stdout
 
 
+def test_digest_names_a_mailbox_in_a_second_folder_of_the_wp(tmp_path):
+    ws = _make_workspace(tmp_path)
+    inbox = ws / "DS-strategy" / "inbox"
+    for folder in ("WP-055", "WP-55"):
+        (inbox / folder).mkdir()
+    (inbox / "WP-055" / "WP-055.md").write_text("---\nwp: 55\n---\n", encoding="utf-8")
+    (inbox / "WP-55" / "INBOX.md").write_text(
+        "# Входящие\n\n## И-1 · 2026-12-03 · из РП-9 · новое\nВыжимка: d\n", encoding="utf-8")
+    out = _run_live_path(ws, tmp_path).stdout
+    assert "\n⚠️ у РП-55 две папки: читается inbox/WP-055, записи из inbox/WP-55/INBOX.md не видны" in out
+
+
 def test_invalid_date_is_rejected(tmp_path):
     ws = _make_workspace(tmp_path)
     for bad in ["2026-13-01", "2026-02-30", "yesterday"]:
