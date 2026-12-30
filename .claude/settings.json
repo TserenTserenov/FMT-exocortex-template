@@ -88,6 +88,14 @@
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/inject-fault-profile.sh"
           }
         ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/verify-run-record.sh"
+          }
+        ]
       }
     ],
     "PreToolUse": [
@@ -229,6 +237,15 @@
           {
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/protocol-completion-reminder.sh"
+          }
+        ]
+      },
+      {
+        "matcher": "Skill",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/verify-run-record.sh"
           }
         ]
       },
