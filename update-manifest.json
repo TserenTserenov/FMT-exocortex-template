@@ -441,7 +441,7 @@
     },
     {
       "path": ".claude/rules-lazy/blocking-rules-full.md",
-      "sha256": "f83f046fe13a031d0571aca1ceaaee7854e4074891796ba2cb46e194cfc638fe"
+      "sha256": "9ddc3e96b7c8fd552bd934b96191e5a80dc228084a21581ab21829a401cc03d0"
     },
     {
       "path": ".claude/rules-lazy/drift-guard.md",
@@ -1029,7 +1029,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "65fef58be05a3a7d8b87c9b979dd9a1cb1915d5afe0b98d0bc39b2000f01a583"
+      "sha256": "cc5514ed7f1a09c0502e88aa8b43ef94eb1fd1c8be08fafe5ff6606f1fc9883e"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1113,7 +1113,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "6be58d4eb8625cd74e32e3c3f0206a22dae9023defed78b0492f46bd7997c3d5"
+      "sha256": "0228e9141424a502a26a88777f9041865c41bc48c82482f9d9fc04cdad865d4b"
     },
     {
       "path": ".gitignore",
@@ -1137,11 +1137,11 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "cf456671bba6b032c4ec1b65c04d4eb999616f2c3254bd5c0381a92a79b48f87"
+      "sha256": "a3a7312ceceb8d8dc8df81d559d94237480d4c3d597de676be7b3bbaa8fe092d"
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "8f78c41c841e4a93e3a8bb2015f30720fe46b61383c7676e602e188aee8005a0"
+      "sha256": "3f8161462b6f2f843293972ff715115b791aa0d5c40899aabbc0d8f21b78da4f"
     },
     {
       "path": "ONTOLOGY.md",
@@ -1953,7 +1953,7 @@
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "528fe86f25e965d96ea527d5db0a5f69aefe235a37214fbaff0e9b93143628a6"
+      "sha256": "7af0b946edc64a384dccc8abee8b2c8d63571bf022731d24316147dfeedf5446"
     },
     {
       "path": "memory/protocol-dt-integration.md",
@@ -2225,7 +2225,7 @@
     },
     {
       "path": "roles/strategist/prompts/note-review.md",
-      "sha256": "c1ab5614d1b6a5d23aedd3eaaf24d2b1896e8f4f83f4123a2d44d971f015cac8"
+      "sha256": "efa79cc7df45688b188435324a77c7470e4acbe0dc93cfe6469874a76e1a50cb"
     },
     {
       "path": "roles/strategist/prompts/session-prep.md",
@@ -2321,7 +2321,7 @@
     },
     {
       "path": "roles/strategist/scripts/cleanup-processed-notes.py",
-      "sha256": "83d83fcd899626e73a629df2f63222be06eb6e3325f93e5b8edc690f75e98c74"
+      "sha256": "17223809ff4d0e9552a8b4b324e2db9bd83b08141895521c760f77d3bc37740b"
     },
     {
       "path": "roles/strategist/scripts/fetch-wakatime.sh",
@@ -2341,7 +2341,7 @@
     },
     {
       "path": "roles/strategist/scripts/strategist.sh",
-      "sha256": "4b705798e961a235ee9d5546f15309dcec73d4a385b35612800087d73bdc669b"
+      "sha256": "68656dc51ba79c85133b70391d1631d39bf14387c32f806fdd4c5ff5dfd2da6a"
     },
     {
       "path": "roles/strategist/scripts/systemd/iwe-strategist-morning.service",
@@ -2361,7 +2361,7 @@
     },
     {
       "path": "roles/synchronizer/README.md",
-      "sha256": "c95575277cecfac8f75e092c684bbf631bea5d1630568bef2359cd3b929199b8"
+      "sha256": "91396fa558397490e3e19b4cfcfb7e3ab5f3f582284f4a528b1dc7009cfa91ab"
     },
     {
       "path": "roles/synchronizer/config.yaml",
@@ -2405,7 +2405,7 @@
     },
     {
       "path": "roles/synchronizer/scripts/scheduler.sh",
-      "sha256": "0a1210d9565106e23a7653d476f2b8b76ca872674e9946975f3ec430ae51130a"
+      "sha256": "2bff1a52b819762b4a4c0c1682b86aa88915521490d33e71cca563724de2aa62"
     },
     {
       "path": "roles/synchronizer/scripts/sync-files.sh",
@@ -2765,7 +2765,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "6752928aa4c765f5ac56803ef667a20cb0b331fa594c6823099f072805555c9e"
+      "sha256": "498b05219946f0edb4e7ea4ff5c81c7a9bfb3cb46af0dea44c199caf67edaddf"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3753,7 +3753,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "6752928aa4c765f5ac56803ef667a20cb0b331fa594c6823099f072805555c9e"
+      "sha256": "498b05219946f0edb4e7ea4ff5c81c7a9bfb3cb46af0dea44c199caf67edaddf"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",
@@ -4131,6 +4131,7 @@
     "scripts/tests/test-wp529-f270-settings-merge-report.sh",
     "scripts/tests/test-wp529-f270-step0-no-downgrade.sh",
     "scripts/tests/test-wp529-f275-exec-repair-probe.sh",
+    "scripts/tests/test-wp529-week-close-asks-before-commit.sh",
     "scripts/tests/test_1229_sync_bundle.sh",
     "scripts/tests/test_1230_publish.sh",
     "scripts/tests/test_1231_artifactor.sh",
