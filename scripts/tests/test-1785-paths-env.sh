@@ -63,6 +63,33 @@ else
     fail_test "a repeated SessionStart wrote $blocks blocks"
 fi
 
+# 2a. Another hook left the shared file without a final newline: its last variable stays intact.
+ENV2="$TMP/env2.sh"
+printf 'export FOREIGN=one' > "$ENV2"
+run_hook "$WS" "$ENV2"
+if [ "$(value_after_env "$WS" "$ENV2" FOREIGN)" = "one" ] \
+    && [ "$(value_after_env "$WS" "$ENV2" IWE_SCRIPTS)" = "$WS/FMT-exocortex-template/scripts" ]; then
+    pass "a file without a final newline: both the foreign variable and the paths are readable"
+else
+    fail_test "a file without a final newline was glued: $(tr '\n' '|' < "$ENV2")"
+fi
+before=$(cksum < "$ENV2")
+run_hook "$WS" "$ENV2"
+if [ "$(cksum < "$ENV2")" = "$before" ]; then
+    pass "a repeated SessionStart leaves that file unchanged"
+else
+    fail_test "a repeated SessionStart changed that file: $(tr '\n' '|' < "$ENV2")"
+fi
+# A file that already ends with a newline gets no empty line in front of the block.
+ENV2N="$TMP/env2n.sh"
+printf 'export FOREIGN=one\n' > "$ENV2N"
+run_hook "$WS" "$ENV2N"
+if ! grep -q '^$' "$ENV2N"; then
+    pass "a file with a final newline gets no extra empty line"
+else
+    fail_test "an extra empty line was written: $(tr '\n' '|' < "$ENV2N")"
+fi
+
 # 3. A value the user already set is kept, and later references use it.
 ENV3="$TMP/env3.sh"
 run_hook "$WS" "$ENV3" IWE_TEMPLATE="/custom/template"

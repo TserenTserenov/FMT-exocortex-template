@@ -461,6 +461,117 @@ class WeekSyncPatchTest(PatchCase):
         once = self.run_patch()
         self.assertEqual(self.rerun(), once)
 
+    def edit_plan(self, old: str, new: str) -> None:
+        self.dayplan.write_text(replaced(self.dayplan.read_text(encoding="utf-8"), old, new), encoding="utf-8")
+
+    def test_hours_typed_by_hand_survive_reruns(self):
+        self.run_patch(WEEKPLAN, DAYPLAN + ATTENTION)
+        self.edit_plan("| **Конвейер закрытия** | 10 |", "| **Конвейер закрытия** | 7 |")
+        once = self.rerun()
+        self.assertEqual(plan_rows(once)["561"][4], "7")
+        self.assertIn("часы изменены после прошлой сверки — оставлены: WP-561 — 7 (в плане недели 10)", once)
+        self.assertEqual(self.rerun(), once)
+
+    def test_hours_not_touched_by_hand_follow_the_week_plan(self):
+        self.run_patch()
+        out = self.run_patch(replaced(WEEKPLAN, "| 10 | Н1", "| 6 | Н1"), None)
+        self.assertEqual(plan_rows(out)["561"][4], "6")
+        self.assertNotIn("часы изменены", out)
+
+    def test_hours_back_to_the_week_plan_drop_the_note(self):
+        self.run_patch(WEEKPLAN, DAYPLAN + ATTENTION)
+        self.edit_plan("| **Конвейер закрытия** | 10 |", "| **Конвейер закрытия** | 7 |")
+        self.rerun()
+        self.edit_plan("| **Конвейер закрытия** | 7 |", "| **Конвейер закрытия** | 10 |")
+        self.assertNotIn("часы изменены", self.rerun())
+
+    def test_hand_hours_outside_the_week_plan_drop_the_no_hours_mark(self):
+        out = self.run_patch()
+        self.assertIn("часы не заданы", plan_rows(out)["530"][3])
+        row = next(line for line in out.splitlines() if "| 530 |" in line)
+        self.edit_plan(row, replaced(row, "| 0 |", "| 2 |"))
+        out = self.rerun()
+        self.assertEqual(plan_rows(out)["530"][4], "2")
+        self.assertNotIn("часы не заданы", plan_rows(out)["530"][3])
+
+    def test_row_added_by_hand_keeps_its_hours(self):
+        out = self.run_patch(WEEKPLAN, DAYPLAN + ATTENTION)
+        row = next(line for line in out.splitlines() if "| 530 |" in line)
+        self.edit_plan(row, row + "\n| 🟡 | Т | 99 | Моё дело | 1.5 | pending |")
+        self.assertEqual(plan_rows(self.rerun())["99"][4], "1.5")
+
+    def test_unreadable_hand_hours_return_to_the_week_plan_and_are_named(self):
+        self.run_patch(WEEKPLAN, DAYPLAN + ATTENTION)
+        self.edit_plan("| **Конвейер закрытия** | 10 |", "| **Конвейер закрытия** | 2ч 30мин |")
+        out = self.rerun()
+        self.assertEqual(plan_rows(out)["561"][4], "10")
+        self.assertIn("не прочитаны и не сохранены: WP-561 — 2ч 30мин (в плане недели 10)", out)
+
+    def test_russian_hour_unit_is_understood(self):
+        for typed, kept in (("3ч", "3"), ("1.5 часа", "1.5"), ("2 ч.", "2")):
+            with self.subTest(typed):
+                self.run_patch()
+                self.edit_plan("| **Конвейер закрытия** | 10 |", f"| **Конвейер закрытия** | {typed} |")
+                self.assertEqual(plan_rows(self.rerun())["561"][4], kept)
+
+    def test_hours_equal_to_the_new_week_plan_are_not_named(self):
+        self.run_patch()
+        self.edit_plan("| **Конвейер закрытия** | 10 |", "| **Конвейер закрытия** | 6 |")
+        out = self.run_patch(replaced(WEEKPLAN, "| 10 | Н1", "| 6 | Н1"), None)
+        self.assertEqual(plan_rows(out)["561"][4], "6")
+        self.assertNotIn("часы изменены", out)
+
+    def test_a_line_that_only_mentions_the_record_stays(self):
+        note = "- проверить `week-sync-hours:` в шаблоне"
+        self.run_patch(WEEKPLAN, replaced(DAYPLAN, "| 🚦 | ТВС |", f"{note}\n\n| 🚦 | ТВС |"))
+        self.edit_plan("| **Конвейер закрытия** | 10 |", "| **Конвейер закрытия** | 7 |")
+        out = self.rerun()
+        self.assertIn(note, out)
+        self.assertEqual(plan_rows(out)["561"][4], "7")
+
+    def test_text_around_the_record_comment_stays(self):
+        self.run_patch()
+        self.edit_plan("не трогать, часы в таблице меняет только человек) -->",
+                       "не трогать, часы в таблице меняет только человек) --> позвонить Ивану\n<!--\nweek-sync-hours: моё\n-->")
+        self.edit_plan("| **Конвейер закрытия** | 10 |", "| **Конвейер закрытия** | 7 |")
+        out = self.rerun()
+        self.assertIn("\nпозвонить Ивану\n<!--\nweek-sync-hours: моё\n-->\n", out)
+        self.assertEqual(plan_rows(out)["561"][4], "7")
+
+    def test_damaged_hours_record_is_named_and_replaced(self):
+        good = self.run_patch(WEEKPLAN, DAYPLAN + ATTENTION)
+        record = next(line for line in good.splitlines() if "week-sync-hours" in line)
+        for damaged in (record.replace("<!-- ", "<!--"), record.replace("561=10", "561=1.2.3"),
+                        record.replace("561=10", "561:10")):
+            with self.subTest(damaged):
+                self.dayplan.write_text(replaced(good, record, damaged), encoding="utf-8")
+                out = self.rerun()
+                self.assertIn("служебная строка с часами прошлой сверки повреждена", out)
+                self.assertEqual(out.count("week-sync-hours"), 1)
+                self.assertIn(record, out)
+                self.assertNotIn("упала", out)
+
+    def test_hand_hours_survive_a_run_without_the_week_plan(self):
+        self.run_patch()
+        self.edit_plan("| **Конвейер закрытия** | 10 |", "| **Конвейер закрытия** | 7 |")
+        self.run_patch(None, None)
+        self.run_patch("# план без таблицы\n", None)
+        self.assertEqual(plan_rows(self.run_patch(WEEKPLAN, None))["561"][4], "7")
+
+    def test_mandatory_row_entering_the_week_plan(self):
+        """A row left as written follows the week plan later, unless its hours were changed."""
+        self.config.write_text("mandatory_daily_wps:\n  - wp: 7\n", encoding="utf-8")
+        row = "| 🔴 | С | 530 | **Конвейер параллельных сессий** | 12h | in_progress |"
+        plan = replaced(DAYPLAN, "  - РП-7 — остатки issue\n", "")
+        plan = replaced(plan, row, row + "\n| 🟡 | Т | 7 | Техдолг | 1 | pending |")
+        week = replaced(WEEKPLAN, "| 🟡 | 561 |", "| 🟡 | 7 | **Техдолг** | 4 | Н1 | P1 | in_progress | — |\n| 🟡 | 561 |")
+        for typed, expected in (("1", "4"), ("3", "3")):
+            with self.subTest(typed):
+                self.assertEqual(plan_rows(self.run_patch(WEEKPLAN, plan))["7"][4], "1")
+                self.edit_plan("| Техдолг | 1 |", f"| Техдолг | {typed} |")
+                self.rerun()
+                self.assertEqual(plan_rows(self.run_patch(week, None))["7"][4], expected)
+
     def test_missing_week_plan_is_loud_and_keeps_table(self):
         text = self.run_patch(None)
         self.assertIn("- 🔴 План недели не прочитан", text)
