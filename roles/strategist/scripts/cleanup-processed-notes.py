@@ -6,37 +6,28 @@ Template owner's decision (July 2026): Note-Review classifies and proposes, it
 never decides on the pilot's behalf. The prompt (note-review.md step 4)
 therefore no longer strips bold after classification — processed notes get
 "**Title** ✅предложено" instead, staying bold and visible every day until
-the pilot removes them himself. This script still exists as a safety net
-for any note that reaches this file without bold at all (an older format, or
-a model that dropped the bold) — it must never silently sweep up a note the
-pilot hasn't explicitly closed, so a note that carries the ✅предложено mark
-is kept even when its bold is gone.
+the pilot removes them himself. This script moves out only the notes that
+carry the pilot's decision. A missing bold is not a decision: a note typed
+by hand or sent without bold, or one whose bold a model dropped, is still
+waiting for the pilot (WP-529).
 
 This script runs AFTER note-review and deterministically:
 1. Parses fleeting-notes.md into header + note blocks
-2. Archives non-bold, non-🔄, non-✅предложено blocks to Notes-Archive.md
+2. Archives the blocks closed by the pilot to Notes-Archive.md
 3. Removes them from fleeting-notes.md
 4. Stages changes for git commit
 
-Keep rules (they look at the FIRST line of a note block, its title):
-  - **bold** title        → note not yet closed by pilot (new or ✅предложено), KEEP
-  - 🔄 in title           → needs review, KEEP
-  - ✅предложено in title → proposal written, the decision is the pilot's, KEEP
-                            (any mix of case, a space after ✅ allowed, anywhere in
-                            the line, with or without bold). The same rule is
-                            applied by the canary in strategist.sh and by the Day
-                            Open scanner; a first line that is a quote, a heading,
-                            a timestamp, a list item or a note the pilot struck
-                            through (~~) is no note title and carries no mark
-  - everything else       → already stripped of bold by something else, ARCHIVE
+A note is closed by the pilot, and goes to the archive, when either holds:
+  - its first line is struck through: ~~title~~ (any mark after it changes nothing);
+  - it has a line "Решение пилота: <text>", the field every archive record carries.
+Everything else stays, 🔄 (needs review) included even next to a decision.
 """
 
 import os
 import re
 import sys
-from datetime import date, datetime, timedelta
+from datetime import date
 from pathlib import Path
-from typing import Optional
 
 GOVERNANCE_REPO = os.environ.get('IWE_GOVERNANCE_REPO', 'DS-strategy')
 # WP-530 Phase 72: an isolated run points the script at its throwaway copy of the governance repo.
@@ -63,13 +54,16 @@ WORKSPACE = Path(_REPO_DIR_OVERRIDE) if _REPO_DIR_OVERRIDE else _CANON_DIR
 FLEETING = WORKSPACE / "inbox" / "fleeting-notes.md"
 ARCHIVE = WORKSPACE / "archive" / "notes" / "Notes-Archive.md"
 
-# The mark Note-Review puts on a proposed note. A model does not copy it letter for letter:
-# "✅ предложено", "✅Предложено" and "✅пРедложено" occur, the bold may be dropped and a tail may follow (#961).
-PROPOSED_MARK_RE = re.compile(r"✅\s*предложено", re.IGNORECASE)
-# A first line that is not the title of a note: a quote, a heading, a timestamp, a note the pilot struck through,
-# a bulleted or numbered list item. The mark on such a line says nothing about a note (day-open-scaffold.sh and the
-# canary in strategist.sh draw the same line).
-NOT_A_TITLE_RE = re.compile(r"^(?:[>#<]|~~|[-+*]\s|\d+[.)]\s)")
+# The pilot's own signs that a note is closed. The decision field must not be empty; the bold around its name is optional.
+STRUCK_THROUGH_RE = re.compile(r"^~~.+~~")
+PILOT_DECISION_RE = re.compile(
+    r"^(?:\*\*Разбор:\*\*.*?)?(?:\*\*)?Решение пилота:(?:\*\*)?[ \t]*([^\n]*)", re.IGNORECASE | re.MULTILINE
+)
+# Fillers that stand in the decision field while there is no decision yet.
+NO_DECISION_RE = re.compile(
+    r"\W*(?:(?:пока\s+)?нет(?:\s+решения)?|(?:пока\s+)?не\s+(?:принято|решено|решил[аи]?)|(?:решение\s+)?ожида\w+(?:\s+\w+)?"
+    r"|жд[её]\w*(?:\s+\w+){0,2}|tbd|n/a)?\W*", re.IGNORECASE
+)
 
 
 def parse_notes(content: str) -> tuple[str, list[str]]:
@@ -116,50 +110,20 @@ def parse_notes(content: str) -> tuple[str, list[str]]:
     return header, blocks
 
 
-def extract_note_date(block: str) -> Optional[datetime]:
-    """Extract date from <sub>DD мес, HH:MM</sub> line in a note block."""
-    MONTHS_RU = {
-        "янв": 1, "фев": 2, "мар": 3, "апр": 4, "май": 5, "мая": 5,
-        "июн": 6, "июл": 7, "авг": 8, "сен": 9, "окт": 10, "ноя": 11, "дек": 12,
-    }
-    match = re.search(r"<sub>(\d{1,2})\s+(\w{3}),?\s*(\d{1,2}):(\d{2})</sub>", block)
-    if not match:
-        return None
-    day, month_str, hour, minute = match.groups()
-    month = MONTHS_RU.get(month_str.lower())
-    if not month:
-        return None
-    year = date.today().year
-    try:
-        return datetime(year, month, int(day), int(hour), int(minute))
-    except ValueError:
-        return None
+def has_pilot_decision(block: str) -> bool:
+    """A decision field with real text: empty, a [template hint] and a filler do not count."""
+    return any(
+        not text.startswith("[") and not NO_DECISION_RE.fullmatch(text)
+        for text in (match.group(1).strip() for match in PILOT_DECISION_RE.finditer(block))
+    )
 
 
 def should_keep(block: str) -> bool:
-    """Return True if note should stay in fleeting-notes.md."""
+    """Return True if note should stay in fleeting-notes.md: the pilot has not closed it."""
     first_line = block.split("\n")[0].strip()
-    # Bold title = new note
-    if first_line.startswith("**"):
-        return True
-    # 🔄 marker = needs review
     if "🔄" in first_line:
         return True
-    # ✅предложено = a proposal is written and the decision is the pilot's, even if the bold is gone;
-    # a line that is no note title (a quote, a struck-through note, a list item...) is not a marked note
-    if PROPOSED_MARK_RE.search(first_line) and not NOT_A_TITLE_RE.match(first_line):
-        return True
-    # Protection: don't archive notes younger than 24h.
-    # Catch-up note-review may strip bold without real processing (bug 21 Mar 2026).
-    note_dt = extract_note_date(block)
-    if note_dt and (datetime.now() - note_dt) < timedelta(hours=24):
-        return True
-    return False
-
-
-def format_archive_entry(block: str, today: str) -> str:
-    """Format a note block for Notes-Archive.md."""
-    return f"{block}\n**Категория:** auto-cleanup\n"
+    return not (STRUCK_THROUGH_RE.match(first_line) or has_pilot_decision(block))
 
 
 def main():
@@ -193,7 +157,10 @@ def main():
     archive_content = ARCHIVE.read_text(encoding="utf-8") if ARCHIVE.exists() else ""
     archive_section = f"\n## {today} — Auto-cleanup\n\n"
     for block in archive:
-        archive_section += f"{block}\n**Категория:** auto-cleanup\n\n---\n\n"
+        archive_section += f"{block}\n**Категория:** auto-cleanup\n"
+        if not has_pilot_decision(block):
+            archive_section += f"**Разбор:** {today} — **Решение пилота:** зачёркнута пилотом\n"
+        archive_section += "\n---\n\n"
 
     # Append at end of archive file
     if archive_content and not archive_content.endswith("\n"):

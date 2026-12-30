@@ -1627,8 +1627,8 @@ day_open_transient_failure() {  # <pipeline exit code>; exits with it (the sched
 # its bold, so a healthy run lowers THIS count, not the plain bold count. The mark is matched the way
 # a model types it: spaces after ✅ (a no-break one too) and any mix of capitals. The letters are
 # spelled out in (п|П) pairs instead of using grep -i, because folding Cyrillic case depends on the
-# locale of the runner. The same mark means "waiting for the pilot" in cleanup-processed-notes.py
-# (re.IGNORECASE) and in the Day Open scanner (day-open-scaffold.sh, the same pairs); the line is one
+# locale of the runner. The same mark means "waiting for the pilot" in the
+# Day Open scanner (day-open-scaffold.sh, the same pairs); the line is one
 # line on purpose, the test harness cuts it out by name. Prints 0 for a missing file.
 PROPOSED_MARK_ERE='✅([[:space:]]|'$'\302\240'')*(п|П)(р|Р)(е|Е)(д|Д)(л|Л)(о|О)(ж|Ж)(е|Е)(н|Н)(о|О)'
 count_new_bold_notes() {  # <fleeting-notes.md>
@@ -2147,8 +2147,8 @@ case "$1" in
             fi
         ) || true
 
-        # Deterministic cleanup: archive non-bold, non-🔄 notes (safety net: only notes the pilot closed
-        # by hand — bold removed or struck through; ✅предложено notes are never swept up, bold or not)
+        # Deterministic cleanup: archive only the notes the pilot closed (struck through, or with
+        # a "Решение пилота" line); a note without bold is not a closed one (WP-529)
         # cleanup-processed-notes.py has no placeholders, so it is read-only
         # data from FMT (same rule as notify.sh above) and build-runtime does
         # not deliver it next to this runtime copy of strategist.sh — resolving
