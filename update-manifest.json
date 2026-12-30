@@ -65,7 +65,7 @@
     },
     {
       "path": ".claude/hooks/close-gate-reminder.sh",
-      "sha256": "fcfabb7eafcd288c29d210bca041fae9a86d68fcc0fb771f31333bfde1397961"
+      "sha256": "e6e7f1f594a1236ab3cfc01a63051616751c761fa5cfa335823e7d9f4c6fe1bb"
     },
     {
       "path": ".claude/hooks/destructive-guard.d/v0.42.1-rc.10.sh",
@@ -409,11 +409,11 @@
     },
     {
       "path": ".claude/lib/locale/en.json",
-      "sha256": "689739906457c3f8245df56782babb1e27283894d2267b15ddc3481116707fe5"
+      "sha256": "29ebe652da4039e52d12fde0755070812e1054f66ccebb8f9c17934ce08a3704"
     },
     {
       "path": ".claude/lib/locale/ru.json",
-      "sha256": "6803c6728c50e88f5731c6a3bee338b50e06430af1de3f469dc6fd004460bb0d"
+      "sha256": "18befbb79b335685b82edfbe046ceaeb8eb88af3a875581ffb0466e71679727e"
     },
     {
       "path": ".claude/lib/log_formatter.sh",
@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "163a1443d6a919384787e834eb7aa97be659db4dd1ca33333be286162a39a152"
+      "sha256": "3f1fea94228e4dd8453b74724c9a2a244531961ee284c8d55b448092907709f7"
     },
     {
       "path": "CLAUDE.md",
