@@ -16,7 +16,7 @@ import json
 import re
 from functools import lru_cache
 from pathlib import Path
-from typing import Container
+from typing import Container, Iterable, Iterator
 
 FORMATS_FILE = Path(__file__).with_name("document-formats.json")
 FORMAT_VERSION = 1
@@ -75,6 +75,38 @@ def plan_row_columns(columns: Container[str]) -> tuple[str, str]:
     if "number" in columns:
         return "number", "wp" if "wp" in columns else "work"
     return "wp", "work" if "work" in columns else "wp"
+
+
+def registry_rows(lines: Iterable[str]) -> Iterator[dict[str, str]]:
+    """Every row of the registry tables as {field: cell}, header rows and other tables left out.
+
+    A registry table has the number column first and a status column; a line outside a table ends it.
+    A row without a digit in its number cell is not a WP. A row that is too short to hold
+    a column simply lacks that field.
+    """
+    registry = load_format("registry")
+    columns: dict[str, int] = {}
+    for line in lines:
+        if not line.lstrip().startswith("|"):
+            columns = {}
+            continue
+        cells = [cell.strip() for cell in line.strip().strip("|").split("|")]
+        if registry.field(cells[0]) == "number":
+            found = registry.positions(cells)
+            columns = found if "status" in found else {}
+        elif columns and re.search(r"\d", cells[0]):
+            yield {field: cells[index] for field, index in columns.items() if index < len(cells)}
+
+
+def registry_column(lines: Iterable[str], field: str) -> int | None:
+    """Index of a column in the first table that has it and the number column first."""
+    registry = load_format("registry")
+    for line in lines:
+        if line.lstrip().startswith("|"):
+            found = registry.positions(line.strip().strip("|").split("|"))
+            if found.get("number") == 0 and field in found:
+                return found[field]
+    return None
 
 
 def _key(cell: str) -> str:

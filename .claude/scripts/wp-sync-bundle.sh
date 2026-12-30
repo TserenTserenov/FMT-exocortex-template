@@ -114,6 +114,7 @@ DRIFT_FILE=""   # global on purpose: the EXIT trap runs after main() returned, a
 # ends"). Resolved relative to THIS file's location, not by a hardcoded path.
 PHASE_DIGEST_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wp-phase-digest.sh"
 REGISTRY_FILE="$STRATEGY_DIR/docs/WP-REGISTRY.md"
+REGISTRY_STATUS_COLUMN=""
 GIT_LOG_DAYS="${WP_SYNC_GIT_DAYS:-14}"
 
 # WP-561 Phase 20: git-vs-origin sync gate. Read-only (ls-remote, no fetch) — see
@@ -475,65 +476,25 @@ grep_body_wps() {
 # issue #473: the registry status column is found by the `| # | ... |` header, not by
 # a hard-coded position (in the same spirit as find_header_columns() in
 # scripts/build-active-wp.py: different registries name/reorder columns).
+# The names of the column live in document-formats.json. The answer (a number, "absent" or
+# "unreadable") is kept: main asks once before the loops, whose subshells inherit it.
 registry_status_column() {
-  local header
-  header=$(grep -E '^\|[[:space:]]*#[[:space:]]*\|' "$REGISTRY_FILE" 2>/dev/null | head -1)
-  [[ -z "$header" ]] && return 1
-  # issue #717 follow-up (found by regression tests in this same phase, the same
-  # class of bug, a different failure): under some locales (e.g. en_US.UTF-8
-  # on macOS/awk-BWK 20200816) `==` in awk between two DIFFERENT Cyrillic
-  # strings returned true — not a case problem, but corruption of the comparison itself
-  # of multibyte strings at the level of locale-aware collation. `tolower()` for
-  # Cyrillic is also locale-dependent (under a bare `C` it does not fold
-  # case at all). The solution is to rely neither on `tolower()` nor on
-  # locale-aware `==`: list both cases as a literal AND count bytes under
-  # `LC_ALL=C`, where `==` is a plain bytewise comparison without collation.
-  LC_ALL=C awk -F'|' -v h="$header" 'BEGIN {
-    n = split(h, cells, "|")
-    for (i = 1; i <= n; i++) {
-      c = cells[i]; gsub(/^[ \t]+|[ \t]+$/, "", c)
-      if (c == "Статус" || c == "статус" || c == "СТАТУС" || c == "Ст" || c == "ст") { print i; exit }
-    }
-  }'
+  if [[ -z "${REGISTRY_STATUS_COLUMN:-}" ]]; then
+    local rc=0
+    REGISTRY_STATUS_COLUMN=$(wp_registry_column "$REGISTRY_FILE" status) || rc=$?
+    case "$rc" in
+      0) ;;
+      4) REGISTRY_STATUS_COLUMN="unreadable" ;;
+      *) REGISTRY_STATUS_COLUMN="absent" ;;
+    esac
+  fi
+  echo "$REGISTRY_STATUS_COLUMN"
 }
 
 registry_status() {
-  local num="$1" prev="" malformed="_некорректный номер РП: ${1}_"
-  # Found by the peer session with Codex (turn 3): the only caller (line ~514)
-  # currently always passes a bare number (the same invariant is checked by the
-  # neighbouring `grep -cE '^[0-9]+$'` on line ~608), but a public function is not
-  # obliged to rely on the caller's discipline — "WP-47" would silently not be found.
-  #
-  # issue #954: the number is read by the SAME rules as wp_num_normalize (scripts/lib/wp-num.sh),
-  # which this function must not call (the #473/#713/#871 tests cut it out by name and run it
-  # alone), so the rules are repeated here step for step and test_issue_954_wp_number_forms.sh
-  # compares the two on a table of inputs: at most 64 characters in all (a prefix counts),
-  # surrounding spaces and ~~ / ** wrappers peeled, a WP- prefix in any case, digits only, at most
-  # 9 of them after the leading zeros. It used to take 1-4 digits and only "WP-" / "wp-", so
-  # "00044" -- and "wP-044" -- came back as "invalid number" and failed the canary although
-  # the library, the card lookup and close-wp.sh all read them as 44.
-  [[ "${#num}" -le 64 ]] || { echo "$malformed"; return; }
-  num="${num#"${num%%[![:space:]]*}"}"
-  num="${num%"${num##*[![:space:]]}"}"
-  while [[ "$num" != "$prev" ]]; do
-    prev="$num"
-    case "$num" in
-      '~~'*'~~') num="${num#'~~'}"; num="${num%'~~'}" ;;
-      '**'*'**') num="${num#'**'}"; num="${num%'**'}" ;;
-    esac
-  done
-  case "$num" in
-    [Ww][Pp]-*) num="${num#???}" ;;
-  esac
-  [[ "$num" =~ ^[0-9]+$ ]] || { echo "$malformed"; return; }
-  # issue #715: leading zeros (WP-038) did not match a bare "38" in the registry —
-  # normalize BEFORE building the row-lookup regex. Zeros are stripped textually, not arithmetically:
-  # `10#` pins base 10 (otherwise bash reads "038" as an invalid octal literal),
-  # but a long digit string would silently overflow a 64-bit integer.
-  num="${num#"${num%%[!0]*}"}"
-  [[ -n "$num" ]] || num=0
-  [[ "${#num}" -le 9 ]] || { echo "$malformed"; return; }
-  num=$((10#$num))
+  local num
+  # The caller may pass any spelling ("WP-47", "047"); a number that cannot be read is said so.
+  num=$(wp_num_normalize "$1") || { echo "_некорректный номер РП: ${1}_"; return; }
   if [[ ! -f "$REGISTRY_FILE" ]]; then
     echo "_нет файла REGISTRY_"
     return
@@ -557,9 +518,7 @@ registry_status() {
   # the card folder) — `0*` between the prefix and the number. The query is already
   # normalized above (44), so "440" and "0440" still do not match 44:
   # a digit after the number is forbidden by `[^0-9|]*`. The same pattern is returned by
-  # wp_num_registry_cell_regex (scripts/lib/wp-num.sh) for close-wp.sh; the function
-  # deliberately does not call the library — tests #473/#713/#871 cut it out by name and
-  # run it separately from the rest of the file.
+  # wp_num_registry_cell_regex (scripts/lib/wp-num.sh) for close-wp.sh.
   local regex="^\|[[:space:]]*(~~)?(\*\*)?(WP-|wp-)?0*${num}(\*\*)?(~~)?[^0-9|]*[[:space:]]*\|"
   local match_count
   match_count=$(grep -cE "$regex" "$REGISTRY_FILE" 2>/dev/null || true)
@@ -578,10 +537,10 @@ registry_status() {
   line=$(grep -E "$regex" "$REGISTRY_FILE" 2>/dev/null | head -1)
   local status_col status_cell
   status_col=$(registry_status_column)
-  if [[ -z "$status_col" ]]; then
-    echo "_колонка статуса не найдена в шапке реестра_"
-    return
-  fi
+  case "$status_col" in
+    unreadable) echo "_названия столбцов не прочитаны, ошибка установки_"; return ;;
+    absent) echo "_колонка статуса не найдена в шапке реестра_"; return ;;
+  esac
   # The status is taken from ITS OWN cell, not by grepping an emoji across the whole row —
   # an emoji in the description of a neighbouring column used to be able to override the verdict (issue #473).
   status_cell=$(echo "$line" | awk -F'|' -v col="$status_col" '{ v=$col; gsub(/^[ \t]+|[ \t]+$/, "", v); print v }')
@@ -734,7 +693,7 @@ extract_structured_open_phases() {
 # malformed number) instead of a real status.
 registry_status_unresolved() {
   case "$1" in
-    _не\ в\ реестре_|_статус\ неизвестен_|_колонка\ статуса\ не\ найдена*|_нет\ файла\ REGISTRY_|_некорректный\ номер\ РП*) return 0 ;;
+    _не\ в\ реестре_|_статус\ неизвестен_|_колонка\ статуса\ не\ найдена*|_названия\ столбцов\ не\ прочитаны*|_нет\ файла\ REGISTRY_|_некорректный\ номер\ РП*) return 0 ;;
   esac
   return 1
 }
@@ -966,6 +925,7 @@ main() {
   elif [[ "$git_sync_blocking" == "true" && "$force_sync" == "true" ]]; then
     CARD_SOURCE="worktree-forced"
   fi
+  if [[ -f "$REGISTRY_FILE" ]]; then registry_status_column >/dev/null; fi
 
   echo "GIT_SYNC_STATUS: ${GIT_SYNC_STATUS}"
   echo "GIT_SYNC_DETAIL: ${GIT_SYNC_DETAIL} remote=${GIT_SYNC_REMOTE_OID:0:10} head=${GIT_SYNC_HEAD_OID:0:10} checked_at=${git_sync_checked_at}"

@@ -157,6 +157,22 @@ wp_formats_check() {
   return 4
 }
 
+# wp_registry_column <registry> <field>: number of the column for `awk -F'|'` (the cell before the
+# first "|" counts). Prints nothing and returns 1 when no table has it, 4 when the names are unreadable.
+wp_registry_column() {
+  local lib
+  lib=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+  wp_formats_check "столбец реестра не найден" || return 4
+  PYTHONPATH="$lib" python3 -c '
+import sys
+from document_formats import registry_column
+with open(sys.argv[1], encoding="utf-8", errors="replace") as registry:
+    column = registry_column(registry, sys.argv[2])
+if column is None:
+    sys.exit(1)
+print(column + 2)' "$1" "$2"
+}
+
 # wp_num_find_card <inbox_dir> <archive_dir> <raw> -> path of the WP's card file.
 # Order (the first hit wins; either directory may be missing):
 #   1. inbox: folder card WP-<N>/WP-<N>.md (zero-padded, then legacy unpadded), then a flat

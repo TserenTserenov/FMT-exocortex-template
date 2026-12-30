@@ -29,6 +29,8 @@ cat >"$REGISTRY_FILE" <<'EOF'
 | ~~130~~ | ~~Зачёркнутый, голое число~~ | ↗️ | P2 |
 EOF
 
+# shellcheck source=/dev/null
+. "$ROOT/scripts/lib/wp-num.sh"
 # Load only the two functions under test - sourcing the whole file would run
 # its CLI dispatch (same isolation pattern as test_issue_713_registry_status.sh).
 eval "$(awk '

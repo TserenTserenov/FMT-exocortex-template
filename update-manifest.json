@@ -549,7 +549,7 @@
     },
     {
       "path": ".claude/scripts/wp-sync-bundle.sh",
-      "sha256": "c11adac6d900511b53204571685fece1f79757583936c295dad4add4ce56c949"
+      "sha256": "97d7bda0b4c3c4a7c5c9a55206088bec09fe5ffeed251dccf35f5de774a90fbe"
     },
     {
       "path": ".claude/settings.json",
@@ -1145,7 +1145,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "5c5e9366579a7edba34a76db15ca94391fc4ec56d3445d6f34e1bcf09c1e9665"
+      "sha256": "33aa0844f60059fdf1ebd6c67733ffb85ca8e3fe8988010b26b33b9136d51a93"
     },
     {
       "path": "CLAUDE.md",
@@ -2405,7 +2405,7 @@
     },
     {
       "path": "roles/synchronizer/scripts/dt-collect.sh",
-      "sha256": "47cee0fa353ba8d8ba01dcf5e7b88c883b6875b71bf716baee5556fe7eb3da8b"
+      "sha256": "6e6f82c68e3dedaa3cb7abe7f7f2ad8b14b74d6eb2fce0f9b61549bf24684c7a"
     },
     {
       "path": "roles/synchronizer/scripts/launchd/com.exocortex.scheduler.plist",
@@ -2941,7 +2941,7 @@
     },
     {
       "path": "scripts/iwe-drift-helpers/check-status-legend.sh",
-      "sha256": "b1f9028b757a6f963098a33b7e0f06157cb67a2e6f43926ac44f09cf92557b0e"
+      "sha256": "5bf844e167a85fc9ff9abf3ca3afc6fb71ab1508d50b26f43ffdcfdc07f07098"
     },
     {
       "path": "scripts/iwe-drift.sh",
@@ -3061,7 +3061,7 @@
     },
     {
       "path": "scripts/lib/document_formats.py",
-      "sha256": "dfc52c73d79d67fb9b42aea1e98c943274e2d57e061105b3d5c11991531666f0"
+      "sha256": "c23c9f0cada037d66a977494c4f2673c402e50a0666051308263f5aa3f44514b"
     },
     {
       "path": "scripts/lib/find-python3.sh",
@@ -3153,7 +3153,7 @@
     },
     {
       "path": "scripts/lib/wp-num.sh",
-      "sha256": "829042ce7778980e607de566265c5b4cfbafb1f1847be317126d75281c943e44"
+      "sha256": "8130939e16dacd72647d9cd94aee3ebe27d66b4e97b2b52455c6fbd5c5318b84"
     },
     {
       "path": "scripts/lib/wp_inbox.py",
@@ -3545,7 +3545,7 @@
     },
     {
       "path": "scripts/tests/test_issue_473_wp_sync_bundle_status.sh",
-      "sha256": "b88ef4aa88ad85fb5a85ea492cb09fc44a2b8c3dce409b998070ad3f84329a1e"
+      "sha256": "6c04b4c9aef726f3100abfa9695e8fd5f6a6bb017ebe47286e0749d1a81da2e1"
     },
     {
       "path": "scripts/tests/test_issue_511_day_close_commit_guard.sh",
@@ -3565,7 +3565,7 @@
     },
     {
       "path": "scripts/tests/test_issue_718_sync_canary.sh",
-      "sha256": "73c65883b39911b0d9d3c35fb430be5f7871bc44fc0024ea739e768be922b95d"
+      "sha256": "66f4a3a74d6988b2f0b1e19eb8ce032987c6fbc11c2c07a3098b917f206ee220"
     },
     {
       "path": "scripts/tests/test_issue_720_decision_log_sot.sh",
@@ -3841,7 +3841,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/document_formats.py",
-      "sha256": "3c234b1c8ea564bfec9548e62625f7f79140a073fd4372c564c7f26af17f517c"
+      "sha256": "2e8e327eab3c327f0b24d84ddb13f5ec62bf4e4b7d9cc563ecfe0f6995f4e064"
     },
     {
       "path": "seed/strategy/scripts/lib/find-python3.sh",

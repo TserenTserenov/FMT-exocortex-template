@@ -36,6 +36,7 @@ fi
 {
     echo '#!/usr/bin/env bash'
     echo "REGISTRY_FILE=\"$TMP/docs/WP-REGISTRY.md\""
+    echo ". \"$ROOT/scripts/lib/wp-num.sh\""
     sed -n "${START},$((END_MARKER - 2))p" "$SCRIPT_UNDER_TEST"
     echo 'echo "47:$(registry_status 47)"'
     echo 'echo "49:$(registry_status 49)"'
