@@ -2190,8 +2190,9 @@ WRITE_TARGETS=$(printf '%s' "$CMD_EXEC" | HEREDOC_EMPTY="$HEREDOC_EMPTY" perl -e
 # Protective files (.claude/hooks, .claude/bin, settings*.json; since 0.43 also .codex/hooks.json and
 # .codex/hooks/ in any folder, the workspace's and those above it included: the Codex wiring of the
 # same guards) by the spellings of their path written in the command (issue #1567, F1 of the v0.42.0
-# red team). Not caught: a path reached through a variable, a cd/pushd before the write, or a link to
-# the folder (0.43 red team, second pass, F5). `.claude//hooks/x`, `./.claude/./hooks/x`,
+# red team). Not caught here: a path reached through a variable, a cd/pushd before the write (compared
+# below, CD_TARGETS_PL), or a link to the folder (0.43 red team, second pass, F5).
+# `.claude//hooks/x`, `./.claude/./hooks/x`,
 # `.claude/x/../hooks/x`, `.claude/hook?/x`, `.claude/{hooks,x}/x` named the same file and passed a
 # literal match. The target is normalised before the comparison: braces expanded, empty and `.`
 # components dropped, `..` resolved; then every component is compared as a glob, so a pattern
@@ -2427,8 +2428,9 @@ esac
 # for sed and perl only with an in-place option, every operand; for dd the of= value. Reading a
 # guard file (`cp .codex/hooks/x /tmp/y`, `sed -n`) passes. The segmenter prints one line per call
 # with its words joined by \x1f, so a quoted word stays one word.
+# A relative path after cd is compared below (CD_TARGETS_PL).
 # Not covered, as everywhere in this text check: a path that reaches the writer through xargs or a
-# variable, a relative path after cd, and other writers (git rm/mv/checkout, chmod, rmdir, shred,
+# variable, and other writers (git rm/mv/checkout, chmod, rmdir, shred,
 # patch, tar -C, curl -o, awk -i inplace, a loop variable).
 ARG_OPERANDS_PL='
   use strict; use warnings;
@@ -2509,14 +2511,14 @@ ARG_RAW_CALLS_PL='
     for my $i (0 .. $#w) {
       (my $base = $w[$i]) =~ s{^.*/}{};
       $base =~ s/^\\//;
-      next unless $base =~ /^(?:cp|install|rsync|ln|mv|rm|unlink|truncate|sed|perl|dd)$/;
+      next unless $base =~ /^(?:cp|install|rsync|ln|mv|rm|unlink|truncate|sed|perl|dd|cd|chdir|pushd)$/;
       print join("\x1f", $base, @w[$i + 1 .. $#w]), "\n";
     }
   }
 '
 # One segmenter pass for all the writers: a pass per command doubled the time on a 70 KB command.
 ARG_CALLS=$(printf '%s' "$CMD_EXEC" | MODE=match NAME=iwe-no-such-command \
-  DG_WRITER_NAMES='cp|install|rsync|ln|mv|rm|unlink|truncate|sed|perl|dd' perl -e "$SEGMENTER_PL") \
+  DG_WRITER_NAMES='cp|install|rsync|ln|mv|rm|unlink|truncate|sed|perl|dd|cd|chdir|pushd' perl -e "$SEGMENTER_PL") \
   || fail_check "perl, вызовы с записью по аргументу"
 ARG_RAW_CALLS=$(printf '%s' "$CMD_EXEC" | perl -e "$ARG_RAW_CALLS_PL") \
   || fail_check "perl, вызовы с записью по аргументу в тексте со скобками"
@@ -2541,6 +2543,171 @@ if [ -n "$ARG_WRITE_TARGETS" ]; then
   case "$ARG_PROTECTED" in
     HIT|BLOCK) block "запись, перенос или удаление файлов проверок командой с путём в аргументе (cp, install, rsync, ln, mv, rm, unlink, truncate, sed -i, perl -i, dd of=) запрещены: .claude/hooks, .claude/bin, settings.json, .codex/hooks, .codex/hooks.json и .codex/config.toml меняет обновление платформы или пилот, не агент. Читать их можно (cp из них, sed -n). Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
     ASK*) [ -n "${UNRESOLVED_ASK:-}" ] || UNRESOLVED_ASK="операнд записи не удалось разобрать ($(printf '%s' "${ARG_PROTECTED#ASK?}" | head -c 200)) — подтверди команду вручную." ;;
+  esac
+fi
+
+# Relative write targets after a change of folder (WP-616 F28): `(cd .claude/hooks && rm x.sh)`
+# named no protected path and passed. Every relative target found above is compared once more under
+# the folder the call starts in and under every folder a cd or pushd of the call can lead to: each
+# one alone, all of them in a row, and each one from any earlier folder next to the guards. Order and
+# subshells are ignored, so a folder that was left still counts.
+# A variable is read when the same call assigns it or loops over it. Not covered: a folder whose guard
+# part is known only at run time (an outside variable, `${A%x}`, an argument of a function, `set --`,
+# `read`), a link to the folder, and commands that are not checked with a direct path either (git rm,
+# git mv, touch).
+CD_TARGETS_PL='
+  # A match cut short by a limit of the engine is an error, not an answer.
+  use strict; use warnings; use warnings FATAL => "regexp";
+  my ($text, $calls, $targets) = split /\0/, do { local $/; <STDIN> }, 3;
+  # More folders than this cannot be followed in the time of a hook; the call is then refused below.
+  my ($limit, $crowded, %value) = (2000, 0);
+  # The inside of a substitution, with up to three levels of brackets in it.
+  my $inner = qr/[^()]*+/;
+  $inner = qr/(?:[^()]++|\($inner\))*+/ for 1 .. 3;
+  # A value is one shell word: quoted parts, substitutions and plain text in any order.
+  my $word_re = qr/(?:"(?:[^"\\]++|\\.)*+"|\x27[^\x27]*+\x27|\$\($inner\)|`[^`]*+`|\\.|[^\s;&|()"\x27`\$\\]++|[^\s;&|()])*/s;
+  while ($text =~ /(?:^|[\s;&|("\x27`{])([A-Za-z_]\w*)(\+?)=($word_re)/g) {
+    my ($name, $append, $v) = ($1, $2, $3);
+    $v =~ tr/"\x27//d;
+    $v = $value{$name}[-1] . $v if $append && $value{$name};
+    push @{ $value{$name} }, $v;
+  }
+  # Lists: an array, a for loop. Then the defaults written in the expansion itself: ${H:-.claude}.
+  for my $list_re (qr/(?:^|[\s;&|(])([A-Za-z_]\w*)\+?=\(([^()]*)\)/, qr/\bfor\s+([A-Za-z_]\w*)\s+in\s+([^;\n]*)/) {
+    while ($text =~ /$list_re/g) {
+      my ($name, $list) = ($1, $2);
+      $list =~ tr/"\x27//d;
+      push @{ $value{$name} }, split q{ }, $list;
+    }
+  }
+  while ($text =~ /\$\{([A-Za-z_]\w*):?[-=+]([^{}]*)\}/g) {
+    my ($name, $v) = ($1, $2);
+    $v =~ tr/"\x27//d;
+    push @{ $value{$name} }, $v;
+  }
+  # Every reading of a word: its variables are replaced, up to four of them in a row.
+  sub expand {
+    my @words = @_;
+    for (1 .. 4) {
+      my (@next, $changed);
+      for my $word (@words) {
+        my @read;
+        while ($word =~ /\$(?:\{(\w+)(?:[\[:=+-][^{}]*)?\}|(\w+))/g) {
+          my $values = $value{ $1 // $2 } or next;
+          my ($pre, $post) = (substr($word, 0, $-[0]), substr($word, $+[0]));
+          @read = map { "$pre$_$post" } @$values;
+          last;
+        }
+        $changed = 1 if @read;
+        push @next, @read ? @read : $word;
+        if (@next > $limit) { $crowded = 1; return @next[0 .. $limit - 1]; }
+      }
+      @words = @next;
+      last unless $changed;
+    }
+    return @words;
+  }
+  # The path of $path taken from $base, with `.` and `name/..` folded: one folder, one spelling.
+  sub under {
+    my ($base, $path) = @_;
+    my $full = $path =~ m{^[/~]} ? $path : "$base/$path";
+    my @parts;
+    for my $part (grep { length && $_ ne q{.} } split m{/}, $full) {
+      if ($part eq q{..} && @parts && $parts[-1] ne q{..}) { pop @parts; }
+      else { push @parts, $part; }
+    }
+    return ($full =~ m{^/} ? q{/} : q{}) . join q{/}, @parts;
+  }
+  my $start = under($ENV{DG_CWD} // q{}, q{.});
+  my $guard = qr{\.(?:claude|codex)}i;
+  # Under any other folder a target is protected only by its own text, which was compared above, so
+  # only folders that can hold a guard file are kept.
+  my %bases;
+  my $keep = sub { for my $folder (@_) { $bases{$folder} = 1 if $folder =~ /$guard|[*?\[{]/; } };
+  $keep->($start);
+  $keep->(under($start, $_)) for map { split /:/ } expand(@{ $value{CDPATH} // [] });
+  # The calls below name the folder of a plain cd. The segmenter gives up on a variable assigned after
+  # a pipe, `&&` or a bracket, does not know `H+=` and does not look into a substitution, so the cd
+  # words with a `$` or inside a substitution are also read from the text itself. Single quotes and
+  # escapes hide a cd from the shell; when the segmenter gave up, the quotes may be those of `bash -c`.
+  my $live = $text;
+  if ($calls !~ /IWE_UNCERTAIN_LITERAL/) {
+    $live =~ s{("(?:[^"\\]++|\\.)*+")|\x27([^\x27]*+)\x27|\\([\w./-])|\\.}{
+      if (defined $1) { (my $quoted = $1) =~ s/\\./ /gs; $quoted }
+      elsif (defined $2) { $2 =~ /[\s\$`(]/ ? q{ Q } : $2 }
+      else { $3 // q{ } }
+    }gse;
+  }
+  my @steps;
+  while ($live =~ /(\$\(\s*|`\s*)?(?:\b(?:builtin|command)\s+)?(?<![\w.\/-])(?:cd|chdir|pushd)(?:[ \t]+-[^\s;&|()]*)*[ \t]+($word_re)/g) {
+    my ($opened, $folder) = ($1, $2);
+    next unless length $folder && ($opened || $folder =~ /[\$`]/);
+    $folder =~ s/`.*//s if $opened && $opened =~ /^`/;
+    $folder =~ tr/"\x27//d;
+    $folder =~ tr/\n\x1f/  /;
+    push @steps, "cd\x1f$folder";
+  }
+  # A row can be broken by an absolute step and resumed (`cd .claude; cd /tmp; cd -; cd hooks`), so a
+  # relative step is also taken from every folder already seen, when that folder is inside .claude or
+  # .codex, when the step starts or ends at them or at a guard folder, or when it only goes up. Steps
+  # between working copies (.claude/worktrees) are left out: they cannot reach a guard file by
+  # themselves and would double the list.
+  my $at_guard = qr{(?:^|/)$guard(?:/(?:hooks|bin)[^/]*(?:/.*)?)?$}si;
+  my $inside = qr{(?:^|/)$guard/(?!worktrees(?:/|$))(?!(?:.*/)?$guard(?:/|$))}si;
+  my $resumed = sub {
+    my ($base, $folder) = @_;
+    return () if $base !~ m{(?:^|/)$guard(?:/|$)};
+    my $next = under($base, $folder);
+    return $base =~ $inside || $base =~ $at_guard || $next =~ $at_guard || $folder =~ m{^[./]+$} ? ($next) : ();
+  };
+  my $row = $start;
+  my @plain = grep { /^(?:cd|chdir|pushd)\x1f/ } split /\n/, $calls;
+  # The order between the two lists is not known, so each one is also taken after the other.
+  for my $line (@steps, @plain, @steps ? (@steps, @plain) : ()) {
+    my ($name, @words) = split /\x1f/, $line;
+    my ($folder) = grep { !/^-/ } @words;
+    next unless defined $folder;
+    my @folders = expand($folder);
+    for my $f (@folders) {
+      if (keys %bases > $limit) { $crowded = 1; last; }
+      if ($f !~ m{^[/~]|$guard\b}) {
+        $keep->(map { $resumed->($_, $f) } keys %bases);
+      }
+      $keep->(under($start, $f));
+    }
+    $row = under($row, $folders[-1]);
+    $keep->($row);
+  }
+  my @near = sort keys %bases;
+  exit 0 unless @near || $crowded;
+  # The current folder by its other names: $PWD, ~+, a substitution that prints it.
+  my $here = qr{^(?:\$PWD\b|\$\{PWD\}|~\+|\$\((?:[^()]|\($inner\))*?\bpwd\b$inner\)|`[^`]*\bpwd\b[^`]*`)/};
+  my (%seen, @found);
+  for my $line (split /\n/, $targets) {
+    my (undef, $role, $written) = split /\t/, $line, 4;
+    next unless defined $written && length $written;
+    # A target in a variable counts when its value is known in full.
+    for my $target ($written, grep { $_ ne $written } expand($written)) {
+      (my $relative = $target) =~ s/$here//;
+      next if $target ne $written && $relative =~ /[\$`]/;
+      next if $relative =~ m{^[/~\$`]} || $seen{"$role\t$relative"}++;
+      push @found, [$role, $relative];
+    }
+  }
+  # More pairs of folder and target than this cannot be compared in the time of a hook.
+  if (@near * @found > 5000 || ($crowded && @found)) { print "OVER"; exit 0; }
+  for my $f (@found) { print "x\t$f->[0]\t$_/$f->[1]\t-\n" for @near; }
+'
+CD_WRITE_TARGETS=$(printf '%s\0%s\n%s\0%s\n%s' "$CMD_EXEC" "$ARG_CALLS" "$ARG_RAW_CALLS" "$WRITE_TARGETS" "$ARG_WRITE_TARGETS" \
+  | DG_CWD="$CWD" perl -e "$CD_TARGETS_PL") || fail_check "perl, цели записи после cd"
+if [ "$CD_WRITE_TARGETS" = OVER ]; then
+  block "в команде слишком много cd и целей записи рядом с папкой защитных проверок, сверить их за отведённое время нельзя. Раздели команду на части или назови цели абсолютными путями."
+elif [ -n "$CD_WRITE_TARGETS" ]; then
+  CD_PROTECTED=$(printf '%s' "$CD_WRITE_TARGETS" | perl -e "$PROTECTED_TARGET_PL") \
+    || fail_check "perl, сравнение целей записи после cd"
+  case "$CD_PROTECTED" in
+    HIT|BLOCK) block "запись, перенос или удаление файлов проверок по относительному пути после cd запрещены: .claude/hooks, .claude/bin, settings.json, .codex/hooks, .codex/hooks.json и .codex/config.toml меняет обновление платформы или пилот, не агент. Если команда пишет в другое место, назови его абсолютным путём. Разовая необходимость: CC_ALLOW_DESTRUCTIVE_INPUT=1 из реального шелла пилота." ;;
+    ASK*) [ -n "${UNRESOLVED_ASK:-}" ] || UNRESOLVED_ASK="цель записи после cd не удалось разобрать ($(printf '%s' "${CD_PROTECTED#ASK?}" | head -c 200)) — подтверди команду вручную." ;;
   esac
 fi
 
