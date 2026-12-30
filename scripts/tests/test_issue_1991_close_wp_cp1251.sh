@@ -109,6 +109,29 @@ else
   done
 fi
 
+echo "--- #1991 B2: a failed append to the archive file is an error ---"
+WS=$(new_ws "🔄")
+drop_card "$WS"
+printf '# WP-031\n\nСтарый текст\n' > "$WS/$GOV/archive/wp-contexts/WP-031-задания-планировщика.md"
+mkdir -p "$TMP/bin"
+REAL_AWK=$(command -v awk)
+cat > "$TMP/bin/awk" <<STUB
+#!/bin/bash
+case "\$*" in *eol=*) exit 1 ;; esac
+exec "$REAL_AWK" "\$@"
+STUB
+chmod +x "$TMP/bin/awk"
+PATH="$TMP/bin:$PATH" run_close "$WS"
+if [ "$RC" -ne 0 ]; then ok "awk fails: non-zero exit"; else bad "awk fails: exit 0"; fi
+expect_not "awk fails: not reported as closed" "✅ WP-031 закрыт" "$OUT"
+
+echo "--- #1991 B3: a final status mark in the row is kept ---"
+for icon in "✅" "↗️" "📦"; do
+  WS=$(new_ws "$icon")
+  run_close "$WS"
+  expect_has "the mark ${icon} stays" "| ~~Задания планировщика~~ | ${icon} |" "$(grep '31' "$WS/$GOV/docs/WP-REGISTRY.md")"
+done
+
 echo "--- #1991 C: a number missing from the registry changes nothing ---"
 WS=$(new_ws "🔄")
 sed -i.bak '/^| 31 /d' "$WS/$GOV/docs/WP-REGISTRY.md" && rm "$WS/$GOV/docs/WP-REGISTRY.md.bak"

@@ -254,7 +254,8 @@ def test_conflict_says_whether_the_old_copy_differs(ws: Path) -> None:
     assert any("think: old copy" in c and "differs from .claude/skills/think" in c for c in report.conflicts)
     assert any("wp-new: old copy" in c and "same as .claude/skills/wp-new" in c for c in report.conflicts)
     assert report.adoptable == ["think", "wp-new"]
-    assert any(line.startswith("HINT: 2 old copies") for line in report.lines(False))
+    hint = next(line for line in report.lines(False) if line.startswith("HINT: 2 old copies"))
+    assert "skill_links.py" in hint and f'--workspace "{report.workspace}" --agent {report.agent} --adopt NAME' in hint
 
 
 def test_adopt_moves_only_the_chosen_copy_into_a_backup_and_links(ws: Path) -> None:

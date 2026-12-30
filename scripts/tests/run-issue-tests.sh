@@ -16,6 +16,8 @@ ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 # from the agent that started the suite changes what the session guard records
 # (WP-592 F7). Tests that need an identity set their own.
 unset CLAUDE_CODE_SESSION_ID CODEX_THREAD_ID IWE_AGENT
+# Kimi sets no variable and is recognised by its process (#2005): switch that off too.
+export IWE_NO_PROCESS_PROBE=1
 shopt -s nullglob
 # Many tests swap HOME for a fake one. A `pip install --user` PyYAML lives under
 # the real HOME and vanished with it, so those tests failed only on machines
@@ -33,6 +35,8 @@ ADDITIONAL_ISSUE_TESTS=(
     "scripts/tests/test-session-guard-main-folder-warning.sh"
     "scripts/tests/test-session-guard-iwe-root-1894.sh"
     "scripts/tests/test-exocortex-publish-empty-dirs-1937.sh"
+    "scripts/tests/test_wp529_audit_044_small.sh"
+    "scripts/tests/test-1743-task-tools.sh"
     "scripts/tests/test_secret_report.sh"
     "scripts/tests/test_iwe_secret.sh"
     "scripts/tests/test-wp262-setup-mcp-signin.sh"

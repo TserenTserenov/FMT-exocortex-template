@@ -79,7 +79,7 @@ check "doctor flags the virtual-environment interpreter, store otherwise healthy
 rm "$TMP/venv/bin/python3"
 check "doctor reports a vanished interpreter and fails" '[ "$(runA doctor)" = 65 ] && grep -q "интерпретатор .*venv/bin/python3 пропал" "$TMP/out"'
 rm "$A_STORE/recipients.txt"
-check "help shows how to move a value from a file unseen" '[ "$(runA help)" = 0 ] && said "add NAME --from-fd 3 3< <(sed" && said "Compatible:"'
+check "help shows how to move a value from a file unseen" '[ "$(runA help)" = 0 ] && said "add ИМЯ --from-fd 3 3< <(sed" && said "Совместимость:"'
 check "quoted value refused (quotes would become part of the secret)" '[ "$(PATH="$FAKEBIN:$PATH" IWE_SECRETS_DIR="$A_STORE" bash "$TOOL" add TEST_API_KEY --from-fd 3 3<<<"\"abc\"" >"$TMP/out" 2>&1; echo $?)" = 65 ] && said "в кавычках"'
 check "argument with shell metacharacters refused" '[ "$(runA run test-consumer "a;id")" = 65 ] && said "аргумент вне"'
 LONG_ARG=$(printf 'a%.0s' $(seq 1 257))
@@ -217,7 +217,7 @@ RKFAIL="$TMP/rkfail"; mkdir -p "$RKFAIL"; cp "$RKBIN"/* "$RKFAIL/"
 printf '#!/bin/sh\ncase " $* " in *" --version "*) echo "sops 3.11.0"; exit 0 ;; *" rotate "*) exit 1 ;; esac\n' > "$RKFAIL/sops"; chmod +x "$RKFAIL/sops"
 check "recovery-key: a saved key that could not be added is kept as pending and doctor says how to add it" '[ "$(rm -f "$TMP/paste-count" "$TMP/manager"; printf "\n\n" | FAKE_COPY_BACK=1 PATH="$RKFAIL:$PATH" IWE_SECRETS_DIR="$R_STORE" bash "$TOOL" recovery-key >"$TMP/out" 2>&1; echo $?)" = 66 ] && [ -s "$R_STORE/recovery-pending.pub" ] && [ "$(runR "$ROTBIN" doctor)" = 65 ] && said "не добавлен в хранилище"'
 rm -f "$R_STORE/recovery-pending.pub"
-check "help shows the recovery-key command and the single-line advice" '[ "$(runA help)" = 0 ] && said "recovery-key" && said "AGE-SECRET-KEY-... - not the whole file"'
+check "help shows the recovery-key command and the single-line advice" '[ "$(runA help)" = 0 ] && said "recovery-key" && said "AGE-SECRET-KEY-..., не файлом целиком"'
 
 echo "== A: params.yaml switch parsed by day-close-prepare.sh"
 eval "$(sed -n '/^iwe_param_secrets_vault()/,/^}/p' "$DAY_CLOSE")"

@@ -234,6 +234,17 @@ for arg in "$@"; do
             echo "  --help      Эта справка"
             exit 0
             ;;
+        --adopt|--adopt-all|--adopt=*)
+            echo "ОШИБКА: update.sh не знает ключа $arg: старые копии навыков заменяет другая программа." >&2
+            echo "  python3 \"$(cd "$(dirname "$0")" && pwd)/scripts/skill_links.py\" --workspace <рабочая папка> --agent <codex|kimi> --adopt ИМЯ" >&2
+            echo "  Обновление не запускалось. Подробнее: docs/AGENT-VENDOR-SETUP.md" >&2
+            exit "$EXIT_USAGE"
+            ;;
+        *)
+            echo "ОШИБКА: неизвестный ключ: $arg. Обновление не запускалось; список ключей: bash update.sh --help" >&2
+            echo "  Если ключ из более новой версии, сначала обновитесь без него: bash update.sh" >&2
+            exit "$EXIT_USAGE"
+            ;;
     esac
 done
 
@@ -3892,11 +3903,19 @@ load_codex_hooks_report_lib() {
     return 1
 }
 
+# A resumed update cannot tell the user's edit from a copy of the previous release that the
+# interrupted run never reached: both differ from the new template.
+resumed_update_note() {
+    [ "${RESUMED_UPDATE:-false}" = true ] || return 0
+    echo "    Прошлое обновление прервалось, поэтому здесь могут быть и файлы, которых вы не меняли: они остались от прежней версии шаблона."
+}
+
 report_replaced_hooks_summary() {
     [ "${#HOOKS_REPLACED[@]}" -gt 0 ] || return 0
     echo ""
     echo "  ⚠ Защитные хуки с вашими правками заменены версией шаблона (${#HOOKS_REPLACED[@]}); ваши версии — в $HOOKS_BACKUP_RUN"
     printf '    %s\n' "${HOOKS_REPLACED[@]}"
+    resumed_update_note
     echo "    Свои изменения переносите в extensions/ — туда обновление не пишет."
     # .codex/hooks.json is replaced as a whole only when it could not be merged (the reason is
     # printed above it); a merged one keeps the user's entries (merge_codex_hooks).
@@ -3917,6 +3936,7 @@ report_replaced_skills_summary() {
     echo ""
     echo "  ⚠ Файлы скиллов с вашими правками заменены версией шаблона (${#SKILLS_REPLACED[@]}); прежние версии — в $SKILLS_BACKUP_RUN"
     printf '    %s\n' "${SKILLS_REPLACED[@]}"
+    resumed_update_note
     echo "    Обновление сохраняет только блок <!-- USER-SPACE --> в SKILL.md; свои правки держите в нём или в extensions/."
 }
 
@@ -4696,7 +4716,9 @@ echo "  Exocortex Update v$VERSION"
 echo "=========================================="
 echo "  Репо: $SCRIPT_DIR"
 echo ""
+RESUMED_UPDATE=false
 if [ -f "$UPDATE_INCOMPLETE_MARKER" ]; then
+    RESUMED_UPDATE=true
     echo "⚠ Найден маркер незавершённого обновления: $UPDATE_INCOMPLETE_MARKER"
     echo "  Предыдущий запуск мог применить только часть файлов; успешный повторный запуск снимет маркер."
     echo ""

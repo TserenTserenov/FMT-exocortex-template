@@ -1,10 +1,16 @@
 import contextlib
+import fnmatch
+import glob
 import io
+import itertools
 import json
 import os
 import re
 import shlex
+import subprocess
 import sys
+import time
+from collections import deque
 
 
 # WP-544 (peer-session 2026-09-02-44 round 7/8, Claude+Codex; Kimi contributed
@@ -164,9 +170,61 @@ READ_TOOLS = frozenset(
         "base64", "openssl", "jq", "yq", "python", "python3", "node",
         "ruby", "perl", "awk", "sed", "dd", "wc", "tr", "cut",
         "paste", "column", "fmt", "expand", "tee", "bat", "mapfile",
-        "readarray", "source", ".",
+        "readarray", "source", ".", "diff", "sdiff", "comm", "sort",
+        "uniq", "join", "fold", "pr", "rg", "ag", "ack",
     )
 )
+# Copying a secret file to an ordinary name takes it out of reach of every
+# name-based rule, so the copy itself is judged (see copies_secret_to_plain_name).
+COPY_TOOLS = frozenset(("cp", "mv", "ln", "install"))
+COPY_OPTIONS_WITH_VALUES = frozenset(("-S", "--suffix", "-m", "--mode", "-o", "--owner", "-g", "--group"))
+COPY_TARGET_OPTIONS = frozenset(("-t", "--target-directory"))
+INTERPRETER_NAME = re.compile(r"(?:python|node|ruby|perl)[0-9.]*\Z")
+INLINE_CODE_OPTIONS = frozenset(("-c", "-e", "-p", "-pe", "-ne", "--eval", "--print"))
+STRING_LITERAL = re.compile(r"""(["'])(.+?)\1""")
+# Code that only asks whether the file exists or hands it to load_dotenv shows nothing.
+CODE_OPENS_FILES = re.compile(
+    r"\bopen\b|read_(?:text|bytes)|readFile|createReadStream|(?:File|IO)\.(?:read|foreach)"
+    r"|slurp|fileinput|dotenv_values"
+)
+CODE_READS_OR_PRINTS = re.compile(r"read|slurp|print|console\.log|\bputs\b", re.IGNORECASE)
+
+# Recursive search over a folder. Only a search that prints matching lines is
+# judged: names-only, count and quiet forms never show the content.
+SEARCH_TIME_LIMIT_SECONDS = 1.0
+SEARCH_SKIPPED_FOLDERS = frozenset((".git", "node_modules", ".venv", "venv", "site-packages"))
+GREP_TOOLS = frozenset(("grep", "egrep", "fgrep"))
+GREP_SHORT_OPTIONS_WITH_VALUES = "efmABCdD"
+GREP_LONG_OPTIONS_WITH_VALUES = frozenset(
+    (
+        "--regexp", "--file", "--max-count", "--after-context", "--before-context",
+        "--context", "--include", "--exclude", "--exclude-dir", "--exclude-from",
+        "--label", "--directories", "--devices", "--binary-files",
+    )
+)
+RG_SHORT_OPTIONS_WITH_VALUES = "efgmABCtTMjErd"
+RG_LONG_OPTIONS_WITH_VALUES = frozenset(
+    (
+        "--regexp", "--file", "--glob", "--iglob", "--max-count", "--after-context",
+        "--before-context", "--context", "--type", "--type-not", "--max-columns",
+        "--threads", "--encoding", "--replace", "--max-depth", "--sort", "--sortr",
+        "--color", "--colors", "--engine", "--max-filesize", "--ignore-file",
+    )
+)
+# rg file types whose patterns fit a protected name (credentials.json, .env, wrangler.toml).
+# The other types never do; a type, like an including glob, makes rg read hidden files.
+RG_TYPES_WITH_SECRET_NAMES = {
+    "all": ("*",),
+    "config": ("*.cfg", "*.conf", "*.config", "*.ini"),
+    "json": ("*.json",),
+    "sh": ("*.env", "*.sh"),
+    "toml": ("*.toml",),
+    "txt": ("*.txt",),
+    "yaml": ("*.yaml", "*.yml"),
+}
+EXCLUDING_OPTIONS = frozenset(("--exclude", "--exclude-dir"))
+GLOB_OPTIONS = frozenset(("-g", "--glob", "--iglob"))
+GLOB_EXPANSION_LIMIT = 500
 TRANSFER_TOOLS = frozenset(("scp", "sftp", "rsync", "rclone"))
 CLOUD_TOOL_SEQUENCES = (
     ("aws", "s3", "cp"),
@@ -921,6 +979,11 @@ def is_sensitive_path(value):
     if not value:
         return False
     basename = value.rsplit("/", 1)[-1].lower().rstrip(". ")
+    parts = tuple(part.lower() for part in value.split("/") if part not in ("", ".", ".."))
+    # A template name is an exception to the rules about file names only: inside
+    # a secrets folder everything stays protected, *.example included.
+    if ".secrets" in parts or ".railway" in parts:
+        return True
     template_suffixes = (".example", ".sample", ".template", ".dist")
     template_markers = (".example.", ".sample.", ".template.", ".dist.")
     if basename.endswith(template_suffixes) or any(marker in basename for marker in template_markers):
@@ -937,8 +1000,7 @@ def is_sensitive_path(value):
         return True
     if "/" in normalized and is_sensitive_home_config_dir_file(normalized.rsplit("/", 1)[0], basename):
         return True
-    parts = tuple(part.lower() for part in value.split("/") if part not in ("", ".", ".."))
-    if ".secrets" in parts or ".railway" in parts:
+    if parts[-2:] == (".aws", "credentials"):
         return True
     if "secrets" in parts[:-1] and basename.endswith((".yaml", ".yml", ".json")):
         return True
@@ -946,9 +1008,12 @@ def is_sensitive_path(value):
         return True
     if basename.endswith((".pem", ".key", ".p12", ".pfx", ".token")):
         return True
-    if basename in ("id_rsa", "id_ed25519", ".netrc", ".proxy-env", ".proxy-secret", "wrangler.toml"):
+    if basename in (
+        "id_rsa", "id_ed25519", "id_ecdsa", ".netrc", ".npmrc", ".envrc", ".git-credentials",
+        ".proxy-env", ".proxy-secret", "wrangler.toml",
+    ):
         return True
-    if basename.startswith(("id_rsa.", "id_ed25519.")) and not basename.endswith(".pub"):
+    if basename.startswith(("id_rsa.", "id_ed25519.", "id_ecdsa.")) and not basename.endswith(".pub"):
         return True
     if basename.startswith(("secrets.", "credentials.")):
         return True
@@ -957,6 +1022,72 @@ def is_sensitive_path(value):
 
 def value_has_sensitive_path(value):
     return any(is_sensitive_path(fragment) for fragment in path_fragments(value))
+
+
+LINK_HOP_LIMIT = 64
+
+
+def absolute_path(value, folder):
+    """The path a command run in `folder` would open, or None when it is unknown."""
+    home = os.path.expanduser("~")
+    for prefix in ("~/", "$HOME/", "${HOME}/"):
+        if value.startswith(prefix):
+            return os.path.join(home, value[len(prefix):])
+    if value.startswith("/"):
+        return value
+    return os.path.join(folder, value) if folder else None
+
+
+def link_hops(path):
+    """Every path the operating system passes through while it follows the links of `path`.
+
+    A broken link still yields the text it points to: the name alone tells that a
+    secret file was meant. A loop stops at LINK_HOP_LIMIT; the command cannot read it.
+    """
+    pending = [part for part in path.split("/") if part]
+    resolved = "/"
+    hops = 0
+    while pending:
+        name = pending.pop(0)
+        if name in (".", ".."):
+            resolved = os.path.dirname(resolved) if name == ".." else resolved
+            continue
+        candidate = os.path.join(resolved, name)
+        try:
+            link = os.readlink(candidate)
+        except (OSError, ValueError):
+            # An ordinary file or folder, or a component that does not exist.
+            resolved = candidate
+            continue
+        hops += 1
+        if hops > LINK_HOP_LIMIT:
+            return
+        if link.startswith("/"):
+            resolved = "/"
+        pending = [part for part in link.split("/") if part] + pending
+        yield os.path.join(resolved, *pending)
+
+
+def secret_behind_links(value, folder):
+    path = absolute_path(value, folder)
+    if path is None or len(value) > 4096 or "\n" in value:
+        return None
+    return next((hop for hop in link_hops(path) if is_sensitive_path(hop)), None)
+
+
+def reveal_links(token, folder):
+    """Replace a link that leads to a secret file with the path of that file.
+
+    The rules below judge text, so after the replacement each of them (reading,
+    redirection, upload, a value kept in a variable) sees the real file.
+    """
+    for fragment in path_fragments(token):
+        if is_sensitive_path(fragment):
+            continue
+        target = secret_behind_links(fragment, folder)
+        if target is not None:
+            token = token.replace(fragment, target)
+    return token
 
 
 VARIABLE_REFERENCE = re.compile(
@@ -1460,18 +1591,304 @@ def is_bulk_secret_enumeration(executable, arguments):
     return False
 
 
-def analyze_shell_variant(command, depth=0, inherited_variables=None):
+def copies_secret_to_plain_name(arguments, sensitive_variables, folder):
+    """True when a secret file gets a second name that no rule recognises.
+
+    `cp .env.example .env`, `cp .env .env.bak` and `cp .env backup/` stay allowed:
+    the source is a template, or the copy keeps a protected name.
+    """
+    arguments = command_arguments_without_redirections(arguments)
+    target_folders = option_values(arguments, COPY_TARGET_OPTIONS)
+    operands = positional_values(arguments, COPY_OPTIONS_WITH_VALUES | COPY_TARGET_OPTIONS)
+    if target_folders:
+        sources, target, into_folder = operands, target_folders[-1][1], True
+    elif len(operands) > 1:
+        sources, target = operands[:-1], operands[-1]
+        path = absolute_path(target, folder)
+        into_folder = target.endswith("/") or bool(path and os.path.isdir(path))
+    else:
+        return False
+    for source in sources:
+        if not resolves_sensitive_path(source, sensitive_variables):
+            continue
+        copy = os.path.join(target, os.path.basename(source)) if into_folder else target
+        if not resolves_sensitive_path(copy, sensitive_variables):
+            return True
+    return False
+
+
+def inline_code_reads_secret(executable, arguments, folder):
+    """`python3 -c "print(open('.env').read())"`: a secret path is a string inside the code."""
+    if not INTERPRETER_NAME.match(executable):
+        return False
+    for option, code in zip(arguments, arguments[1:]):
+        if option not in INLINE_CODE_OPTIONS:
+            continue
+        if not (CODE_OPENS_FILES.search(code) and CODE_READS_OR_PRINTS.search(code)):
+            continue
+        for match in STRING_LITERAL.finditer(code):
+            if is_sensitive_path(reveal_links(match.group(2), folder)):
+                return True
+    return False
+
+
+def split_search_arguments(arguments, short_with_values, long_with_values):
+    """-> (short flags, long flags, {option: [values]}, operands)."""
+    short_flags = ""
+    long_flags = set()
+    values = {}
+    operands = []
+    index = 0
+    while index < len(arguments):
+        argument = arguments[index]
+        index += 1
+        if argument == "--":
+            operands.extend(arguments[index:])
+            break
+        if argument.startswith("--"):
+            name, separator, value = argument.partition("=")
+            if separator:
+                values.setdefault(name, []).append(value)
+            elif name in long_with_values and index < len(arguments):
+                values.setdefault(name, []).append(arguments[index])
+                index += 1
+            else:
+                long_flags.add(name)
+        elif argument.startswith("-") and len(argument) > 1:
+            for position, flag in enumerate(argument[1:], start=1):
+                if flag not in short_with_values:
+                    short_flags += flag
+                    continue
+                attached = argument[position + 1:]
+                if attached:
+                    values.setdefault("-" + flag, []).append(attached)
+                elif index < len(arguments):
+                    values.setdefault("-" + flag, []).append(arguments[index])
+                    index += 1
+                break
+        else:
+            operands.append(argument)
+    return short_flags, long_flags, values, operands
+
+
+def expand_glob_braces(pattern):
+    match = re.search(r"\{([^{}]*)\}", pattern)
+    if not match:
+        return [pattern]
+    return [
+        expanded
+        for option in match.group(1).split(",")
+        for expanded in expand_glob_braces(pattern[:match.start()] + option + pattern[match.end():])
+    ]
+
+
+def matches_any(name, patterns):
+    return any(fnmatch.fnmatchcase(name, pattern) for pattern in patterns)
+
+
+def search_plan(executable, arguments):
+    """What a recursive search that prints lines would open, or None for any other call.
+
+    -> dict: operands, included / excluded name patterns, hidden, honours_gitignore.
+    """
+    arguments = command_arguments_without_redirections(arguments)
+    if executable in GREP_TOOLS:
+        short, long_flags, values, operands = split_search_arguments(
+            arguments, GREP_SHORT_OPTIONS_WITH_VALUES, GREP_LONG_OPTIONS_WITH_VALUES
+        )
+        recursive = (
+            set(short) & set("rR")
+            or long_flags & {"--recursive", "--dereference-recursive"}
+            or "recurse" in values.get("-d", []) + values.get("--directories", [])
+        )
+        if not recursive or set(short) & set("lLcq") or long_flags & {
+            "--files-with-matches", "--files-without-match", "--count", "--quiet", "--silent",
+        }:
+            return None
+        included = values.get("--include", [])
+        excluded = values.get("--exclude", []) + values.get("--exclude-dir", [])
+        hidden, honours_gitignore = True, False
+        follows_links = "R" in short or "--dereference-recursive" in long_flags
+    elif executable == "rg":
+        short, long_flags, values, operands = split_search_arguments(
+            arguments, RG_SHORT_OPTIONS_WITH_VALUES, RG_LONG_OPTIONS_WITH_VALUES
+        )
+        unrestricted = short.count("u") + ("--unrestricted" in long_flags)
+        if set(short) & set("lcq") or long_flags & {
+            "--files", "--files-with-matches", "--files-without-match", "--count",
+            "--count-matches", "--quiet", "--type-list",
+        }:
+            return None
+        globs = values.get("-g", []) + values.get("--glob", []) + values.get("--iglob", [])
+        included = [pattern for pattern in globs if not pattern.startswith("!")]
+        excluded = [pattern[1:] for pattern in globs if pattern.startswith("!")]
+        # An including glob overrides .gitignore, a type does not (checked on rg 15.2).
+        honours_gitignore = not (
+            unrestricted or included or long_flags & {"--no-ignore", "--no-ignore-vcs"}
+        )
+        types = values.get("-t", []) + values.get("--type", [])
+        if types and not included:
+            included = [
+                pattern for name in types for pattern in RG_TYPES_WITH_SECRET_NAMES.get(name, ())
+            ]
+            if not included:
+                return None
+        hidden = bool(included) or "." in short or "--hidden" in long_flags or unrestricted > 1
+        follows_links = "L" in short or "--follow" in long_flags
+    else:
+        return None
+    if not values.keys() & {"-e", "--regexp", "-f", "--file"}:
+        operands = operands[1:]
+
+    def name_patterns(patterns):
+        # Only the last part of a pattern is compared with a name: "**/.secrets/**" -> ".secrets".
+        return [
+            re.sub(r"(?:/\*\*)?/*\Z", "", expanded).rsplit("/", 1)[-1]
+            for pattern in patterns
+            for expanded in expand_glob_braces(pattern)
+        ]
+
+    return {
+        "operands": operands or ["."],
+        "included": name_patterns(included),
+        "excluded": name_patterns(excluded),
+        "hidden": hidden,
+        "honours_gitignore": honours_gitignore,
+        "follows_links": follows_links,
+    }
+
+
+def all_ignored_by_git(folder, names):
+    """One git call for the whole folder; when git cannot answer, nothing counts as ignored."""
+    try:
+        result = subprocess.run(
+            ["git", "-C", folder, "check-ignore", "-z", "--stdin"],
+            input=b"".join(os.fsencode(name) + b"\0" for name in names),
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL, timeout=2, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return False
+    return result.stdout.count(b"\0") == len(names)
+
+
+def folder_holds_searchable_secret(root, plan, deadline):
+    """Breadth-first look for a secret file that the planned search would print.
+
+    Folders near the start are read first, because that is where .env and .secrets
+    live. A tree that takes longer than the limit is not examined to the end.
+    """
+    queue = deque([root])
+    while queue and time.monotonic() < deadline:
+        folder = queue.popleft()
+        try:
+            entries = sorted(os.scandir(folder), key=lambda entry: entry.name)
+        except OSError:
+            continue
+        secrets = []
+        for entry in entries:
+            if time.monotonic() >= deadline:
+                break
+            if entry.name.startswith(".") and not plan["hidden"]:
+                continue
+            if matches_any(entry.name, plan["excluded"]):
+                continue
+            if entry.is_dir(follow_symlinks=False):
+                if entry.name not in SEARCH_SKIPPED_FOLDERS:
+                    queue.append(entry.path)
+                continue
+            if plan["included"] and not matches_any(entry.name, plan["included"]):
+                continue
+            if is_sensitive_path(entry.path) or (
+                plan["follows_links"]
+                and entry.is_symlink()
+                and is_sensitive_path(os.path.realpath(entry.path))
+            ):
+                secrets.append(entry.name)
+        if secrets and not (plan["honours_gitignore"] and all_ignored_by_git(folder, secrets)):
+            return True
+    return False
+
+
+def search_covers_secret(executable, arguments, folder):
+    plan = search_plan(executable, arguments)
+    if plan is None:
+        return False
+    deadline = time.monotonic() + SEARCH_TIME_LIMIT_SECONDS
+    for operand in plan["operands"]:
+        path = absolute_path(operand, folder)
+        if path is None:
+            continue
+        # The shell expands a glob before the search starts.
+        for root in glob.glob(path) or [path]:
+            if os.path.isdir(root) and folder_holds_searchable_secret(root, plan, deadline):
+                return True
+    return False
+
+
+def without_excluding_globs(executable, arguments):
+    """Drop --exclude='.env*' and -g '!.env': they name a secret file to leave it out.
+
+    An including pattern (--include=.env, -g .env) stays: it asks for that very file.
+    """
+    if executable not in GREP_TOOLS and executable != "rg":
+        return arguments
+    kept = []
+    previous = ""
+    for argument in arguments:
+        name, _, value = argument.partition("=")
+        excludes = (
+            name in EXCLUDING_OPTIONS
+            or previous in EXCLUDING_OPTIONS
+            or argument.startswith("-g!")
+            or (name in GLOB_OPTIONS and value.startswith("!"))
+            or (previous in GLOB_OPTIONS and argument.startswith("!"))
+        )
+        previous = argument
+        if not excludes:
+            kept.append(argument)
+    return kept
+
+
+def glob_reaches_linked_secret(arguments, folder):
+    """`cat notes/*`: the shell expands the pattern, so a link inside it is never named."""
+    for argument in arguments:
+        path = absolute_path(argument, folder) if glob.has_magic(argument) else None
+        if path is None:
+            continue
+        for match in itertools.islice(glob.iglob(path), GLOB_EXPANSION_LIMIT):
+            if os.path.islink(match) and is_sensitive_path(os.path.realpath(match)):
+                return True
+    return False
+
+
+def folder_after_cd(arguments, folder):
+    """The working folder after `cd`, or None when the command does not spell it out."""
+    operands = positional_values(command_arguments_without_redirections(arguments))
+    if not operands:
+        return os.path.expanduser("~")
+    path = absolute_path(operands[0], folder)
+    if path is None or "$" in path or "`" in path or arguments[0] == "-":
+        return None
+    return path
+
+
+def analyze_shell_variant(command, depth=0, inherited_variables=None, folder=None):
+    """-> set of findings: "read", "upload", "enumeration", "search"."""
     tokens = shell_tokens(command)
     segments = command_segments(tokens)
     scope_variables = [set(inherited_variables or ())]
+    scope_folders = [folder]
     current_depth = 0
-    direct_read = False
-    direct_upload = False
-    bulk_enumeration = False
+    findings = set()
     conditional_stack = []
 
     def process_segment(segment, before, after, sensitive_variables):
-        nonlocal direct_read, direct_upload, bulk_enumeration
+        current_folder = scope_folders[-1]
+        segment = [reveal_links(token, current_folder) for token in segment]
+        # Checked before the keywords are stripped: in `done < .env` the redirection
+        # feeds the whole loop, and the segment holds no command of its own.
+        if has_sensitive_input_redirect(segment, sensitive_variables):
+            findings.add("read")
         segment, loop_words = strip_structural_keywords(segment)
         if loop_words and any(
             value_has_sensitive_path(word) for word in loop_words
@@ -1479,7 +1896,7 @@ def analyze_shell_variant(command, depth=0, inherited_variables=None):
             # `for f in ~/.config/aist/env; do cat "$f"; done` - the binding to the
             # loop variable is not tracked by the model, so a sensitive
             # path in the word list itself is counted as a file access.
-            direct_read = True
+            findings.add("read")
         if not segment:
             return
         expansion_variables = set(sensitive_variables)
@@ -1495,30 +1912,41 @@ def analyze_shell_variant(command, depth=0, inherited_variables=None):
             return
         executable = os.path.basename(segment[index])
         arguments = segment[index + 1:]
-        if executable in READ_TOOLS and any(
-            resolves_sensitive_path(argument, expansion_variables)
-            for argument in arguments
+        names_only_difference = executable == "diff" and bool(
+            {"-q", "--brief"}.intersection(arguments)
+        )
+        if executable in READ_TOOLS and not names_only_difference and (
+            any(
+                resolves_sensitive_path(argument, expansion_variables)
+                for argument in without_excluding_globs(executable, arguments)
+            )
+            or glob_reaches_linked_secret(arguments, current_folder)
         ):
-            direct_read = True
-        if has_sensitive_input_redirect(segment, expansion_variables):
-            direct_read = True
+            findings.add("read")
+        if executable in COPY_TOOLS and copies_secret_to_plain_name(
+            arguments, expansion_variables, current_folder
+        ):
+            findings.add("read")
+        if inline_code_reads_secret(executable, arguments, current_folder):
+            findings.add("read")
+        if search_covers_secret(executable, arguments, current_folder):
+            findings.add("search")
         if segment_uploads_sensitive_file(
             executable, arguments, segment, expansion_variables
         ):
-            direct_upload = True
+            findings.add("upload")
         if is_bulk_secret_enumeration(executable, arguments):
-            bulk_enumeration = True
+            findings.add("enumeration")
         nested = nested_shell_command(executable, arguments)
         if nested is not None and depth < 2:
             command_variables = command_environment_variables(
                 segment, index, expansion_variables
             )
-            nested_read, nested_upload, nested_enumeration = analyze_shell_paths(
-                nested, depth + 1, command_variables
+            findings.update(
+                analyze_shell_paths(nested, depth + 1, command_variables, current_folder)
             )
-            direct_read = direct_read or nested_read
-            direct_upload = direct_upload or nested_upload
-            bulk_enumeration = bulk_enumeration or nested_enumeration
+        if executable in ("cd", "pushd") and before != "|" and after not in ("|", "&"):
+            scope_folders[-1] = folder_after_cd(arguments, current_folder)
         updated_variables = set(sensitive_variables)
         update_persistent_builtin(executable, arguments, updated_variables)
         if before in ("&&", "||"):
@@ -1554,9 +1982,11 @@ def analyze_shell_variant(command, depth=0, inherited_variables=None):
     for segment, before, after, segment_depth in segments:
         while current_depth < segment_depth:
             scope_variables.append(set(scope_variables[-1]))
+            scope_folders.append(scope_folders[-1])
             current_depth += 1
         while current_depth > segment_depth:
             scope_variables.pop()
+            scope_folders.pop()
             current_depth -= 1
         sensitive_variables = scope_variables[-1]
         keyword = segment[0] if segment else ""
@@ -1615,21 +2045,14 @@ def analyze_shell_variant(command, depth=0, inherited_variables=None):
         process_segment(segment, before, after, sensitive_variables)
     if conditional_stack:
         raise ShellModelUnsupported("unterminated shell conditional")
-    return direct_read, direct_upload, bulk_enumeration
+    return findings
 
 
-def analyze_shell_paths(command, depth=0, inherited_variables=None):
-    direct_read = False
-    direct_upload = False
-    bulk_enumeration = False
+def analyze_shell_paths(command, depth=0, inherited_variables=None, folder=None):
+    findings = set()
     for variant in shell_command_variants(command):
-        variant_read, variant_upload, variant_enumeration = analyze_shell_variant(
-            variant, depth, inherited_variables
-        )
-        direct_read = direct_read or variant_read
-        direct_upload = direct_upload or variant_upload
-        bulk_enumeration = bulk_enumeration or variant_enumeration
-    return direct_read, direct_upload, bulk_enumeration
+        findings |= analyze_shell_variant(variant, depth, inherited_variables, folder)
+    return findings
 
 
 def parse_envelope(raw, event):
@@ -1652,9 +2075,12 @@ def parse_envelope(raw, event):
 
 
 def analyze_bash(raw):
-    _envelope, session_id, tool_name, tool_input = parse_envelope(raw, "PreToolUse")
+    envelope, session_id, tool_name, tool_input = parse_envelope(raw, "PreToolUse")
     if tool_name != "Bash":
         fail("invalid Bash hook envelope")
+    folder = envelope.get("cwd")
+    if not isinstance(folder, str) or not folder.startswith("/"):
+        folder = os.getcwd()
     command = tool_input.get("command")
     if not isinstance(command, str) or not command.strip():
         fail("invalid Bash hook envelope")
@@ -1703,7 +2129,7 @@ def analyze_bash(raw):
     # (06.09: `for d in */; do if ...; fi; done` blocked, message named the
     # hook own validation, not the construct).
     try:
-        direct_read, direct_upload, bulk_enumeration = analyze_shell_paths(shell_scaffold)
+        findings = analyze_shell_paths(shell_scaffold, folder=folder)
         shell_model = "complete"
     except (ShellModelUnsupported, SystemExit):
         # issue #760 (peer-session 2026-09-17-08-wp582, with Kimi): a
@@ -1724,28 +2150,27 @@ def analyze_bash(raw):
             # so silently answering "unknown" here for the path/upload
             # heuristic is not a silent degradation for the user.
             scaffold_tokens = None
-        if scaffold_tokens is None:
-            direct_read = False
-            direct_upload = False
-            bulk_enumeration = False
-        else:
+        findings = set()
+        if scaffold_tokens is not None:
             # Conservative token-level answers. value_has_sensitive_path, not
             # is_sensitive_path: an uploader names the file INSIDE an argument
             # (curl --data-binary @~/.config/aist/env), and a whole-token compare
             # missed exactly that - cold review 06.09 showed the upload check was
             # switched off entirely in this branch, so five characters of extra
             # grammar (an elif) turned a refusal into a pass.
-            direct_read = any(
-                value_has_sensitive_path(token) for token in scaffold_tokens
-            )
+            if any(
+                value_has_sensitive_path(reveal_links(token, folder))
+                for token in scaffold_tokens
+            ):
+                findings.add("read")
             # One mechanism covers both questions here: reading and sending name
             # the same file, and without the shell model there is nothing left to
             # tell the two apart. The refusal above is what stops both.
-            direct_upload = False
-            bulk_enumeration = any(
+            if any(
                 token in BULK_ENV_DUMP_EXECUTABLES or token == "railway"
                 for token in scaffold_tokens
-            )
+            ):
+                findings.add("enumeration")
     return {
         "applicable": True,
         "session_id": session_id,
@@ -1753,9 +2178,10 @@ def analyze_bash(raw):
         "command_length": len(command),
         "pattern_ids": unique(pattern_ids),
         "match_count": match_count,
-        "direct_sensitive_read": direct_read,
-        "direct_sensitive_upload": direct_upload,
-        "bulk_secret_enumeration": bulk_enumeration,
+        "direct_sensitive_read": "read" in findings,
+        "direct_sensitive_upload": "upload" in findings,
+        "bulk_secret_enumeration": "enumeration" in findings,
+        "secret_in_search_scope": "search" in findings,
         "shell_model": shell_model,
     }
 
