@@ -636,7 +636,12 @@ SNAPSHOT_DIR=$(mktemp -d)
 trap 'rm -rf "$SNAPSHOT_DIR"' EXIT
 REGISTRY_SNAPSHOT="$SNAPSHOT_DIR/registry.snapshot"
 [[ -f "$REGISTRY" ]] && cp "$REGISTRY" "$REGISTRY_SNAPSHOT"
-WEEKPLAN=$(find "$STRATEGY/current" -maxdepth 1 -name "WeekPlan*.md" 2>/dev/null | sort -r | head -1)
+# shellcheck source=lib/week-label.sh
+. "$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/lib/week-label.sh" || {
+  echo "❌ lib/week-label.sh не найден рядом с create-wp.sh, РП не создан. Обновите шаблон: bash update.sh" >&2
+  exit 1
+}
+WEEKPLAN=$(find_week_plan "$STRATEGY")
 WEEKPLAN_SNAPSHOT="$SNAPSHOT_DIR/weekplan.snapshot"
 [[ -n "$WEEKPLAN" ]] && cp "$WEEKPLAN" "$WEEKPLAN_SNAPSHOT"
 

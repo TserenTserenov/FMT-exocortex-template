@@ -279,7 +279,9 @@ echo "✅ WP-${WP_NUM} → $MOVE_DST"
 # 3. The WP's rows in the registry and in the current week plan still link to inbox/, where nothing
 # is left. Other documents are only listed: a dated plan or report may name the old place on purpose.
 REGISTRY="$STRATEGY_REPO/docs/WP-REGISTRY.md"
-WEEKPLAN=$(find "$STRATEGY_REPO/current" -maxdepth 1 -name "WeekPlan*.md" 2>/dev/null | sort -r | head -1)
+# shellcheck source=lib/week-label.sh
+. "$(dirname "$WP_NUM_LIB")/week-label.sh"
+WEEKPLAN=$(find_week_plan "$STRATEGY_REPO")
 for LINKED_DOC in "$REGISTRY" "$WEEKPLAN"; do
   [[ -f "$LINKED_DOC" ]] || continue
   python3 - "$LINKED_DOC" "$WP_NUM" "$MOVE_SRC" "$MOVE_DST" <<'PYEOF' \

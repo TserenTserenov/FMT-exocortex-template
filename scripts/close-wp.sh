@@ -406,76 +406,18 @@ else
 fi
 
 # --- Step 4: the row of the week plan ---
-# Never fails the close: the card and the registry are already consistent, and a plan with an
-# unknown layout is the person's own document. The plan table is told from the day summaries
-# («РП | Что сделано | Статус») by its hours column; an ambiguous plan is reported, not guessed.
+# Never fails the close: the card and the registry are already consistent, and the plan is the
+# person's own document. A row that cannot be read for sure is named, not changed.
 echo "4/4 Обновляю план недели..."
-WEEKPLAN=$(find "$STRATEGY/current" -maxdepth 1 -name "WeekPlan*.md" 2>/dev/null | sort -r | head -1)
+LIB_DIR=$(dirname "$WP_NUM_LIB")
+# shellcheck source=lib/week-label.sh
+. "$LIB_DIR/week-label.sh"
+WEEKPLAN=$(find_week_plan "$STRATEGY")
 if [[ -z "$WEEKPLAN" ]]; then
   echo "   ℹ️  План недели (current/WeekPlan*.md) не найден, строку не меняю"
 else
-  python3 - "$WEEKPLAN" "$WP_NUM" <<'PYEOF5' || echo "   ⚠️  План недели не обновлён (см. сообщение выше), отметьте РП в нём сами" >&2
-import re, sys
-path, wp_num = sys.argv[1:3]
-WP_COLUMNS = ("РП", "WP")
-STATUS_COLUMN = re.compile(r"(?:Статус|Status)\b")
-HOURS_COLUMNS = {"h", "H", "h, ч", "Бюджет", "бюджет", "Бюджет, ч", "Часы", "Часы (потолок)", "Budget", "Hours", "Hours (cap)"}
-SEPARATOR = re.compile(r"^\s*\|(?:\s*:?-+:?\s*\|)+\s*$")
-# 5, 005, WP-005, [5](../inbox/WP-005/WP-005.md), struck through or bold
-NUMBER = re.compile(r"[~*\s]*\[?(?:WP-|РП-)?0*" + wp_num + r"(?:\]\([^)]*\))?[~*\s]*", re.IGNORECASE)
-
-
-def split_row(line):
-    """Raw cells between the outer pipes; an escaped pipe does not split."""
-    return re.split(r"(?<!\\)\|", line.strip())[1:-1]
-
-
-def plan_columns(header):
-    """(number, name, status) column indexes of a plan table, None for any other table."""
-    cells = [c.strip() for c in split_row(header)]
-    name = next((cells.index(c) for c in WP_COLUMNS if c in cells), None)
-    status = next((i for i, c in enumerate(cells) if STATUS_COLUMN.match(c)), None)
-    if name is None or status is None or not HOURS_COLUMNS & set(cells):
-        return None
-    return (cells.index("#") if "#" in cells else name), name, status
-
-
-def strike(cell):
-    text = cell.strip().replace("**", "")
-    return cell if not text or "~" in text else f" ~~{text}~~ "  # a tilde inside breaks the markup
-
-
-with open(path, "r", encoding="utf-8", newline="") as f:
-    lines = f.readlines()
-found, columns = [], None
-for i, line in enumerate(lines):
-    if not line.lstrip().startswith("|"):
-        columns = None
-    elif i + 1 < len(lines) and SEPARATOR.match(lines[i + 1]):
-        columns = plan_columns(line)
-    elif columns:
-        cells = split_row(line)
-        if len(cells) > max(columns) and NUMBER.fullmatch(cells[columns[0]]):
-            found.append((i, cells, columns))
-
-if not found:
-    print(f"   ℹ️  В плане недели нет строки WP-{wp_num}, план не изменён")
-    sys.exit(0)
-if len(found) > 1:
-    where = ", ".join(str(i + 1) for i, _, _ in found)
-    print(f"   ❌ WP-{wp_num} стоит в плане недели несколько раз (строки {where}), не выбираю наугад", file=sys.stderr)
-    sys.exit(1)
-i, cells, (number, name, status) = found[0]
-for idx in {number, name}:
-    cells[idx] = strike(cells[idx])
-cells[status] = " ~~done~~ "
-indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
-ending = lines[i][len(lines[i].rstrip()):]
-lines[i] = indent + "|" + "|".join(cells) + "|" + ending
-with open(path, "w", encoding="utf-8", newline="") as f:
-    f.writelines(lines)
-print(f"   ✅ План недели: WP-{wp_num} отмечен выполненным")
-PYEOF5
+  python3 "$LIB_DIR/week_plan_done.py" "$WEEKPLAN" "$WP_NUM" \
+    || echo "   ⚠️  $(basename "$WEEKPLAN") не обновлён (см. сообщение выше), отметьте РП в нём сами" >&2
 fi
 
 echo ""

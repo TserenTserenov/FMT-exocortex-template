@@ -82,6 +82,15 @@ resolve_week_plan_file() {
   return 1
 }
 
+# find_week_plan <governance-dir>
+# Prints the plan a WP is written into or marked done in: the plan of the current week, else the last
+# one by name (a new installation has only the seed plan; before the week is planned, only the old
+# one). By name alone W9 beats W10, and W53 beats W1 after the New Year. No output when there is none.
+find_week_plan() {
+  resolve_week_plan_file "$(date +%Y-%m-%d)" "$1" && return 0
+  find "$1/current" -maxdepth 1 -name "WeekPlan*.md" ! -name "*(probe)*" 2>/dev/null | sort -r | head -1
+}
+
 # Run as a program, for callers outside bash (the agent's shell may be zsh):
 #   bash week-label.sh plan-file <day> [governance-dir]
 if [ "${BASH_SOURCE[0]}" = "$0" ]; then

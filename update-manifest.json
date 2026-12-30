@@ -1133,7 +1133,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "88398424bc66f6441d15c22c8c35d1aa1ad43d47af193a4f44f41ef396b04db9"
+      "sha256": "2a14f14c7361a05b481348dfe91cda3cf6f2a5370249185ed41c290dc0be3145"
     },
     {
       "path": "CLAUDE.md",
@@ -2501,7 +2501,7 @@
     },
     {
       "path": "scripts/archive-done-wp.sh",
-      "sha256": "1ece11832914e7d5fac79f627a7e8085df0c760259c55989f4801b50bc4297ee"
+      "sha256": "3805c63c01f6b1e817293fb81282cb00ed5aa1d3a8f98bd8e78beb01da29a155"
     },
     {
       "path": "scripts/artifactor.py",
@@ -2661,7 +2661,7 @@
     },
     {
       "path": "scripts/close-wp.sh",
-      "sha256": "b4b174465b5a6c481fb2ac83d079a4019425c95e0196a29a22306c2659f6a986"
+      "sha256": "37045c79434cdecbab3d95c2699fe8a66c0a35f119a5e2e3902060695a8e1c27"
     },
     {
       "path": "scripts/close_verify_fallback.py",
@@ -2701,7 +2701,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "6b4b24e3d9b1ee9fa97a46f8308f18b84d7b93d39757fde081dac66e9055dca5"
+      "sha256": "05456b82f2274ba2b0f7d982de30059f2b3a8a9a2b7f5314a2cdb2d31739c261"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -3113,7 +3113,11 @@
     },
     {
       "path": "scripts/lib/week-label.sh",
-      "sha256": "7a85a8825092f9a7ca1ae5b957ec80b4b9d54b4d882d5f472f69f9ae71c78558"
+      "sha256": "fa76a3c239e79a8218a09fdd99e10c77c90b317533093ac56a6f38762b6ac1b9"
+    },
+    {
+      "path": "scripts/lib/week_plan_done.py",
+      "sha256": "38e368ae354a16a46928cd72f128bdcc8f1cb943f1ef9602053b63c2d9f675c5"
     },
     {
       "path": "scripts/lib/week_pool.py",
