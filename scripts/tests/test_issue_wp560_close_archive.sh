@@ -208,6 +208,137 @@ close_wp "$WS"
 expect_eq "closed_date follows created" "created: 2026-12-01 closed_date: $TODAY status: done priority: P1" \
   "$(sed -n 3,6p "$WS/$GOV/inbox/WP-005/WP-005.md" | xargs)"
 
+echo "--- the week plan: the row is marked done, its link follows the card ---"
+CARD_TEXT='---
+wp: 5
+status: in_progress
+---'
+WS=$(new_ws <<<"$CARD_TEXT")
+PLAN="$WS/$GOV/current/WeekPlan W53.md"
+cat > "$PLAN" <<'WEEK'
+## Итоги дня
+
+| РП | Что сделано | h | Статус |
+|---|---|---|---|
+| WP-5 | половина | 2 | partial |
+
+## План на неделю
+
+| 🚦 | # | РП | h | Источник | Статус | Результат |
+|:--|---|---|---|---|---|---|
+| 🟢 | 50 | **Neighbour** | 1 | — | pending | x |
+| 🔴 | [5](../inbox/WP-005/WP-005.md) | **Client guide** — draft | 3 | a \| b | in_progress | [заполнить] |
+
+See inbox/WP-005 in the text
+WEEK
+close_wp "$WS"
+DONE_ROW='| 🔴 | ~~[5](../inbox/WP-005/WP-005.md)~~ | ~~**Client guide** — draft~~ | 3 | a \| b | ~~done~~ | [заполнить] |'
+expect_eq "week plan: only the row of the plan table is changed" "| WP-5 | половина | 2 | partial |
+| 🟢 | 50 | **Neighbour** | 1 | — | pending | x |
+$DONE_ROW" "$(sed -n '5p;11,12p' "$PLAN")"
+SUM=$(cksum < "$PLAN")
+close_wp "$WS"
+expect_eq "week plan: a repeated close changes nothing" "$SUM" "$(cksum < "$PLAN")"
+archive_wp "$WS"
+expect_eq "week plan: the row link leads to the archive, the text is left" \
+  "| 🔴 | ~~[5](../archive/wp-contexts/WP-005/WP-005.md)~~ | ~~**Client guide** — draft~~ | 3 | a \| b | ~~done~~ | [заполнить] |
+
+See inbox/WP-005 in the text" "$(sed -n '12,14p' "$PLAN")"
+
+echo "--- the week plan: English columns, the number in the name column, CRLF ---"
+WS=$(new_ws <<<"$CARD_TEXT")
+PLAN="$WS/$GOV/current/WeekPlan W53.md"
+printf '| 🚦 | WP | Work | Hours | Status (3 July) |\r\n| --- | --- | --- | --- | --- |\r\n| 🔴 | WP-005 | **Guide** | 3 | pending |\r\n' > "$PLAN"
+close_wp "$WS"
+expect_eq "week plan: English layout, line endings kept" "$(printf '| 🔴 | ~~WP-005~~ | ~~Guide~~ | 3 | ~~done~~ |\r')" "$(sed -n 3p "$PLAN")"
+
+echo "--- the week plan: rows that are easy to spoil ---"
+plan_case() {  # <what> <row of WP-5> <expected row>
+  WS=$(new_ws <<<"$CARD_TEXT")
+  PLAN="$WS/$GOV/current/WeekPlan W53.md"
+  printf '| 🚦 | # | РП | h | Источник | Статус | Результат |\n|:--|---|---|---|---|---|---|\n%s' "$2" > "$PLAN"
+  close_wp "$WS"
+  expect_eq "week plan: $1" "$3" "$(sed -n 3p "$PLAN")"
+}
+plan_case "no closing pipe, no newline at the end: the last cell stays" \
+  '| 🔴 | 5 | **Guide** | 3 | src | in_progress | important result' '| 🔴 | ~~5~~ | ~~Guide~~ | 3 | src | ~~done~~ | important result'
+plan_case "a pipe inside a link does not shift the cells" \
+  '| 🔴 | 5 | **[[WP-005|Guide]]** | 3 | src | in_progress | res |' '| 🔴 | ~~5~~ | ~~[[WP-005|Guide]]~~ | 3 | src | ~~done~~ | res |'
+plan_case "more cells than columns: not changed" \
+  '| 🔴 | 5 | a | b | 3 | src | in_progress | res |' '| 🔴 | 5 | a | b | 3 | src | in_progress | res |'
+expect_has "week plan: the unreadable row is named" "строка 3: ячеек 8, а колонок 7" "$OUT"
+plan_case "another number" '  | 🔴 | 50 | a | 3 | src | pending | res |' '  | 🔴 | 50 | a | 3 | src | pending | res |'
+plan_case "the indentation is kept" '  | 🔴 | 5 | a | 3 | src | pending | res |' '  | 🔴 | ~~5~~ | ~~a~~ | 3 | src | ~~done~~ | res |'
+plan_case "brackets over two cells: not changed" \
+  '| 🔴 | 5 | Guide [a | b] | 3 | src | important result |' '| 🔴 | 5 | Guide [a | b] | 3 | src | important result |'
+expect_has "week plan: the brackets are named" "черта внутри квадратных скобок" "$OUT"
+WS=$(new_ws <<<"$CARD_TEXT")
+printf '# Итоги\n| # | РП | Hours (ceiling) | Статус |\n|---|---|---|---|\n| 5 | a | 1 | pending |\n' > "$WS/$GOV/current/WeekPlan W53.md"
+close_wp "$WS"
+expect_has "week plan: a row only in a summary is called so" "только в разделе итогов (строка 4)" "$OUT"
+WS=$(new_ws <<<"$CARD_TEXT")
+printf '| # | РП | Статус |\n|---|---|---|\n| 5 | a | pending |\n' > "$WS/$GOV/current/WeekPlan W53.md"
+close_wp "$WS"
+expect_has "week plan: a table without hours is reported, not called empty" "без колонки часов (строка 3)" "$OUT"
+
+echo "--- the week plan: a folded plan is a plan, a folded day summary is not ---"
+WS=$(new_ws <<<"$CARD_TEXT")
+PLAN="$WS/$GOV/current/WeekPlan W53.md"
+TABLE=$(printf '| # | РП | h | Статус |\n|---|---|---|---|\n| 5 | a | 1 | pending |')
+printf '# WeekPlan W53\n<details open>\n<summary><b>План на неделю W53</b></summary>\n\n%s\n</details>\n<details>\n<summary><b>Итоги Пн</b></summary>\n\n%s\n</details>\n' "$TABLE" "$TABLE" > "$PLAN"
+close_wp "$WS"
+expect_eq "week plan: the row under <summary> is marked, the one in the day summary is not" \
+  "| ~~5~~ | ~~a~~ | 1 | ~~done~~ |
+| 5 | a | 1 | pending |" "$(grep 'a.* | 1 |' "$PLAN")"
+
+echo "--- the week plan: the plan of this week, not the last one by name ---"
+WS=$(new_ws <<<"$CARD_TEXT")
+MONDAY=$("$PYTHON3" -c 'import datetime as d; t = d.date.today(); print(t - d.timedelta(t.weekday()))')
+printf '| # | РП | h | Статус |\n|---|---|---|---|\n| 5 | a | 1 | pending |\n' | tee "$WS/$GOV/current/WeekPlan W53.md" > "$WS/$GOV/current/WeekPlan W10 $MONDAY.md"
+mv "$WS/$GOV/current/WeekPlan W53.md" "$WS/$GOV/current/WeekPlan W9 2020-03-02.md"
+close_wp "$WS"
+expect_eq "week plan: the current week is marked" "| ~~5~~ | ~~a~~ | 1 | ~~done~~ |" "$(sed -n 3p "$WS/$GOV/current/WeekPlan W10 $MONDAY.md")"
+expect_eq "week plan: the old week is untouched" "| 5 | a | 1 | pending |" "$(sed -n 3p "$WS/$GOV/current/WeekPlan W9 2020-03-02.md")"
+
+rm "$WS/$GOV/current/WeekPlan W10 $MONDAY.md"
+printf '| # | РП | h | Статус |\n|---|---|---|---|\n| 5 | a | 1 | pending |\n' > "$WS/$GOV/current/WeekPlan W10 2020-03-09.md"
+close_wp "$WS"
+expect_eq "week plan: no plan of this week, the latest by date is marked" "| ~~5~~ | ~~a~~ | 1 | ~~done~~ |" "$(sed -n 3p "$WS/$GOV/current/WeekPlan W10 2020-03-09.md")"
+expect_eq "week plan: the older plan is untouched" "| 5 | a | 1 | pending |" "$(sed -n 3p "$WS/$GOV/current/WeekPlan W9 2020-03-02.md")"
+
+echo "--- the week plan: two rows of one WP, no plan at all ---"
+WS=$(new_ws <<<"$CARD_TEXT")
+PLAN="$WS/$GOV/current/WeekPlan W53.md"
+printf '| # | РП | h | Статус |\n|---|---|---|---|\n| 5 | a | 1 | pending |\n| 5 | b | 1 | pending |\n' > "$PLAN"
+SUM=$(cksum < "$PLAN")
+close_wp "$WS"
+expect_eq "week plan: an ambiguous plan is not changed" "$SUM" "$(cksum < "$PLAN")"
+expect_has "week plan: the ambiguous rows are named" "строки 3, 4" "$OUT"
+expect_eq "week plan: the close itself succeeds" 0 "$RC"
+WS=$(new_ws <<<"$CARD_TEXT")
+rm "$WS/$GOV/current/WeekPlan W53.md"
+close_wp "$WS"
+expect_eq "no week plan: exit 0" 0 "$RC"
+
+echo "--- a new WP in a registry with English headers: no extra columns ---"
+WS=$(new_ws <<<"$CARD_TEXT")
+PLAN="$WS/$GOV/current/WeekPlan W53.md"
+printf '| 🚦 | # | РП | h | Статус |\n|---|---|---|---|---|\n| 🔴 | 5 | a | 1 | pending |\n' > "$PLAN"
+mkdir -p "$TMP/bin" "$TMP/alone"
+ln -s "$ROOT/scripts/create-wp.sh" "$TMP/bin/create-wp.sh"
+cp "$ROOT/scripts/create-wp.sh" "$TMP/alone/"
+BEFORE=$(find "$WS" | sort)
+OUT=$(env -u IWE_TEMPLATE IWE_ROOT="$WS" IWE_GOVERNANCE_REPO="$GOV" bash "$TMP/alone/create-wp.sh" --title "Report" 2>&1); RC=$?
+expect_eq "create without the libraries: an installation error, exit 4" 4 "$RC"
+expect_eq "create without the libraries: nothing is left behind" "$BEFORE" "$(find "$WS" | sort)"
+OUT=$(env -u IWE_TEMPLATE IWE_ROOT="$WS" IWE_GOVERNANCE_REPO="$GOV" bash "$TMP/bin/create-wp.sh" --title "Report" --budget 2h \
+  --priority P2 --verification-class closed-loop --no-consent-check --no-artifactor-check 2>&1); RC=$?
+expect_eq "create through a symlink: exit 0" 0 "$RC"
+expect_eq "create: the header is kept, the row follows it" "| # | Priority | Title | Status | Repositories | Budget | Progress |
+| 51 | P2 | **Report** | ⏳ | $GOV/inbox/WP-051/ | 2h | — |" "$(sed -n '1p;3p' "$WS/$GOV/docs/WP-REGISTRY.md")"
+
+expect_has "create: the week plan got the row" "Report" "$(cat "$PLAN")"
+
 echo
 echo "passed: $PASSES, failed: $FAILS"
 [ "$FAILS" -eq 0 ]
