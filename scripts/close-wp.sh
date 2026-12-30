@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # routing: helper  skill=wp-close  called-by=agent
 # WP closure: strikes through the row in REGISTRY, appends ## Closure to the WP card
-# (to archive/wp-contexts/ when there is no card)
+# (to archive/wp-contexts/ when there is no card), marks the row of the week plan done
 # see DP.SC.159, DP.ROLE.037
 #
 # Usage:
@@ -182,7 +182,7 @@ if [[ $SLUG_RC -ne 0 ]]; then
 fi
 
 # --- Step 1: strike through the row in REGISTRY ---
-echo "1/3 Updating REGISTRY..."
+echo "1/4 Updating REGISTRY..."
 
 python3 - "$REGISTRY" "$WP_NUM" "$CELL_RE" <<'PYEOF' || step_failed "REGISTRY"
 import sys, re
@@ -260,7 +260,7 @@ PYEOF
 # The section goes into the card itself: archiving moves the card to archive/wp-contexts, and a
 # separate file written there now would leave two contexts of one WP. Only a WP without a card
 # gets a flat file in the archive.
-echo "2/3 Writing the closing result..."
+echo "2/4 Writing the closing result..."
 
 # The folder card in either spelling (WP-044/ is canonical, WP-44/ legacy), else a flat legacy
 # card WP-044-<slug>.md / WP-44.md in inbox (#954: the flat spelling with zeros was not found).
@@ -348,7 +348,7 @@ else
 fi
 
 # --- Step 3: update the status in inbox/WP-NNN*.md ---
-echo "3/3 Updating inbox/WP-${WP_ID}..."
+echo "3/4 Updating inbox/WP-${WP_ID}..."
 
 if [[ -n "$INBOX_FILE" ]]; then
   python3 - "$INBOX_FILE" "$TODAY" "$WP_NUM" <<'PYEOF4' || step_failed "inbox/WP-${WP_ID}"
@@ -386,6 +386,22 @@ elif [[ -n "$ARCHIVED_CARD" ]]; then
   echo "   ℹ️  The card is already in the archive, its status is left as is"
 else
   echo "   ⚠️  inbox/WP-${WP_ID}*.md not found — update manually"
+fi
+
+# --- Step 4: the row of the week plan ---
+# Never fails the close: the card and the registry are already consistent, and the plan is the
+# person's own document. A row that cannot be read for sure is named, not changed.
+echo "4/4 Updating the week plan..."
+LIB_DIR=$(dirname "$WP_NUM_LIB")
+# shellcheck source=lib/week-label.sh
+if ! . "$LIB_DIR/week-label.sh"; then
+  echo "   ⚠️  No week-label.sh in $LIB_DIR (installation error: bash update.sh), mark the WP in the week plan yourself" >&2
+elif WEEKPLAN=$(find_week_plan "$STRATEGY"); [[ -z "$WEEKPLAN" ]]; then
+  echo "   ℹ️  No week plan (current/WeekPlan*.md), no row to change"
+else
+  { PYTHON3=$(bash "$LIB_DIR/find-python3.sh" --stdlib-only) \
+      && "$PYTHON3" "$LIB_DIR/week_plan_done.py" "$WEEKPLAN" "$WP_NUM"; } \
+    || echo "   ⚠️  $(basename "$WEEKPLAN") is not updated (see the message above), mark the WP in it yourself" >&2
 fi
 
 echo ""
