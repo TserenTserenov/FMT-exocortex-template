@@ -189,7 +189,7 @@
     },
     {
       "path": ".claude/hooks/rule-engine.sh",
-      "sha256": "d5667ae5a4d1cf5fa32c9f2d444592cee7718ccb60d26fd8c0fbdd9905e6ffe5"
+      "sha256": "fb483a20d4f362c1423140087577682a735b9d3f265d567cc3f65eddacc93445"
     },
     {
       "path": ".claude/hooks/secret-bypass-analyzer.py",
@@ -1133,11 +1133,11 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "494cc17bb50c527b52d450d1281b2153a546431b27c36ea9f5c8acc2b89e310a"
+      "sha256": "088e68c515fd61623c600379d4e445d83641b776af8528190669111debc627e9"
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "55a514defdc8f8774979bbe454623da8427180593579b41c73a0e63efc0072ae"
+      "sha256": "8f78c41c841e4a93e3a8bb2015f30720fe46b61383c7676e602e188aee8005a0"
     },
     {
       "path": "ONTOLOGY.md",
