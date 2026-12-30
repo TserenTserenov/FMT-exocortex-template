@@ -10,12 +10,14 @@
 #   day-close-prepare.sh                      # full digest (SKILL.md step 0б)
 #   day-close-prepare.sh --date 2026-11-01    # the day being closed (Day Close after midnight)
 #   day-close-prepare.sh --verify [--date D]  # postconditions 9a/9b/9c + dirty-repo recheck
+#   day-close-prepare.sh --facts [--date D]   # only section 13, fresh (before the check 10a-1)
 #
 # The closed day comes from --date, else from day_boundary in
 # memory/day-rhythm-config.yaml (before that hour the previous calendar day is
 # still open), else from the clock. Every dated section uses that one day.
 #
-# Exit codes: digest mode 0; --verify returns 1 if any check FAILs;
+# Exit codes: digest mode 0; --verify returns 1 if any check FAILs, --facts if they
+# could not be collected;
 # invalid arguments return 2.
 #
 # Contributed by @maxborovik (issue #234), adapted to iwe-env-bootstrap conventions.
@@ -29,10 +31,12 @@ source "$SCRIPT_DIR/../.claude/lib/iwe-env-bootstrap.sh" || exit 1
 GOV="$IWE_DS_MY_STRATEGY"
 
 VERIFY=false
+FACTS_ONLY=false
 CLOSE_DATE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --verify) VERIFY=true; shift ;;
+    --facts) FACTS_ONLY=true; shift ;;
     # --for-date: the name the governance-repo port of this script uses.
     --date|--for-date)
       [ $# -ge 2 ] || { echo "ERR: --date ожидает YYYY-MM-DD" >&2; exit 2; }
@@ -161,6 +165,23 @@ server_lag() {
       echo "⚠️ сверить папку репозитория стратегии с сервером не удалось ($GIT_SYNC_DETAIL): возможно, она отстала и сводка ниже неполная" ;;
   esac
 }
+
+# WP-592: facts a program can settle, so that nobody writes them from memory.
+day_facts() {
+  local py
+  if ! py=$(bash "$SCRIPT_DIR/lib/find-python3.sh" --stdlib-only); then
+    echo "⚠️ факты дня не собраны: python3 не найден"
+    return 1
+  fi
+  "$py" "$SCRIPT_DIR/day_facts.py" report --workspace "$WORKSPACE_DIR" --template "$IWE_TEMPLATE" \
+    --since "${DAY_WINDOW%%|*}" --until "${DAY_WINDOW##*|}" \
+    || { echo "⚠️ факты дня не собраны: day_facts.py завершилась с ошибкой"; return 1; }
+}
+
+if $FACTS_ONLY; then
+  day_facts
+  exit $?
+fi
 
 # ---------------------------------------------------------------- --verify --
 # Postcondition patterns mirror SKILL.md step 9 (language-tolerant, 1c62621):
@@ -369,5 +390,8 @@ if LETTERS=$(bash "$SCRIPT_DIR/wp-inbox.sh" pending --repo "$GOV" 2>/dev/null); 
 else
   echo "⚠️ ящики писем прочитать не удалось: bash \"$SCRIPT_DIR/wp-inbox.sh\" pending --repo \"$GOV\""
 fi
+
+echo "--- 13. FACTS OF THE DAY (records of programs) ---"
+day_facts
 
 echo "=== END DIGEST ==="
