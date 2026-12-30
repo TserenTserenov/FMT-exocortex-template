@@ -24,6 +24,7 @@ description: "Операционный файл памяти IWE"
 | FPF (навигация, принципы) | `memory/fpf-reference.md` |
 | Правила по типам репо | `memory/repo-type-rules.md` |
 | Чеклисты | `memory/checklists.md` |
+| Правила запроса на слияние (pull request) | `memory/change-request-rules.md` |
 | Создатель карты заинтересованных лиц — поручение помощнику и форма результата | [Карта заинтересованных лиц](reference/stakeholder-map.md) |
 | Список проектов — поручение помощнику и форма списка | [Список проектов](reference/projects-list.md) |
 | SOTA-практики (18 шт.) | `memory/sota-reference.md` |
