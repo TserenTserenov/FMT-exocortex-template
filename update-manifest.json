@@ -1369,7 +1369,7 @@
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "2c4299056fa19d5d36e25cb39e45e0446c45dcc96e445f0614c753d64738b2d1"
+      "sha256": "daaa6ca3691076adc2e346296c5fe90a8f116fb8432f5dc998361ba1cba062ff"
     },
     {
       "path": "memory/protocol-dt-integration.md",
@@ -1885,7 +1885,7 @@
     },
     {
       "path": "scripts/archive-done-wp.sh",
-      "sha256": "41f8e6b2fc5825ac500127c8798021b18b1ff5e33bd214cc1f73a14f32f6db42"
+      "sha256": "2eda48a60077fea8d4c564c7f240909eef52c76e0a951189af7aff6af7b8b81c"
     },
     {
       "path": "scripts/artifactor.py",
@@ -2013,7 +2013,7 @@
     },
     {
       "path": "scripts/close-wp.sh",
-      "sha256": "2d4a489f2d626f5b1f6f4e692e5cadd10b8533cbe43d4df837d5095b964868f0"
+      "sha256": "2b951c8765b5a61510ed91c15e317f5a6821e599479d01660885c05eb9fa5f87"
     },
     {
       "path": "scripts/codex-peer-adapter.sh",
@@ -2045,7 +2045,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "d5c4583ec1340a6d6e7afa06e5f7dc84e40fd1a756863c5d790559ffc59a9396"
+      "sha256": "a9a3e2819d77ce5001410dbc5618091066c8abff347762034927e04736f3035d"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -2378,6 +2378,14 @@
     {
       "path": "scripts/lib/telegram.sh",
       "sha256": "3d6656a20bb8fdebc2db3f1eb1518d22116329477f14f9f63b46a7ca50dfdad6"
+    },
+    {
+      "path": "scripts/lib/week-label.sh",
+      "sha256": "ecd0a387e4c546bbd631207f0886509aa1c26926a945ebf2ebc9dc8873f6e633"
+    },
+    {
+      "path": "scripts/lib/week_plan_done.py",
+      "sha256": "9f21bbd411659cf97ec641046e9053a42eecad4025e793fa87a7fafaf954245d"
     },
     {
       "path": "scripts/lib/wp-num.sh",
