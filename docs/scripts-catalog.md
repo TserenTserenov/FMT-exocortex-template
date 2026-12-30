@@ -54,7 +54,7 @@
 | `close_verify_fallback.py` | `scripts/close_verify_fallback.py` | Fallback for the close-protocol check by a helper with a clean context (WP-592 Ф7). |
 | `day-close-lock.sh` | `scripts/day-close-lock.sh` | git-native cross-machine lock against duplicate Day Close runs (WP-484 Phase 2). |
 | `day-close-prepare.sh` | `scripts/day-close-prepare.sh` | one-call data digest for the Day Close protocol (issue #234). |
-| `day-close.sh` | `scripts/day-close.sh` | Automatic Day Close steps (backup + reindex + linear sync + sessions) |
+| `day-close.sh` | `scripts/day-close.sh` | Automatic Day Close steps (backup + reindex + sessions) |
 | `day-open-bottleneck-patch.sh` | `scripts/day-open-bottleneck-patch.sh` | deterministic "Weekly bottleneck" injection (WP-484 Phase 2) |
 | `day-open-budget-patch.py` | `scripts/day-open-budget-patch.py` | Patch DayPlan budget line with deterministic sum from plan table. |
 | `day-open-checks-runner.sh` | `scripts/day-open-checks-runner.sh` | parser and executor of bash blocks from extensions/day-open.checks.md |

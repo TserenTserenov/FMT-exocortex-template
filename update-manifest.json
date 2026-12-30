@@ -617,11 +617,11 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "b09a0cde4f95da41ddd53f5d05be28e9c146567d4198522ea9ce4bfff06d37bb"
+      "sha256": "76ee4a6fd4df90d6b3b188852c93e0765d3374a6fe4d92f8eff861e59f62abff"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
-      "sha256": "cc7855edcd8e3bb23820f8059c3d874eaab8d8f7ae8824c2464c8a2c8cb22b69"
+      "sha256": "6a52c21da4f76acf2fd9093138addc0ff619c8a6f559117b469a861576020619"
     },
     {
       "path": ".claude/skills/day-close/day-close-helpers.sh",
@@ -1041,7 +1041,7 @@
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
-      "sha256": "37d5bf3c4f5080b64d61bbd8ea31fdaad8931cffb505afd398a63c3bc751f073"
+      "sha256": "b50e434037574fd9d3b5aca4c053dc57cd5d306b3d6c83b87d50416e7a075825"
     },
     {
       "path": ".claude/styles/genre-template/guide.md",
@@ -1145,7 +1145,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "33aa0844f60059fdf1ebd6c67733ffb85ca8e3fe8988010b26b33b9136d51a93"
+      "sha256": "11d3d2a6db75a995d7e7905b9f636a1acb1d63ddd0e7c488197330473bfbd6a5"
     },
     {
       "path": "CLAUDE.md",
@@ -1297,7 +1297,7 @@
     },
     {
       "path": "docs/learning-path/05-daily-work.md",
-      "sha256": "c45b162f655832f00a73df1cb31223d16f6c87edbae50ce43b9ffba71671a7d0"
+      "sha256": "8fbad3b4b600fd981abf4f9b0f3b88b2228c7d78bec702cfde0384aa7585a8ef"
     },
     {
       "path": "docs/learning-path/06-knowledge-pack.md",
@@ -1393,7 +1393,7 @@
     },
     {
       "path": "docs/scripts-catalog.md",
-      "sha256": "e0f778cbdd95cb09fea1b3ef030ee84b385b1f90fe8d6be5706777e38207102f"
+      "sha256": "4197c903bbe29e85d00df2b069a2e57732de856e8f3e5a64b813b0c76bc93cb0"
     },
     {
       "path": "docs/skills-catalog.md",
@@ -2025,7 +2025,7 @@
     },
     {
       "path": "memory/t-checklist.md",
-      "sha256": "a19c9d20f3ffc6f1077f964206be971189c315a927216903c379ef770c2d5709"
+      "sha256": "c27195d5872ce7458801ff944eead116d7b11c6c68463b0648f37f37bca4b323"
     },
     {
       "path": "memory/templates-dayplan.md",
@@ -2681,7 +2681,7 @@
     },
     {
       "path": "scripts/close_verify_fallback.py",
-      "sha256": "048eee3990d0b46703ac7b5f48c93391386f41c7f321afd798d6e689e8e84204"
+      "sha256": "7ec4542538942b02d646ceaac8e4f260555774cbb3f283f47aea8f8f8bbfb154"
     },
     {
       "path": "scripts/codex-peer-adapter.sh",
@@ -2725,11 +2725,11 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "22e0b6eea952a50d13960737cb2a811df1ee0f8f9506513a70c926fb944ac53b"
+      "sha256": "2c65e580829008a9b5ff393506ecfe6c8638b61e972da1848f08c1c2f41ee892"
     },
     {
       "path": "scripts/day-close.sh",
-      "sha256": "c9f19072ddfcbe559cc472a1063bf03856a6dadbeed3b16ccb4d6e0fae882de5"
+      "sha256": "633f0e9aafab3cb179884937804cf460be3c3634c55f18eedbd3efcb5fd56ad0"
     },
     {
       "path": "scripts/day-open-bottleneck-patch.sh",
@@ -2801,7 +2801,7 @@
     },
     {
       "path": "scripts/day_facts.py",
-      "sha256": "36402ed805e23882487a00a022a806883204ca5070ebbf0fc0b0d26116d4ad54"
+      "sha256": "9da2e82d211e65112c28d1f492e250da5e8f688aa51b2efdd981d789c210d7c0"
     },
     {
       "path": "scripts/dry-run-begin.sh",

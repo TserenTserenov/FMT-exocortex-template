@@ -11,13 +11,14 @@
 #   day-close-prepare.sh --date 2026-11-01    # the day being closed (Day Close after midnight)
 #   day-close-prepare.sh --verify [--date D]  # postconditions 9a/9b/9c + dirty-repo recheck
 #   day-close-prepare.sh --facts [--date D]   # only section 13, fresh (before the check 10a-1)
+#   day-close-prepare.sh --results [--date D] [--strategy-day]  # the day's results as written in the files
 #
 # The closed day comes from --date, else from day_boundary in
 # memory/day-rhythm-config.yaml (before that hour the previous calendar day is
 # still open), else from the clock. Every dated section uses that one day.
 #
 # Exit codes: digest mode 0; --verify returns 1 if any check FAILs, --facts if they
-# could not be collected;
+# could not be collected, --results if one of the texts is not written;
 # invalid arguments return 2.
 #
 # Contributed by @maxborovik (issue #234), adapted to iwe-env-bootstrap conventions.
@@ -32,11 +33,15 @@ GOV="$IWE_DS_MY_STRATEGY"
 
 VERIFY=false
 FACTS_ONLY=false
+RESULTS_ONLY=false
+STRATEGY_DAY=()
 CLOSE_DATE=""
 while [ $# -gt 0 ]; do
   case "$1" in
     --verify) VERIFY=true; shift ;;
     --facts) FACTS_ONLY=true; shift ;;
+    --results) RESULTS_ONLY=true; shift ;;
+    --strategy-day) STRATEGY_DAY=(--strategy-day); shift ;;
     # --for-date: the name the governance-repo port of this script uses.
     --date|--for-date)
       [ $# -ge 2 ] || { echo "ERR: --date ожидает YYYY-MM-DD" >&2; exit 2; }
@@ -180,6 +185,17 @@ day_facts() {
 
 if $FACTS_ONLY; then
   day_facts
+  exit $?
+fi
+
+# The check 10a-1 reads the results themselves, not a retelling by the closing agent.
+if $RESULTS_ONLY; then
+  if ! py=$(bash "$SCRIPT_DIR/lib/find-python3.sh" --stdlib-only); then
+    echo "⚠️ текст итогов не прочитан: python3 не найден"
+    exit 1
+  fi
+  # ${a[@]+…}: an empty array is an error under `set -u` in the bash 3.2 of macOS.
+  "$py" "$SCRIPT_DIR/day_facts.py" results --strategy "$GOV" --day "$CLOSE_DATE" ${STRATEGY_DAY[@]+"${STRATEGY_DAY[@]}"}
   exit $?
 fi
 

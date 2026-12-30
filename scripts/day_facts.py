@@ -8,6 +8,7 @@ a wrong number of commits. This program prints them from the records instead.
 Usage:
   day_facts.py report --workspace DIR --since "YYYY-MM-DD HH:MM:SS" --until ... [--template DIR]
   day_facts.py sessions --workspace DIR         # open session marks and their processes
+  day_facts.py results --strategy DIR --day YYYY-MM-DD [--strategy-day]   # texts of the day's results, as written
   day_facts.py verify-verdict --workspace DIR --verdict V --subject TEXT --agent A [--conversation ID]
 
 It only reads, except verify-verdict, which appends one line to the /verify log.
@@ -293,6 +294,125 @@ def verify_lines(workspace: Path, since: datetime, until: datetime) -> list[str]
     return [NO_VERIFY_RUNS, *lines]
 
 
+# --- the day's results, as written ------------------------------------------
+
+DAY_RESULTS_RE = re.compile(r"\W*(?:\d+\.\s*)?\W*(?:Итоги дня|Day summary)\b", re.IGNORECASE)
+WEEK_RESULTS_RE = re.compile(r"Итоги|Сводка|Results|Summary", re.IGNORECASE)
+HEADING_RE = re.compile(r"(#{1,6})\s")
+TAG_RE = re.compile(r"<[^>]+>")
+MONTH_FORMS = ("янв(?:ар[ьяе])?|jan(?:uary)?", "фев(?:рал[ьяе])?|feb(?:ruary)?", "мар(?:т[ае]?)?|mar(?:ch)?",
+               "апр(?:ел[ьяе])?|apr(?:il)?", "ма[йяе]|may", "июн[ьяе]?|june?", "июл[ьяе]?|july?",
+               "авг(?:уст[ае]?)?|aug(?:ust)?", "сен(?:т|тябр[ьяе])?|sept?(?:ember)?", "окт(?:ябр[ьяе])?|oct(?:ober)?",
+               "ноя(?:бр[ьяе])?|nov(?:ember)?", "дек(?:абр[ьяе])?|dec(?:ember)?")
+MONTH = "(?:" + "|".join(MONTH_FORMS) + ")"
+DATE_RE = re.compile(rf"\b\d{{4}}-(?P<iso_month>\d\d)-(?P<iso_day>\d\d)\b"
+                     rf"|\b(?P<dotted_day>\d{{1,2}})[./](?P<dotted_month>0?[1-9]|1[0-2])\b"
+                     rf"|\b(?P<word_day>\d{{1,2}})\s+(?P<word_month>{MONTH})\b"
+                     rf"|\b(?P<month_first>{MONTH})\.?\s+(?P<day_second>\d{{1,2}})\b"
+                     rf"|\b(?P<bare_day>\d{{1,2}})\b", re.IGNORECASE)
+
+
+def month_number(word: str) -> int:
+    return next(number for number, forms in enumerate(MONTH_FORMS, 1) if re.fullmatch(forms, word, re.IGNORECASE))
+
+
+def names_week(title: str, date_end: int) -> bool:
+    """Whether a title is about a whole week: a week word and a range of dates, "W42: 12 окт — 18 окт"."""
+    dash = re.match(r"\s*[—–-]\s*", title[date_end:])
+    return bool(dash and re.search(r"\bW\d{1,2}\b|недел|\bweek", title, re.IGNORECASE)
+                and DATE_RE.match(title, date_end + dash.end()))
+
+
+def names_day(title: str, day: str, month_known: bool = True) -> bool:
+    """Whether the date of a results title is this day: "2026-12-30", "30.12", "30 декабря", "Dec 30" or a bare "30".
+
+    Only the first date after the word "Итоги" counts (before it, when none follows): later numbers are
+    hours and commits, not dates. A bare "30" is enough only when the file tells the month (month_known).
+    """
+    word = WEEK_RESULTS_RE.search(title)
+    if not word:
+        return False
+    found = DATE_RE.search(title, word.end()) or DATE_RE.search(title[:word.start()])
+    if not found or names_week(title, found.end()):
+        return False
+    if found["bare_day"] and not month_known:
+        return False
+    if found[0].count("-") == 2:
+        return found[0] == day
+    number = found["dotted_day"] or found["word_day"] or found["day_second"] or found["bare_day"]
+    named = found["word_month"] or found["month_first"]
+    month = month_number(named) if named else int(found["dotted_month"] or day[5:7])
+    return (month, int(number)) == (int(day[5:7]), int(day[8:]))
+
+
+def text_block(lines: list[str], start: int) -> str:
+    """The text a title opens: up to the next heading of its level, or the end of its <details>."""
+    heading = HEADING_RE.match(lines[start])
+    depth, end = 1 - lines[start].count("</details>"), len(lines)
+    if not heading and depth <= 0:  # the whole entry is on one line
+        return lines[start].strip()
+    for number in range(start + 1, len(lines)):
+        line = lines[number]
+        if heading:
+            following = HEADING_RE.match(line)
+            if following and len(following[1]) <= len(heading[1]):
+                end = number
+                break
+        else:
+            depth += line.count("<details") - line.count("</details>")
+            if depth <= 0:
+                end = number
+                break
+    return "\n".join(lines[start:end]).strip()
+
+
+def has_text(block: str) -> bool:
+    """Whether anything is written under the title: headings and tags alone are an empty form."""
+    body = block.split("\n")[1:] if HEADING_RE.match(block) else re.sub(r"<summary.*?</summary>", "", block, flags=re.S).split("\n")
+    return any(re.search(r"\w", TAG_RE.sub("", line)) for line in body if not HEADING_RE.match(line))
+
+
+def find_blocks(path: Path, wanted) -> list[str]:
+    lines = path.read_text(encoding="utf-8", errors="replace").splitlines()
+    blocks = [text_block(lines, number) for number, line in enumerate(lines)
+              if (HEADING_RE.match(line) or "<summary" in line) and wanted(path, TAG_RE.sub("", line))]
+    return [block for block in blocks if has_text(block)]
+
+
+def dated_name(path: Path):
+    return re.search(r"\d{4}-\d{2}-\d{2}", path.name)
+
+
+def week_files(current: Path, kind: str, day: str) -> list[Path]:
+    """Reports or plans of the week of this day; a file without a date in its name goes last."""
+    dated, undated = [], []
+    for path in sorted(current.glob(f"{kind}*.md")):
+        date = dated_name(path)
+        if not date:
+            undated.append(path)
+        elif abs((datetime.strptime(date[0], "%Y-%m-%d") - datetime.strptime(day, "%Y-%m-%d")).days) <= 6:
+            dated.append(path)
+    return dated + undated
+
+
+def print_results(args: argparse.Namespace) -> int:
+    """Print the day's results from the day plan and the week report; 1 when one of them is not written."""
+    plans = [args.strategy / "archive/day-plans" / f"DayPlan {args.day}.md", args.strategy / "current" / f"DayPlan {args.day}.md"]
+    reports = [path for kind in ("WeekReport", "WeekPlan") for path in week_files(args.strategy / "current", kind, args.day)]
+    sources = [("план дня", plans, lambda path, title: DAY_RESULTS_RE.match(title)),
+               ("отчёт недели", reports, lambda path, title: names_day(title, args.day, bool(dated_name(path))))]
+    missing = 0
+    for label, paths, wanted in sources[args.strategy_day:]:  # the strategy day has no day plan
+        found = next(((path, blocks) for path in paths if path.is_file() for blocks in [find_blocks(path, wanted)] if blocks), None)
+        if found is None:
+            missing += 1
+            print(f"Итоги за {args.day} не найдены: {label} (шаг 9 навыка day-close)")
+            continue
+        path, blocks = found
+        print(f"=== {label}: {path.relative_to(args.strategy).as_posix()} ===\n" + "\n\n".join(blocks))
+    return 1 if missing else 0
+
+
 def append_verdict(args: argparse.Namespace) -> None:
     record = {"ts": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "event": "verdict", "agent": args.agent,
               "conversation": args.conversation, "subject": " ".join(args.subject.split())[:SUBJECT_LIMIT],
@@ -322,6 +442,10 @@ def main(argv: list[str] | None = None) -> int:
     commands.choices["report"].add_argument("--since", required=True)
     commands.choices["report"].add_argument("--until", required=True)
     commands.choices["report"].add_argument("--template", type=Path)
+    results = commands.add_parser("results")
+    results.add_argument("--strategy", required=True, type=Path)
+    results.add_argument("--day", required=True)
+    results.add_argument("--strategy-day", action="store_true")
     verdict = commands.choices["verify-verdict"]
     verdict.add_argument("--verdict", required=True, choices=VERDICTS)
     verdict.add_argument("--subject", required=True)
@@ -330,6 +454,8 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     # On Windows a pipe gets the system code page, which has no room for this text.
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    if args.command == "results":
+        return print_results(args)
     if args.command == "report":
         report(args)
     elif args.command == "sessions":

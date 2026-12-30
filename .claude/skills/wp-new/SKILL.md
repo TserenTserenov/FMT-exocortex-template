@@ -111,7 +111,7 @@ runs_on: [claude, kimi, codex]
 
 **После скрипта — агент дополняет карточку и вызывает MCP:**
 - **Карточка РП** — добавить `result_type: system|episteme` из сохранённого JSON и свидетельство маршрутизации по Шагу 1 до подтверждения создания.
-- **Linear issue** — вызвать `mcp__claude_ai_linear__save_issue`:
+- **Linear issue** — только если вы ведёте задачи в Linear и он подключён; иначе шаг пропустить, это не ошибка. Вызвать `mcp__claude_ai_linear__save_issue`:
   `title: "WP-{N} {Название}"`, `team: "{{LINEAR_TEAM_ID}}"` <!-- L3-author: teamId was here, replaced with {{LINEAR_TEAM_ID}} -->
   `priority: 2` (P2 → High), description: краткое описание фаз + путь к context file
 - **`docs/Strategy.md` § «РП → Результаты»** — только для РП ≥3h. Передать `--result R{N}` скрипту для автовставки; без флага — добавить вручную.
