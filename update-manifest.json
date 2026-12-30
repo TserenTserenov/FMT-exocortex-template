@@ -1113,7 +1113,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "6be58d4eb8625cd74e32e3c3f0206a22dae9023defed78b0492f46bd7997c3d5"
+      "sha256": "40fc8d580979bd2a89c42917b6523e9fba508060f021ae326130249fe7c19742"
     },
     {
       "path": ".gitignore",
@@ -1137,7 +1137,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "d31b1fb2b6b7f43c3b4cdc9c915ff6a9b637731cea34fd1759f7397196c10ae1"
+      "sha256": "41ba252b16d62c5a529d313ad582838ebe7e76ceec18e6fb98c0c23166a4c385"
     },
     {
       "path": "CLAUDE.md",
@@ -1873,7 +1873,7 @@
     },
     {
       "path": "memory/MEMORY.md",
-      "sha256": "d7038d8c3965f32494160c9a07d87ef5eaa6293ca0f07ff4b697fc3206d2b1f3"
+      "sha256": "6ef8689bfc4c1ee1c9caf6caa78535f95791fa23a6ec6eb9e9a1846a3a356bfa"
     },
     {
       "path": "memory/agent-architecture-framework.md",
@@ -2509,7 +2509,7 @@
     },
     {
       "path": "scripts/artifactor.py",
-      "sha256": "4dd9bae256bd15acc5eb4e1f557fb62ed5580cbc3b4318f9adec285fb60c63d6"
+      "sha256": "b9c9c7b32e4339d67fe8c8556f5476b9ec647942c7fd6e41fe6135ee45d1a23c"
     },
     {
       "path": "scripts/attestation-build-statement.sh",
@@ -2713,7 +2713,7 @@
     },
     {
       "path": "scripts/day-close-prepare.sh",
-      "sha256": "18f41ed7190f2caaa2785140ebd500d4c7e3b9d912d53024139a9c2c0a1cffdc"
+      "sha256": "22e0b6eea952a50d13960737cb2a811df1ee0f8f9506513a70c926fb944ac53b"
     },
     {
       "path": "scripts/day-close.sh",
@@ -2725,7 +2725,7 @@
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "0b024d3e4f1d5f75dcc704c2b717a1fadeac4723455c8bc9bc6774a693e757d0"
+      "sha256": "e768e53ee43beca027e78de3c248960bda5c953a0a68adcdee02b49911553041"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
@@ -2765,7 +2765,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "6752928aa4c765f5ac56803ef667a20cb0b331fa594c6823099f072805555c9e"
+      "sha256": "b1f6a43d1ad5c1294cc8f4aa673fd976b6eb2b834ee219199d6cf11f09aeac4f"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -3669,7 +3669,7 @@
     },
     {
       "path": "scripts/wp-inbox.sh",
-      "sha256": "a09621e33e451716fd16594ff702ffb4c63390ae3d25d25345ca8785707e8c6b"
+      "sha256": "087dbf85b68c09fdd2f9774bb2e16adc4665fde5af6ffc2d73b0ac3ed5fd934f"
     },
     {
       "path": "scripts/wp-list.py",
@@ -3717,7 +3717,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "71b393d8ba975947044ae98a700451dec1170907b69c0b8dcfb23dcfb2f3a02c"
+      "sha256": "d05e6943c7f3ca8a80ae98226e3d9556a564963314b1d9018ff60ec1b5b98d6f"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
@@ -3753,7 +3753,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "6752928aa4c765f5ac56803ef667a20cb0b331fa594c6823099f072805555c9e"
+      "sha256": "b1f6a43d1ad5c1294cc8f4aa673fd976b6eb2b834ee219199d6cf11f09aeac4f"
     },
     {
       "path": "seed/strategy/scripts/day-open-sync-banner-patch.py",

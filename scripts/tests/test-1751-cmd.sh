@@ -45,6 +45,8 @@ CASES = [
     ("открывай день и собери план на сегодня", DAY_OPEN),
     ("day open, пожалуйста", DAY_OPEN),
     ("запусти week close", WEEK_CLOSE),
+    ("пожалуйста, запусти day open", DAY_OPEN),
+    ("пожалуйста, не запускай day open", NONE),
     ("закрывай неделю", WEEK_CLOSE),
     # A non-protocol keyword still matches anywhere in the text.
     ("кажется, бот упал опять ночью", BOT_FIX),

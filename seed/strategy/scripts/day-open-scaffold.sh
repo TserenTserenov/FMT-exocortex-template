@@ -105,7 +105,7 @@ iwe_day_window() {
 
 PARAMS_FILE="$IWE/params.yaml"
 MULTIPLIER_ENABLED="true"
-if [ -f "$PARAMS_FILE" ] && grep -qE '^multiplier_enabled:[[:space:]]*false([[:space:]]*(#.*)?)?$' "$PARAMS_FILE"; then
+if [ -f "$PARAMS_FILE" ] && grep -qiE "^multiplier_enabled:[[:space:]]*(false|\"false\"|'false')[[:space:]]*(#.*)?\$" "$PARAMS_FILE"; then
   MULTIPLIER_ENABLED="false"
 fi
 if [ "$MULTIPLIER_ENABLED" = "false" ]; then
