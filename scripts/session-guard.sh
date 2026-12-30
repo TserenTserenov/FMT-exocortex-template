@@ -81,9 +81,46 @@ _caller_resolution() {
   fi
 }
 
+# Kimi Code gives its shell no id of its own, so it is recognised by the process
+# that started this one (#2005). Only the program itself counts: its own name, or
+# the script an interpreter runs. A folder named kimi-cli, `su kimi` or a file
+# opened in an editor is not Kimi. Where ps has no -o (Git Bash) the answer is "no".
+# IWE_NO_PROCESS_PROBE=1 turns the probe off (tests must not depend on who runs them).
+_is_kimi_command() {  # <program> <command line>
+  local first script
+  # The program comes separately: its path may hold spaces (the VS Code extension on
+  # macOS lives in "Application Support"), and the words of the line are then cut short.
+  read -r first script _ <<<"$2"
+  first="${first##*/}"
+  case "${1##*/}" in kimi|kimi-code|kimi-cli) return 0 ;; esac
+  case "${first#-}" in
+    kimi|kimi-code|kimi-cli) return 0 ;;
+    node|nodejs|bun|[Pp]ython|[Pp]ython[0-9]*|bash|sh|zsh) ;;
+    *) return 1 ;;
+  esac
+  case "$script" in */node_modules/*kimi-code/*) return 0 ;; esac
+  case "${script##*/}" in kimi|kimi-code|kimi-cli) return 0 ;; esac
+  return 1
+}
+
+_started_by_kimi() {
+  [ "${IWE_NO_PROCESS_PROBE:-}" != 1 ] || return 1
+  local pid=$PPID line parent program args depth=0
+  while [ "${pid:-0}" -gt 1 ] 2>/dev/null && [ "$depth" -lt 12 ]; do
+    line=$(ps -o ppid= -o comm= -p "$pid" 2>/dev/null) || return 1
+    read -r parent program <<<"$line"
+    args=$(ps -o args= -p "$pid" 2>/dev/null) || return 1
+    if _is_kimi_command "$program" "$args"; then return 0; fi
+    pid=$parent
+    depth=$((depth + 1))
+  done
+  return 1
+}
+
 _caller_agent() {  # default agent name for this caller
   if [ -n "${IWE_AGENT:-}" ]; then echo "$IWE_AGENT"
   elif [ -n "${CODEX_THREAD_ID:-}" ] && [ -z "${CLAUDE_CODE_SESSION_ID:-}" ]; then echo codex
+  elif [ -z "${CLAUDE_CODE_SESSION_ID:-}${CODEX_THREAD_ID:-}" ] && _started_by_kimi; then echo kimi
   else echo claude-code
   fi
 }
