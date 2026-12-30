@@ -41,7 +41,9 @@ fail() { echo "  ❌ $1"; FAIL=$((FAIL+1)); }
 
 check() {  # check <name> <expect-found|expect-absent> <pattern> <output>
   local name="$1" mode="$2" pattern="$3" out="$4"
-  if printf '%s' "$out" | grep -q "$pattern"; then
+  # Not `printf | grep -q`: grep stops at the first match, printf dies on the closed pipe, and
+  # pipefail turns a found pattern into "not found" now and then.
+  if grep -q -- "$pattern" <<< "$out"; then
     [ "$mode" = "expect-found" ] && pass "$name" || fail "$name — нашлось, а не должно"
   else
     [ "$mode" = "expect-absent" ] && pass "$name" || fail "$name — не нашлось"
@@ -236,6 +238,47 @@ if printf '%s' "$out" | python3 -c 'import json,sys; d=json.load(sys.stdin); ass
 else
   fail "в машинном выводе нет поля item"
 fi
+
+echo "8f. Файлы прямо в рабочей папке"
+WS_DIR="$ROOT/repos"
+: > "$ACCEPTED"
+touch "$WS_DIR/CLAUDE.md" "$WS_DIR/AGENTS.md" "$WS_DIR/params.yaml" "$WS_DIR/.exocortex.env"
+out=$(run)
+check "файлы установки — не находка" expect-absent "(рабочая папка)" "$out"
+touch "$WS_DIR/мои заметки.md" "$WS_DIR/список.csv" "$WS_DIR/.login.session"
+ln -s "$WS_DIR/CLAUDE.md" "$WS_DIR/ссылка.md"
+out=$(run)
+check "файл с пробелом назван" expect-found "файл-вне-хранилищ.*мои заметки.md:" "$out"
+check "второй файл назван" expect-found "файл-вне-хранилищ.*список.csv:" "$out"
+check "скрытый файл данных назван" expect-found "файл-вне-хранилищ.*\.login\.session:" "$out"
+check "скрытый служебный файл не назван" expect-absent "exocortex" "$out"
+check "ссылка не названа" expect-absent "ссылка.md" "$out"
+touch "$WS_DIR/-n \"кавычки\".md" "$WS_DIR/"$'две\nстроки\tи табуляция.md' "$WS_DIR/..x.sql"
+out=$(run)
+check "начальный дефис и кавычки названы" expect-found '"кавычки".md:' "$out"
+check "перевод строки и табуляция — одна находка" expect-found "две?строки?и табуляция.md:" "$out"
+check "файл данных с двумя точками назван" expect-found "\.\.x\.sql:" "$out"
+out=$(run --json)
+if python3 -c 'import json,sys; json.load(sys.stdin)' <<< "$out" 2>/dev/null; then
+  pass "машинный вывод с такими именами остаётся валидным"
+else
+  fail "машинный вывод сломан именем файла"
+fi
+printf '(рабочая папка)\tфайл-вне-хранилищ\tсписок.csv\tвременный\t2030-01-01\n' > "$ACCEPTED"
+out=$(run)
+check "принятый файл скрыт" expect-absent "список.csv" "$out"
+check "непринятый файл виден" expect-found "мои заметки.md" "$out"
+: > "$ACCEPTED"
+git -C "$WS_DIR" init -q
+printf '*.csv\n*.session\n' > "$WS_DIR/.gitignore"
+touch "$WS_DIR/в git.md"
+git -C "$WS_DIR" add "в git.md"
+out=$(run)
+check "рабочая папка — хранилище: отслеживаемый файл не назван" expect-absent "в git.md" "$out"
+check "неотслеживаемый файл назван" expect-found "мои заметки.md" "$out"
+check "игнорируемый файл не назван" expect-absent "список.csv" "$out"
+check "игнорируемый файл данных назван" expect-found "\.login\.session" "$out"
+rm -rf "$WS_DIR/.git" "$WS_DIR/.gitignore"
 
 echo "9. Поставляемый файл принятых решений — только шапка"
 cp "$SEED_ACCEPTED" "$ACCEPTED"
