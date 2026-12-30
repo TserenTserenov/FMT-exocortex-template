@@ -1145,7 +1145,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "68cec90322754ddc94723f0e0eb9cb8675e71877078cb4f178e529c1fe50dbb7"
+      "sha256": "0a39ebc9ccdb760d5bebc095811d098244cfbfefa16a9f40d1577fffdba709ff"
     },
     {
       "path": "CLAUDE.md",
@@ -1901,7 +1901,7 @@
     },
     {
       "path": "memory/communication-style-base.md",
-      "sha256": "ccfe609c1bedba32aad2f746b4f9c5dda614d42b5959e45c81941775a7ed3ecd"
+      "sha256": "dca06a624096c4e86fb418835eb3cf31b1ae8588d171a787a6c45064ca26f449"
     },
     {
       "path": "memory/communication-style-downstream-template.md",
