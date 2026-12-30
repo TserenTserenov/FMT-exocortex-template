@@ -49,6 +49,7 @@ technique as test_create_wp_weekplan_writer.py) plus one end-to-end run of the
 script, so nothing here re-implements the logic under test.
 """
 
+import os
 import re
 import subprocess
 import sys
@@ -76,7 +77,8 @@ REGISTRY_WRITER_SRC = _heredoc_after(r"^# --- Step \d+: WP-REGISTRY\.md ---$")
 
 def _run_block(src: str, *args) -> subprocess.CompletedProcess:
     return subprocess.run(
-        [sys.executable, "-", *map(str, args)], input=src, capture_output=True, text=True
+        [sys.executable, "-", *map(str, args)], input=src, capture_output=True, text=True,
+        env={**os.environ, "PYTHONPATH": str(ROOT / "scripts" / "lib")},
     )
 
 
@@ -276,7 +278,7 @@ def test_plan_section_with_several_subsection_tables_takes_the_first(tmp_path):
 
     assert result.returncode == 0, result.stderr
     assert _first_row_below(weekplan, "| Бюджет | Статус | Дедлайн | Репо |") == (
-        "| 16 | **Новый РП** — [описание] | — | pending | — | — |"
+        "| 16 | **Новый РП** — [описание] | 3 | pending | — | — |"
     )
     assert _first_row_below(weekplan, "| Бюджет | Статус | Репо |") == "| 4 | **Прочее** | 1h | pending | — |"
     assert _first_row_below(weekplan, "Что сделано") == "| #5 | вчера | done |"
@@ -1857,14 +1859,15 @@ def test_header_cells_match_after_trimming(tmp_path, header, separator):
     "header, expected",
     [
         ("| РП | Статус (на 3 июля) |", "| **Новый РП** — [описание] | pending |"),
-        ("| # | РП | Бюджет | Статус W13 | Репо |", "| 16 | **Новый РП** — [описание] | — | pending | — |"),
+        ("| # | РП | Бюджет | Статус W13 | Репо |", "| 16 | **Новый РП** — [описание] | 3 | pending | — |"),
+        ("| # | WP | Budget | Status (Jul 3) | Result |", "| 16 | **Новый РП** — [описание] | 3 | pending | [заполнить] |"),
         ("| РП | Статус | Статус (на 3 июля) |", "| **Новый РП** — [описание] | pending | pending |"),
         (
             "| 🚦 | # | РП | h | Источник | P | Статус на конец дня | Результат |",
             "| 🟡 | 16 | **Новый РП** — [описание] | 3 | — | P2 | pending | [заполнить] |",
         ),
     ],
-    ids=["status-with-date", "status-with-week", "two-status-columns", "full-plan-header"],
+    ids=["status-with-date", "status-with-week", "english", "two-status-columns", "full-plan-header"],
 )
 def test_a_status_column_with_a_qualifier_is_filled_like_a_plain_one(tmp_path, header, expected):
     # Detection and filling share one column-name normalization: a header the detector
@@ -2000,3 +2003,51 @@ def test_create_wp_end_to_end_lands_in_plan_table(tmp_path):
     assert "| 🟡 | 9 | **Новый РП** — [описание] | 3 | — | P2 | pending | [заполнить] |" in plan_part
     registry = (strategy / "docs" / "WP-REGISTRY.md").read_text(encoding="utf-8")
     assert "| 9 | P2 | **Новый РП** | ⏳ | DS-strategy/inbox/WP-009/ | 3h |" in registry
+
+
+@pytest.mark.parametrize(
+    ("plan", "other", "row"),
+    [
+        ("| РП | Работа | Статус |\n|---|---|---|\n", "## Справка\n\n| РП | h | Статус |\n|---|---|---|\n| 7 | 2 | done |\n",
+         "| WP-16 | **Новый РП** — [описание] | pending |\n"),
+        ("| РП | Статус |\n|---|---|\n", "## Бэклог\n\n| # | РП | Статус |\n|---|---|---|\n| 7 | Старый | done |\n",
+         "| **Новый РП** — [описание] | pending |\n"),
+    ],
+    ids=["hours-table", "numbered-table"],
+)
+def test_a_fuller_table_of_another_section_does_not_beat_the_plan(tmp_path, plan, other, row):
+    weekplan = _weekplan(tmp_path, "## План на неделю\n\n" + plan + "\n" + other)
+
+    result = _add_to_weekplan(weekplan)
+
+    assert result.returncode == 0, result.stderr
+    assert weekplan.read_text(encoding="utf-8").endswith(plan + row + "\n" + other)
+
+
+def test_registry_row_skips_a_small_table_with_the_number_column_elsewhere(tmp_path):
+    legend = "| Ст | Значение | # |\n|---|---|---|\n| ⏳ | ждёт | 3 |\n"
+    registry = tmp_path / "WP-REGISTRY.md"
+    registry.write_text(
+        legend + "\n| # | P | Название | Ст | Репо | Бюджет |\n|---|---|---|---|---|---|\n| 1 | P1 | **A** | ⏳ | x | 1h |\n",
+        encoding="utf-8",
+    )
+
+    result = _add_to_registry(registry)
+
+    assert result.returncode == 0, result.stderr
+    text = registry.read_text(encoding="utf-8")
+    assert text.startswith(legend + "\n")
+    assert "|---|---|---|---|---|---|\n| 16 | P2 | **Новый РП** | ⏳ |" in text
+
+
+@pytest.mark.parametrize("heading", ["## План на неделю\n\n", ""])
+def test_a_table_of_carried_over_wps_is_no_competitor(tmp_path, heading):
+    carried = "| РП | Ст | Причина |\n|---|---|---|\n| Старый | ⏳ | нет времени |\n"
+    weekplan = _weekplan(tmp_path, heading + carried + "\n| # | РП | h | Статус |\n|---|---|---|---|\n")
+
+    result = _add_to_weekplan(weekplan)
+
+    assert result.returncode == 0, result.stderr
+    text = weekplan.read_text(encoding="utf-8")
+    assert carried + "\n" in text
+    assert text.endswith("|---|---|---|---|\n| 16 | **Новый РП** — [описание] | 3 | pending |\n")

@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "rules": [
+    "Before comparing, remove the characters * _ ~ ` from the name and from the header cell, trim them, turn every run of white space into one space and ignore the case (Unicode).",
+    "A cell names a field when it equals one of its names. Any other cell is unknown and is never guessed.",
+    "A field of columns_with_note is also named by a cell that starts with one of its names, if the next character is not a letter or a digit of any alphabet.",
+    "Of two columns with one field a reader takes the left one.",
+    "In the registry the number column is the first one: a table with it elsewhere is another table.",
+    "Refuse the file when format_version is not the one you know, a name is empty, one name in a document belongs to two fields, or columns_with_note has a field that is not described. Ignore unknown keys.",
+    "format_version grows when a reader that follows the old rules would read a document wrongly. A new name or a new field does not change it."
+  ],
+  "documents": {
+    "registry": {
+      "columns": {
+        "number": ["#", "№"],
+        "priority": ["P", "П", "Приоритет", "Priority"],
+        "title": ["Название", "Name", "Title"],
+        "status": ["Ст", "Статус", "St", "Status"],
+        "repo": ["Репо", "Репозиторий", "Репозитории", "Repo", "Repository", "Repositories"],
+        "budget": ["Бюджет", "Budget"],
+        "stake": ["Ставка", "Rate"],
+        "progress": ["Прогресс", "Progress"]
+      }
+    },
+    "week_plan": {
+      "columns": {
+        "light": ["🚦"],
+        "number": ["#"],
+        "wp": ["РП", "WP", "Work Product"],
+        "work": ["Работа", "Work"],
+        "hours": ["h", "h, ч", "Часы", "Часы (потолок)", "Бюджет", "Бюджет, ч", "Hours", "Hours (ceiling)", "Budget"],
+        "source": ["Источник", "Source"],
+        "stake": ["Ставка", "Rate"],
+        "priority": ["P", "П", "Приоритет", "Priority"],
+        "status": ["Статус", "Ст", "Status", "St"],
+        "repo": ["Репо", "Репозиторий", "Репозитории", "Repo", "Repository", "Repositories"],
+        "result": ["Результат", "Result"]
+      },
+      "columns_with_note": ["status"]
+    }
+  }
+}

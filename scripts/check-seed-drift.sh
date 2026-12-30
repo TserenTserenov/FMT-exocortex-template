@@ -14,6 +14,9 @@
 # subtracting this one marker line. A file without the marker is not checked
 # (it does not claim to be in sync, e.g. seed-only scripts).
 #
+# JSON has no comments to hold the marker: a .json file in seed/ that also exists in
+# scripts/ must be byte-identical to it.
+#
 # Usage: bash scripts/check-seed-drift.sh [--fix] [FMT_DIR]
 #
 # issue #347: the watchdog printed the instruction "copy manually, keeping the marker
@@ -45,6 +48,17 @@ fail=0
 checked=0
 while IFS= read -r -d '' f; do
     rel="${f#"$SEED_DIR"/}"
+    if [[ "$rel" == *.json && -f "$SCRIPTS_DIR/$rel" ]]; then
+        checked=$((checked + 1))
+        cmp -s "$f" "$SCRIPTS_DIR/$rel" && continue
+        if $FIX && cp "$SCRIPTS_DIR/$rel" "$f"; then
+            echo "FIXED: seed/strategy/scripts/$rel скопирован из scripts/$rel"
+        else
+            echo "FAIL: seed/strategy/scripts/$rel разошёлся с scripts/$rel. Фикс: bash scripts/check-seed-drift.sh --fix"
+            fail=1
+        fi
+        continue
+    fi
     if ! grep -qF "$MARKER" "$f"; then
         continue
     fi

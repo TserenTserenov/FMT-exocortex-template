@@ -1,5 +1,5 @@
-# SNAPSHOT — synced manually via script-promote.sh from FMT-exocortex-template/scripts/. Do not edit here directly.
 """The one reader of the WeekPlan pool table (the week's list of WPs with hours).
+# SNAPSHOT — synced manually via script-promote.sh from FMT-exocortex-template/scripts/. Do not edit here directly.
 
 WHY (template release 0.43, ported from the author's lib/week_pool.py): the
 morning day plan took hours and marks from wherever the model looked -- WP
@@ -10,10 +10,11 @@ rebuilds the day table from it with no LLM call.
 Supported shape (the main template, `.claude/skills/day-open/templates.md`):
 a «План на неделю» section -- `<summary><b>План на неделю …</b></summary>` or
 a markdown heading `## План на неделю …` -- holding a table whose header has
-the cell «#» and an hours cell named by one of HOURS_HEADER_NAMES: «h» (the
-day-open template) or «Бюджет» (the strategist prompt
-`roles/strategist/prompts/session-prep.md`, issue #1823). A table with no
-hours column is not a pool table -- hours are never guessed. «РП», «🚦», «Статус» and «Источник» are optional; the
+a number, a WP and an hours column: «h» (the day-open template), «Бюджет»
+(the strategist prompt `roles/strategist/prompts/session-prep.md`, issue
+#1823) and the other names of document-formats.json. A table with no hours
+column is not a pool table -- hours are never guessed, and one with no «РП» or «Работа» column splits the hours by
+something else. «🚦», «Статус» and «Источник» are optional; the
 direction token is the text before the first ` · ` of «Источник» and counts
 only when it is one of DIRECTION_TOKENS (the template's `R{N} / S-НЭП-X /
 carry` sources carry no direction, so the day table keeps its own ТВС marks).
@@ -25,6 +26,7 @@ import re
 from dataclasses import dataclass
 from typing import Optional
 
+from document_formats import load_format, plan_row_columns
 from plan_hours import parse_hours_cell
 
 BRANCH_TOKENS = ("В1", "В2", "В3", "В4", "В5")
@@ -42,9 +44,6 @@ WP_CELL_RE = re.compile(r"^\s*(?:~~)?\s*\[?\s*(?:WP-|РП-)?(\d+)\s*(?:\]\([^)]*
 BOLD_TITLE_RE = re.compile(r"\*\*(.+?)\*\*")
 # A done row is struck through cell by cell (formatting rule); its cells are read without it.
 STRUCK_CELL_RE = re.compile(r"^\s*~~\s*(.*?)\s*~~\s*$")
-# Accepted names of the hours column: the day-open template writes «h», the
-# strategist prompt writes «Бюджет» (issue #1823); first match wins.
-HOURS_HEADER_NAMES = ("h", "H", "Бюджет", "бюджет", "Бюджет, ч", "h, ч")
 
 
 @dataclass
@@ -110,39 +109,35 @@ def _pool_block(weekplan_text: str) -> str:
 def extract_pool_rows(weekplan_text: str) -> list[PoolRow]:
     """Rows of the pool table inside the «План на неделю» section. Columns are
     found by header name, not position, so an added column does not shift them."""
-    header = None
-    hours_col = -1
+    columns = None
     rows = []
     for line in _pool_block(weekplan_text).splitlines():
         if not line.startswith("|"):
-            if header is not None and rows:
+            if columns is not None and rows:
                 break
             continue
         cells = _cells(line)
-        if header is None:
-            hours_name = next((n for n in HOURS_HEADER_NAMES if n in cells), None)
-            if "#" in cells and hours_name is not None:
-                header = {name: i for i, name in enumerate(cells)}
-                hours_col = header[hours_name]
+        if columns is None:
+            found = load_format("week_plan").positions(cells)
+            if {"number", "hours", plan_row_columns(found)[1]} <= found.keys():
+                columns = found
             continue
         if all(re.fullmatch(r":?-+:?", c) for c in cells if c):
             continue
         # A short row keeps its WP visible: missing cells read as empty.
-        # Sized by the highest column index, not the count of distinct names:
-        # a repeated header name collapses in the dict and would undersize it.
-        cells += [""] * (max(header.values()) + 1 - len(cells))
-        num = WP_CELL_RE.match(cells[header["#"]])
+        cells += [""] * (max(columns.values()) + 1 - len(cells))
+        num = WP_CELL_RE.match(cells[columns["number"]])
         if not num:
             continue
-        cells = [_unstrike(c) for c in cells]
-        title_cell = cells[header["РП"]] if "РП" in header else ""
+        values = {field: _unstrike(cells[i]) for field, i in columns.items()}
+        title_cell = values[plan_row_columns(columns)[1]]
         title = BOLD_TITLE_RE.search(title_cell)
         rows.append(PoolRow(
             wp=f"WP-{int(num.group(1))}",
             title=title.group(1) if title else title_cell,
-            hours=parse_hours_cell(cells[hours_col]),
-            source=cells[header["Источник"]] if "Источник" in header else "",
-            status=cells[header["Статус"]] if "Статус" in header else "",
-            light=cells[header["🚦"]] if "🚦" in header else "",
+            hours=parse_hours_cell(values["hours"]),
+            source=values.get("source", ""),
+            status=values.get("status", ""),
+            light=values.get("light", ""),
         ))
     return rows
