@@ -269,6 +269,13 @@ plan_case "more cells than columns: not changed" \
 expect_has "week plan: the unreadable row is named" "строка 3: ячеек 8, а колонок 7" "$OUT"
 plan_case "another number" '  | 🔴 | 50 | a | 3 | src | pending | res |' '  | 🔴 | 50 | a | 3 | src | pending | res |'
 plan_case "the indentation is kept" '  | 🔴 | 5 | a | 3 | src | pending | res |' '  | 🔴 | ~~5~~ | ~~a~~ | 3 | src | ~~done~~ | res |'
+plan_case "brackets over two cells: not changed" \
+  '| 🔴 | 5 | Guide [a | b] | 3 | src | important result |' '| 🔴 | 5 | Guide [a | b] | 3 | src | important result |'
+expect_has "week plan: the brackets are named" "черта внутри квадратных скобок" "$OUT"
+WS=$(new_ws <<<"$CARD_TEXT")
+printf '# Итоги\n| # | РП | Hours (ceiling) | Статус |\n|---|---|---|---|\n| 5 | a | 1 | pending |\n' > "$WS/$GOV/current/WeekPlan W53.md"
+close_wp "$WS"
+expect_has "week plan: a row only in a summary is called so" "только в разделе итогов (строка 4)" "$OUT"
 WS=$(new_ws <<<"$CARD_TEXT")
 printf '| # | РП | Статус |\n|---|---|---|\n| 5 | a | pending |\n' > "$WS/$GOV/current/WeekPlan W53.md"
 close_wp "$WS"
@@ -293,6 +300,12 @@ close_wp "$WS"
 expect_eq "week plan: the current week is marked" "| ~~5~~ | ~~a~~ | 1 | ~~done~~ |" "$(sed -n 3p "$WS/$GOV/current/WeekPlan W10 $MONDAY.md")"
 expect_eq "week plan: the old week is untouched" "| 5 | a | 1 | pending |" "$(sed -n 3p "$WS/$GOV/current/WeekPlan W9 2020-03-02.md")"
 
+rm "$WS/$GOV/current/WeekPlan W10 $MONDAY.md"
+printf '| # | РП | h | Статус |\n|---|---|---|---|\n| 5 | a | 1 | pending |\n' > "$WS/$GOV/current/WeekPlan W10 2020-03-09.md"
+close_wp "$WS"
+expect_eq "week plan: no plan of this week, the latest by date is marked" "| ~~5~~ | ~~a~~ | 1 | ~~done~~ |" "$(sed -n 3p "$WS/$GOV/current/WeekPlan W10 2020-03-09.md")"
+expect_eq "week plan: the older plan is untouched" "| 5 | a | 1 | pending |" "$(sed -n 3p "$WS/$GOV/current/WeekPlan W9 2020-03-02.md")"
+
 echo "--- the week plan: two rows of one WP, no plan at all ---"
 WS=$(new_ws <<<"$CARD_TEXT")
 PLAN="$WS/$GOV/current/WeekPlan W53.md"
@@ -311,9 +324,16 @@ echo "--- a new WP in a registry with English headers: no extra columns ---"
 WS=$(new_ws <<<"$CARD_TEXT")
 PLAN="$WS/$GOV/current/WeekPlan W53.md"
 printf '| 🚦 | # | РП | h | Статус |\n|---|---|---|---|---|\n| 🔴 | 5 | a | 1 | pending |\n' > "$PLAN"
-OUT=$(IWE_ROOT="$WS" IWE_GOVERNANCE_REPO="$GOV" IWE_TEMPLATE="$ROOT" bash "$ROOT/scripts/create-wp.sh" --title "Report" --budget 2h \
+mkdir -p "$TMP/bin" "$TMP/alone"
+ln -s "$ROOT/scripts/create-wp.sh" "$TMP/bin/create-wp.sh"
+cp "$ROOT/scripts/create-wp.sh" "$TMP/alone/"
+BEFORE=$(find "$WS" | sort)
+OUT=$(env -u IWE_TEMPLATE IWE_ROOT="$WS" IWE_GOVERNANCE_REPO="$GOV" bash "$TMP/alone/create-wp.sh" --title "Report" 2>&1); RC=$?
+expect_eq "create without the libraries: an installation error, exit 4" 4 "$RC"
+expect_eq "create without the libraries: nothing is left behind" "$BEFORE" "$(find "$WS" | sort)"
+OUT=$(env -u IWE_TEMPLATE IWE_ROOT="$WS" IWE_GOVERNANCE_REPO="$GOV" bash "$TMP/bin/create-wp.sh" --title "Report" --budget 2h \
   --priority P2 --verification-class closed-loop --no-consent-check --no-artifactor-check 2>&1); RC=$?
-expect_eq "create: exit 0" 0 "$RC"
+expect_eq "create through a symlink: exit 0" 0 "$RC"
 expect_eq "create: the header is kept, the row follows it" "| # | Priority | Title | Status | Repositories | Budget | Progress |
 | 51 | P2 | **Report** | ⏳ | $GOV/inbox/WP-051/ | 2h | — |" "$(sed -n '1p;3p' "$WS/$GOV/docs/WP-REGISTRY.md")"
 

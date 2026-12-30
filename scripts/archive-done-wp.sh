@@ -280,8 +280,12 @@ echo "✅ WP-${WP_NUM} → $MOVE_DST"
 # is left. Other documents are only listed: a dated plan or report may name the old place on purpose.
 REGISTRY="$STRATEGY_REPO/docs/WP-REGISTRY.md"
 # shellcheck source=lib/week-label.sh
-. "$(dirname "$WP_NUM_LIB")/week-label.sh"
-WEEKPLAN=$(find_week_plan "$STRATEGY_REPO")
+if . "$(dirname "$WP_NUM_LIB")/week-label.sh"; then
+  WEEKPLAN=$(find_week_plan "$STRATEGY_REPO")
+else
+  WEEKPLAN=""
+  echo "⚠️  Рядом с $WP_NUM_LIB нет week-label.sh (ошибка установки: bash update.sh), ссылки в плане недели обновите сами" >&2
+fi
 for LINKED_DOC in "$REGISTRY" "$WEEKPLAN"; do
   [[ -f "$LINKED_DOC" ]] || continue
   python3 - "$LINKED_DOC" "$WP_NUM" "$MOVE_SRC" "$MOVE_DST" <<'PYEOF' \

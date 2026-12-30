@@ -32,11 +32,12 @@ HOURS_COLUMNS = {
     "Часы (потолок)",
     "Budget",
     "Hours",
-    "Hours (cap)",
+    "Hours (ceiling)",
 }
 SEPARATOR = re.compile(r"^[ \t]*\|?[ \t:-]*-[ \t:-]*(?:\|[ \t:-]*-[ \t:-]*)+\|?[ \t]*$")
 HEADING = re.compile(r"(#{1,6})\s+(.*)")
 TAG = re.compile(r"<[^>]*>")
+PIPE = re.compile(r"(?<!\\)\|")
 FENCE = re.compile(r"\s*(?:```|~~~)")
 FACTS = re.compile(r"\b(?:Итог(?:и|ов)?|Сводк[аиу]|Summary|Totals|Results)\b", re.IGNORECASE)
 
@@ -46,16 +47,17 @@ class NotChanged(Exception):
 
 
 class Table:
-    """Column positions of a table that lists WPs with a status."""
+    """Column positions of a table that lists WPs with a status; facts: it sits in a day or week summary."""
 
     def __init__(self, header: list[str], facts: bool):
         names = [c.strip() for c in header]
         name = next((names.index(c) for c in WP_COLUMNS if c in names), None)
         self.status = next((i for i, c in enumerate(names) if STATUS_COLUMN.match(c)), None)
-        self.lists_wps = name is not None and self.status is not None and not facts
+        self.lists_wps = name is not None and self.status is not None
         if not self.lists_wps:
             return
-        self.is_plan = bool(HOURS_COLUMNS & set(names))
+        self.facts = facts
+        self.has_hours = bool(HOURS_COLUMNS & set(names))
         self.number = names.index("#") if "#" in names else name
         self.title = name
         if self.number == name:
@@ -70,7 +72,7 @@ def section_is_facts(scopes: list[dict[int, str]]) -> bool:
 
 
 def wp_rows(lines: list[str], wp_num: str):
-    """(line index, table) of every row about the WP outside code blocks and day summaries."""
+    """(line index, table) of every row about the WP outside code blocks."""
     # 5, 005, WP-005, [5](../inbox/WP-005/WP-005.md), struck through or bold
     number = re.compile(r"[~*\s]*\[?(?:WP-|РП-)?0*" + wp_num + r"(?:\]\([^)]*\))?[~*\s]*", re.IGNORECASE)
     scopes: list[dict[int, str]] = [{}]
@@ -110,13 +112,16 @@ def strike(cell: str) -> str:
     return cell if not text or "~" in text else f" ~~{text}~~ "  # a tilde inside breaks the markup
 
 
-def mark_done(lines: list[str], wp_num: str) -> bool:
-    """Change the row in place; False when the plan has no row of the WP."""
-    rows = list(wp_rows(lines, wp_num))
+def mark_done(lines: list[str], wp_num: str) -> str:
+    """Change the row in place; the reason when there is nothing to change, else an empty string."""
+    found = list(wp_rows(lines, wp_num))
+    rows = [(i, table) for i, table in found if not table.facts]
+    plan = [(i, table) for i, table in rows if table.has_hours]
+    where = ", ".join(str(i + 1) for i, _ in plan or rows or found)
+    if not found:
+        return f"В плане недели нет строки WP-{wp_num}"
     if not rows:
-        return False
-    plan = [(i, table) for i, table in rows if table.is_plan]
-    where = ", ".join(str(i + 1) for i, _ in plan or rows)
+        return f"WP-{wp_num} есть только в разделе итогов (строка {where})"
     if not plan:
         raise NotChanged(f"есть в таблице без колонки часов (строка {where}), это может быть не план")
     if len(plan) > 1:
@@ -128,11 +133,14 @@ def mark_done(lines: list[str], wp_num: str) -> bool:
     cells = len(pieces) - (2 if body.rstrip().endswith("|") else 1)
     if not table.status < cells <= table.width:
         raise NotChanged(f"строка {where}: ячеек {cells}, а колонок {table.width}")
+    # Brackets that are no link, e.g. [a | b] over two cells, join them and shift the rest.
+    if cells != table.width and len(pieces) != len(PIPE.split(body)):
+        raise NotChanged(f"строка {where}: черта внутри квадратных скобок, ячейки не разобрать")
     for column in {table.number, table.title}:
         pieces[column + 1] = strike(pieces[column + 1])
     pieces[table.status + 1] = " ~~done~~ "
     lines[i] = "|".join(pieces) + lines[i][len(body) :]
-    return True
+    return ""
 
 
 def main() -> int:
@@ -140,12 +148,12 @@ def main() -> int:
     with open(path, "r", encoding="utf-8", newline="") as f:
         lines = f.readlines()
     try:
-        found = mark_done(lines, wp_num)
+        nothing_to_do = mark_done(lines, wp_num)
     except NotChanged as reason:
         print(f"   ❌ WP-{wp_num} {reason}", file=sys.stderr)
         return 1
-    if not found:
-        print(f"   ℹ️  В плане недели нет строки WP-{wp_num}, план не изменён")
+    if nothing_to_do:
+        print(f"   ℹ️  {nothing_to_do}, план не изменён")
         return 0
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.writelines(lines)

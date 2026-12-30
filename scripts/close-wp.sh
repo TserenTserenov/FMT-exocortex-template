@@ -411,9 +411,9 @@ fi
 echo "4/4 Обновляю план недели..."
 LIB_DIR=$(dirname "$WP_NUM_LIB")
 # shellcheck source=lib/week-label.sh
-. "$LIB_DIR/week-label.sh"
-WEEKPLAN=$(find_week_plan "$STRATEGY")
-if [[ -z "$WEEKPLAN" ]]; then
+if ! . "$LIB_DIR/week-label.sh"; then
+  echo "   ⚠️  В $LIB_DIR нет week-label.sh (ошибка установки: bash update.sh), отметьте РП в плане недели сами" >&2
+elif WEEKPLAN=$(find_week_plan "$STRATEGY"); [[ -z "$WEEKPLAN" ]]; then
   echo "   ℹ️  План недели (current/WeekPlan*.md) не найден, строку не меняю"
 else
   python3 "$LIB_DIR/week_plan_done.py" "$WEEKPLAN" "$WP_NUM" \

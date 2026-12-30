@@ -83,12 +83,20 @@ resolve_week_plan_file() {
 }
 
 # find_week_plan <governance-dir>
-# Prints the plan a WP is written into or marked done in: the plan of the current week, else the last
-# one by name (a new installation has only the seed plan; before the week is planned, only the old
-# one). By name alone W9 beats W10, and W53 beats W1 after the New Year. No output when there is none.
+# Prints the plan a WP is written into or marked done in: the plan of the current week, else the one
+# with the latest date in its name (before the week is planned there is only the old one), else the
+# last by name (a new installation has only the seed plan, without a date). By name alone W9 beats
+# W10, and W53 beats W1 after the New Year. No output when there is none.
 find_week_plan() {
   resolve_week_plan_file "$(date +%Y-%m-%d)" "$1" && return 0
-  find "$1/current" -maxdepth 1 -name "WeekPlan*.md" ! -name "*(probe)*" 2>/dev/null | sort -r | head -1
+  local f date date_in_name='[0-9]{4}-[0-9]{2}-[0-9]{2}'
+  for f in "$1/current/WeekPlan"*.md; do
+    [ -f "$f" ] || continue
+    case "$f" in *'(probe)'*) continue ;; esac
+    date="0000-00-00"
+    [[ "${f##*/}" =~ $date_in_name ]] && date="${BASH_REMATCH[0]}"
+    printf '%s\t%s\n' "$date" "$f"
+  done | sort -r | head -1 | cut -f2-
 }
 
 # Run as a program, for callers outside bash (the agent's shell may be zsh):
