@@ -94,15 +94,16 @@ def test_unusual_subject_and_signature_do_not_lose_a_commit_or_leak_an_address(t
     assert "«pasted subject»" in text and "«form feed» — Ivan\n" in text + "\n"
 
 
-def test_history_git_refuses_to_read_is_not_a_zero(workspace: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+def test_history_git_refuses_to_read_is_not_a_zero(workspace: Path) -> None:
     (workspace / "DS-orders/.git/refs/heads").joinpath(
         subprocess.run(["git", "-C", str(workspace / "DS-orders"), "branch", "--show-current"],
                        capture_output=True, text=True).stdout.strip()).write_text("0" * 39 + "1\n")
     text = day_text(workspace)
     assert "Коммитов за день: не меньше 1 " in text
     assert "DS-orders: историю прочитать не удалось" in text
-    monkeypatch.setenv("GIT_TEST_ASSUME_DIFFERENT_OWNER", "1")
-    assert "DS-orders: историю прочитать не удалось" in day_text(workspace)
+    # git refuses the whole repository (code 128), which is not the "no commits yet" of code 1.
+    assert "DS-empty" not in text
+    (workspace / "DS-empty/.git/HEAD").write_text("damaged\n")
     assert "DS-empty: историю прочитать не удалось" in day_text(workspace)
 
 
