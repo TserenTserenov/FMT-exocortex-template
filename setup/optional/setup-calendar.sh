@@ -9,11 +9,17 @@
 #
 set -e
 
-if [ "${1:-}" = "--choose-calendars" ]; then
-    shift
+# The key counts in any position: elsewhere it used to be taken for an account name.
+CHOOSE_CALENDARS=false
+rest=()
+for arg in "$@"; do
+    if [ "$arg" = "--choose-calendars" ]; then CHOOSE_CALENDARS=true; else rest+=("$arg"); fi
+done
+
+if [ "$CHOOSE_CALENDARS" = true ]; then
     SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
     calendar_python=$("$SCRIPT_DIR/../../scripts/lib/find-python3.sh" --stdlib-only) || exit 1
-    exec "$calendar_python" "$SCRIPT_DIR/setup-calendar.py" "$@"
+    exec "$calendar_python" "$SCRIPT_DIR/setup-calendar.py" ${rest[@]+"${rest[@]}"}
 fi
 
 ACCOUNT="${1:-personal}"

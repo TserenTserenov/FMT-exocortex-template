@@ -15,6 +15,8 @@ fail() { echo "FAIL: $*" >&2; exit 1; }
 
 CLAUDE_ID=claude-conv-1
 CODEX_ID=codex-thread-1
+# The base cases must not depend on the agent that runs this test.
+export IWE_NO_PROCESS_PROBE=1
 
 # Run the guard as a caller with exactly the given identity variables ("-" = unset).
 # <root> <PATH prefix or ""> <IWE_AGENT> <CLAUDE id> <CODEX id> <args...>
@@ -60,6 +62,46 @@ check_whoami() {
   expect codex-no-own-id codex "$CLAUDE_ID" - codex "" explicit
   expect kimi kimi "$CLAUDE_ID" - kimi "" explicit
   expect nothing - - - claude-code "" none
+  # #2005: a skill started from Kimi Code, which sets no id, is not claude-code.
+  mkdir -p "$TMP_DIR/bin"
+  printf '#!/bin/bash\n"$@"\nexit $?\n' > "$TMP_DIR/bin/kimi"
+  chmod +x "$TMP_DIR/bin/kimi"
+  local agent
+  agent=$(env -u IWE_NO_PROCESS_PROBE -u IWE_AGENT -u CLAUDE_CODE_SESSION_ID -u CODEX_THREAD_ID IWE_ROOT="$root" \
+    "$TMP_DIR/bin/kimi" bash "$GUARD" whoami --field agent)
+  [ "$agent" = kimi ] || fail "whoami under a kimi process: got [$agent], want [kimi]"
+  agent=$(env -u IWE_NO_PROCESS_PROBE -u IWE_AGENT -u CODEX_THREAD_ID CLAUDE_CODE_SESSION_ID="$CLAUDE_ID" IWE_ROOT="$root" \
+    "$TMP_DIR/bin/kimi" bash "$GUARD" whoami --field agent)
+  [ "$agent" = claude-code ] || fail "whoami with a Claude id under kimi: got [$agent], want [claude-code]"
+  # The VS Code extension keeps the program in a folder with a space in its name.
+  mkdir -p "$TMP_DIR/Application Support/kimi"
+  ln -s /bin/bash "$TMP_DIR/Application Support/kimi/kimi"
+  agent=$(env -u IWE_NO_PROCESS_PROBE -u IWE_AGENT -u CLAUDE_CODE_SESSION_ID -u CODEX_THREAD_ID IWE_ROOT="$root" \
+    "$TMP_DIR/Application Support/kimi/kimi" -c 'bash "$1" whoami --field agent; exit $?' _ "$GUARD")
+  [ "$agent" = kimi ] || fail "whoami under kimi in a folder with a space: got [$agent], want [kimi]"
+  # Which command lines are Kimi itself, and which only mention the word.
+  local verdict want program args
+  eval "$(sed -n '/^_is_kimi_command() {/,/^}/p' "$GUARD")"
+  while IFS='|' read -r want program args; do
+    if _is_kimi_command "$program" "$args"; then verdict=yes; else verdict=no; fi
+    [ "$verdict" = "$want" ] || fail "is [$program: $args] Kimi: got $verdict, want $want"
+  done <<'LINES'
+yes|kimi|kimi
+yes|/usr/local/bin/kimi|/usr/local/bin/kimi --continue
+yes|/home/a/Application Support/Code/kimi|/home/a/Application Support/Code/kimi --acp
+yes|node|kimi
+yes|node|node /usr/local/bin/kimi
+yes|/usr/bin/python3.12|/usr/bin/python3.12 /home/a/.local/bin/kimi-cli
+yes|/Library/Python.app/Contents/MacOS/Python|/Library/Python.app/Contents/MacOS/Python /usr/local/bin/kimi
+yes|node|node /usr/lib/node_modules/@moonshot-ai/kimi-code/dist/main.mjs
+no|/bin/bash|/bin/bash /home/a/kimi-cli/run-tests.sh
+no|vim|vim /home/a/kimi-code/README.md
+no|su|su kimi
+no|sshd|sshd: kimi
+no|/bin/bash|/bin/bash /home/a/scripts/kimi-session-watchdog.sh
+no|/home/a/kimi-cli/.venv/bin/pytest|/home/a/kimi-cli/.venv/bin/pytest tests
+no|node|node /home/a/server.js
+LINES
   run_as "$root" "" - "$CLAUDE_ID" - whoami --field harness
   [ "$out" = "$CLAUDE_ID" ] || fail "whoami --field harness: [$out]"
   run_as "$root" "" 'bad agent' - - whoami

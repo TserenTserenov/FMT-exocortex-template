@@ -44,9 +44,9 @@ done
 for old in "${OLD_WORDING[@]}"; do
     hits=$(grep -rlF -- "$old" "$SKILLS" "$PROTOCOLS" 2>/dev/null || true)
     if [ -z "$hits" ]; then
-        echo "  ✅ PASS: no skill or protocol says «$old»"
+        echo "  ✅ PASS: no skill or protocol says «${old}»"
     else
-        echo "  ❌ FAIL: old wording «$old» remains in: $(printf '%s' "$hits" | tr '\n' ' ')" >&2
+        echo "  ❌ FAIL: old wording «${old}» remains in: $(printf '%s' "$hits" | tr '\n' ' ')" >&2
         fail=1
     fi
 done

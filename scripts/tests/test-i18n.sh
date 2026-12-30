@@ -132,6 +132,24 @@ SESSION_RU=$(IWE_LOCALE_DIR="$LOCALE" "$BASH" -c ". '$LIB'; i18n_msg agent.close
 check "English day phrase -> day instruction" "$DAY_RU" "$(hook_context 'Close the day, please')"
 check "English session phrase -> session instruction" "$SESSION_RU" "$(hook_context "let's close the session")"
 check "day wins over session in one prompt" "$DAY_RU" "$(hook_context 'close the day and push and close')"
+PUSH_RU=$(IWE_LOCALE_DIR="$LOCALE" "$BASH" -c ". '$LIB'; i18n_msg agent.close_gate.push")
+for prompt in "закрывай Ф80" "Закрывай #1715" "закрывай этот вопрос" "закрываю ветку" "№1769 закрывай" \
+              "да, закрывай запрос" "закрывай запрос #15." "закрывай Ф80 — готово" "close the session log" \
+              "закрывай Ф80 - готово" "закрывай ветку (она слита)" "закрывай Ф80. Напечатай итог" "закрывай Ф80. Можно начать Ф81"; do
+  check "another object is not the session: $prompt" "{}" "$(hook_context "$prompt")"
+done
+check "push plus another object -> push instruction" "$PUSH_RU" "$(hook_context 'заливай и закрывай фазу Ф6')"
+check "push and close another object -> push instruction" "$PUSH_RU" "$(hook_context 'push and close the PR')"
+for prompt in "закрывай" "закрывай сессию" "закрывай, вопросов нет" "закрывай Ф80 и сессию" "закрывай Ф80 без рефлексии" \
+              "закрывай запрос и закрывай" "слил #1998 закрывай" "закрывай РП-605" "закрывай все пункты выполнены" \
+              "закрывай вопросов нет" "всё закрывай багов нет" "закрывай файлы я залил сам" "закрывай запросы слиты" \
+              "закрывай вопрос закрыт" "закрывай Ф80 и день" "закрывай Ф80 и выходим" "Ф80 закрывай и заканчиваем" \
+              "закрывай вопрос с оплатой и на сегодня всё" "закрывай Ф80, на сегодня всё" "закрывай вопрос и чат" \
+              "закрывай Ф80, чат тоже" "закрывай Ф80 (и сессию)" \
+              "закрывай окно" "закрывай вкладку" "close session tab" \
+              "push and close"; do
+  check "session close is kept: $prompt" "$SESSION_RU" "$(hook_context "$prompt")"
+done
 check "unrelated English stays silent" "{}" "$(hook_context 'the issue is closed')"
 
 EN_ONLY_HOOK="$TMP/en-install/.claude"

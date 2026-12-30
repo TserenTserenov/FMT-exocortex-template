@@ -16,7 +16,9 @@ fail_test() { echo "  ❌ FAIL: $*" >&2; fail=1; }
 
 # Sample paths named in backticks by the step: anything ending in docs/Routing-Map.md
 # other than the governance repo's own docs/Routing-Map.md.
-mapfile -t samples < <(grep -o '`[^`]*docs/Routing-Map\.md`' "$STEP" | tr -d '`' \
+# bash 3.2 of macOS has no mapfile.
+samples=()
+while IFS= read -r sample; do samples+=("$sample"); done < <(grep -o '`[^`]*docs/Routing-Map\.md`' "$STEP" | tr -d '`' \
     | grep -v '^docs/Routing-Map\.md$' | sort -u)
 
 if [ "${#samples[@]}" -eq 0 ]; then
