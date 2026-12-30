@@ -441,7 +441,7 @@
     },
     {
       "path": ".claude/rules-lazy/blocking-rules-full.md",
-      "sha256": "f83f046fe13a031d0571aca1ceaaee7854e4074891796ba2cb46e194cfc638fe"
+      "sha256": "9ddc3e96b7c8fd552bd934b96191e5a80dc228084a21581ab21829a401cc03d0"
     },
     {
       "path": ".claude/rules-lazy/drift-guard.md",
@@ -1029,7 +1029,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "65fef58be05a3a7d8b87c9b979dd9a1cb1915d5afe0b98d0bc39b2000f01a583"
+      "sha256": "cc5514ed7f1a09c0502e88aa8b43ef94eb1fd1c8be08fafe5ff6606f1fc9883e"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1113,7 +1113,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "9f9ad58972ce58b7fff6a5ca2683bca66ec5c3933238a2ba830990b6e2a0ef37"
+      "sha256": "0228e9141424a502a26a88777f9041865c41bc48c82482f9d9fc04cdad865d4b"
     },
     {
       "path": ".gitignore",
@@ -1137,11 +1137,11 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "24b318ba7a3247df9e8891bf417c23051ee8a936c6a91d4997c44f1313326867"
+      "sha256": "18c0ae0bd65a73b749b834ea2ecea9ab08335c657cf837110ef4880c4323d7fd"
     },
     {
       "path": "CLAUDE.md",
-      "sha256": "55a514defdc8f8774979bbe454623da8427180593579b41c73a0e63efc0072ae"
+      "sha256": "512c51b72e58c8111aaad09b3f6d7f8739cbc139a771c6733d0585befd74e168"
     },
     {
       "path": "ONTOLOGY.md",
@@ -1953,7 +1953,7 @@
     },
     {
       "path": "memory/protocol-close.md",
-      "sha256": "528fe86f25e965d96ea527d5db0a5f69aefe235a37214fbaff0e9b93143628a6"
+      "sha256": "7af0b946edc64a384dccc8abee8b2c8d63571bf022731d24316147dfeedf5446"
     },
     {
       "path": "memory/protocol-dt-integration.md",
@@ -4131,6 +4131,7 @@
     "scripts/tests/test-wp529-f270-settings-merge-report.sh",
     "scripts/tests/test-wp529-f270-step0-no-downgrade.sh",
     "scripts/tests/test-wp529-f275-exec-repair-probe.sh",
+    "scripts/tests/test-wp529-week-close-asks-before-commit.sh",
     "scripts/tests/test_1229_sync_bundle.sh",
     "scripts/tests/test_1230_publish.sh",
     "scripts/tests/test_1231_artifactor.sh",
