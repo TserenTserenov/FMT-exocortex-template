@@ -238,17 +238,26 @@ fi
 
 echo "✅ WP-${WP_NUM} → $MOVE_DST"
 
-# 3. The registry row still links to inbox/, where nothing is left. Other documents are only
-# listed: a dated plan or report may name the old place on purpose.
+# 3. The WP's rows in the registry and in the current week plan still link to inbox/, where nothing
+# is left. Other documents are only listed: a dated plan or report may name the old place on purpose.
 REGISTRY="$STRATEGY_REPO/docs/WP-REGISTRY.md"
-if [[ -f "$REGISTRY" ]]; then
-  python3 - "$REGISTRY" "$(wp_num_registry_cell_regex "$WP_NUM")" "$MOVE_SRC" "$MOVE_DST" <<'PYEOF' \
-    || echo "⚠️  Could not update the link in WP-REGISTRY.md: replace $MOVE_SRC with $MOVE_DST manually" >&2
-import re, sys
-path, cell_re, src, dst = sys.argv[1:5]
+# shellcheck source=lib/week-label.sh
+if . "$(dirname "$WP_NUM_LIB")/week-label.sh"; then
+  WEEKPLAN=$(find_week_plan "$STRATEGY_REPO")
+else
+  WEEKPLAN=""
+  echo "⚠️  No week-label.sh next to $WP_NUM_LIB (installation error: bash update.sh), update the links in the week plan yourself" >&2
+fi
+for LINKED_DOC in "$REGISTRY" "$WEEKPLAN"; do
+  [[ -f "$LINKED_DOC" ]] || continue
+  python3 - "$LINKED_DOC" "$WP_NUM" "$MOVE_SRC" "$MOVE_DST" <<'PYEOF' \
+    || echo "⚠️  Could not update the link in $(basename "$LINKED_DOC"): replace $MOVE_SRC with $MOVE_DST manually" >&2
+import os, re, sys
+path, wp_num, src, dst = sys.argv[1:5]
 with open(path, "r", encoding="utf-8", newline="") as f:
     lines = f.readlines()
-row = re.compile(r"^\|\s*(?:" + cell_re + r")\s*\|")
+# The number (5, WP-005, ~~5~~, 5★, a link) is the first cell, or the second after the 🚦 of a plan.
+row = re.compile(r"^\s*\|(?:[^|\w]*\|)?[~*\s]*\[?(?:WP-)?0*" + wp_num + r"(?:\]\([^)|]*\))?[^0-9|]*\|", re.I)
 # WP-005 and WP-5 name one folder; WP-50 and WP-005-notes do not.
 link = re.sub(r"WP-0*(\d+)", r"WP-0*\1", re.escape(src).replace(r"\-", "-"))
 link = re.compile(r"(?<![\w-])" + link + r"(?![\w-])")
@@ -256,9 +265,9 @@ new_lines = [link.sub(lambda _: dst, line) if row.match(line) else line for line
 if new_lines != lines:
     with open(path, "w", encoding="utf-8", newline="") as f:
         f.writelines(new_lines)
-    print("   ✅ The link in WP-REGISTRY.md leads to the archive")
+    print(f"   ✅ The link in {os.path.basename(path)} leads to the archive")
 PYEOF
-fi
+done
 # The number in either spelling, as in the row above; non-ASCII names are printed as they are.
 OLD_LINK_RE=$(printf '%s' "$MOVE_SRC" | sed 's/WP-0*\([0-9]\)/WP-0*\1/')
 OLD_LINKS=$(git -C "$STRATEGY_REPO" -c core.quotePath=false grep --untracked -lE "$OLD_LINK_RE([^[:alnum:]_-]|\$)" -- '*.md' 2>/dev/null | grep -vE '^(docs/WP-REGISTRY\.md$|archive/)' || true)

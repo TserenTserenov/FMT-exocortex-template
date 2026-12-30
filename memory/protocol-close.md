@@ -100,6 +100,7 @@ Tell the pilot: **"You are free — I will finish closing on my own"** — and c
      git mv inbox/WP-N archive/wp-contexts/WP-N   # folder
      git mv inbox/WP-N-slug.md archive/wp-contexts/WP-N-slug.md  # file
      # patch frontmatter: status: archived, archived_at: YYYY-MM-DD
+     # replace the link inbox/WP-N with archive/wp-contexts/WP-N in the WP rows of docs/WP-REGISTRY.md and of the week plan
      # no results_in → add results_not_captured: true
      ```
      *(Implements DP.SC.033 invariant: a done Work Product does not remain in inbox longer than one Day Close)*

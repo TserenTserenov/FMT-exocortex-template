@@ -42,6 +42,58 @@
 
 set -uo pipefail
 
+_WPN_ROOT_UP=".."
+_WPN_OPTIONAL=""
+# >>> wp-num locate
+# Find scripts/lib/wp-num.sh (issue #954) from THIS file's own location with symlinks
+# resolved, never from IWE_WORKSPACE / IWE_ROOT / STRATEGY_DIR: callers point those at
+# fixtures. Candidates, in order: lib/ next to the file, <root>/scripts/lib, the template
+# clone next to a delivered workspace (<root>/IWE), the explicit
+# IWE_TEMPLATE. <root> is _WPN_ROOT_UP above the file's directory (set by each consumer
+# just above this block: the only per-file difference, checked by test_issue_954_locate.sh).
+# The library is mandatory: not finding it is an installation error, not "WP not found",
+# hence exit 4 and not 1 (memory/protocol-open.md reads exit 1 as "WP not found").
+# A consumer that must keep working without the library (session-guard: its hypothesis gate
+# warns and checks the exact card names, it never blocks a session over a missing library)
+# sets _WPN_OPTIONAL=1 next to _WPN_ROOT_UP: WP_NUM_LIB then stays empty and nothing is sourced.
+_wpn_src="${BASH_SOURCE[0]}"
+_wpn_hops=0
+while [ -L "$_wpn_src" ] && [ "$_wpn_hops" -lt 40 ]; do
+  _wpn_link="$(readlink "$_wpn_src")"
+  case "$_wpn_link" in
+    /*) _wpn_src="$_wpn_link" ;;
+    *) _wpn_src="$(dirname "$_wpn_src")/$_wpn_link" ;;
+  esac
+  _wpn_hops=$((_wpn_hops + 1))
+done
+_wpn_dir="$(cd -P "$(dirname "$_wpn_src")" && pwd)"
+_wpn_root="$(cd -P "$_wpn_dir/$_WPN_ROOT_UP" && pwd)"
+WP_NUM_LIB=""
+for _wpn_cand in "$_wpn_dir/lib/wp-num.sh" \
+                 "$_wpn_root/scripts/lib/wp-num.sh" \
+                 "$_wpn_root/IWE/scripts/lib/wp-num.sh" \
+                 ${IWE_TEMPLATE:+"$IWE_TEMPLATE/scripts/lib/wp-num.sh"}; do
+  if [ -r "$_wpn_cand" ]; then
+    WP_NUM_LIB="$_wpn_cand"
+    break
+  fi
+done
+if [ -z "$WP_NUM_LIB" ] && [ -z "${_WPN_OPTIONAL:-}" ]; then
+  echo "❌ wp-num.sh not found (installation error, this is not «WP not found»): required scripts/lib/wp-num.sh. Searched: ${_wpn_dir}/lib, ${_wpn_root}/scripts/lib, ${_wpn_root}/IWE/scripts/lib, IWE_TEMPLATE=${IWE_TEMPLATE:-not set}. Update the template: bash update.sh" >&2
+  exit 4
+fi
+if [ -n "$WP_NUM_LIB" ]; then
+  # shellcheck source=/dev/null
+  . "$WP_NUM_LIB"
+fi
+# <<< wp-num locate
+# Before anything is written: a reserved number and a card folder have no rollback of their own.
+# shellcheck source=lib/week-label.sh
+. "$(dirname "$WP_NUM_LIB")/week-label.sh" || {
+  echo "❌ No week-label.sh next to $WP_NUM_LIB (installation error), the WP is not created. Update the template: bash update.sh" >&2
+  exit 4
+}
+
 IWE="${IWE_ROOT:-$HOME/IWE}"
 
 # --- Determine governance-repo ---
@@ -502,7 +554,7 @@ SNAPSHOT_DIR=$(mktemp -d)
 trap 'rm -rf "$SNAPSHOT_DIR"' EXIT
 REGISTRY_SNAPSHOT="$SNAPSHOT_DIR/registry.snapshot"
 [[ -f "$REGISTRY" ]] && cp "$REGISTRY" "$REGISTRY_SNAPSHOT"
-WEEKPLAN=$(find "$STRATEGY/current" -maxdepth 1 -name "WeekPlan*.md" 2>/dev/null | sort -r | head -1)
+WEEKPLAN=$(find_week_plan "$STRATEGY")
 WEEKPLAN_SNAPSHOT="$SNAPSHOT_DIR/weekplan.snapshot"
 [[ -n "$WEEKPLAN" ]] && cp "$WEEKPLAN" "$WEEKPLAN_SNAPSHOT"
 
@@ -671,6 +723,7 @@ CANONICAL_NAMES = ["#", "P", "Title", "St", "Repo", "Budget"]
 # both variants via positional fallback'here the same tolerance via an explicit list, here the same tolerance via an explicit list.
 COLUMN_SYNONYMS = {
     "Priority": "P",
+    "Name": "Title",
     "Status": "St",
     "Repositories": "Repo",
     "Repository": "Repo",
@@ -862,7 +915,7 @@ QUOTE_RE = re.compile(r"^ {0,3}>")
 # A heading with something in front of the hashes: indentation, quote marks, list markers.
 LOOSE_HEADING_RE = re.compile(r"^[ \t>]*(?:(?:[-*+]|\d{1,9}[.)])[ \t]+)*#{1,6}[ \t]+\S")
 # Whole words only: «Weekly summary table (planned WPs)» is a plan, not a facts section.
-FACTS_RE = re.compile(r"\b(?:Summar(?:y|ies)?|Overvie[w]|Summary)\b", re.IGNORECASE)
+FACTS_RE = re.compile(r"\b(?:Summar(?:y|ies)|Results|Totals|Overview|Outcomes)\b", re.IGNORECASE)
 # The word must START with «Plan»/«Plan»: «Unplanned WPs» is not a plan section.
 PLAN_RE = re.compile(r"\b(?:Plan|Plan)", re.IGNORECASE)
 
@@ -876,7 +929,10 @@ def table_cells(row):
 
 
 def column_key(cell):
-    """Column name without its qualifier: «Status (as of 3 July)» and «Status W13» are «Status»."""
+    """Column name without its qualifier: «Status (as of 3 July)» and «Status W13» are «Status».
+    «Work Product» is the name the week plan draft (session-prep.md) gives to «WP»."""
+    if cell == "Work Product":
+        return "WP"
     return "Status" if re.match(r"Status\b", cell) else cell
 
 
@@ -1146,6 +1202,7 @@ else:
         "#": wp_num,
         "WP": "**{}** — [description]".format(title),
         "h": h_val,
+        "Budget": h_val,
         "Source": "—",
         "P": priority,
         "Status": "pending",
