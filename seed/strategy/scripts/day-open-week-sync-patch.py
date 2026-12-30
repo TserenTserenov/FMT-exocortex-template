@@ -21,6 +21,14 @@ Then every other row of the draft stays (nothing disappears silently):
 - any other WP with a visible mark — «вне плана недели» when the pool does not
   have it, «не в приоритетах дня» when the pool has it but today's priorities
   and carry-over do not — and a line in «Требует внимания».
+Hours typed by hand survive a rerun. Each run records the hours it wrote in a
+comment under the table (HOURS_RECORD_RE). A rerun compares the «h» cell with
+that record: a different value was typed after the previous run, so it stays and
+is named in «Требует внимания» next to the week-plan hours; an equal one follows
+the week plan. A value the program cannot read gives way to the week plan, and
+the plan says so. A plan without the record (the first run after the
+model filled the table) takes week-plan hours: there the program cannot tell
+the model's hours from a person's.
 No row is ever deleted: a WP the draft lists twice keeps both rows, the first
 aligned with the pool, the rest as written, with a line in «Требует внимания».
 
@@ -52,6 +60,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "lib"))
 from compact_dashboard import compact_rows, replace_today_block  # noqa: E402 — lib path set above
 from day_open_attention import ATTENTION_HEADER_RE  # noqa: E402
+from plan_hours import parse_hours_cell  # noqa: E402
 from plan_table import detect_columns, row_wp_number  # noqa: E402
 from week_pool import BRANCH_TOKENS, PoolRow, extract_pool_rows, split_row  # noqa: E402
 from wp_inbox import wp_card_paths  # noqa: E402
@@ -98,6 +107,14 @@ OWN_ATTENTION_PREFIX = "- ⚠️ Сверка плана дня с неделе�
 # ТВС is optional: the templates.md day table has no such column.
 CHECKED_COLUMNS = ("РП", "h", "🚦")
 OWN_ATTENTION_LINE_RE = re.compile(r"(\n\n)(" + re.escape(OWN_ATTENTION_PREFIX) + r"[^\n]*)")
+# «<!-- week-sync-hours: 561=10 530=0 (…) -->» — hours this script wrote, by WP number. The
+# remark is for the agent that edits the plan on a repeated day open.
+HOURS_RECORD_NOTE = "часы прошлой сверки; строку не трогать, часы в таблице меняет только человек"
+# Only the comment itself: text a person typed after it stays.
+HOURS_COMMENT_RE = re.compile(r"^[ \t]*<!--[ \t]*week-sync-hours:(?:(?!-->).)*-->[ \t]*\n?", re.M)
+HOURS_RECORD_RE = re.compile(r"^<!-- week-sync-hours:((?: \d+=\d+(?:\.\d+)?)*) \([^\n]*\) -->\s*$")
+# «3ч», «1.5 часа»: a usual Russian spelling that lib/plan_hours.py does not read.
+RU_HOURS_UNIT_RE = re.compile(r"(?<=\d)\s*(?:часов|часа|час|ч)\b\.?", re.IGNORECASE)
 DRAFT_STATUS_RE = re.compile(r"^status:\s*['\"]?draft['\"]?\s*$", re.M)
 
 
@@ -222,6 +239,30 @@ def format_hours(hours: float | None) -> str:
     return "0" if hours is None else f"{hours:g}"
 
 
+def take_hours_record(dayplan_text: str) -> tuple[str, dict[str, float] | None, list[str]]:
+    """(text without the hours record, recorded hours by WP number, visible
+    findings); no hours when no previous run left a record or it is damaged."""
+    m = HOURS_COMMENT_RE.search(dayplan_text)
+    if m is None:
+        return dayplan_text, None, []
+    text = HOURS_COMMENT_RE.sub("", dayplan_text)
+    record = HOURS_RECORD_RE.match(m.group(0))
+    if record is None:
+        return text, None, ["служебная строка с часами прошлой сверки повреждена — "
+                            "часы, вписанные вручную, не распознаны, взяты часы плана недели"]
+    pairs = (pair.split("=") for pair in record.group(1).split())
+    return text, {n: float(h) for n, h in pairs}, []
+
+
+def changed_hours(cell_text: str, wp_num: str, recorded: dict[str, float] | None) -> str | None:
+    """The «h» cell when it differs from what the previous run wrote (or the row
+    was added since), with the Russian unit dropped; None when it does not."""
+    if recorded is None or not cell_text:
+        return None
+    text = RU_HOURS_UNIT_RE.sub("", cell_text)
+    return text if parse_hours_cell(text) != recorded.get(wp_num, -1.0) else None
+
+
 class Cards:
     """Card titles by WP number, folder and flat cards alike (lib/wp_inbox.py)."""
 
@@ -256,9 +297,12 @@ class RowBuilder:
     """Builds one table row from the pool, keeping the draft row's other cells."""
 
     def __init__(self, header: dict, n_cells: int, pool: dict, emergency: bool, urgent: list[str],
-                 title_of: Callable[[str], str | None]):
+                 title_of: Callable[[str], str | None], recorded: dict[str, float] | None = None):
         self.header, self.n_cells, self.pool = header, n_cells, pool
         self.emergency, self.urgent, self.title_of = emergency, urgent, title_of
+        self.recorded = recorded
+        self.kept_hours: dict[str, str] = {}  # WP number -> changed hours, kept in the row
+        self.unread_hours: dict[str, str] = {}  # WP number -> changed cell nobody can read as hours
         self.has_directions = any(r.direction for r in pool.values())
 
     def draft_title(self, draft: str | None) -> str:
@@ -269,22 +313,38 @@ class RowBuilder:
             return "В" if pool_row is not None and pool_row.direction in BRANCH_TOKENS else "Т"
         return cell(draft, self.header.get("ТВС")) or "Т"
 
+    def week_hours(self, wp_num: str) -> float | None:
+        pool_row = self.pool.get(wp_num)
+        return pool_row.hours if pool_row is not None else None
+
+    def week_hours_label(self, wp_num: str) -> str:
+        if wp_num not in self.pool:
+            return "дела нет в плане недели"
+        hours = self.week_hours(wp_num)
+        return "в плане недели часы не заданы" if hours is None else f"в плане недели {format_hours(hours)}"
+
     def build(self, wp_num: str, draft: str | None, mark: str | None = None) -> str:
         pool_row = self.pool.get(wp_num)
+        by_hand = changed_hours(cell(draft, self.header.get("h")), wp_num, self.recorded)
+        if by_hand is not None and parse_hours_cell(by_hand) is None:
+            # Not kept: the budget patch skips the whole table on an unreadable cell.
+            self.unread_hours[wp_num], by_hand = cell(draft, self.header.get("h")), None
+        elif by_hand is not None and parse_hours_cell(by_hand) != self.week_hours(wp_num):
+            self.kept_hours[wp_num] = by_hand
         if pool_row is not None:
-            name = f"**{pool_row.title}**" + ("" if pool_row.hours is not None else f" · {NO_HOURS}")
+            name = f"**{pool_row.title}**" + ("" if pool_row.hours is not None or by_hand else f" · {NO_HOURS}")
             if mark:
                 name += f" · {mark}"
         else:
             title = self.title_of(wp_num) or self.draft_title(draft) or f"WP-{wp_num}"
-            name = f"{title} · {OUT_OF_WEEK}, {NO_HOURS}"
+            name = f"{title} · {OUT_OF_WEEK}" + ("" if by_hand else f", {NO_HOURS}")
         values = {
             "🚦": (pool_row.light if pool_row is not None and pool_row.light else "")
                   or cell(draft, self.header.get("🚦")) or "🟡",
             "ТВС": self.tvs(pool_row, draft),
             "#": wp_num,
             "РП": name,
-            "h": format_hours(pool_row.hours if pool_row else None),
+            "h": by_hand or format_hours(self.week_hours(wp_num)),
             "Статус": (pool_row.status if pool_row is not None else "")
                       or cell(draft, self.header.get("Статус")) or "—",
         }
@@ -418,6 +478,21 @@ def wp_list(nums: list[str]) -> str:
     return ", ".join(f"WP-{n}" for n in nums)
 
 
+def hours_record(builder: RowBuilder, order: list[str], draft_rows: dict[str, str], mandatory: list[str]) -> str:
+    """The comment with the hours the next run compares the «h» cells with: the
+    week-plan hours, and for a mandatory row left as written its first readable
+    value — so that it follows the week plan once it gets there."""
+    pairs = ""
+    for n in dict.fromkeys(order + list(draft_rows)):
+        hours = builder.week_hours(n) or 0.0
+        if n not in order and n not in builder.pool and n in mandatory:
+            hours = (builder.recorded or {}).get(n, parse_hours_cell(cell(draft_rows[n], builder.header["h"])))
+            if hours is None:
+                continue
+        pairs += f" {n}={format_hours(hours)}"
+    return f"<!-- week-sync-hours:{pairs} ({HOURS_RECORD_NOTE}) -->"
+
+
 def rebuild_table(lines: list[str], span: tuple[int, int], builder: RowBuilder,
                   wanted: list[str], mandatory: list[str]) -> tuple[list[str], list[str]]:
     """Replace the WP rows of the table: rows without a WP number stay on top,
@@ -473,7 +548,14 @@ def rebuild_table(lines: list[str], span: tuple[int, int], builder: RowBuilder,
     if marked:
         visible.append("в таблице дела вне приоритетов дня и вчерашнего переноса — оставлены с пометкой: "
                        + wp_list(marked))
+    for changed, what in ((builder.kept_hours, "часы изменены после прошлой сверки — оставлены"),
+                          (builder.unread_hours, "часы, записанные после прошлой сверки, не прочитаны и не сохранены")):
+        if changed:
+            visible.append(f"{what}: " + ", ".join(
+                f"WP-{n} — {hours} ({builder.week_hours_label(n)})" for n, hours in changed.items()))
     lines[first + 2:last + 1] = other_rows + built
+    if "h" in header:
+        lines.insert(first + 2 + len(other_rows) + len(built), hours_record(builder, order, draft_rows, mandatory))
     added = [n for n in order if n not in draft_rows]
     if added:
         findings.append(f"added from priorities and carry-over: {wp_list(added)}")
@@ -514,26 +596,28 @@ def sync(args) -> tuple[list[str], str]:
         return [f"week plan unreadable: {unread}"], "day"
 
     text = clear_own_attention(clear_own_urgent(text))
+    unsynced = text  # keeps the hours record for the exits that leave the table alone
+    text, recorded, record_findings = take_hours_record(text)
     pool_rows = extract_pool_rows(week_text)
     if not pool_rows:
         message = (f"в плане недели ({weekplan.name}) не найдена таблица дел — раздел «План на неделю» "
                    "с колонками «#» и «h» и номерами дел; таблица дня оставлена как её составила модель, "
                    "часы с неделей не сверены")
-        args.dayplan.write_text(note_attention(text, message), encoding="utf-8")
+        args.dayplan.write_text(note_attention(unsynced, message), encoding="utf-8")
         return ["week plan has no pool table"], "day"
 
     lines = text.split("\n")
     span = plan_table_span(lines)
     if span is None:
         message = "таблица «План на сегодня» не найдена — сверка с неделей не выполнена"
-        args.dayplan.write_text(note_attention(text, message), encoding="utf-8")
+        args.dayplan.write_text(note_attention(unsynced, message), encoding="utf-8")
         return [message], "day"
     header = {c.strip(): i for i, c in enumerate(split_row(lines[span[0]]))}
     if "#" not in header:
         # Built rows carry the WP number only in «#»; without it a rerun could
         # not recognise them and would add every WP again.
         message = "у таблицы дня нет колонки «#» — таблица не пересобрана программой"
-        args.dayplan.write_text(note_attention(text, message), encoding="utf-8")
+        args.dayplan.write_text(note_attention(unsynced, message), encoding="utf-8")
         return [message], "day"
 
     pool = {str(int(r.wp.split("-")[1])): r for r in pool_rows}
@@ -543,10 +627,11 @@ def sync(args) -> tuple[list[str], str]:
     urgent = urgent_wps(text)
     today = list(dict.fromkeys(n for n in map(priority_wp, today_priorities(args.priorities)) if n))
     mandatory, visible = mandatory_wps(args.day_rhythm_config)
-    builder = RowBuilder(header, len(split_row(lines[span[0]])), pool, emergency, urgent, cards.title)
+    builder = RowBuilder(header, len(split_row(lines[span[0]])), pool, emergency, urgent, cards.title,
+                         recorded)
     findings, table_visible = rebuild_table(lines, span, builder, list(dict.fromkeys(today + carried)),
                                             mandatory)
-    visible += table_visible
+    visible += record_findings + table_visible
     if is_draft(week_text):
         visible.append(f"план недели ({weekplan.name}) ещё черновик (status: draft) — часы и пометки "
                        "взяты из черновика")
