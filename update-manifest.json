@@ -81,7 +81,7 @@
     },
     {
       "path": ".claude/hooks/destructive-guard.sh",
-      "sha256": "18554787b2998bc2a39cb14e654297d0947a666005946c14b29d6a32f38f25a9"
+      "sha256": "f64fb9e1ef7192e1d2bf404f109183f2f35f079a3f0969e334bac4049411cb05"
     },
     {
       "path": ".claude/hooks/destructive-mcp-guard.sh",
@@ -250,6 +250,10 @@
     {
       "path": ".claude/hooks/tests/test-codex-guard-adapter.py",
       "sha256": "0ad5ae4df40d7f436dc53f75d65ae5ef5cfa37e240d98791a041669361fa42dc"
+    },
+    {
+      "path": ".claude/hooks/tests/test-destructive-guard-cd.sh",
+      "sha256": "95fcf27a9ad5aa2f719a74c41502707777eb4fc61e86a3bfe0c49be488e4c792"
     },
     {
       "path": ".claude/hooks/tests/test-destructive-guard-executed-command-scope.sh",
@@ -1117,7 +1121,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "1dbaefae381a1709e9c8382daa58287b3c2bb661e6bfaee34aa49a9dbba6ed60"
+      "sha256": "e1fef06d302236427533178e92ea07c827f3680cc9881d0311e68374b554508c"
     },
     {
       "path": ".gitignore",
@@ -1141,7 +1145,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "aaa49272aa844eb4adae2eefae959017dc44891aefbf49d5428d08ed20523b5f"
+      "sha256": "33feecf5e0161264ad8d16e223d0b0fc7d6d074fea1bfed36b6f20e74e842402"
     },
     {
       "path": "CLAUDE.md",
