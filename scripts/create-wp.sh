@@ -836,6 +836,17 @@ COLUMN_SYNONYMS = {
     "Статус": "Ст",
     "Репозитории": "Репо",
     "Репозиторий": "Репо",
+    # The English headers the registry readers accept (#2011): without them the writer
+    # appended a second, Russian set of columns to such a registry.
+    "Priority": "P",
+    "Title": "Название",
+    "Name": "Название",
+    "St": "Ст",
+    "Status": "Ст",
+    "Repo": "Репо",
+    "Repository": "Репо",
+    "Repositories": "Репо",
+    "Budget": "Бюджет",
 }
 col_index = {}
 for i, name in enumerate(header_cols):

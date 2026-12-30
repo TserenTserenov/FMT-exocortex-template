@@ -208,6 +208,72 @@ close_wp "$WS"
 expect_eq "closed_date follows created" "created: 2026-12-01 closed_date: $TODAY status: done priority: P1" \
   "$(sed -n 3,6p "$WS/$GOV/inbox/WP-005/WP-005.md" | xargs)"
 
+echo "--- the week plan: the row is marked done, its link follows the card ---"
+CARD_TEXT='---
+wp: 5
+status: in_progress
+---'
+WS=$(new_ws <<<"$CARD_TEXT")
+PLAN="$WS/$GOV/current/WeekPlan W53.md"
+cat > "$PLAN" <<'WEEK'
+## Итоги дня
+
+| РП | Что сделано | Статус |
+|---|---|---|
+| WP-5 | половина | partial |
+
+## План на неделю
+
+| 🚦 | # | РП | h | Источник | Статус | Результат |
+|:--|---|---|---|---|---|---|
+| 🟢 | 50 | **Neighbour** | 1 | — | pending | x |
+| 🔴 | [5](../inbox/WP-005/WP-005.md) | **Client guide** — draft | 3 | a \| b | in_progress | [заполнить] |
+
+See inbox/WP-005 in the text
+WEEK
+close_wp "$WS"
+DONE_ROW='| 🔴 | ~~[5](../inbox/WP-005/WP-005.md)~~ | ~~Client guide — draft~~ | 3 | a \| b | ~~done~~ | [заполнить] |'
+expect_eq "week plan: only the row of the plan table is changed" "| WP-5 | половина | partial |
+| 🟢 | 50 | **Neighbour** | 1 | — | pending | x |
+$DONE_ROW" "$(sed -n '5p;11,12p' "$PLAN")"
+SUM=$(cksum < "$PLAN")
+close_wp "$WS"
+expect_eq "week plan: a repeated close changes nothing" "$SUM" "$(cksum < "$PLAN")"
+archive_wp "$WS"
+expect_eq "week plan: the row link leads to the archive, the text is left" \
+  "| 🔴 | ~~[5](../archive/wp-contexts/WP-005/WP-005.md)~~ | ~~Client guide — draft~~ | 3 | a \| b | ~~done~~ | [заполнить] |
+
+See inbox/WP-005 in the text" "$(sed -n '12,14p' "$PLAN")"
+
+echo "--- the week plan: English columns, the number in the name column, CRLF ---"
+WS=$(new_ws <<<"$CARD_TEXT")
+PLAN="$WS/$GOV/current/WeekPlan W53.md"
+printf '| 🚦 | WP | Work | Hours | Status (3 July) |\r\n| --- | --- | --- | --- | --- |\r\n| 🔴 | WP-005 | Guide | 3 | pending |\r\n' > "$PLAN"
+close_wp "$WS"
+expect_eq "week plan: English layout, line endings kept" "$(printf '| 🔴 | ~~WP-005~~ | Guide | 3 | ~~done~~ |\r')" "$(sed -n 3p "$PLAN")"
+
+echo "--- the week plan: two rows of one WP, no plan at all ---"
+WS=$(new_ws <<<"$CARD_TEXT")
+PLAN="$WS/$GOV/current/WeekPlan W53.md"
+printf '| # | РП | h | Статус |\n|---|---|---|---|\n| 5 | a | 1 | pending |\n| 5 | b | 1 | pending |\n' > "$PLAN"
+SUM=$(cksum < "$PLAN")
+close_wp "$WS"
+expect_eq "week plan: an ambiguous plan is not changed" "$SUM" "$(cksum < "$PLAN")"
+expect_has "week plan: the ambiguous rows are named" "строки 3, 4" "$OUT"
+expect_eq "week plan: the close itself succeeds" 0 "$RC"
+WS=$(new_ws <<<"$CARD_TEXT")
+rm "$WS/$GOV/current/WeekPlan W53.md"
+close_wp "$WS"
+expect_eq "no week plan: exit 0" 0 "$RC"
+
+echo "--- a new WP in a registry with English headers: no extra columns ---"
+WS=$(new_ws <<<"$CARD_TEXT")
+OUT=$(IWE_ROOT="$WS" IWE_GOVERNANCE_REPO="$GOV" IWE_TEMPLATE="$ROOT" bash "$ROOT/scripts/create-wp.sh" --title "Report" --budget 2h \
+  --priority P2 --verification-class closed-loop --no-consent-check --no-artifactor-check 2>&1); RC=$?
+expect_eq "create: exit 0" 0 "$RC"
+expect_eq "create: the header is kept, the row follows it" "| # | Priority | Title | Status | Repositories | Budget | Progress |
+| 51 | P2 | **Report** | ⏳ | $GOV/inbox/WP-051/ | 2h | — |" "$(sed -n '1p;3p' "$WS/$GOV/docs/WP-REGISTRY.md")"
+
 echo
 echo "passed: $PASSES, failed: $FAILS"
 [ "$FAILS" -eq 0 ]

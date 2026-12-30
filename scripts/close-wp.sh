@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # routing: helper  skill=wp-close  called-by=agent
 # WP closure: strikes through the row in REGISTRY, appends ## Closure to the WP card
-# (to archive/wp-contexts/ when there is no card)
+# (to archive/wp-contexts/ when there is no card), marks the row of the week plan done
 # see DP.SC.159, DP.ROLE.037
 #
 # Usage:
@@ -182,7 +182,7 @@ if [[ $SLUG_RC -ne 0 ]]; then
 fi
 
 # --- Step 1: strike through the row in REGISTRY ---
-echo "1/3 Обновляю REGISTRY..."
+echo "1/4 Обновляю REGISTRY..."
 
 python3 - "$REGISTRY" "$WP_NUM" "$CELL_RE" <<'PYEOF' || step_failed "REGISTRY"
 import sys, re
@@ -260,7 +260,7 @@ PYEOF
 # The section goes into the card itself: archiving moves the card to archive/wp-contexts, and a
 # separate file written there now would leave two contexts of one WP. Only a WP without a card
 # gets a flat file in the archive.
-echo "2/3 Записываю итог закрытия..."
+echo "2/4 Записываю итог закрытия..."
 
 # The folder card in either spelling (WP-044/ is canonical, WP-44/ legacy), else a flat legacy
 # card WP-044-<slug>.md / WP-44.md in inbox (#954: the flat spelling with zeros was not found).
@@ -365,7 +365,7 @@ else
 fi
 
 # --- Step 3: update the status in inbox/WP-NNN*.md ---
-echo "3/3 Обновляю inbox/WP-${WP_ID}..."
+echo "3/4 Обновляю inbox/WP-${WP_ID}..."
 
 if [[ -n "$INBOX_FILE" ]]; then
   python3 - "$INBOX_FILE" "$TODAY" "$WP_NUM" <<'PYEOF4' || step_failed "inbox/WP-${WP_ID}"
@@ -403,6 +403,79 @@ elif [[ -n "$ARCHIVED_CARD" ]]; then
   echo "   ℹ️  Карточка уже в архиве, её статус не меняю"
 else
   echo "   ⚠️  inbox/WP-${WP_ID}*.md не найден — обновить вручную"
+fi
+
+# --- Step 4: the row of the week plan ---
+# Never fails the close: the card and the registry are already consistent, and a plan with an
+# unknown layout is the person's own document. The plan table is told from the day summaries
+# («РП | Что сделано | Статус») by its hours column; an ambiguous plan is reported, not guessed.
+echo "4/4 Обновляю план недели..."
+WEEKPLAN=$(find "$STRATEGY/current" -maxdepth 1 -name "WeekPlan*.md" 2>/dev/null | sort -r | head -1)
+if [[ -z "$WEEKPLAN" ]]; then
+  echo "   ℹ️  План недели (current/WeekPlan*.md) не найден, строку не меняю"
+else
+  python3 - "$WEEKPLAN" "$WP_NUM" <<'PYEOF5' || echo "   ⚠️  План недели не обновлён (см. сообщение выше), отметьте РП в нём сами" >&2
+import re, sys
+path, wp_num = sys.argv[1:3]
+WP_COLUMNS = ("РП", "WP")
+STATUS_COLUMN = re.compile(r"(?:Статус|Status)\b")
+HOURS_COLUMNS = {"h", "H", "h, ч", "Бюджет", "бюджет", "Бюджет, ч", "Часы", "Часы (потолок)", "Budget", "Hours", "Hours (cap)"}
+SEPARATOR = re.compile(r"^\s*\|(?:\s*:?-+:?\s*\|)+\s*$")
+# 5, 005, WP-005, [5](../inbox/WP-005/WP-005.md), struck through or bold
+NUMBER = re.compile(r"[~*\s]*\[?(?:WP-|РП-)?0*" + wp_num + r"(?:\]\([^)]*\))?[~*\s]*", re.IGNORECASE)
+
+
+def split_row(line):
+    """Raw cells between the outer pipes; an escaped pipe does not split."""
+    return re.split(r"(?<!\\)\|", line.strip())[1:-1]
+
+
+def plan_columns(header):
+    """(number, name, status) column indexes of a plan table, None for any other table."""
+    cells = [c.strip() for c in split_row(header)]
+    name = next((cells.index(c) for c in WP_COLUMNS if c in cells), None)
+    status = next((i for i, c in enumerate(cells) if STATUS_COLUMN.match(c)), None)
+    if name is None or status is None or not HOURS_COLUMNS & set(cells):
+        return None
+    return (cells.index("#") if "#" in cells else name), name, status
+
+
+def strike(cell):
+    text = cell.strip().replace("**", "")
+    return cell if not text or "~" in text else f" ~~{text}~~ "  # a tilde inside breaks the markup
+
+
+with open(path, "r", encoding="utf-8", newline="") as f:
+    lines = f.readlines()
+found, columns = [], None
+for i, line in enumerate(lines):
+    if not line.lstrip().startswith("|"):
+        columns = None
+    elif i + 1 < len(lines) and SEPARATOR.match(lines[i + 1]):
+        columns = plan_columns(line)
+    elif columns:
+        cells = split_row(line)
+        if len(cells) > max(columns) and NUMBER.fullmatch(cells[columns[0]]):
+            found.append((i, cells, columns))
+
+if not found:
+    print(f"   ℹ️  В плане недели нет строки WP-{wp_num}, план не изменён")
+    sys.exit(0)
+if len(found) > 1:
+    where = ", ".join(str(i + 1) for i, _, _ in found)
+    print(f"   ❌ WP-{wp_num} стоит в плане недели несколько раз (строки {where}), не выбираю наугад", file=sys.stderr)
+    sys.exit(1)
+i, cells, (number, name, status) = found[0]
+for idx in {number, name}:
+    cells[idx] = strike(cells[idx])
+cells[status] = " ~~done~~ "
+indent = lines[i][:len(lines[i]) - len(lines[i].lstrip())]
+ending = lines[i][len(lines[i].rstrip()):]
+lines[i] = indent + "|" + "|".join(cells) + "|" + ending
+with open(path, "w", encoding="utf-8", newline="") as f:
+    f.writelines(lines)
+print(f"   ✅ План недели: WP-{wp_num} отмечен выполненным")
+PYEOF5
 fi
 
 echo ""
