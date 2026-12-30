@@ -887,8 +887,11 @@ jobs:
 
       # WP-503 F110 (0.43): a WP with «новое» entries in inbox/WP-N/INBOX.md is not
       # archived by archive-done-wp.sh; the mailbox tool itself is checked too.
-      - name: Run WP inbox mailbox and archive gate test
-        run: bash scripts/test-wp-inbox.sh
+      - name: Run WP inbox mailbox, archive gate and request classifier tests
+        run: |
+          bash scripts/test-wp-inbox.sh
+          bash scripts/tests/test-wp-inbox-padded-folder.sh
+          bash scripts/tests/test-1751-cmd.sh
 
       # WP-503 F117 (0.44): a request letter is marked only with an outcome and an address in the card.
       - name: Run WP inbox request-check test

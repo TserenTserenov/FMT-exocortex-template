@@ -62,6 +62,19 @@ git -C "$REPO" mv inbox/WP-030 inbox/WP-30 2>/dev/null && git -C "$REPO" mv inbo
 check "rev keeps old spelling after rename in worktree" 2 "$(W count --wp 30 --rev HEAD)"
 check "worktree sees new spelling" 2 "$(W count --wp 030)"
 
+# two folders of one WP: the card in WP-055, the mailbox in WP-55 -> the unread mailbox is named
+mkdir -p "$REPO/inbox/WP-055" "$REPO/inbox/WP-55"
+printf -- '---\nwp: 55\n---\n' > "$REPO/inbox/WP-055/WP-055.md"
+printf '# Входящие\n\n## И-1 · 2026-12-03 · из РП-9 · новое\nВыжимка: d\n' > "$REPO/inbox/WP-55/INBOX.md"
+for command in "list --wp 55" "count --wp 055" "pending"; do
+  # shellcheck disable=SC2086
+  check "two folders: $command names the unread mailbox" 1 "$(W $command | grep -c 'записи из inbox/WP-55/INBOX.md не видны')"
+done
+G add inbox/WP-055 inbox/WP-55 && G commit -qm two-folders -- inbox/WP-055 inbox/WP-55
+rm -rf "$REPO/inbox/WP-055" "$REPO/inbox/WP-55"
+check "two folders at --rev" 1 "$(W pending --rev HEAD | grep -c 'записи из inbox/WP-55/INBOX.md не видны')"
+check "one folder: no warning" 0 "$(W pending | grep -c 'не видны')"
+
 # one lock per WP whatever the spelling: a live holder of the lock for the bare number
 # (wp-inbox-30.lock) must stop `add --to 030` and `add --to WP-30` exactly like `add --to 30`
 # (otherwise two writers take the same entry number in WP-030/INBOX.md)

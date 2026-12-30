@@ -288,7 +288,7 @@ def read_multiplier_enabled(params_path):
             val = data.get("multiplier_enabled") if isinstance(data, dict) else None
             return not (val is False or str(val).strip().lower() == "false")
         for line in path.read_text(encoding="utf-8").splitlines():
-            if re.match(r"^multiplier_enabled:\s*false\s*(#.*)?$", line, re.IGNORECASE):
+            if re.match(r"""^multiplier_enabled:\s*(["']?)false\1\s*(#.*)?$""", line, re.IGNORECASE):
                 return False
         return True
     except Exception as exc:  # any read/parse failure: documented default, never crash

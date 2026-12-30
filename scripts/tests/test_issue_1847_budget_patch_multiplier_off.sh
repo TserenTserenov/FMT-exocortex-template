@@ -64,6 +64,15 @@ printf 'multiplier_enabled: false  # no WakaTime\n' > "$TMP/params-off-c.yaml"
 run_patch "$TMP/params-off-c.yaml"
 [ "$RC" = 0 ] && is_off && check "off with trailing comment" ok || check "off with trailing comment" bad "rc=$RC line: $LINE"
 
+# The value in quotes and in another case, read without PyYAML (a module that fails to import).
+mkdir -p "$TMP/no-yaml"
+printf 'raise ImportError("no PyYAML")\n' > "$TMP/no-yaml/yaml.py"
+for value in '"false"' "'false'" 'False'; do
+    printf 'multiplier_enabled: %s\n' "$value" > "$TMP/params-off-q.yaml"
+    PYTHONPATH="$TMP/no-yaml" run_patch "$TMP/params-off-q.yaml"
+    [ "$RC" = 0 ] && is_off && check "off without PyYAML: $value" ok || check "off without PyYAML: $value" bad "rc=$RC line: $LINE"
+done
+
 # 2. multiplier on
 printf 'multiplier_enabled: true\n' > "$TMP/params-on.yaml"
 run_patch "$TMP/params-on.yaml"
@@ -124,8 +133,18 @@ mkdir -p "$GOV/exocortex" "$GOV/inbox" "$GOV/drafts"
 printf 'multiplier_enabled: false\n' > "$TMP/ws/params.yaml"
 printf '{}\n' > "$GOV/exocortex/day-rhythm-config.yaml"
 SCAFFOLD="${BUDGET_SCAFFOLD:-$ROOT/scripts/day-open-scaffold.sh}"
-DRAFT_LINE=$(IWE_WORKSPACE="$TMP/ws" IWE_ROOT="$TMP/ws" IWE_GOVERNANCE_REPO=DS-strategy \
-    bash "$SCAFFOLD" 2026-12-17 2>/dev/null | grep '^\*\*Бюджет дня:')
+draft_line() {
+    IWE_WORKSPACE="$TMP/ws" IWE_ROOT="$TMP/ws" IWE_GOVERNANCE_REPO=DS-strategy \
+        bash "$SCAFFOLD" 2026-12-17 2>/dev/null | grep '^\*\*Бюджет дня:'
+}
+for value in '"false"' "'FALSE'" 'False'; do
+    printf 'multiplier_enabled: %s\n' "$value" > "$TMP/ws/params.yaml"
+    OFF_DRAFT=$(draft_line)
+    case "$OFF_DRAFT" in *'multiplier_enabled: false'*) check "scaffold is off: $value" ok ;;
+        *) check "scaffold is off: $value" bad "line: $OFF_DRAFT" ;; esac
+done
+printf 'multiplier_enabled: false\n' > "$TMP/ws/params.yaml"
+DRAFT_LINE=$(draft_line)
 commit_check "$DRAFT_LINE"
 case "$DRAFT_LINE" in *'multiplier_enabled: false'*) rejected ;; *) false ;; esac \
     && check "unfilled draft does not pass on the hint" ok \
