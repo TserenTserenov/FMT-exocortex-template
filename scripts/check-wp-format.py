@@ -56,7 +56,16 @@ def parse_cells(line):
 # Fallback-indices for the canonical 6-column schema
 # (# | P | Name | St | Repo | Budget) — used only if the header
 # table header not found/not recognized (see. find_column_indices).
-FALLBACK_INDICES = {"#": 0, "P": 1, "Name": 2, "St": 3, "Repo": 4, "Budget": 5}
+# Each column: its position and its other spellings, lower case.
+COLUMNS = {
+    "#": (0, set()),
+    "P": (1, {"priority"}),
+    "Name": (2, {"title"}),
+    "St": (3, {"status"}),
+    "Repo": (4, {"repository", "repositories"}),
+    "Budget": (5, set()),
+}
+FALLBACK_INDICES = {name: index for name, (index, _) in COLUMNS.items()}
 
 def find_column_indices(lines):
     """Determine column positions from the header row (| # | P | Name | ... |).
@@ -74,7 +83,11 @@ def find_column_indices(lines):
         stripped = line.strip()
         if stripped.startswith("| #"):
             cells = parse_cells(line)
-            found = {name: i for i, name in enumerate(cells)}
+            found = {}
+            for i, cell in enumerate(cells):
+                for name, (_, aliases) in COLUMNS.items():
+                    if cell.lower() == name.lower() or cell.lower() in aliases:
+                        found.setdefault(name, i)
             # Targeted fallback: a column, that is absent from the header of this specific
             # table, we substitute from the canonical layout — but columns that were found
             # (for example «Name» in the old 4-column layout) we do not discard for the sake of
