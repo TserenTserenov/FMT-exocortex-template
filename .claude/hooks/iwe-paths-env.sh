@@ -82,6 +82,11 @@ done < "$PATHS_FILE"
 
 [ "${#exports[@]}" -gt 0 ] || exit 0
 {
+    # Another hook may have left the shared file without a final newline: start on a new line,
+    # or the mark sticks to that hook's last variable and corrupts it.
+    if [ -s "$ENV_FILE" ] && [ -n "$(tail -c 1 "$ENV_FILE")" ]; then
+        printf '\n'
+    fi
     printf '%s\n' "$MARK"
     printf '%s\n' "${exports[@]}"
 } >> "$ENV_FILE" 2>/dev/null || echo "⚠️ [iwe-paths-env] не удалось записать пути в файл окружения сессии" >&2

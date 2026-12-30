@@ -117,7 +117,7 @@
     },
     {
       "path": ".claude/hooks/iwe-paths-env.sh",
-      "sha256": "9e656ad23e49f890671a0ad64de9055da01598ca169f8ea619178712dcc8c25b"
+      "sha256": "72d0b5c7e69b50dad2282a61268ce4e155dad795c25c91d5f40dca312a823532"
     },
     {
       "path": ".claude/hooks/lazy-context-loader.sh",
@@ -1037,7 +1037,7 @@
     },
     {
       "path": ".claude/skills/week-close/SKILL.md",
-      "sha256": "264fb2ca3094e2f5f4880f2537322a5a619550b41b0e6f9cffec2bce95b93609"
+      "sha256": "c8bdd7fa6a96bb77a4abe73ed881bb7e9591c40b83257ec4f0dc26e07f477766"
     },
     {
       "path": ".claude/skills/wp-new/SKILL.md",
@@ -1145,7 +1145,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "6c991709dfbf36986c4b5dd77d8f279cb84a507d10ad26c8a87ace9bcb108869"
+      "sha256": "c45c490e71b143525966d72e77b2c627bf716d3b21a5a913892176ef8daa1a87"
     },
     {
       "path": "CLAUDE.md",
@@ -2637,7 +2637,7 @@
     },
     {
       "path": "scripts/check-repo-residue.sh",
-      "sha256": "1e5d45c7a25fa568bf08a697f3612d9c6dbf771cb4cb485a5f03fcd9ff37190a"
+      "sha256": "54c5aa8255baee79943c3c2e49b143ecb0c545c9dd5cedd06a2a49311c404bde"
     },
     {
       "path": "scripts/check-script-collisions.sh",
@@ -2797,7 +2797,7 @@
     },
     {
       "path": "scripts/day-open-week-sync-patch.py",
-      "sha256": "adf267ff9ae8ac75411210bc0533ef281bebc06e46da0e0bf94ab40c4c0d09ca"
+      "sha256": "17ecd48086f82b8c2abb8806f948075544cd19599fae910c2276918b34fe942c"
     },
     {
       "path": "scripts/day_facts.py",
@@ -3777,7 +3777,7 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-week-sync-patch.py",
-      "sha256": "4fcfc8223a69df3f1b8064f55460052da43a7fd94a09644641d03b2851b3a37c"
+      "sha256": "3fc1c46b48e372beddca9eda54b07b21f9b31a5dbab14ca350c91112fc65d26f"
     },
     {
       "path": "seed/strategy/scripts/ds-publish.sh",

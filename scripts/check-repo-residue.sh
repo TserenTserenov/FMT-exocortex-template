@@ -7,9 +7,10 @@
 #   this script          — everything that stays invisible until the copy is deleted:
 #                          stashes, branches with commits absent from every remote,
 #                          orphaned objects (--deep), and data files living outside git;
-#                          plus two machine-wide checks that catch the situation earlier —
-#                          a second working copy of the same remote, and backup archives
-#                          whose stated retention has expired.
+#                          plus files lying in the workspace folder itself, outside every
+#                          repository, and two machine-wide checks that catch the situation
+#                          earlier — a second working copy of the same remote, and backup
+#                          archives whose stated retention has expired.
 #
 # Why it exists: an abandoned clone can hold stashes reachable only through the refs/stash
 # reflog (a plain mirror silently drops all but the newest), hundreds of orphaned commits,
@@ -29,6 +30,13 @@
 # untracked or ignored directories. The fast scan does not descend into dependency and cache
 # directories (DEPENDENCY_DIRS below: node_modules, .venv, ...) — they hold thousands of files
 # and no hand-made exports; --deep descends into them as well.
+#
+# Files in the workspace folder itself (IWE_ROOT, not its subfolders): no repository holds them,
+# so any visible file there is a finding, except the ones the installation keeps there
+# (WORKSPACE_OWN_FILES below). Hidden files are service files of programs and are reported only
+# when their name matches the data-file patterns. When the workspace folder is a repository
+# itself, only the files it does not track are looked at, and an ignored one again only by the
+# data-file patterns.
 #
 # Accepted findings live in <governance repo>/machine/repo-residue-accepted.tsv
 # (repo<TAB>class<TAB>item<TAB>reason<TAB>review-date). The item is the first word(s) of the
@@ -67,7 +75,7 @@ for arg in "$@"; do
   case "$arg" in
     --deep) DEEP=1 ;;
     --json) JSON_OUT=1 ;;
-    -h|--help) sed -n '3,48p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '3,56p' "${BASH_SOURCE[0]}" | sed 's/^# \{0,1\}//'; exit 0 ;;
     *) echo "unknown argument: $arg" >&2; exit 1 ;;
   esac
 done
@@ -80,6 +88,9 @@ DATA_PATTERNS='\.(dump|sql|session)$|(^|/)_backups/|(^|/)backup[^/]*\.(tar|gz|zi
 # by package managers, can hold hundreds of thousands of files, and listing them would make the
 # weekly run slow for no finding. --deep enters them: a full picture before deleting a copy.
 DEPENDENCY_DIRS="node_modules .venv venv .tox __pycache__ .mypy_cache .pytest_cache .ruff_cache .gradle .terraform .next"
+
+# Visible files that setup.sh, update.sh and the user's settings keep in the workspace folder.
+WORKSPACE_OWN_FILES="CLAUDE.md AGENTS.md params.yaml"
 
 # Internal field separator of a finding: class, item, detail. Not "|" or TAB — both may occur in
 # a file name, and the item must survive intact to be compared with the accepted list.
@@ -226,6 +237,40 @@ scan_repo() {
   emit_findings "$name" "$out"
 }
 
+# is_workspace_residue <file name> — true when the file has no owner but the user. Asks git only
+# when the workspace folder is the top of a repository: a repository somewhere above it (a home
+# folder under git) says nothing about files here.
+is_workspace_residue() {
+  local name="$1"
+  if [ -e "$IWE_ROOT/.git" ] && git -C "$IWE_ROOT" ls-files --error-unmatch -- ":(literal)$name" >/dev/null 2>&1; then
+    return 1
+  fi
+  printf '%s\n' "$name" | grep -qE "$DATA_PATTERNS" && return 0
+  case "$name" in .*) return 1 ;; esac
+  case " $WORKSPACE_OWN_FILES " in *" $name "*) return 1 ;; esac
+  if [ -e "$IWE_ROOT/.git" ] && git -C "$IWE_ROOT" check-ignore -q -- "./$name" 2>/dev/null; then
+    return 1
+  fi
+  return 0
+}
+
+# Files the user dropped next to the repositories: no repository holds them and no other check
+# looks there. A link is skipped — its content lives elsewhere.
+check_workspace_files() {
+  local out path name
+  out=$(
+    for path in "$IWE_ROOT"/* "$IWE_ROOT"/.[!.]* "$IWE_ROOT"/..?*; do
+      [ -f "$path" ] && [ ! -L "$path" ] || continue
+      name="${path##*/}"
+      # A line break in a file name would split the finding in two, a tab would break --json.
+      name="${name//[[:cntrl:]]/?}"
+      is_workspace_residue "${path##*/}" \
+        && finding "файл-вне-хранилищ" "$name" "$name: лежит прямо в рабочей папке, ни в одно хранилище не входит"
+    done
+  )
+  emit_findings "(рабочая папка)" "$out"
+}
+
 # A second working copy of the same repository tends to appear unnoticed, and the abandoned
 # one then accumulates stashes and data. One remote URL owned by two directories is the
 # signal, so it is checked machine-wide, not per repo. Same repository, different spelling
@@ -342,6 +387,7 @@ while IFS=$'\t' read -r dir name; do
   scan_repo "$dir" "$name"
 done < <(list_repos)
 
+check_workspace_files
 check_duplicate_clones
 check_expired_archives
 
@@ -349,7 +395,7 @@ if [ "$JSON_OUT" -eq 1 ]; then
   printf '{"findings":%d,"items":[%s]}\n' "$FINDINGS" "$(IFS=,; echo "${JSON_ROWS[*]:-}")"
 elif [ "$FINDINGS" -eq 0 ]; then
   echo ""
-  echo "✅ Ничего нового: ни отложенных наработок, ни неопубликованных веток, ни данных вне git, ни дублей копий, ни просроченных архивов"
+  echo "✅ Ничего нового: ни отложенных наработок, ни неопубликованных веток, ни данных вне git, ни файлов вне хранилищ, ни дублей копий, ни просроченных архивов"
 else
   echo ""
   echo "⚠️  Находок: ${FINDINGS}. Программа ничего не удаляет. По каждой находке — либо действие, либо строка в ${ACCEPTED_FILE} (репо<TAB>класс<TAB>что<TAB>причина<TAB>ГГГГ-ММ-ДД; «что» — ключ находки (точный — поле item в выводе --json): имя ветки, путь, id отложенной правки, адрес копии; «-» у находки, которая бывает у репо одна)"
