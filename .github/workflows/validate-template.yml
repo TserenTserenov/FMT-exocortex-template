@@ -939,6 +939,7 @@ jobs:
           bash .claude/hooks/tests/test-destructive-guard-path-spellings.sh
           bash .claude/hooks/tests/test-destructive-guard-guard-file-writes.sh
           bash .claude/hooks/tests/test-destructive-guard-reader-overwrite.sh
+          bash .claude/hooks/tests/test-destructive-guard-cd.sh
           bash .claude/hooks/tests/test-destructive-guard-monotone.sh
           bash .claude/hooks/tests/test-destructive-guard-legacy-floor.sh
           bash .claude/hooks/tests/test-guard-readiness.sh
