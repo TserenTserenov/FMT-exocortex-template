@@ -11,14 +11,62 @@
 #   3. exactly one row in the "Plan" table of the WeekPlan file (tables under the headings
 #      "Results", "Overview", "Summary" and mentions outside tables do not count as an entry;
 #      if there is a table under the "Plan" heading, only such tables count;
-#      header: "Status…" and ("#" or "Work"), the number is in the "#" column, otherwise "WP");
+#      header: "Status…" and ("#" or "Work"), the number is in the "#" column, otherwise "WP";
+#      accepted column names: lib/document-formats.json);
 #   4. the title column in both rows contains the first 80 characters of the title from the card
 #      (create-wp.sh cuts the title in the registry to 80 characters).
 # --no-weekplan (issue #1503): skip check 3 and the WeekPlan half of check 4 — for a WP
 #   created with `create-wp.sh --no-weekplan` / `wp_new_add_to_weekplan: false`. The WeekPlan
 #   argument is still required (callers keep one command line) but is not read.
-# Code 2 — wrong arguments or unreadable files.
+# Code 2 — wrong arguments or unreadable files. Code 4 — the libraries are missing (installation).
 set -uo pipefail
+
+_WPN_ROOT_UP=".."
+_WPN_OPTIONAL=""
+# >>> wp-num locate
+# Find scripts/lib/wp-num.sh (issue #954) from THIS file's own location with symlinks
+# resolved, never from IWE_WORKSPACE / IWE_ROOT / STRATEGY_DIR: callers point those at
+# fixtures. Candidates, in order: lib/ next to the file, <root>/scripts/lib, the template
+# clone next to a delivered workspace (<root>/FMT-exocortex-template), the explicit
+# IWE_TEMPLATE. <root> is _WPN_ROOT_UP above the file's directory (set by each consumer
+# just above this block: the only per-file difference, checked by test_issue_954_locate.sh).
+# The library is mandatory: not finding it is an installation error, not "WP not found",
+# hence exit 4 and not 1 (memory/protocol-open.md reads exit 1 as "WP not found").
+# A consumer that must keep working without the library (session-guard: its hypothesis gate
+# warns and checks the exact card names, it never blocks a session over a missing library)
+# sets _WPN_OPTIONAL=1 next to _WPN_ROOT_UP: WP_NUM_LIB then stays empty and nothing is sourced.
+_wpn_src="${BASH_SOURCE[0]}"
+_wpn_hops=0
+while [ -L "$_wpn_src" ] && [ "$_wpn_hops" -lt 40 ]; do
+  _wpn_link="$(readlink "$_wpn_src")"
+  case "$_wpn_link" in
+    /*) _wpn_src="$_wpn_link" ;;
+    *) _wpn_src="$(dirname "$_wpn_src")/$_wpn_link" ;;
+  esac
+  _wpn_hops=$((_wpn_hops + 1))
+done
+_wpn_dir="$(cd -P "$(dirname "$_wpn_src")" && pwd)"
+_wpn_root="$(cd -P "$_wpn_dir/$_WPN_ROOT_UP" && pwd)"
+WP_NUM_LIB=""
+for _wpn_cand in "$_wpn_dir/lib/wp-num.sh" \
+                 "$_wpn_root/scripts/lib/wp-num.sh" \
+                 "$_wpn_root/FMT-exocortex-template/scripts/lib/wp-num.sh" \
+                 ${IWE_TEMPLATE:+"$IWE_TEMPLATE/scripts/lib/wp-num.sh"}; do
+  if [ -r "$_wpn_cand" ]; then
+    WP_NUM_LIB="$_wpn_cand"
+    break
+  fi
+done
+if [ -z "$WP_NUM_LIB" ] && [ -z "${_WPN_OPTIONAL:-}" ]; then
+  echo "❌ wp-num.sh не найден (ошибка установки, это не «РП не найден»): нужен scripts/lib/wp-num.sh. Искал: ${_wpn_dir}/lib, ${_wpn_root}/scripts/lib, ${_wpn_root}/FMT-exocortex-template/scripts/lib, IWE_TEMPLATE=${IWE_TEMPLATE:-не задана}. Обновите шаблон: bash update.sh" >&2
+  exit 4
+fi
+if [ -n "$WP_NUM_LIB" ]; then
+  # shellcheck source=/dev/null
+  . "$WP_NUM_LIB"
+fi
+# <<< wp-num locate
+wp_formats_check "проверка не проведена" || exit 4
 
 CHECK_WEEKPLAN=1
 if [ "${1:-}" = "--no-weekplan" ]; then
@@ -31,10 +79,12 @@ if [ "$#" -ne 3 ]; then
   exit 2
 fi
 
-exec python3 - "$1" "$2" "$3" "$CHECK_WEEKPLAN" <<'PY'
+PYTHONPATH="$(dirname "$WP_NUM_LIB")" exec python3 - "$1" "$2" "$3" "$CHECK_WEEKPLAN" <<'PY'
 import re
 import sys
 from pathlib import Path
+
+from document_formats import load_format, plan_row_columns
 
 raw_number, governance, weekplan, check_weekplan = sys.argv[1:5]
 check_weekplan = check_weekplan == '1'
@@ -121,11 +171,10 @@ for line in registry_lines:
     if is_separator(line):
         continue
     row = cells(line)
-    names = [plain(c) for c in row]
-    title_name = next((n for n in ('Название', 'Name', 'Title') if n in names), None)
-    if '#' in names and title_name:
-        number_col = names.index('#')
-        registry_title_col = names.index(title_name)
+    columns = load_format('registry').positions(row)
+    if columns.get('number') == 0 and 'title' in columns:
+        number_col = columns['number']
+        registry_title_col = columns['title']
         continue
     if number_col is not None and number_col < len(row) and cell_number(row[number_col]) == number:
         registry_rows.append(row[registry_title_col] if registry_title_col < len(row) else '')
@@ -195,16 +244,14 @@ for line in plan_lines:
         continue
     row = cells(line)
     if table_ok is None:
-        names = [plain(c) for c in row]
-        starts_status = any(c.startswith('Статус') for c in names)
-        has_number = '#' in names or 'РП' in names
-        has_title = ('#' in names and 'РП' in names) or 'Работа' in names
-        if starts_status and has_number and has_title:
+        columns = load_format('week_plan').positions(row)
+        number_field, title_field = plan_row_columns(columns)
+        if {'status', number_field, title_field} <= columns.keys() and number_field != title_field:
             ancestors = [h[1] for h in heading_stack] + [s or '' for s in summaries]
             table_ok = not any(FACTS.search(a) for a in ancestors)
             table_titled = any(PLAN.search(a) for a in ancestors)
-            plan_col = names.index('#') if '#' in names else names.index('РП')
-            plan_title_col = names.index('РП') if '#' in names and 'РП' in names else names.index('Работа')
+            plan_col = columns[number_field]
+            plan_title_col = columns[title_field]
             titled_table_seen |= table_ok and table_titled
         else:
             table_ok = False

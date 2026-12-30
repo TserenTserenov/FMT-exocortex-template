@@ -150,7 +150,7 @@ H1_TEMPLATE="$TMP/h1-template"
 mkdir -p "$H1_WS/gov/.claude/scripts" "$H1_WS/gov/docs" "$H1_WS/gov/inbox/WP-044" \
     "$H1_TEMPLATE/scripts/lib" "$H1_TEMPLATE/.claude/scripts"
 cp "$ROOT/.claude/scripts/wp-sync-bundle.sh" "$ROOT/.claude/scripts/wp-phase-digest.sh" "$H1_WS/gov/.claude/scripts/"
-cp "$ROOT/scripts/lib/wp-num.sh" "$H1_TEMPLATE/scripts/lib/"
+cp "$ROOT/scripts/lib/wp-num.sh" "$ROOT/scripts/lib/document_formats.py" "$ROOT/scripts/lib/document-formats.json" "$H1_TEMPLATE/scripts/lib/"
 printf '%s\n' \
     '| # | Название | Статус | Приоритет |' \
     '|---|----------|--------|-----------|' \
@@ -179,6 +179,16 @@ if [ "$rsc_status" -eq 0 ] && grep -q -- "Canary (реестр РП): OK" <<<"$r
     pass "run_sync_canary passes with the template's own bundle when the governance repo has no copy"
 else
     fail "run_sync_canary with the template's own bundle expected exit 0 and OK, got exit $rsc_status:\n$rsc_out"
+fi
+
+# Column names that cannot be read are an installation error: the canary fails and names it.
+rm -f "$H1_TEMPLATE/scripts/lib/document-formats.json"
+if rsc_out=$(run_sync_canary 2>&1); then
+    fail "run_sync_canary passes without document-formats.json:\n$rsc_out"
+elif grep -q -- "_названия столбцов не прочитаны, ошибка установки_" <<<"$rsc_out"; then
+    pass "run_sync_canary fails and names the unreadable column names"
+else
+    fail "run_sync_canary does not name the unreadable column names:\n$rsc_out"
 fi
 
 echo "✅ test_issue_718_sync_canary: $pass_count checks passed"

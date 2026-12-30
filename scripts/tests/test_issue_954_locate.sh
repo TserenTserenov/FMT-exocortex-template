@@ -28,7 +28,7 @@ unset IWE_ROOT IWE_WORKSPACE IWE_GOVERNANCE_REPO IWE_TEMPLATE IWE_SCRIPTS STRATE
 GOV=DS-strategy
 LIB="$ROOT/scripts/lib/wp-num.sh"
 CONSUMERS=".claude/scripts/wp-sync-bundle.sh .claude/scripts/wp-phase-digest.sh scripts/close-wp.sh scripts/archive-done-wp.sh scripts/check-wp-transfer-completeness.sh"
-BLOCK_USERS="$CONSUMERS scripts/create-wp.sh scripts/session-guard.sh"   # session-guard.sh has the same block, optional there
+BLOCK_USERS="$CONSUMERS scripts/check-wp-registered.sh scripts/create-wp.sh scripts/session-guard.sh"   # session-guard.sh has the same block, optional there
 PASSES=0
 FAILS=0
 ok()  { echo "  ✅ PASS: $*"; PASSES=$((PASSES + 1)); }
@@ -65,6 +65,7 @@ install_code() {  # <root> [with-lib: yes|no]: the five consumers at their repos
   if [ "${2:-yes}" = yes ]; then
     mkdir -p "$root/scripts/lib"
     cp "$LIB" "$root/scripts/lib/wp-num.sh"
+    cp "$ROOT/scripts/lib/document_formats.py" "$ROOT/scripts/lib/document-formats.json" "$root/scripts/lib/"
   fi
 }
 
