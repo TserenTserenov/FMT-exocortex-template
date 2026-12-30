@@ -2661,7 +2661,7 @@
     },
     {
       "path": "scripts/close-wp.sh",
-      "sha256": "63ed6675ddcacadb8ac721e16cb5d407ab0697b284fc697cea8edcaf374f5b95"
+      "sha256": "c719e36acaa97d991d0391bfffd432a815a23261c6e081bdc3442cf4d322ba32"
     },
     {
       "path": "scripts/close_verify_fallback.py",
@@ -3853,7 +3853,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/week-label.sh",
-      "sha256": "73f2a8b7dc0907149f5bf3415b471cc4f4418fa8d4e5d77a4365723f8eacd9db"
+      "sha256": "862808a74e7ce55321e2d1653dae7ad09f6f33591486c98e488c142e3960971d"
     },
     {
       "path": "seed/strategy/scripts/lib/week_pool.py",

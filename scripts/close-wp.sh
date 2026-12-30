@@ -416,7 +416,8 @@ if ! . "$LIB_DIR/week-label.sh"; then
 elif WEEKPLAN=$(find_week_plan "$STRATEGY"); [[ -z "$WEEKPLAN" ]]; then
   echo "   ℹ️  План недели (current/WeekPlan*.md) не найден, строку не меняю"
 else
-  python3 "$LIB_DIR/week_plan_done.py" "$WEEKPLAN" "$WP_NUM" \
+  { PYTHON3=$(bash "$LIB_DIR/find-python3.sh" --stdlib-only) \
+      && "$PYTHON3" "$LIB_DIR/week_plan_done.py" "$WEEKPLAN" "$WP_NUM"; } \
     || echo "   ⚠️  $(basename "$WEEKPLAN") не обновлён (см. сообщение выше), отметьте РП в нём сами" >&2
 fi
 
