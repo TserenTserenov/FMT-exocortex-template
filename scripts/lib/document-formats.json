@@ -1,0 +1,42 @@
+{
+  "format_version": 1,
+  "rules": [
+    "Before comparing, remove the characters * _ ~ ` from the name and from the header cell, trim them, turn every run of white space into one space and ignore the case (Unicode).",
+    "A cell names a field when it equals one of its names. Any other cell is unknown and is never guessed.",
+    "A field of columns_with_note is also named by a cell that starts with one of its names, if the next character is not a letter or a digit of any alphabet.",
+    "Of two columns with one field a reader takes the left one.",
+    "In the registry the number column is the first one: a table with it elsewhere is another table.",
+    "Refuse the file when format_version is not the one you know, a name is empty, one name in a document belongs to two fields, or columns_with_note has a field that is not described. Ignore unknown keys.",
+    "format_version grows when a reader that follows the old rules would read a document wrongly. A new name or a new field does not change it."
+  ],
+  "documents": {
+    "registry": {
+      "columns": {
+        "number": ["#", "№"],
+        "priority": ["P", "\u041f", "\u041f\u0440\u0438\u043e\u0440\u0438\u0442\u0435\u0442", "Priority"],
+        "title": ["\u041d\u0430\u0437\u0432\u0430\u043d\u0438\u0435", "Name", "Title"],
+        "status": ["\u0421\u0442", "\u0421\u0442\u0430\u0442\u0443\u0441", "St", "Status"],
+        "repo": ["\u0420\u0435\u043f\u043e", "\u0420\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439", "\u0420\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0438", "Repo", "Repository", "Repositories"],
+        "budget": ["\u0411\u044e\u0434\u0436\u0435\u0442", "Budget"],
+        "stake": ["\u0421\u0442\u0430\u0432\u043a\u0430", "Rate"],
+        "progress": ["\u041f\u0440\u043e\u0433\u0440\u0435\u0441\u0441", "Progress"]
+      }
+    },
+    "week_plan": {
+      "columns": {
+        "light": ["🚦"],
+        "number": ["#"],
+        "wp": ["\u0420\u041f", "WP", "Work Product"],
+        "work": ["\u0420\u0430\u0431\u043e\u0442\u0430", "Work"],
+        "hours": ["h", "h, \u0447", "\u0427\u0430\u0441\u044b", "\u0427\u0430\u0441\u044b (\u043f\u043e\u0442\u043e\u043b\u043e\u043a)", "\u0411\u044e\u0434\u0436\u0435\u0442", "\u0411\u044e\u0434\u0436\u0435\u0442, \u0447", "Hours", "Hours (ceiling)", "Budget"],
+        "source": ["\u0418\u0441\u0442\u043e\u0447\u043d\u0438\u043a", "Source"],
+        "stake": ["\u0421\u0442\u0430\u0432\u043a\u0430", "Rate"],
+        "priority": ["P", "\u041f", "\u041f\u0440\u0438\u043e\u0440\u0438\u0442\u0435\u0442", "Priority"],
+        "status": ["\u0421\u0442\u0430\u0442\u0443\u0441", "\u0421\u0442", "Status", "St"],
+        "repo": ["\u0420\u0435\u043f\u043e", "\u0420\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0439", "\u0420\u0435\u043f\u043e\u0437\u0438\u0442\u043e\u0440\u0438\u0438", "Repo", "Repository", "Repositories"],
+        "result": ["\u0420\u0435\u0437\u0443\u043b\u044c\u0442\u0430\u0442", "Result"]
+      },
+      "columns_with_note": ["status"]
+    }
+  }
+}

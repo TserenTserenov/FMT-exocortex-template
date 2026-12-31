@@ -303,6 +303,19 @@ print(json.dumps(result))
 # 4. WP Stats (from MEMORY.md)
 # ============================================================
 
+# Folder of document_formats.py: the template layout, then the places known when this file runs as
+# the copy in .iwe-runtime, which has no scripts/ next to it.
+formats_lib() {
+    local lib
+    for lib in "$SCRIPT_DIR/../../../scripts/lib" ${IWE_SCRIPTS:+"$IWE_SCRIPTS/lib"} \
+               ${IWE_TEMPLATE:+"$IWE_TEMPLATE/scripts/lib"} "$WORKSPACE/scripts/lib" \
+               "$WORKSPACE/IWE/scripts/lib"; do
+        [ -f "$lib/document_formats.py" ] && { echo "$lib"; return 0; }
+    done
+    log "WARN: document_formats.py not found, WPs not counted. Update the template: bash update.sh"
+    return 1
+}
+
 collect_wp() {
     # Source: WP-REGISTRY.md (after OPT-4/WP-297 Phase 6.3 the WP table was removed from MEMORY.md-4/WP-297 Phase6.3 WP table removed from MEMORY.md).
     # Row format: | <NNN> | <P> | <Name> | <St> | <Repo> | <Budget> |
@@ -313,8 +326,13 @@ collect_wp() {
     # memory otherwise. memory/ inside the workspace is the symlink to the real one.
     local MEMORY_FILE="$WORKSPACE/memory/MEMORY.md"
 
-    python3 -c "
-import json, os
+    local lib
+    lib=$(formats_lib) || { echo "{}"; return 0; }
+    PYTHONPATH="$lib" python3 -c "
+import json, os, sys
+from document_formats import load_format, registry_rows
+
+load_format('registry')  # an unreadable description must not look like an empty registry
 
 registry_path = '$REGISTRY_FILE'
 memory_path = '$MEMORY_FILE'
@@ -324,25 +342,9 @@ pending = 0
 
 def parse_registry(path):
     d = ip = pn = 0
-    with open(path, encoding='utf-8') as f:
-        in_table = False
-        for line in f:
-            # Header: | # | P | Name | St | Repo | Budget |
-            if line.lstrip().startswith('| #') and ' St ' in line:
-                in_table = True
-                continue
-            if not in_table:
-                continue
-            # Table row separator is skipped
-            if line.lstrip().startswith('|---') or line.lstrip().startswith('| ---'):
-                continue
-            if not line.lstrip().startswith('|'):
-                in_table = False
-                continue
-            cells = [c.strip() for c in line.strip().strip('|').split('|')]
-            if len(cells) < 4:
-                continue
-            status = cells[3]
+    with open(path, encoding='utf-8', errors='replace') as f:
+        for row in registry_rows(f):
+            status = row.get('status', '')
             # ↗️ merged and 🧪 testing — are not counted in done/active
             if '✅' in status:
                 d += 1
@@ -380,8 +382,8 @@ try:
         done, in_progress, pending = parse_registry(registry_path)
     elif os.path.exists(memory_path):
         done, in_progress = parse_memory_legacy(memory_path)
-except Exception:
-    pass
+except Exception as error:
+    sys.exit(f'dt-collect: WPs not counted: {error!r}')
 
 result = {
     'wp_completed_total': done,
@@ -389,7 +391,7 @@ result = {
     'wp_pending_count': pending,
 }
 print(json.dumps(result))
-" 2>/dev/null || echo "{}"
+" 2>>"$LOG_FILE" || echo "{}"
 }
 
 # ============================================================

@@ -31,6 +31,13 @@ import re
 import sys
 from pathlib import Path
 
+_LIB = os.path.join(os.path.dirname(os.path.realpath(__file__)), "lib")
+for _name in ("document_formats.py", "document-formats.json"):
+    if not os.path.isfile(os.path.join(_LIB, _name)):
+        sys.exit(f"❌ No {_LIB}/{_name} (broken installation). Update the template: bash update.sh")
+sys.path.insert(0, _LIB)
+from document_formats import load_format  # noqa: E402
+
 # Governance-repo (where it hosts WP-REGISTRY.md) is resolved via IWE_GOVERNANCE_REPO,
 # not from the script location — in a user installation the script stays inside
 # IWE/scripts/, while the registry lives in a separate governance-repo (#293).
@@ -93,15 +100,14 @@ WP_NAME_RE = re.compile(r"^WP-(\d{1,4})(?:[-.].*|/)?$")
 # "Rate" between Repo and Budget, another uses "Status | Goal | Created | P"
 # in a different order) - a hardcoded position was silently reading the wrong column. Index
 # is now resolved by column name from the header row-header.
-HEADER_RE = re.compile(r"^\|\s*#\s*\|")
-# The names cover the long spellings too (Priority, Title, Repositories).
-_COLUMN_ALIASES = {
-    "wp": {"#", "№"},
-    "name": {"name", "title"},
-    "status": {"status", "st"},
-    "repo": {"repo", "repository", "repositories"},
-    "budget": {"budget"},
-    "project": {"p", "priority"},
+# Accepted spellings of every column: lib/document-formats.json.
+_ROLE_FIELDS = {
+    "wp": "number",
+    "name": "title",
+    "status": "status",
+    "repo": "repo",
+    "budget": "budget",
+    "project": "priority",
 }
 _REQUIRED_COLUMNS = {"name", "status"}
 
@@ -119,20 +125,19 @@ def find_header_columns(text: str) -> dict[str, int]:
     in the status legend inside <details> before the real table header.
     A candidate is accepted, only if the next line is a markdown separator - markdown-separator
     (`|---|---|...`), as expected for a real table header."""
+    registry = load_format("registry")
     lines = text.splitlines()
     for i, line in enumerate(lines):
-        if not HEADER_RE.match(line):
+        if not line.startswith("|"):
             continue
+        header = line.strip().strip("|").split("|")
+        if registry.fields(header)[0] != "number":
+            continue
+        positions = registry.positions(header)
         next_line = lines[i + 1] if i + 1 < len(lines) else ""
         if not _TABLE_SEPARATOR_RE.match(next_line):
             continue
-        cells = [c.strip().lower() for c in line.strip("|").split("|")]
-        idx: dict[str, int] = {}
-        for j, cell in enumerate(cells):
-            for role, aliases in _COLUMN_ALIASES.items():
-                if cell in aliases and role not in idx:
-                    idx[role] = j
-        return idx
+        return {role: positions[field] for role, field in _ROLE_FIELDS.items() if field in positions}
     return {}
 
 
