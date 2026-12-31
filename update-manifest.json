@@ -1145,7 +1145,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "373526bc4c2368d637b73b9ed82e779689ebccd103bd0ac741ba2e1e8c1d8cae"
+      "sha256": "953259a6d9d23cec6e6fb72db9862977359c8d521cbffb069df25f854a29395a"
     },
     {
       "path": "CLAUDE.md",
@@ -2405,7 +2405,7 @@
     },
     {
       "path": "roles/synchronizer/scripts/dt-collect.sh",
-      "sha256": "47cee0fa353ba8d8ba01dcf5e7b88c883b6875b71bf716baee5556fe7eb3da8b"
+      "sha256": "6e6f82c68e3dedaa3cb7abe7f7f2ad8b14b74d6eb2fce0f9b61549bf24684c7a"
     },
     {
       "path": "roles/synchronizer/scripts/launchd/com.exocortex.scheduler.plist",
@@ -3061,7 +3061,7 @@
     },
     {
       "path": "scripts/lib/document_formats.py",
-      "sha256": "c23c9f0cada037d66a977494c4f2673c402e50a0666051308263f5aa3f44514b"
+      "sha256": "1f709f59f8ad36905b831b258ec3e2644ee93038bc3179d897d517ece9de3601"
     },
     {
       "path": "scripts/lib/find-python3.sh",
@@ -3145,7 +3145,7 @@
     },
     {
       "path": "scripts/lib/week_plan_done.py",
-      "sha256": "1eed64037946e9e1754ee0c50a2996bab9295de958aa828427293fc65c54e97d"
+      "sha256": "bfa3763fb6b96c296355f68762683feb17e49491b0aad4a1a82254e35151b9cc"
     },
     {
       "path": "scripts/lib/week_pool.py",
@@ -3841,7 +3841,7 @@
     },
     {
       "path": "seed/strategy/scripts/lib/document_formats.py",
-      "sha256": "2e8e327eab3c327f0b24d84ddb13f5ec62bf4e4b7d9cc563ecfe0f6995f4e064"
+      "sha256": "0730ca8cfda02f176e7a36030e54ad107e81e9fd0153b61d765d38c8c61dcb7f"
     },
     {
       "path": "seed/strategy/scripts/lib/find-python3.sh",

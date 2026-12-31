@@ -23,6 +23,7 @@ SEPARATOR = re.compile(r"^[ \t]*\|?[ \t:-]*-[ \t:-]*(?:\|[ \t:-]*-[ \t:-]*)+\|?[
 HEADING = re.compile(r"(#{1,6})\s+(.*)")
 TAG = re.compile(r"<[^>]*>")
 PIPE = re.compile(r"(?<!\\)\|")
+BRACKETS = re.compile(r"\[[^\[\]]*\](?:\([^)]*\))?")
 FENCE = re.compile(r"\s*(?:```|~~~)")
 FACTS = re.compile(r"\b(?:Итог(?:и|ов)?|Сводк[аиу]|Summary|Totals|Results)\b", re.IGNORECASE)
 
@@ -87,6 +88,21 @@ def wp_rows(lines: list[str], wp_num: str):
                 yield i, table
 
 
+def without_brackets(text: str) -> str:
+    """The text without its closed brackets, nested ones too."""
+    while (shorter := BRACKETS.sub("", text)) != text:
+        text = shorter
+    return text
+
+
+def cells_are_joined(pieces: list[str], row: str, width_matches: bool) -> bool:
+    """Whether brackets that are no link, e.g. [a | b] over two cells or one never closed,
+    have joined cells and shifted the rest."""
+    if any(PIPE.search(without_brackets(piece)) for piece in pieces):
+        return True
+    return not width_matches and len(pieces) != len(PIPE.split(row))
+
+
 def strike(cell: str) -> str:
     text = cell.strip()
     bold = re.fullmatch(r"\*\*([^*]+)\*\*", text)  # a bold part of a cell stays: readers take the title from it
@@ -115,8 +131,7 @@ def mark_done(lines: list[str], wp_num: str) -> str:
     cells = len(pieces) - (2 if body.rstrip().endswith("|") else 1)
     if not table.status < cells <= table.width:
         raise NotChanged(f"строка {where}: ячеек {cells}, а колонок {table.width}")
-    # Brackets that are no link, e.g. [a | b] over two cells, join them and shift the rest.
-    if cells != table.width and len(pieces) != len(PIPE.split(body)):
+    if cells_are_joined(pieces, body, cells == table.width):
         raise NotChanged(f"строка {where}: черта внутри квадратных скобок, ячейки не разобрать")
     for column in {table.number, table.title}:
         pieces[column + 1] = strike(pieces[column + 1])
