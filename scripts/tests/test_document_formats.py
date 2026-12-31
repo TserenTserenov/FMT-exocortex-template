@@ -114,17 +114,19 @@ def test_status_legend_reads_english_columns(tmp_path):
     assert "format-compliance OK: 2" in result.stdout
 
 
-def test_registry_column_for_awk(tmp_path):
+def test_registry_columns_for_awk(tmp_path):
     registry = tmp_path / "WP-REGISTRY.md"
-    registry.write_text(REGISTRY, encoding="utf-8")
-    command = '. "$1"; wp_registry_column "$2" "$3"'
+    metrics = "\n| Metric | Status |\n|---|---|\n| 5 | ✅ |\n"
+    registry.write_text(REGISTRY + metrics, encoding="utf-8")
+    command = '. "$1"; wp_registry_columns "$2" "$3"'
 
     def column(field):
         args = ["bash", "-c", command, "_", SCRIPTS / "lib/wp-num.sh", registry, field]
         result = subprocess.run(args, capture_output=True, text=True, check=False)
         return result.returncode, result.stdout.strip()
 
-    assert column("status") == (0, "5")
+    # The two tables without a number and a status column are named too: their rows have no status.
+    assert column("status") == (0, "1 -\n5 5\n10 5\n16 -")
     assert column("budget") == (1, "")
 
 

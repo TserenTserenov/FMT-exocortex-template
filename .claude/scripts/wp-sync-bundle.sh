@@ -114,7 +114,7 @@ DRIFT_FILE=""   # global on purpose: the EXIT trap runs after main() returned, a
 # ends"). Resolved relative to THIS file's location, not by a hardcoded path.
 PHASE_DIGEST_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wp-phase-digest.sh"
 REGISTRY_FILE="$STRATEGY_DIR/docs/WP-REGISTRY.md"
-REGISTRY_STATUS_COLUMN=""
+REGISTRY_STATUS_COLUMNS=""
 GIT_LOG_DAYS="${WP_SYNC_GIT_DAYS:-14}"
 
 # WP-561 Phase 20: git-vs-origin sync gate. Read-only (ls-remote, no fetch) — see
@@ -476,19 +476,24 @@ grep_body_wps() {
 # issue #473: the registry status column is found by the `| # | ... |` header, not by
 # a hard-coded position (in the same spirit as find_header_columns() in
 # scripts/build-active-wp.py: different registries name/reorder columns).
-# The names of the column live in document-formats.json. The answer (a number, "absent" or
-# "unreadable") is kept: main asks once before the loops, whose subshells inherit it.
+# The names of the column live in document-formats.json. A registry may hold several tables, so the
+# column is the one of the table the row is in: <row line> -> a number, "absent" or "unreadable".
+# The tables are read once: main asks before the loops, whose subshells inherit the answer.
 registry_status_column() {
-  if [[ -z "${REGISTRY_STATUS_COLUMN:-}" ]]; then
+  if [[ -z "${REGISTRY_STATUS_COLUMNS:-}" ]]; then
     local rc=0
-    REGISTRY_STATUS_COLUMN=$(wp_registry_column "$REGISTRY_FILE" status) || rc=$?
+    REGISTRY_STATUS_COLUMNS=$(wp_registry_columns "$REGISTRY_FILE" status) || rc=$?
     case "$rc" in
       0) ;;
-      4) REGISTRY_STATUS_COLUMN="unreadable" ;;
-      *) REGISTRY_STATUS_COLUMN="absent" ;;
+      4) REGISTRY_STATUS_COLUMNS="unreadable" ;;
+      *) REGISTRY_STATUS_COLUMNS="absent" ;;
     esac
   fi
-  echo "$REGISTRY_STATUS_COLUMN"
+  case "$REGISTRY_STATUS_COLUMNS" in
+    unreadable|absent) echo "$REGISTRY_STATUS_COLUMNS" ;;
+    *) awk -v row="$1" '$1 < row { column = $2 } END { print column ~ /^[0-9]+$/ ? column : "absent" }' \
+         <<<"$REGISTRY_STATUS_COLUMNS" ;;
+  esac
 }
 
 registry_status() {
@@ -531,12 +536,17 @@ registry_status() {
     # issue #716: a silent `head -1` used to be able to return, with no warning, a status
     # OPPOSITE to reality — now the ambiguity is at least
     # visible in stderr, instead of a quiet confident error on the first line.
-    echo "неоднозначно: $match_count совпадений по номеру ${num} в реестре, взята первая строка" >&2
+    echo "неоднозначно: $match_count совпадений по номеру ${num} в реестре, взята первая строка в таблице со столбцом статуса" >&2
   fi
-  local line
-  line=$(grep -E "$regex" "$REGISTRY_FILE" 2>/dev/null | head -1)
-  local status_col status_cell
-  status_col=$(registry_status_column)
+  local rows line status_col status_cell
+  rows=$(grep -nE "$regex" "$REGISTRY_FILE" 2>/dev/null)
+  # The number may also stand in a table without a status (a list of notes above the registry):
+  # the row to read is the first one whose own table has the column.
+  while IFS= read -r line; do
+    status_col=$(registry_status_column "${line%%:*}")
+    [[ "$status_col" == "absent" ]] || break
+  done <<<"$rows"
+  line=${line#*:}
   case "$status_col" in
     unreadable) echo "_названия столбцов не прочитаны, ошибка установки_"; return ;;
     absent) echo "_колонка статуса не найдена в шапке реестра_"; return ;;
@@ -925,7 +935,7 @@ main() {
   elif [[ "$git_sync_blocking" == "true" && "$force_sync" == "true" ]]; then
     CARD_SOURCE="worktree-forced"
   fi
-  if [[ -f "$REGISTRY_FILE" ]]; then registry_status_column >/dev/null; fi
+  if [[ -f "$REGISTRY_FILE" ]]; then registry_status_column 0 >/dev/null; fi
 
   echo "GIT_SYNC_STATUS: ${GIT_SYNC_STATUS}"
   echo "GIT_SYNC_DETAIL: ${GIT_SYNC_DETAIL} remote=${GIT_SYNC_REMOTE_OID:0:10} head=${GIT_SYNC_HEAD_OID:0:10} checked_at=${git_sync_checked_at}"
