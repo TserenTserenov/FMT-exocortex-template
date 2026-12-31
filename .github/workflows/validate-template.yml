@@ -989,6 +989,13 @@ jobs:
       - name: Run release page text test
         run: bash .github/scripts/test-release-body.sh
 
+      # WP-529 F288: the English release tags the commit built from the Russian one, and its tree
+      # is checked against the release.
+      - name: Run English release scripts test
+        run: |
+          python3 -c 'import yaml' 2> /dev/null || python3 -m pip install --quiet --user pyyaml
+          bash .github/scripts/test-en-release-scripts.sh
+
       # WP-568 F11: an author host whose workspace .claude/ dirs are a read-only
       # mirror must finish the update (new file skipped with a warning) instead of
       # aborting on `cp: Permission denied` and leaving .update-incomplete behind.

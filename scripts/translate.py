@@ -892,6 +892,30 @@ def _git_changed_since(repo_root: Path, since_sha: str) -> set[Path]:
     return {repo_root / line for line in result.stdout.splitlines() if line.strip()}
 
 
+def _drop_removed_documents(repo_root: Path, manifest: dict, since_sha: str, output_dir: Path) -> list[str]:
+    """Delete translations of category-D documents removed or renamed since since_sha.
+
+    Without this the English tree keeps every document the source once had. It also matters
+    when a release tag is translated after newer commits of main: documents added since the
+    tag count as removed here, and the next run on main brings them back (WP-529 F288).
+    """
+    result = subprocess.run(
+        ["git", "diff", "--name-only", "-z", "--no-renames", "--diff-filter=D", f"{since_sha}..HEAD"],
+        cwd=repo_root, capture_output=True, text=True, check=True,
+    )
+    category_d = manifest.get("categories", {}).get("D", {})
+    excluded = set(category_d.get("exclude", []))
+    patterns = [pattern.rstrip("/") for pattern in category_d.get("files", [])]
+    dropped: list[str] = []
+    for rel in filter(None, result.stdout.split("\0")):
+        covered = any(rel == pattern or rel.startswith(f"{pattern}/") for pattern in patterns)
+        translation = output_dir / rel
+        if covered and rel.endswith(".md") and rel not in excluded and translation.is_file():
+            translation.unlink()
+            dropped.append(rel)
+    return dropped
+
+
 def _git_head_sha(repo_root: Path) -> str:
     result = subprocess.run(
         ["git", "rev-parse", "HEAD"],
@@ -954,6 +978,9 @@ def run_delta(
     d_files = _category_d_files(repo_root, manifest)
     if last_sha:
         changed = _git_changed_since(repo_root, last_sha)
+        dropped = _drop_removed_documents(repo_root, manifest, last_sha, output_dir)
+        if dropped:
+            print(f"Removed with their source: {', '.join(dropped)}", file=sys.stderr)
         retry = set(state.get("files_skipped") or [])
         targets = [f for f in d_files if f in changed or str(f.relative_to(repo_root)) in retry]
     else:

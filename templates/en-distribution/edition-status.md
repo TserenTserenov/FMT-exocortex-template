@@ -1,0 +1,1 @@
+> **Status of this edition.** The documents follow the current version of the template. The programs (`scripts/`, hooks, roles) come from an earlier version with selected fixes, so some commands mentioned in the documents are not included yet. If a command is missing, please open an [issue](https://github.com/iwesys/IWE/issues).
