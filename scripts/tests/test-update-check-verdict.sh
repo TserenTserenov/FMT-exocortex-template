@@ -310,6 +310,7 @@ env_symlink() { mv "$WS/.exocortex.env" "$WS/env.real"; ln -s "$WS/env.real" "$W
 env_directory() { rm -f "$WS/.exocortex.env"; mkdir "$WS/.exocortex.env"; }
 legacy_symlink() { rm -f "$WS/.exocortex.env"; ln -s "$WS/nowhere" "$SD/.exocortex.env"; }
 env_missing() { rm -f "$WS/.exocortex.env"; }
+governance_symlink() { ln -s "$WS/nowhere" "$WS/pilot-governance"; }
 
 scenario "R1-backups-live-symlink"   3 "ВЕРДИКТ: нельзя ставить" backups_live_symlink
 scenario "R2-backups-broken-symlink" 3 "ВЕРДИКТ: нельзя ставить" backups_broken_symlink
@@ -323,6 +324,9 @@ if [ ! -e "$WS/.exocortex.env" ]; then
 else
     fail "R7-both-env-missing: --check created .exocortex.env"
 fi
+
+# iwesys/IWE#5: the legacy agent-fault shims cannot be migrated, the real run stops before its first write.
+scenario "R7a-unmigratable-shims"    3 "ВЕРДИКТ: нельзя ставить" governance_symlink
 
 # Permission bits do not bind root: these two only mean something for an ordinary user.
 if $IS_ROOT; then

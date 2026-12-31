@@ -5,12 +5,16 @@
 # Everything comes from GitHub as it does for a person: the clone, the commit, the archive. Before
 # the release only one answer is replaced, releases/latest, because there is no release yet. After
 # the release set LIVE_TAG=vX.Y.Z: nothing is replaced and the release must be the one found.
+# SWITCH_FROM=vX.Y.Z adds a person who moves from that release of the Russian template (iwesys/IWE#5).
 set -euo pipefail
 
 TO_SHA="${1:?usage: test-en-upgrade.sh TO_SHA [FROM_SHA...]}"
 shift
 LIVE_TAG="${LIVE_TAG:-}"
+SWITCH_FROM="${SWITCH_FROM:-}"
 REPO_URL="https://github.com/iwesys/IWE"
+RU_NAME="FMT-exocortex-template"
+RU_URL="https://github.com/TserenTserenov/$RU_NAME"
 LATEST_URL="https://api.github.com/repos/iwesys/IWE/releases/latest"
 WORK=$(mktemp -d)
 trap 'rm -rf -- "$WORK"' EXIT
@@ -42,16 +46,16 @@ SHIM
     export PATH="$WORK/bin:$PATH"
 fi
 
-# install SHA NAME — the documented minimal setup in its own home folder.
+# install REVISION NAME [REPO_URL FOLDER] — the documented minimal setup in its own home folder.
 install() {
-    local sha="$1" ws="$WORK/$2/ws"
+    local sha="$1" ws="$WORK/$2/ws" url="${3:-$REPO_URL}" folder="${4:-IWE}"
     mkdir -p "$ws" "$WORK/$2/home"
     # Callers use this in a condition, where set -e is off.
-    if ! git clone -q "$REPO_URL" "$ws/IWE" || ! git -C "$ws/IWE" checkout -q -B main "$sha"; then
+    if ! git clone -q "$url" "$ws/$folder" || ! git -C "$ws/$folder" checkout -q -B main "$sha"; then
         bad "download of ${sha:0:12}"; return 1
     fi
     if HOME="$WORK/$2/home" SETUP_CI=1 GITHUB_USER=probe WORKSPACE_DIR="$ws" \
-        bash "$ws/IWE/setup.sh" --core > "$WORK/$2/setup.log" 2>&1; then
+        bash "$ws/$folder/setup.sh" --core > "$WORK/$2/setup.log" 2>&1; then
         pass "setup of ${sha:0:12}"
     else
         bad "setup of ${sha:0:12}"; tail -20 "$WORK/$2/setup.log" >&2; return 1
@@ -109,6 +113,27 @@ check_upgrade() {
     fi
 }
 
+# check_switch — a Russian installation with a rule in the user block; the English template is cloned
+# beside it and updates the same workspace.
+check_switch() {
+    local name=switch ws="$WORK/switch/ws"
+    install "$SWITCH_FROM" "$name" "$RU_URL" "$RU_NAME" || return 0
+    sed -i.bak 's/^<!-- USER-SPACE -->$/&\
+- probe rule/' "$ws/CLAUDE.md" && rm "$ws/CLAUDE.md.bak"
+    if ! grep -qx -e '- probe rule' "$ws/CLAUDE.md"; then bad "$name: no user block in CLAUDE.md"; return 0; fi
+    if ! git clone -q "$REPO_URL" "$ws/IWE" || ! git -C "$ws/IWE" checkout -q -B main "$TO_SHA"; then
+        bad "$name: download of ${TO_SHA:0:12}"; return 0
+    fi
+    if update "$name" first; then pass "$name: update from the Russian $SWITCH_FROM"; else
+        bad "$name: update from the Russian $SWITCH_FROM"; tail -30 "$WORK/$name/first.log" >&2; return 0
+    fi
+    if grep -qx -e '- probe rule' "$ws/CLAUDE.md" && grep -q '^# Instructions' "$ws/CLAUDE.md" && ! grep -q '^<<<<<<<' "$ws/CLAUDE.md"; then
+        pass "$name: CLAUDE.md is English and keeps the person's rule"
+    else
+        bad "$name: CLAUDE.md after the switch"; head -3 "$ws/CLAUDE.md" >&2
+    fi
+}
+
 # Each case has its own home and workspace, so they run side by side.
 pids=()
 names=(fresh)
@@ -120,6 +145,11 @@ for from in "$@"; do
     (check_upgrade "$from" "$name"; exit "$fail") > "$WORK/$name.out" 2>&1 &
     pids+=($!)
 done
+if [ -n "$SWITCH_FROM" ]; then
+    names+=(switch)
+    (check_switch; exit "$fail") > "$WORK/switch.out" 2>&1 &
+    pids+=($!)
+fi
 for i in "${!pids[@]}"; do
     wait "${pids[$i]}" || fail=1
     cat "$WORK/${names[$i]}.out"

@@ -731,6 +731,100 @@ python3 scripts/agent_fault_remind.py --protocol "$PROTOCOL"
     assert index.read_bytes() == index_before
 
 
+@pytest.mark.parametrize("folder", ("FMT-exocortex-" + "template", "IWE"))
+def test_update_replaces_the_reader_shim_of_the_other_edition(tmp_path: Path, folder: str):
+    """iwesys/IWE#5: the editions differ in this shim only by the template folder name."""
+    workspace, governance_dir = _install_seed(tmp_path)
+    target = governance_dir / "scripts" / "iwe_checklist_memory.py"
+    shipped = target.read_text(encoding="utf-8")
+    # The shim shipped here is recognised by comparison with the template, so its own checksum is
+    # exercised only by the other edition's update.sh: check that both copies list it.
+    other = re.sub(r'/ "(?:FMT-exocortex-template|IWE)"\n', f'/ "{folder}"\n', shipped)
+    target.write_text(other, encoding="utf-8")
+    assert f"iwe_checklist_memory.py:{hashlib.sha256(other.encode()).hexdigest()}" in _update_shell_function(
+        "agent_fault_legacy_hash_is_blessed"
+    )
+    _init_git_repo(governance_dir)
+    subprocess.run(["git", "-C", str(governance_dir), "add", "--", "scripts"], check=True, timeout=10)
+    subprocess.run(["git", "-C", str(governance_dir), "commit", "-qm", "other edition"], check=True, timeout=10)
+
+    result = _run_update_legacy_shim_backfill(workspace, governance_dir.name)
+
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert target.read_text(encoding="utf-8") == shipped
+
+
+@pytest.mark.parametrize(
+    ("known", "author_keeps", "passes"),
+    ((True, False, True), (False, False, False), (False, True, True)),
+)
+def test_update_checks_the_shims_before_its_first_write(
+    tmp_path: Path, known: bool, author_keeps: bool, passes: bool
+):
+    """author_keeps: author_mode leaves the template's own shim alone, so the download must not be the reference."""
+    workspace, governance_dir = _install_seed(tmp_path)
+    if not known:
+        (governance_dir / "scripts" / "iwe_checklist_memory.py").write_text("# bespoke\n", encoding="utf-8")
+    _init_git_repo(governance_dir)
+    subprocess.run(["git", "-C", str(governance_dir), "add", "--", "scripts"], check=True, timeout=10)
+    subprocess.run(["git", "-C", str(governance_dir), "commit", "-qm", "shims"], check=True, timeout=10)
+    # The installed template may be too old to have the shims: they arrive with the download.
+    downloaded = tmp_path / "download" / "files"
+    shutil.copytree(SEED / "scripts", downloaded / "seed" / "strategy" / "scripts")
+    if not passes:
+        # A shim that this update does not change is not downloaded, the template copy has it.
+        unchanged = Path("seed") / "strategy" / "scripts" / "agent_fault_remind.sh"
+        (tmp_path / "old-template" / unchanged).parent.mkdir(parents=True)
+        shutil.move(downloaded / unchanged, tmp_path / "old-template" / unchanged)
+    if author_keeps:
+        shutil.copytree(governance_dir / "scripts", tmp_path / "old-template" / "seed" / "strategy" / "scripts")
+    script = (
+        _update_legacy_shim_functions()
+        + _update_shell_function("require_migratable_agent_fault_shims_before_update")
+        + _update_shell_function("agent_fault_shims_are_migratable")
+        + f"author_diverged() {{ {str(author_keeps).lower()}; }}\nauthor_release_regression() {{ false; }}\n"
+        + """
+SCRIPT_DIR="$1"; WORKSPACE_DIR="$2"; PY_BIN="$4"; TMPDIR_UPDATE="$5"; EXIT_RUNTIME=3
+effective_governance_repo() { echo "$ISSUE533_GOVERNANCE"; }
+ISSUE533_GOVERNANCE="$3"
+require_migratable_agent_fault_shims_before_update
+echo "first write"
+"""
+    )
+    before = _legacy_shim_snapshot(governance_dir)
+
+    def run() -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            ["bash", "-c", script, "iwesys-5", str(tmp_path / "old-template"), str(workspace),
+             governance_dir.name, sys.executable, str(downloaded.parent)],
+            capture_output=True, text=True, check=False, timeout=30,
+        )
+
+    result = run()
+
+    assert (result.returncode, "first write" in result.stdout) == ((0, True) if passes else (3, False)), result.stderr
+    assert _legacy_shim_snapshot(governance_dir) == before
+    if passes:
+        return
+    # The printed way out has to work before the apply, when the template copy has no new shims yet.
+    commands = [line.strip() for line in result.stderr.splitlines() if line.startswith("    mv -n ")]
+    assert len(commands) == 1
+    subprocess.run(["bash", "-c", commands[0]], check=True, timeout=10)
+    subprocess.run(
+        ["git", "-C", str(governance_dir), "commit", "-qm", "own shim moved", "--", "scripts/iwe_checklist_memory.py"],
+        check=True, timeout=10,
+    )
+    assert run().returncode == 0
+
+
+def test_every_write_path_of_update_is_guarded_by_the_shim_check():
+    lines = [line.strip() for line in (ROOT / "update.sh").read_text(encoding="utf-8").splitlines()]
+    starts = [i for i, line in enumerate(lines) if line == "begin_update_transaction"]
+    assert len(starts) == 3
+    for i in starts:
+        assert "require_migratable_agent_fault_shims_before_update" in lines[i - 4:i], f"line {i + 1}"
+
+
 def test_update_skips_legacy_shims_when_governance_is_truly_absent(tmp_path: Path):
     workspace = tmp_path / "iwe"
     workspace.mkdir()

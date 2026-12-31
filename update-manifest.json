@@ -1145,7 +1145,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "4bf010c58cf1be834a2b49f2b76b58d04fb86bb1d3bc594f685c48e1e103c55b"
+      "sha256": "04cc7093549c059676c88d3aeccd8330027e8663eb97c37d3f0c7c7e677ed4d8"
     },
     {
       "path": "CLAUDE.md",
@@ -3553,7 +3553,7 @@
     },
     {
       "path": "scripts/tests/test_issue_533_agent_fault_delivery.py",
-      "sha256": "5364d422b86034ed92bd53472970dd85bddbba8d9c62df18a90e3d8c697cf5c6"
+      "sha256": "c109cd0121f69957aab5f85410f1506c4c0fdb1837e307d309f8349b570c917f"
     },
     {
       "path": "scripts/tests/test_issue_536_day_close_backup.sh",
@@ -3597,7 +3597,7 @@
     },
     {
       "path": "scripts/tests/test_update_build_runtime_fail_closed.sh",
-      "sha256": "2948d57b5c4dfb304d5597941a6b60c50f50efaed78e7ecb45e46989dc56346a"
+      "sha256": "9b4c812e3b3d2c10aa8aabea3c3152a83dd63edeeb0f4ed5e19c27f1be7e61b8"
     },
     {
       "path": "scripts/tests/test_update_delivers_python_resolver_before_roles.sh",
@@ -3973,7 +3973,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "1ba184b7ffc1a3a786772b073620f9ac29518ecf089eafdb42a49e2a097eec89"
+      "sha256": "c7be8cd64a81657407eca724c78b03cafe37b472981b226a6ec85857730d1289"
     }
   ],
   "excluded_paths": [
