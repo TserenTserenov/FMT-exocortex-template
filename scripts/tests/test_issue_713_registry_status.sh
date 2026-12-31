@@ -103,4 +103,35 @@ done
 echo "--- sanity: unknown number still reports 'not in registry' ---"
 check "WP-999 (absent) reports not-in-registry" 999 "_не в реестре_"
 
+echo "--- WP-560: the status column is the one of the table the row is in ---"
+cat >"$REGISTRY_FILE" <<'EOF'
+| # | Название | Примечание |
+|---|----------|------------|
+| 42 | Черновик | ✅ |
+| 43 | Заметка о работе | ✅ |
+
+| # | Название | Ст |
+|---|----------|----|
+| 43 | Работа | 🔄 |
+
+| 44 | Строка после пустой строки | ⏳ |
+
+| # | Ст | Название |
+|---|----|----------|
+| 45 | 📦 | ✅ Другой порядок столбцов |
+
+| Показатель | Значение | Итог |
+|------------|----------|------|
+| 46 | ✅ | ✅ |
+EOF
+check "a row only in a table without a status has no status" 42 "_колонка статуса не найдена в шапке реестра_"
+check "the row of the registry is read, not the note above it" 43 "🔄 in_progress"
+check "a blank line between the rows does not end the table" 44 "⏳ pending"
+check "the second table has its own order of columns" 45 "📦 archived"
+check "a table without WP numbers has no status" 46 "_колонка статуса не найдена в шапке реестра_"
+
+awk '{ printf "%s\r\n", $0 }' "$REGISTRY_FILE" >"$TMP/crlf.md"
+REGISTRY_FILE="$TMP/crlf.md"
+check "a registry with Windows line ends reads the same" 43 "🔄 in_progress"
+
 echo "wp-sync-bundle registry_status guard: $pass_count checks passed"

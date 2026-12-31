@@ -20,6 +20,7 @@ from typing import Container, Iterable, Iterator
 FORMATS_FILE = Path(__file__).with_name("document-formats.json")
 FORMAT_VERSION = 1
 MARKS = re.compile(r"[*_~`]")
+TABLE_RULE = re.compile(r"\|[\s:|-]*-[\s:|-]*")
 
 
 class FormatError(ValueError):
@@ -97,15 +98,28 @@ def registry_rows(lines: Iterable[str]) -> Iterator[dict[str, str]]:
             yield {field: cells[index] for field, index in columns.items() if index < len(cells)}
 
 
-def registry_column(lines: Iterable[str], field: str) -> int | None:
-    """Index of a column in the first table that has it and the number column first."""
+def registry_columns(lines: Iterable[str], field: str) -> Iterator[tuple[int, int | None]]:
+    """Where a column is in each table: (line number, index of the column or None).
+
+    The index is None in a table that does not have the column, or whose first column is not the number.
+    A row belongs to the closest header above it, a blank line between the rows does not end the table.
+    """
     registry = load_format("registry")
-    for line in lines:
-        if line.lstrip().startswith("|"):
-            found = registry.positions(line.strip().strip("|").split("|"))
-            if found.get("number") == 0 and field in found:
-                return found[field]
-    return None
+    block_line, headed = 0, False
+    for number, line in enumerate(lines, 1):
+        row = line.strip()
+        if not row.startswith("|"):
+            block_line = 0
+            continue
+        block_line += 1
+        cells = row.strip("|").split("|")
+        if registry.field(cells[0]) == "number":
+            headed = True
+            yield number, registry.positions(cells).get(field)
+        elif block_line == 1:
+            headed = False
+        elif block_line == 2 and TABLE_RULE.fullmatch(row) and not headed:
+            yield number, None
 
 
 def _key(cell: str) -> str:
