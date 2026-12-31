@@ -15,12 +15,12 @@ Does not depend on RemoteTrigger v1→v2 translation bug (see. bugs/bug-2026-05-
 Loop:
   1. git pull --rebase in the working clone governance-repo
   2. Scan inbox/agent/tasks/TASK-*.md → find status: pending AND due ≤ now
-  3. For each: load template, substitute params, invoke `claude -p`
+  3. For each one: load template, substitute params, invoke `claude -p`
   4. Write inbox/agent/results/RESULT-<task-id>.md
   5. Update task frontmatter (status: pending → completed/failed, assigned_at, completed_at)
   6. One commit per task → git push
 
-Execution: systemd timer hourly. Lock-lock file to prevent concurrent runs.
+Launch: systemd timer hourly. Lock-file to prevent parallel runs.
 
 Dependencies: stdlib + claude CLI in PATH + gh auth for git push.
 
@@ -65,7 +65,7 @@ CLAUDE_TIMEOUT_SEC = int(os.environ.get("IWE_DISPATCHER_CLAUDE_TIMEOUT_SEC", "18
 # Every HEARTBEAT_INTERVAL_SEC dispatcher publish session.heartbeat → bot edits "⏳ Working..." with counter.
 HEARTBEAT_INTERVAL_SEC = int(os.environ.get("IWE_DISPATCHER_HEARTBEAT_INTERVAL_SEC", "15"))
 # WP-358 follow-up Phase3a (2026-05-30): inline Python POST in event-gateway (without shell-wrapper).
-# Dependencies from stdlib only stdlib — required for Y.2 deploy without a local repo clone.
+# Dependencies from stdlib only stdlib — required for Y.2 deploy without a local clone of the repo.
 IWE_EVENT_GATEWAY_URL = os.environ.get(
     "IWE_EVENT_GATEWAY_URL", "https://event-gateway.aisystant.workers.dev"
 )
@@ -177,7 +177,7 @@ def log(msg: str, level: str = "INFO") -> None:
 
 def run(cmd: list[str], cwd: Path | None = None, check: bool = True,
         capture: bool = True, timeout: int | None = 60) -> subprocess.CompletedProcess:
-    """Running shell-a shell command with logging."""
+    """Run shell-command with logging."""
     log(f"run: {' '.join(cmd[:5])}{'...' if len(cmd) > 5 else ''}", "DEBUG")
     return subprocess.run(
         cmd, cwd=cwd, check=check,
@@ -186,7 +186,7 @@ def run(cmd: list[str], cwd: Path | None = None, check: bool = True,
 
 
 # === Frontmatter parser (minimal) ===
-# Supports:
+# Support:
 #   key: scalar
 #   key:
 #     nested_key: value
@@ -213,7 +213,7 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
         indent = len(raw_line) - len(raw_line.lstrip())
         line = raw_line.lstrip()
 
-        # Pop stack up to the current indentation level
+        # Pop stack to the current indent level
         while stack and indent < stack[-1][0]:
             stack.pop()
 
@@ -225,7 +225,7 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
             if isinstance(parent, list):
                 parent.append(value)
             else:
-                # parent still a dict, switch parent to list
+                # parent parent is still a dict, switching parent to list dict, switching parent to list
                 if parent_key and isinstance(parent.get(parent_key), list):
                     parent[parent_key].append(value)
                 else:
@@ -239,8 +239,8 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
             val = val.strip()
             if val == "":
                 # Nested block follows
-                # Peeking ahead, at what will come next — list (- item) or dict
-                # Create both variants lazily via placeholder, but simpler: lazy via placeholder, but simpler:
+                # Peeking ahead to see what comes next, what will start — list (- item) or dict
+                # Creating both variants lazily via placeholder, but simpler: lazy via placeholder, but simpler:
                 # start with dict, on the first `- ` switch to list
                 placeholder: dict = {}
                 if isinstance(parent, dict):
@@ -248,7 +248,7 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
                 else:
                     raise ValueError(f"Cannot nest under list at: {line}")
                 stack.append((indent + 2, placeholder, key))
-                # to allow list-switching we mark list-switching we mark
+                # to allow list-switching we mark
                 _maybe_promote_list_next(stack, parent, key)
             else:
                 value = parse_scalar(val)
@@ -260,8 +260,8 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
 
         raise ValueError(f"Unparsed line: {raw_line!r}")
 
-    # Post-process: dict with only list items should be handled immediately — we already handle them
-    # were already handled. But simpler:: iterate and convert dicts whose dict, whose
+    # Post-process: dict with only list elements should be converted immediately — we handle them anyway
+    # handled already. But simpler:: iterate and convert dict, whose
     # all elements were added via "- " (we did not distinguish) — skip,
     # the parser above already handles item list item as append to parent dict with
     # placeholder, which is incorrect. Simplify:: rewrite as a two-pass parser.
@@ -270,7 +270,7 @@ def parse_frontmatter(text: str) -> tuple[dict, str]:
 
 
 def _maybe_promote_list_next(*_args):
-    """Placeholder for a future two-pass fix-up."""
+    """Placeholder for the future two-pass fix-up."""
     pass
 
 
@@ -306,7 +306,7 @@ def parse_scalar(s: str):
     return s
 
 
-# Two-pass frontmatter-parser (in case the one above has bugs with lists):
+# Two-pass frontmatter-parser (in case the one above misbehaves on lists):
 
 def parse_frontmatter_v2(text: str) -> tuple[dict, str]:
     """Simple frontmatter parser frontmatter — two-pass, error-tolerant."""
@@ -378,7 +378,7 @@ def _parse_nested_block(block_lines: list[str]):
 # === Acquire / release lock ===
 
 def acquire_lock() -> bool:
-    """True if the lock is taken, False if someone-holds a fresh one."""
+    """True True if the lock was acquired, False False if someone-else holds a fresh one."""
     if Path(LOCK_FILE).exists():
         try:
             mtime = Path(LOCK_FILE).stat().st_mtime
@@ -413,11 +413,11 @@ def _repo_basename() -> str:
 
 
 def _guard_repo_dir_is_isolated(repo_dir: Path) -> None:
-    """Fail instead of silent reset --hard / identity-identity overwrite in the live working copy of the pilot.
+    """Fail explicitly instead of silently running reset --hard / identity-overwriting identity in the live working copy of the pilot.
 
-    bug-2026-07-25: --workdir ~/IWE (instead of an isolated /tmp/...) forced ensure_workdir() ensure_workdir()
-    to overwrite git user.name/email in ~/IWE/<governance-repo> and leave this for the future — commits
-    from the live working copy started being signed as the dispatcher. reset --hard in the same invocation
+    bug-2026-07-25: --workdir ~/IWE (instead of an isolated /tmp/...) forced ensure_workdir()
+    rewrite git user.name/email in ~/IWE/<governance-repo> and leave this for the future — commits
+    from the live working copy started being signed as dispatcher. reset --hard in the same call
     could have erased uncommitted pilot work.
     """
     iwe_root = Path(os.environ.get("IWE_HOME", str(Path.home() / "IWE"))).resolve()
@@ -433,7 +433,7 @@ def _guard_repo_dir_is_isolated(repo_dir: Path) -> None:
 
 
 def ensure_workdir(workdir: Path) -> None:
-    """Ensures a fresh clone exists."""
+    """Ensures a fresh clone is present."""
     repo_dir = workdir / _repo_basename()
     _guard_repo_dir_is_isolated(repo_dir)
     if not repo_dir.exists():
@@ -466,8 +466,8 @@ def ensure_workdir(workdir: Path) -> None:
 def commit_and_push(repo_dir: Path, message: str, files: list[Path]) -> None:
     """Commit + push with retry on network steps and TG-alert, if all attempts failed.
 
-    WP-564-564: without this push-failure (conflict/network) left the task silently hanging
-    in status assigned — find_pending_tasks() no longer sees it (searches only for
+    WP-564: without this push-failure (conflict/network) left the task silently hanging
+    with status assigned — find_pending_tasks() no longer sees it (searches only for
     pending), while the outer try/except in the main loop writes only to the log-file,
     which the pilot does not read continuously.
     """
@@ -495,11 +495,11 @@ def commit_and_push(repo_dir: Path, message: str, files: list[Path]) -> None:
             f"🚨 Dispatcher: commit_and_push failed {attempts} times in a row\n"
             f"Repo: {repo_dir.name}\n"
             f"Commit: {message[:120]}\n"
-            f"Commit created locally, push did not succeed, push did not succeed — task may hang with no visible status."
+            f"Commit created locally, push did not succeed — task may be hanging with no visible status."
         )
         _send_tg_with_routing(int(chat_id), text, target_bot=None)
     else:
-        log("commit_and_push: TG_ALERT_CHAT_ID not set — alert about push failure push not sent", "WARN")
+        log("commit_and_push: TG_ALERT_CHAT_ID is not set — alert about push failure push was not sent", "WARN")
     assert last_error is not None
     raise last_error
 
@@ -507,7 +507,7 @@ def commit_and_push(repo_dir: Path, message: str, files: list[Path]) -> None:
 # === Task lifecycle ===
 
 def find_pending_tasks(repo_dir: Path, filter_id: str | None = None) -> list[Path]:
-    """Returns the list of TASK-*.md with status: pending AND due ≤ now."""
+    """Returns a list of TASK-*.md with status: pending AND due ≤ now."""
     tasks_dir = repo_dir / "inbox" / "agent" / "tasks"
     if not tasks_dir.exists():
         return []
@@ -542,7 +542,7 @@ def update_task_frontmatter(task_path: Path, updates: dict) -> None:
     text = task_path.read_text()
     m = re.match(r"^---\n(.*?\n)---\n(.*)$", text, re.DOTALL)
     if not m:
-        raise ValueError(f"{task_path}: no frontmatter")
+        raise ValueError(f"{task_path}: no frontmatter frontmatter")
     fm_text = m.group(1)
     body = m.group(2)
 
@@ -631,7 +631,7 @@ def build_prompt(task_path: Path, repo_dir: Path) -> str:
         + "\n".join(f"  - {c}" for c in (fm.get('acceptance') or []))
         + "\n\n"
         f"# Instructions\n\n{prompt_raw.strip()}\n\n"
-        f"# Additional context task-file\n\n{body.strip()}\n"
+        f"# Additional context from the task task-file\n\n{body.strip()}\n"
     )
     return full_prompt
 
@@ -658,13 +658,13 @@ _ACTIVITY_DOMAIN_MAP = {
 def _emit_event(event_type: str, ext_suffix: str, payload: dict) -> None:
     """WP-7 TGSH + WP-358 follow-up Phase3a: emits an event to event-gateway via urllib. Non-blocking.
 
-    Replaces shell-wrapper iwe_event_emit.sh — removes the dependency on a local repository clone
+    Replaces shell-wrapper iwe_event_emit.sh — removes the dependency on a local clone of the repo
     on the remote server (Y.2 deploy). Stdlib only.
     """
     import urllib.request as _urlreq
     import urllib.error as _urlerr
     try:
-        payload = dict(payload)  # copy, to avoid mutating caller
+        payload = dict(payload)  # copy, to avoid mutating the caller
         if IWE_OWNER_ORY_UUID and "ory_uuid" not in payload:
             payload["ory_uuid"] = IWE_OWNER_ORY_UUID
         if "activity_domain" not in payload:
@@ -698,7 +698,7 @@ def _emit_event(event_type: str, ext_suffix: str, payload: dict) -> None:
         except Exception as exc:  # noqa: BLE001
             log(f"event_emit {event_type}: {type(exc).__name__}: {exc}", level="WARN")
     except Exception as exc:  # noqa: BLE001
-        # Never block dispatcher due to-due to event-gateway failure.
+        # Never block the dispatcher due-to event-gateway failure.
         log(f"event_emit failed for {event_type}: {type(exc).__name__}", level="WARN")
 
 
@@ -733,7 +733,7 @@ _USAGE_LIMIT_PATTERNS = re.compile(
 
 
 def _classify_claude_failure(stderr: str, stdout: str) -> str:
-    """Returns the failure reason Claude headless for session.turn_failed.
+    """Returns the failure reason for Claude headless for session.turn_failed. Claude headless for session.turn_failed.
 
     Returns: 'usage_limit' | 'timeout' | 'not_found' | 'unknown'
     """
@@ -766,9 +766,9 @@ def _load_disallowed_tools() -> list[str]:
     """WP-503 Phase9 (ArchGate Phase5 NBR №3): headless Executor must not repeat
     incident WP-7 23.07 (`railway list_variables` without a filter printed ~90
     production secrets). Re-reads the file on every call (does not cache) —
-    expanding whitelist does not require restarting the dispatcher.
+    expanding the whitelist does not require a dispatcher restart.
 
-    Fail-closed: without a non-empty valid list Claude Executor does not start.
+    Fail-closed: without a non-empty valid list Claude Executor will not start.
     This is a safety control, not an optional CLI setting CLI."""
     try:
         import yaml
@@ -1050,12 +1050,12 @@ def _collect_extra_task_files(repo_dir: Path, exclude: set[Path]) -> list[Path]:
     """Safety-net (WP-564 Phase3): collects markdown-artifacts, that the agent created
     itself inside inbox/agent/tasks/ via its own Write, but did not commit.
 
-    Live run Phase2 (12.09.2026) demonstrated: the agent actually creates N files-of steps
+    Live run Phase2 (12.09.2026) showed: the agent actually creates N files-steps
     (per headless-adapter.md table A), but post-invoke `git reset --hard
     origin/<branch>` does not touch untracked-files, and the final commit_and_push()
     stages only [task_path, result_path] — step files remain untracked
     and are lost. Filtering by id/task_id from frontmatter does not work: external
-    task-file uses the field `id`, while the files-steps, that the agent itself writes,
+    task-file uses the field `id`, while the files-steps, that the agent writes itself,
     introduce their own field `task_id` with the value of the STEP, not of the task —
     a match never occurs (peer-session 2026-09-12-10-wp564-dispatcher-fix).
 
@@ -1064,21 +1064,21 @@ def _collect_extra_task_files(repo_dir: Path, exclude: set[Path]) -> list[Path]:
     therefore any untracked/modified .md in inbox/agent/tasks/ at the time of
     the final commit belongs to the current run.
 
-    Known residual risk (not addressed by this fix): untracked .md,
+    Known residual risk (not eliminated by this fix): untracked .md,
     left over from an interrupted previous run in the same tasks_dir, will be
-    picked up together with the artifacts of the current run -- this is a stale-files problem in the working — this is a stale-files problem in the working
+    picked up together with the artifacts of the current run — this is a working directory garbage problem
     directory, not a concurrency problem.
 
-    Intentionally out of scope: only `.md`-files under inbox/agent/tasks/. Non-md-md
+    Intentionally out of scope: only `.md`-files under inbox/agent/tasks/. Non-md
     artifacts (for example, log-file, that the agent created during a live run of Phase2)
-    safety-net does not catch — this is an accepted limitation, not a bug.
+    safety-net does not pick up — this is an accepted limitation, not a bug.
     """
     tasks_dir = repo_dir / "inbox" / "agent" / "tasks"
-    # -z: git does not quote the path in quotes/octal-escape for spaces and non-ASCII
-    # (Cyrillic) — plain --porcelain does that, and line-by-line parsing
-    # was silently dropping such files (found during review of this same peer-session). In -z format
-    # rename/copy — this is the second NUL-field (ORIG_PATH) IMMEDIATELY AFTER the entry, not
-    # part of the entry text itself, so the special case " -> " is no longer needed.
+    # -z: git does not quote the path in quotation marks/octal-escape for spaces and non-ASCII
+    # (Cyrillic) — plain --porcelain does, and line-by-line parsing
+    # silently dropped such files (found in the review of this same peer-session). In -z format
+    # rename/copy — is the second NUL-field (ORIG_PATH) IMMEDIATELY AFTER the record, not
+    # part of the record text itself, so the special case " -> " is no longer needed.
     cp = run(["git", "status", "--porcelain", "-z", "--untracked-files=all", "--", str(tasks_dir)],
              cwd=repo_dir, check=True)
 
@@ -1091,14 +1091,14 @@ def _collect_extra_task_files(repo_dir: Path, exclude: set[Path]) -> list[Path]:
         if len(record) < 4:
             continue
         status, rel = record[:2], record[3:]
-        if "R" in status:  # copy-detection disabled (no --find-copies) — "C" does not appear here
+        if "R" in status:  # copy-detection disabled (no --find-copies) — "C" does not arrive here
             i += 1  # ORIG_PATH — separate NUL-field, we only care about the new path
         if "D" in status:  # deletions — not our concern
             continue
         # Without .resolve(): repo_dir is already absolute (see. call in process_task), and
         # commit_and_push() itself does f.relative_to(repo_dir) without resolving
         # symlinks (iwe-agent-dispatcher.py:467) — resolving here and not resolving
-        # there would mean comparing different representations of the same path (found
+        # there would mean comparing different representations of the same path (found in
         # review /verify of this same peer-session).
         candidate = repo_dir / rel
         if candidate.suffix.lower() != ".md" or candidate in exclude:
@@ -1114,7 +1114,7 @@ def _collect_extra_task_files(repo_dir: Path, exclude: set[Path]) -> list[Path]:
 # === Main loop ===
 
 def process_task(task_path: Path, repo_dir: Path, dry_run: bool) -> bool:
-    """Returns True if task was processed (status changed)."""
+    """Returns True True if task the task was processed (status changed)."""
     fm, _ = parse_frontmatter_v2(task_path.read_text())
     task_id = fm.get("id", task_path.stem)
     log(f"=== Processing {task_id} ===")
@@ -1241,18 +1241,18 @@ def process_task(task_path: Path, repo_dir: Path, dry_run: bool) -> bool:
         "verdict": domain_verdict or ("PASS" if ok else "UNKNOWN"),
     })
 
-    # WP-564 Phase3: collect what, the agent created on its own via Write and did not commit
+    # WP-564 Phase3: pick up what, the agent created itself via Write and did not commit Write and did not commit
     # (see. docstring _collect_extra_task_files).
     try:
         extra_files = _collect_extra_task_files(repo_dir, exclude={task_path, result_path})
     except Exception as e:
-        # We do not let a new step drop an already finished completed/failed-commit —
-        # fall back to behavior before Phase3 (only task_path+result_path), but
-        # loudly, not silently (discovered by /verify of this same peer-session).
+        # We do not allow the new step to drop an already finished completed/failed-commit —
+        # we fall back to the behavior prior to Phase3 (only task_path+result_path), but
+        # loudly, not silently (found /verify of the same peer-session).
         log(f"safety-net: git status failed, extra_files skipped: {e}", "WARN")
         extra_files = []
     # Log always, not only when extra_files>0 — otherwise "agent left nothing"
-    # indistinguishable from "safety-net did not run/failed" (risk identified by Kimi, turn 4).
+    # indistinguishable from "safety-net did not run/crashed" (risk identified Kimi, turn 4).
     log(f"safety-net: extra_files={len(extra_files)} in inbox/agent/tasks/", "DEBUG")
 
     commit_and_push(repo_dir,
@@ -1265,11 +1265,11 @@ def process_task(task_path: Path, repo_dir: Path, dry_run: bool) -> bool:
 def _agent_to_model(agent: str) -> str:
     # WP-366 Phase4.C+D pt.2: dispatcher = Claude-only runtime by design.
     # Agent Inbox tasks are agentic (tool-use: read the repo, write RESULT, commit),
-    # therefore a plain OpenRouter /chat/completions does NOT execute them. A cheap OR-migration
+    # therefore the flat OpenRouter /chat/completions does NOT execute them. A cheap OR-migration
     # of agentic tasks = a separate OR-tool-use-loop (backlog, trigger >=1000 calls/day).
-    # Non-Claude values agent (kimi/gpt/gemini/...) do not have a server-side backend here backend here —
-    # previously they were SILENTLY coerced to MODEL_DEFAULT. Now fallback loud (structured WARN),
-    # so that logs/pilot do not lie about who is running on what, who is running and on what.
+    # Non-Claude values agent (kimi/gpt/gemini/...) do not have a server-side backend backend here —
+    # previously they were SILENTLY coerced into MODEL_DEFAULT. Now fallback explicit (structured WARN),
+    # so that logs/pilot do not misreport, who is executing and on what.
     if "opus" in agent:
         return "opus"
     if "sonnet" in agent:
@@ -1289,8 +1289,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--workdir", required=False, type=Path, default=None,
                         help="Working directory for the clone governance-repo. "
-                             "Required for batch-mode; session-mode when present IWE_DISPATCHER_GITHUB_TOKEN "
-                             "operates stateless via stateless via GitHub API (Y.2 deploy, WP-358 follow-up).")
+                             "Required for batch-mode; session-mode when IWE_DISPATCHER_GITHUB_TOKEN "
+                             "operates stateless via GitHub API (Y.2 deploy, WP-358 follow-up).")
     parser.add_argument("--dry-run", action="store_true",
                         help="Do not invoke claude, do not push claude, do not push — only show what would happen")
     parser.add_argument("--task", default=None,
@@ -1300,8 +1300,8 @@ def main():
     parser.add_argument("--mode", default="batch", choices=["batch", "session"],
                         help="batch (default): Agent Inbox tasks. session: External Session (WP-358)")
     parser.add_argument("--use-api", action="store_true",
-                        help="Session-mode: force use of GitHub API (Y.2). "
-                             "Default is auto-detection based on presence of IWE_DISPATCHER_GITHUB_TOKEN.")
+                        help="Session-mode: force the use of GitHub API (Y.2). "
+                             "Default is auto-detection based on the presence of IWE_DISPATCHER_GITHUB_TOKEN.")
     args = parser.parse_args()
 
     if not args.no_lock and not acquire_lock():
@@ -1310,7 +1310,7 @@ def main():
     try:
         if args.mode == "session":
             # WP-358 follow-up Phase3 (2026-05-30): Y.2 stateless via GitHub API
-            # activated by presence of GITHUB_TOKEN or explicit --use-api. Fallback —
+            # activated by the presence of GITHUB_TOKEN or explicit --use-api. Fallback —
             # legacy stateful stateful implementation via local clone (requires --workdir).
             use_api = args.use_api or bool(IWE_DISPATCHER_GITHUB_TOKEN)
             if use_api:
@@ -1433,7 +1433,7 @@ def _is_turn_processed(conn: sqlite3.Connection, session_id: str, turn_n: int) -
 
 def _mark_turn_processed(conn: sqlite3.Connection, session_id: str, turn_n: int) -> None:
     # WP-5 Phase-21 hotfix (peer-session 2026-05-30-41 consensus):
-    # Explicit column list — The on-disk DB may have legacy columns
+    # Explicit column list — The on-disk database may have legacy columns
     # (commit_sha, committed_at) from a previous migration. Implicit VALUES
     # will fail with OperationalError «table has 5 columns but 3 values were supplied».
     conn.execute(
@@ -1561,13 +1561,13 @@ Turn {new_turn_n} (pilot): «{latest['text']}»
 
 ## Instructions
 
-1. Perform the work according to the pilot request. All project files and MCP-tools.
+1. Complete the work according to the pilot request. All project files and MCP tools are available MCP-tools.
 2. Capability scope: code + git, Google Calendar, create-wp.sh, knowledge_search.
-3. Reply briefly (Telegram, ≤800 characters if possible).
+3. Reply concisely (Telegram, ≤800 characters if possible).
 4. After completing the work output the final answer STRICTLY between the delimiters:
 
 ===TELEGRAM_RESPONSE_START===
-<response text for Telegram>
+<response text for Telegram Telegram>
 ===TELEGRAM_RESPONSE_END===
 
 Only this text will be sent to the pilot.
@@ -2326,7 +2326,7 @@ def _detect_api_unavailable(stderr: str, stdout: str) -> tuple[bool, str | None]
 
 def _write_system_reply(session_id: str, turn_n: int, reason: str,
                        message: str, recovery_hint: str | None = None) -> str:
-    """Backport, WP-358 Phase10.7: format of the system response for 4xx/5xx (instead of Claude-response)."""
+    """Backport, WP-358 Phase10.7: format of system response for 4xx/5xx (instead of Claude-response)."""
     parts = [f"⚠️ Service temporarily unavailable: {reason}"]
     if recovery_hint:
         parts.append(f"Try {recovery_hint}.")
@@ -2337,10 +2337,10 @@ def _write_system_reply(session_id: str, turn_n: int, reason: str,
 
 
 def _check_dispatcher_version() -> None:
-    """Self-check version: compare hash of the file against the HEAD-HEAD copy in the repo.
+    """Self-check version: compare hash file with HEAD-copy in the repo.
 
-    WARN on mismatch — reduces the time to detect «forgot to deploy».
-    Non-blocking: comparison errors do not crash the dispatcher.
+    WARN on mismatch — reduces detection time for «forgot to deploy».
+    Non-blocking: comparison errors do not crash dispatcher.
     """
     try:
         local_path = os.path.abspath(__file__)

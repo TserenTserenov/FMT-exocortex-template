@@ -41,7 +41,7 @@ BUDGET_RE = re.compile(
 # deterministic string.
 H_CELL_RE = re.compile(r"^(\d+(?:\.\d+)?)h?$")
 
-ATTENTION_HEADER_RE = re.compile(r"(<summary><b>Requires Attention</b></summary>\s*\n)")
+ATTENTION_HEADER_RE = re.compile(r"(<summary><b>Requires attention</b></summary>\s*\n)")
 
 
 def parse_args():

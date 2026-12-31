@@ -96,7 +96,7 @@ content = open(path).read()
 # chunk holds a second, independent PENDING marker (week_context) — llm-fill.py's
 # has_pending check is whole-chunk, so that marker alone made it regenerate this whole
 # chunk and overwrite an already-inserted BOTTLENECK-PENDING with unmarked prose.
-# Anchor on "**Week Bottleneck" itself (present in all 3 possible prior states) instead
+# Anchor on "**Weekly bottleneck" itself (present in all 3 possible prior states) instead
 # of one specific predecessor marker, so this script always has the final, authoritative
 # word — paired with running it after llm-fill.py in day-open-pipeline.sh now.
 # bug-2026-07-17: llm-fill.py regenerated «Week Context» via LLM and dropped that
@@ -106,7 +106,7 @@ content = open(path).read()
 # so this boundary holds even when </details> itself goes missing upstream.
 pattern = re.compile(
     r'(?:<!-- PENDING: bottleneck-week.*?-->|<!-- BOTTLENECK-PENDING:.*?-->)?'
-    r'\s*\n*\*\*Week Bottleneck.*?'
+    r'\s*\n*\*\*Weekly bottleneck.*?'
     r'(?=\n\n<!-- PENDING: week_context|\n\n\*\*Week Context:|\n\n</details>|\n<summary><b>)',
     re.DOTALL,
 )

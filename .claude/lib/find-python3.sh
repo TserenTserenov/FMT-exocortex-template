@@ -2,7 +2,7 @@
 # find-python3.sh — single Python resolver for template scripts (WP-529 F6,
 # issues #453/#463, Evgenii 18.08).
 #
-# Contract (peer-session 2026-08-19-01, codex V1): standalone executable, not a
+# Contract (peer-session 2026-08-19-01, codex C1): standalone executable, not a
 # sourced lib. By default stdout = path to a python3 whose `import yaml`
 # succeeds, exit 0. `--stdlib-only` keeps the same candidate resolution but
 # requires only the Python standard library; callers that do not import PyYAML
@@ -76,7 +76,7 @@ fi
 
 {
     echo "ERROR: python3 >= ${MIN_PYTHON_VERSION} with the library PyYAML not found (checked: PATH, /opt/homebrew, /usr/local, /usr/bin, Nix)."
-    echo "Python 3.10+ is required for the union types syntax union types (|) in core-template core scripts. PyYAML — declared dependency (requirements.txt). Installation:"
+    echo "Python 3.10+ is required for union type syntax union types (|) in core-template core scripts. PyYAML — declared dependency (requirements.txt). Installation:"
     echo "  - macOS (Homebrew): brew install python3 && pip3 install pyyaml"
     echo "  - Debian/Ubuntu:    sudo apt install python3-yaml   (or python3.10 + pip3 install pyyaml)"
     echo "  - universal:     install Python 3.10+, then pip3 install pyyaml"

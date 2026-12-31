@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Patch DayPlan «Needs Attention» when this host's code is stale vs origin/main.
+"""Patch DayPlan «Requires attention» when this host's code is stale vs origin/main.
 
 Same non-blocking-finding pattern as day-open-close-error-patch.py: a stale
 checkout must not silently pass — WP-484 Phase124 plan, Stage 0 line 1, wiring 3b
@@ -13,7 +13,7 @@ import sys
 import argparse
 from pathlib import Path
 
-ATTENTION_HEADER_RE = re.compile(r"(<summary><b>Needs Attention</b></summary>\s*\n)")
+ATTENTION_HEADER_RE = re.compile(r"(<summary><b>Requires attention</b></summary>\s*\n)")
 
 
 def parse_args():
@@ -56,13 +56,13 @@ def main():
     patched = append_attention_line(text, behind)
     if patched == text:
         print(
-            f"version-check-patch: stale by {behind} commits but «Needs Attention» header not found — cannot patch, finding lost",
+            f"version-check-patch: stale by {behind} commits but «Requires attention» header not found — cannot patch, finding lost",
             file=sys.stderr,
         )
         return
 
     dayplan.write_text(patched, encoding="utf-8")
-    print(f"version-check-patch: written to «Needs Attention» — stale by {behind} commits", file=sys.stderr)
+    print(f"version-check-patch: written to «Requires attention» — stale by {behind} commits", file=sys.stderr)
 
 
 if __name__ == "__main__":

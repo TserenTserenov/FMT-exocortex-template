@@ -286,7 +286,7 @@ def patch_dayplan(dayplan_path, lines):
     block = f"{MULT_BLOCK_START}\n{''.join(lines)}{MULT_BLOCK_END}\n"
     match = ATTENTION_HEADER_RE.search(text)
     if not match:
-        print("multiplier-backfill: DayPlan has no «Needs attention» section, skip", file=sys.stderr)
+        print("multiplier-backfill: DayPlan has no «Requires attention» section, skip", file=sys.stderr)
         return False
     insert_at = match.end()
     Path(dayplan_path).write_text(text[:insert_at] + block + text[insert_at:], encoding="utf-8")
