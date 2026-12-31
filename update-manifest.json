@@ -617,7 +617,7 @@
     },
     {
       "path": ".claude/skills/day-close/SKILL.md",
-      "sha256": "76ee4a6fd4df90d6b3b188852c93e0765d3374a6fe4d92f8eff861e59f62abff"
+      "sha256": "8b3690508f884cce7785ddade37d952ec78ddd4e464ea2aa42eaed70e6b0df9d"
     },
     {
       "path": ".claude/skills/day-close/day-close-details.md",
@@ -1145,7 +1145,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "0a39ebc9ccdb760d5bebc095811d098244cfbfefa16a9f40d1577fffdba709ff"
+      "sha256": "e37de5f706ce4462ea9a889b99a892e7470d60adf07437f0160c2902c49ce96e"
     },
     {
       "path": "CLAUDE.md",
@@ -2801,7 +2801,7 @@
     },
     {
       "path": "scripts/day_facts.py",
-      "sha256": "9da2e82d211e65112c28d1f492e250da5e8f688aa51b2efdd981d789c210d7c0"
+      "sha256": "af85ee8a3aaa979db7c15308828ad96f7b805f5a1e12ca8ec8a9240c225b7f67"
     },
     {
       "path": "scripts/dry-run-begin.sh",
@@ -3393,7 +3393,7 @@
     },
     {
       "path": "scripts/tests/fixtures/python-resolver-baseline.txt",
-      "sha256": "b2ac0f58b1f095af010a7fe1894f284a4695166591732aa8f172180718394a19"
+      "sha256": "184dc3419c99ff46495d5ad061b18be8335c5f6822f226fdf0b63402d46bb1b9"
     },
     {
       "path": "scripts/tests/lib/capture_fixture.sh",
