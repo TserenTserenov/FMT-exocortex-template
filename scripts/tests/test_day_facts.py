@@ -69,6 +69,31 @@ def workspace(tmp_path: Path) -> Path:
     return path
 
 
+# --- extensions ---
+
+def test_extension_files_of_the_day_close_are_listed(workspace: Path) -> None:
+    assert day_facts.extension_lines(workspace) == ["Расширений закрытия дня в папке extensions/: 0"]
+    folder = workspace / "extensions"
+    folder.mkdir()
+    for name in ("day-close.after.md", "day-close.checks.orphans.md", "day-close.afterwards.md", "day-open.after.md",
+                 "day-close.after.md.bak"):
+        (folder / name).write_text("x", encoding="utf-8")
+    (folder / "day-close.before.md").symlink_to(folder / "gone.md")
+    listed = [f"Расширений закрытия дня в папке extensions/: 3. {day_facts.EXTENSIONS_NOTE}",
+              "- day-close.after.md", "- day-close.before.md", "- day-close.checks.orphans.md"]
+    assert day_facts.extension_lines(workspace) == listed
+    # The list reaches the verifier: it is a part of the facts the closing agent cannot edit.
+    proc = subprocess.run([sys.executable, str(SCRIPTS / "day_facts.py"), "report", "--workspace", str(workspace),
+                           "--since", f"{DAY} 00:00:00", "--until", f"{DAY} 23:59:59"],
+                          capture_output=True, text=True, encoding="utf-8", check=True)
+    assert proc.stdout.splitlines()[-4:] == listed
+
+
+def test_unreadable_extensions_folder_is_not_a_zero(workspace: Path) -> None:
+    (workspace / "extensions").write_text("a file, not a folder", encoding="utf-8")
+    assert "не прочитана" in day_facts.extension_lines(workspace)[0]
+
+
 # --- commits ---
 
 def test_commits_are_counted_for_the_day_and_split_by_signature(workspace: Path) -> None:
