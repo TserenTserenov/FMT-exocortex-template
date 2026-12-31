@@ -264,6 +264,8 @@ plan_case "no closing pipe, no newline at the end: the last cell stays" \
   '| 🔴 | 5 | **Guide** | 3 | src | in_progress | important result' '| 🔴 | ~~5~~ | ~~Guide~~ | 3 | src | ~~done~~ | important result'
 plan_case "a pipe inside a link does not shift the cells" \
   '| 🔴 | 5 | **[[WP-005|Guide]]** | 3 | src | in_progress | res |' '| 🔴 | ~~5~~ | ~~[[WP-005|Guide]]~~ | 3 | src | ~~done~~ | res |'
+plan_case "brackets inside a link text do not hide the row" \
+  '| 🔴 | 5 | [[WP-005|Guide [v2]]] | 3 | src | in_progress | res |' '| 🔴 | ~~5~~ | ~~[[WP-005|Guide [v2]]]~~ | 3 | src | ~~done~~ | res |'
 plan_case "more cells than columns: not changed" \
   '| 🔴 | 5 | a | b | 3 | src | in_progress | res |' '| 🔴 | 5 | a | b | 3 | src | in_progress | res |'
 expect_has "week plan: the unreadable row is named" "строка 3: ячеек 8, а колонок 7" "$OUT"
@@ -272,6 +274,12 @@ plan_case "the indentation is kept" '  | 🔴 | 5 | a | 3 | src | pending | res 
 plan_case "brackets over two cells: not changed" \
   '| 🔴 | 5 | Guide [a | b] | 3 | src | important result |' '| 🔴 | 5 | Guide [a | b] | 3 | src | important result |'
 expect_has "week plan: the brackets are named" "черта внутри квадратных скобок" "$OUT"
+WS=$(new_ws <<<"$CARD_TEXT")
+PLAN="$WS/$GOV/current/WeekPlan W53.md"
+printf '| # | РП | h | Статус |\n|---|---|---|---|\n| 5 | a | 1 | pending [x | y\n' > "$PLAN"
+close_wp "$WS"
+expect_eq "week plan: a bracket that is never closed: not changed" "| 5 | a | 1 | pending [x | y" "$(sed -n 3p "$PLAN")"
+expect_has "week plan: the unclosed bracket is named" "черта внутри квадратных скобок" "$OUT"
 WS=$(new_ws <<<"$CARD_TEXT")
 printf '# Итоги\n| # | РП | Hours (ceiling) | Статус |\n|---|---|---|---|\n| 5 | a | 1 | pending |\n' > "$WS/$GOV/current/WeekPlan W53.md"
 close_wp "$WS"

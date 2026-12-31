@@ -43,7 +43,7 @@ class DocumentFormat:
         if unknown:
             raise FormatError(f"{name}: в columns_with_note неизвестные столбцы: {', '.join(sorted(unknown))}")
         noted = [re.escape(key) for key, field in self._fields.items() if field in with_note]
-        self._with_note = re.compile(rf"({'|'.join(noted)})\b") if noted else None
+        self._with_note = re.compile(rf"({'|'.join(noted)})(?!\w)") if noted else None
 
     def field(self, cell: str) -> str | None:
         """The field a header cell names, or None."""
