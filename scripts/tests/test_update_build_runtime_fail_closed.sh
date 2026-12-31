@@ -523,6 +523,8 @@ EXTERNAL_CONFIG_HASH=$(shasum -a 256 "$EXTERNAL_GOVERNANCE/.git/config" | cut -d
 EXTERNAL_SENTINEL_HASH=$(shasum -a 256 "$EXTERNAL_GOVERNANCE/sentinel.txt" | cut -d' ' -f1)
 ln -s "$EXTERNAL_GOVERNANCE" "$WORKSPACE_DIR/linked-governance"
 printf 'GOVERNANCE_REPO=linked-governance\n' > "$WORKSPACE_DIR/.exocortex.env"
+E_FILES_BEFORE=$(shasum -a 256 "$WORKSPACE_DIR/CLAUDE.md" "$SCRIPT_DIR/update-manifest.json")
+[ ! -e "$SCRIPT_DIR/.update-incomplete" ] || fail "E: precondition: a marker is left from the previous scenario"
 
 set +e
 PATH="$SHIM_DIR:$PATH" HOME="$FAKE_HOME" IWE_UPDATE_CHANNEL=main \
@@ -532,14 +534,16 @@ set -e
 EXTERNAL_CONFIG_HASH_AFTER=$(shasum -a 256 "$EXTERNAL_GOVERNANCE/.git/config" | cut -d' ' -f1)
 EXTERNAL_SENTINEL_HASH_AFTER=$(shasum -a 256 "$EXTERNAL_GOVERNANCE/sentinel.txt" | cut -d' ' -f1)
 if [ "$RC_E" -eq 3 ] && grep -q 'governance repo является symlink' "$TEST_ROOT/out-e.log"; then
-    pass "E: governance-root symlink blocks post-backfill with EXIT_RUNTIME"
+    pass "E: governance-root symlink blocks the update with EXIT_RUNTIME"
 else
     fail "E: expected early governance symlink refusal/exit 3, got rc=$RC_E"
 fi
-if [ -f "$SCRIPT_DIR/.update-incomplete" ]; then
-    pass "E: transaction marker remains after early symlink refusal"
+# iwesys/IWE#5: the refusal comes before the first write, so there is nothing to mark as incomplete.
+if [ ! -e "$SCRIPT_DIR/.update-incomplete" ] && \
+   [ "$E_FILES_BEFORE" = "$(shasum -a 256 "$WORKSPACE_DIR/CLAUDE.md" "$SCRIPT_DIR/update-manifest.json")" ]; then
+    pass "E: symlink refusal opened no transaction and changed no file"
 else
-    fail "E: symlink refusal cleared the transaction marker"
+    fail "E: symlink refusal came after the update had started writing"
 fi
 if [ "$EXTERNAL_CONFIG_HASH" = "$EXTERNAL_CONFIG_HASH_AFTER" ] && \
    [ "$EXTERNAL_SENTINEL_HASH" = "$EXTERNAL_SENTINEL_HASH_AFTER" ]; then

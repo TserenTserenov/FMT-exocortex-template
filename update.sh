@@ -2315,11 +2315,15 @@ agent_fault_legacy_hash_is_blessed() {
     # valid for one legacy command never authorizes replacement of another.
     # c180e6a (v0.33.0): Python reminder + feedback importer + shell reminder.
     # ceca611: shell reminder gained its platform routing header.
+    # 582a28c (v0.38.11): the reader shim differs between the Russian and the English edition only by
+    # the template folder name; each edition has to accept the other's (iwesys/IWE#5).
     case "$relative_path:$digest" in
         scripts/agent_fault_remind.py:9e4e354e3829c558fa4c35659084fdc6b024d3fb1dd69ff1640e9c58d7c98b60|\
         scripts/sync_feedback_to_memory.py:776a18c30c45ba164e21376e17872b5070274aab72a911d5ad1363773c48ad67|\
         scripts/agent_fault_remind.sh:913779508fc0144cfae0f345ec9e733b95d64333c74b42d17c84ed5d9ce0f03d|\
-        scripts/agent_fault_remind.sh:632ef75c7d1ed5d3bbb5546c279edf58b730a15706ee8e47ee5240bbe4b17cc3)
+        scripts/agent_fault_remind.sh:632ef75c7d1ed5d3bbb5546c279edf58b730a15706ee8e47ee5240bbe4b17cc3|\
+        scripts/iwe_checklist_memory.py:daa7fe5442175b7eb2fd08798353bb3c58c71e7f84f05881a35dc3183f89160a|\
+        scripts/iwe_checklist_memory.py:6f797271964c52bee45abc6bb39ff582de2f0b953a41797107d69f851a5b204d)
             return 0
             ;;
         *)
@@ -2421,12 +2425,31 @@ print("\n".join(matches))
 }
 
 print_legacy_agent_fault_manual_remediation() {
-    if [ "$#" -ne 1 ]; then
+    if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
         return 1
     fi
-    local governance_dir="$1" relative_path source_path target_path backup_path
+    local governance_dir="$1" downloaded_dir="${2:-}" relative_path source_path target_path backup_path
     echo "  Manual remediation prerequisites (do not run copy commands yet):" >&2
     echo "    1. Migrate every listed legacy import consumer to canonical immutable read_faults(...)." >&2
+    if [ -n "$downloaded_dir" ]; then
+        # Before the apply the template copy may still hold old shims or none, so there is nothing to
+        # copy from. A name that is absent and not tracked is filled by the update itself.
+        echo "    2. Review your program; the command below keeps it under another name." >&2
+        if ! agent_fault_git "$governance_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+            echo "    3. Put $governance_dir under Git: without it the update never replaces these programs." >&2
+        fi
+        echo "  Then move each program listed below aside, commit the removal if Git tracks it, and rerun update.sh:" >&2
+        for relative_path in "${AGENT_FAULT_LEGACY_SHIMS[@]}"; do
+            target_path="$governance_dir/$relative_path"
+            [ -e "$target_path" ] || [ -L "$target_path" ] || continue
+            # Only files changed by this update are downloaded; the rest are current in the template copy.
+            source_path="$downloaded_dir/seed/strategy/$relative_path"
+            [ -f "$source_path" ] || source_path="$SCRIPT_DIR/seed/strategy/$relative_path"
+            cmp -s "$source_path" "$target_path" && continue
+            printf '    mv -n %q %q\n' "$target_path" "$target_path.before-fmt-533" >&2
+        done
+        return 0
+    fi
     echo "    2. Review each source/target diff and keep a backup." >&2
     echo "  Only after both reviews, run the applicable command:" >&2
     for relative_path in "${AGENT_FAULT_LEGACY_SHIMS[@]}"; do
@@ -2446,11 +2469,11 @@ print_legacy_agent_fault_manual_remediation() {
 }
 
 preflight_legacy_agent_fault_shims() {
-    if [ "$#" -ne 1 ]; then
-        echo "ОШИБКА: preflight_legacy_agent_fault_shims требует <governance-dir>" >&2
+    if [ "$#" -lt 1 ] || [ "$#" -gt 2 ]; then
+        echo "ОШИБКА: preflight_legacy_agent_fault_shims требует <governance-dir> [downloaded-files-dir]" >&2
         return 1
     fi
-    local governance_dir="$1" relative_path source_path target_path digest
+    local governance_dir="$1" downloaded_dir="${2:-}" relative_path source_path target_path digest
     local target_snapshot
     local git_prefix git_relative_path git_pathspec tracked_paths
     local git_ready=false tracked=false status_output consumer_matches
@@ -2465,26 +2488,33 @@ preflight_legacy_agent_fault_shims() {
 
     if [ -L "$governance_dir" ] || [ ! -d "$governance_dir" ]; then
         echo "  ✗ governance must be an existing real directory; legacy shim migration refused." >&2
-        print_legacy_agent_fault_manual_remediation "$governance_dir"
+        print_legacy_agent_fault_manual_remediation "$governance_dir" "$downloaded_dir"
         return 1
     fi
     if [ -L "$governance_dir/scripts" ] || \
        { [ -e "$governance_dir/scripts" ] && [ ! -d "$governance_dir/scripts" ]; }; then
         echo "  ✗ governance/scripts must be a real directory; legacy shim migration refused." >&2
-        print_legacy_agent_fault_manual_remediation "$governance_dir"
+        print_legacy_agent_fault_manual_remediation "$governance_dir" "$downloaded_dir"
         return 1
     fi
     if agent_fault_git "$governance_dir" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
         git_ready=true
         if ! git_prefix=$(agent_fault_git "$governance_dir" rev-parse --show-prefix); then
             echo "  ✗ cannot resolve governance path inside Git; legacy shim migration refused." >&2
-            print_legacy_agent_fault_manual_remediation "$governance_dir"
+            print_legacy_agent_fault_manual_remediation "$governance_dir" "$downloaded_dir"
             return 1
         fi
     fi
 
     for relative_path in "${AGENT_FAULT_LEGACY_SHIMS[@]}"; do
         source_path="$SCRIPT_DIR/seed/strategy/$relative_path"
+        # Before the apply the new shim is still among the downloaded files. A file that author_mode
+        # will leave alone is compared with the template copy, as it is after the apply.
+        if [ -n "$downloaded_dir" ] && [ -f "$downloaded_dir/seed/strategy/$relative_path" ] && \
+           ! author_diverged "seed/strategy/$relative_path" && \
+           ! author_release_regression "seed/strategy/$relative_path" "$downloaded_dir/seed/strategy/$relative_path"; then
+            source_path="$downloaded_dir/seed/strategy/$relative_path"
+        fi
         target_path="$governance_dir/$relative_path"
         if [ -L "$source_path" ] || [ ! -f "$source_path" ]; then
             echo "  ✗ release payload is missing a real $relative_path shim." >&2
@@ -2599,7 +2629,7 @@ preflight_legacy_agent_fault_shims() {
     fi
     if [ "$blocked" -ne 0 ]; then
         AGENT_FAULT_SHIMS_TO_APPLY=()
-        print_legacy_agent_fault_manual_remediation "$governance_dir"
+        print_legacy_agent_fault_manual_remediation "$governance_dir" "$downloaded_dir"
         return 1
     fi
     if [ "${#AGENT_FAULT_SHIM_PREFLIGHT_PATHS[@]}" -ne \
@@ -2804,6 +2834,23 @@ apply_legacy_agent_fault_shims() {
         agent_fault_rollback_applied_prefix \
         agent_fault_transaction_exit agent_fault_transaction_signal
     echo "  ✓ four legacy agent-fault names now delegate to the canonical CLI."
+}
+
+# iwesys/IWE#5: the migration below runs after the workspace CLAUDE.md is merged, so its refusal used to
+# leave a half-changed workspace. The same read-only check stops the run before the first write.
+require_migratable_agent_fault_shims_before_update() {
+    agent_fault_shims_are_migratable && return 0
+    echo "ОШИБКА: старые программы учёта ошибок агентов в репозитории управления нельзя заменить автоматически (причина выше). Обновление остановлено до первого изменения файлов." >&2
+    exit "$EXIT_RUNTIME"
+}
+
+# Shared with the --check verdict, so the preview is never green where the real run refuses.
+agent_fault_shims_are_migratable() {
+    local governance_repo governance_dir
+    governance_repo=$(effective_governance_repo) || return 1
+    governance_dir="$WORKSPACE_DIR/$governance_repo"
+    [ -e "$governance_dir" ] || [ -L "$governance_dir" ] || return 0
+    preflight_legacy_agent_fault_shims "$governance_dir" "$TMPDIR_UPDATE/files"
 }
 
 backfill_legacy_agent_fault_shims() {
@@ -4263,6 +4310,11 @@ check_verdict_exit_clean() {
         print_check_verdict "нельзя ставить"
         echo "Причина: проверка синхронизации реестра РП (canary) не прошла (подробности выше)."
         exit "$EXIT_CANARY_FAILED"
+    fi
+    if ! agent_fault_shims_are_migratable; then
+        print_check_verdict "нельзя ставить"
+        echo "Причина: старые программы учёта ошибок агентов в репозитории управления нельзя заменить автоматически (подробности выше)."
+        exit "$EXIT_RUNTIME"
     fi
     if $INTEGRITY_TAINTED; then
         print_check_verdict "нельзя подтвердить"
@@ -6433,6 +6485,7 @@ if [ "$TOTAL_CHANGES" -eq 0 ] && [ ${#SKIPPED_DOWNLOAD[@]} -gt 0 ]; then
         # here would exit EXIT_RUNTIME with no .update-incomplete marker at all.
         # Same three calls, same order, as the branch below.
         require_env_before_update
+        require_migratable_agent_fault_shims_before_update
         begin_update_transaction
         # Before repair_pass and the workspace sync: they would carry the template copy's <<<<<<< markers
         # into the workspace CLAUDE.md and its base. After begin, so .update-incomplete stays.
@@ -6479,6 +6532,7 @@ if [ "$TOTAL_CHANGES" -eq 0 ]; then
         # nothing ever opened one here — the actual bug was the missing open,
         # not the message).
         require_env_before_update
+        require_migratable_agent_fault_shims_before_update
         begin_update_transaction
         # Before repair_pass and the workspace sync: they would carry the template copy's <<<<<<< markers
         # into the workspace CLAUDE.md and its base. After begin, so .update-incomplete stays.
@@ -6762,6 +6816,7 @@ echo ""
 echo "Применяю обновления..."
 require_backup_root_writable
 require_env_before_update
+require_migratable_agent_fault_shims_before_update
 backup_clone_memory_edits_before_apply || exit "$EXIT_RUNTIME"
 begin_update_transaction
 remember_untouched_memory_before_apply

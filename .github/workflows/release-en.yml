@@ -109,7 +109,7 @@ jobs:
           PREVIOUS: ${{ needs.find.outputs.previous }}
         run: |
           read -r -a previous <<< "$PREVIOUS"
-          bash .github/scripts/test-en-upgrade.sh "$COMMIT" "${previous[@]}"
+          SWITCH_FROM="v$VERSION" bash .github/scripts/test-en-upgrade.sh "$COMMIT" "${previous[@]}"
 
   publish:
     needs: [find, upgrade]
@@ -176,7 +176,7 @@ jobs:
             exit 0
           fi
           read -r -a previous <<< "$PREVIOUS"
-          if ! LIVE_TAG="v$VERSION" bash .github/scripts/test-en-upgrade.sh "$COMMIT" "${previous[@]}"; then
+          if ! LIVE_TAG="v$VERSION" SWITCH_FROM="v$VERSION" bash .github/scripts/test-en-upgrade.sh "$COMMIT" "${previous[@]}"; then
             echo "::error::The published release does not update an older installation. Stop giving it out: gh release edit v$VERSION -R $TARGET_REPO --draft"
             exit 1
           fi
