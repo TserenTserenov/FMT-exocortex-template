@@ -157,20 +157,24 @@ wp_formats_check() {
   return 4
 }
 
-# wp_registry_column <registry> <field>: number of the column for `awk -F'|'` (the cell before the
-# first "|" counts). Prints nothing and returns 1 when no table has it, 4 when the names are unreadable.
-wp_registry_column() {
+# wp_registry_columns <registry> <field>: a line "<header line> <column>" for every table, the column
+# counted as in `awk -F'|'` (the cell before the first "|" counts), "-" when the table lacks it.
+# Prints nothing and returns 1 when no table has it, 4 when the names are unreadable.
+wp_registry_columns() {
   local lib
   lib=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
   wp_formats_check "столбец реестра не найден" || return 4
   PYTHONPATH="$lib" python3 -c '
 import sys
-from document_formats import registry_column
-with open(sys.argv[1], encoding="utf-8", errors="replace") as registry:
-    column = registry_column(registry, sys.argv[2])
-if column is None:
+from document_formats import registry_columns
+# grep counts lines by "\n" alone, and Windows Python would print "\r\n".
+sys.stdout.reconfigure(newline="\n")
+with open(sys.argv[1], encoding="utf-8", errors="replace", newline="\n") as registry:
+    tables = list(registry_columns(registry, sys.argv[2]))
+if all(column is None for _, column in tables):
     sys.exit(1)
-print(column + 2)' "$1" "$2"
+for header, column in tables:
+    print(header, "-" if column is None else column + 2)' "$1" "$2"
 }
 
 # wp_num_find_card <inbox_dir> <archive_dir> <raw> -> path of the WP's card file.
