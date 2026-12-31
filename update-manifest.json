@@ -213,7 +213,7 @@
     },
     {
       "path": ".claude/lib/find-python3.sh",
-      "sha256": "30a0de2651c606939bae181519fbbcb4300c23d84440e158f83e8f874a3d5150"
+      "sha256": "025a07d2e3de2382d797673fcdc9ffd306b8fb3bf360be1a79e59df98c5381fa"
     },
     {
       "path": ".claude/lib/frontmatter.sh",
@@ -853,7 +853,7 @@
     },
     {
       "path": "README.md",
-      "sha256": "f73a240bf8ec2568878960a8df4f4778e3a16d97e02301ffc7cee4ddc6ebe822"
+      "sha256": "e53e5eb41f81890d7e5b38143bd71dce46b326bd0ece7c02e752075646104af4"
     },
     {
       "path": "REPO-TYPE.md",
@@ -989,7 +989,7 @@
     },
     {
       "path": "docs/developer/RELEASE-PROCESS.md",
-      "sha256": "2f8f98ef62b3e0ca9bec066dbe2e71241b144baf1050ac6faeda557def60aa0b"
+      "sha256": "ead6f9587cefd1edb33bbc0072e6ea637d44398b6372e3cadd4c59a628e0ee40"
     },
     {
       "path": "docs/developer/SCRIPT-PROMOTION.md",
@@ -1116,10 +1116,6 @@
       "sha256": "660f241822492250677a9a449312d2642b7b146b5d42994a945655b51a893b19"
     },
     {
-      "path": "docs/onboarding/web-onboarding.md",
-      "sha256": "bf377d86b78e31e0cdd9b291d4c3f6480fb6ab1ebd7a8fe84ff5f60db5b66416"
-    },
-    {
       "path": "docs/principles-vs-skills.md",
       "sha256": "864f2564435efd34a8682127ca8cd071d653e3167f60124fbf04322fcd89e218"
     },
@@ -1185,11 +1181,11 @@
     },
     {
       "path": "extensions/agent-inbox/scripts/config/pipeline-security-whitelist.yaml",
-      "sha256": "10c1b7f7a433c1d23a1d5dd1e20a9b352f3d67bb57c12fa9dd05342ddaf74cb6"
+      "sha256": "e8c74d3da97d0e7a7ec3517721e3052145536c8de3386e647b96fb44883b6971"
     },
     {
       "path": "extensions/agent-inbox/scripts/iwe-agent-dispatcher.py",
-      "sha256": "a245a116c392e14bfaa3f062c2a032f939730c5392c741ff6a92dc7d6f7bdf20"
+      "sha256": "398970e44f6458ec9c637e721adc78f4b79234be6ecad73913a3597f840ca03d"
     },
     {
       "path": "extensions/agent-inbox/templates/_template.md",
@@ -2061,11 +2057,11 @@
     },
     {
       "path": "scripts/day-open-bottleneck-patch.sh",
-      "sha256": "93e7beb24135628e997c923b1b5d21c300609cab322db9d88372440530717d58"
+      "sha256": "e2780d2c0ad76ba4850d96f62cc118baf63a113670de848febc79390b46831db"
     },
     {
       "path": "scripts/day-open-budget-patch.py",
-      "sha256": "4e226eb90bffad2975e793ce7425f5f38b1e532e98b92857397cc0c2351d97d3"
+      "sha256": "c78b1cfa5fb0ed48ad1d4a8b63c1cc12356e441717bedf01956518780b3c060c"
     },
     {
       "path": "scripts/day-open-checks-runner.sh",
@@ -2085,11 +2081,11 @@
     },
     {
       "path": "scripts/day-open-llm-fill.py",
-      "sha256": "928f97625a152a6573f51c8f6667773c37002c7a584ac1672c23c50d8a97d86c"
+      "sha256": "878a0227533be99650e07332698db7252eabe23fbb17de369c76c2ab2937d18d"
     },
     {
       "path": "scripts/day-open-multiplier-backfill-patch.py",
-      "sha256": "148cfd359d30a86c2722306fbb68bd2a4e802a6a4681e07aa5717b1f2fe7c109"
+      "sha256": "96ee9d71ce2cfae910d39ff9590f9b501876981f8797bfa41d24b4042bd4fb83"
     },
     {
       "path": "scripts/day-open-pipeline.sh",
@@ -2105,7 +2101,7 @@
     },
     {
       "path": "scripts/day-open-scaffold.sh",
-      "sha256": "b313ea26d93cbaf8b71740afaa3e3dedfafd58be97ea560fd52d391d1c4531c7"
+      "sha256": "c4805ef0f0f22f3060064f9fcb10188845fb7d18ec6158913d8113032ee08a5d"
     },
     {
       "path": "scripts/day-open-smoke-extended.sh",
@@ -2117,7 +2113,7 @@
     },
     {
       "path": "scripts/day-open-version-check-patch.py",
-      "sha256": "e09e802a30bddda50695b91511ad7fd81d6c9349e67f4b17a7b431f624b2cb35"
+      "sha256": "0375e746c836361a3f78e27ec346f39e1908f1ceeb32bd0a2558d6fd7efa0c27"
     },
     {
       "path": "scripts/dry-run-begin.sh",
@@ -2197,7 +2193,7 @@
     },
     {
       "path": "scripts/install-hooks.sh",
-      "sha256": "82dc29199c129db9692d9336d8a98ba626092bbd7766c9eaba584c58270e6e43"
+      "sha256": "38b3119efbd79282d5401043860cd954c4c4937c875422810ebb6d554ef35d19"
     },
     {
       "path": "scripts/isolate-push.sh",
@@ -2873,11 +2869,11 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-bottleneck-patch.sh",
-      "sha256": "8c31160c016ebe52859b756a165a4563bb4ca6e78443cbeaedad24eb69ede2b4"
+      "sha256": "7f6349358c5229f3c47d0b4146d6a2bb1ba11ae9a7ea622d58bb8b6f39ecf312"
     },
     {
       "path": "seed/strategy/scripts/day-open-budget-patch.py",
-      "sha256": "4e22f686915c1c9bf9d0c836cf0eaf34aa90c3a9ad3f536f56fdbadd428ed865"
+      "sha256": "314209c52126f4509b38cb2933baa9763e81fa524e0f2e98f3d8c5abd2bf76bf"
     },
     {
       "path": "seed/strategy/scripts/day-open-checks-runner.sh",
@@ -2897,11 +2893,11 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-llm-fill.py",
-      "sha256": "5c86de7d4766c4c54b7689d0943389ee193878ca5537ce13028a0479b704a59f"
+      "sha256": "96f947db881202c028c33df79049231a79ac5334bdd726e6cab8efe997e4c230"
     },
     {
       "path": "seed/strategy/scripts/day-open-multiplier-backfill-patch.py",
-      "sha256": "6e4f7eb74bc627d080c56b450a3105a043988ef04402b27db4a08443f91897e0"
+      "sha256": "378322a5e4661e77739f9b77913429128f9df0f486966d574851f1c62f22f90f"
     },
     {
       "path": "seed/strategy/scripts/day-open-pipeline.sh",
@@ -2913,11 +2909,11 @@
     },
     {
       "path": "seed/strategy/scripts/day-open-scaffold.sh",
-      "sha256": "730f2469c27f4307eb1e0199102f4cc35a714d98006cd0dfa4398fa8e74762da"
+      "sha256": "c4805ef0f0f22f3060064f9fcb10188845fb7d18ec6158913d8113032ee08a5d"
     },
     {
       "path": "seed/strategy/scripts/day-open-version-check-patch.py",
-      "sha256": "ccc293d32c5e879c30d9e981e8b188253174304d7a974f32252baaa337000f44"
+      "sha256": "9d5c3ba973ea6bed755b1d4641411a6aa8ebece909eb079e3108556788b0f32f"
     },
     {
       "path": "seed/strategy/scripts/ds-publish.sh",
@@ -2925,15 +2921,15 @@
     },
     {
       "path": "seed/strategy/scripts/generate-executor-catalog.py",
-      "sha256": "3fd5d3dff35cfbe5d4cdfb2270742dc09d9e1cd3fe1b31eb3d0f19b08c33ad4c"
+      "sha256": "6fd26cb270a16e5f4f587725a4fb5d2bcb7225f97ab450db4dcb613a518e0406"
     },
     {
       "path": "seed/strategy/scripts/install-hooks.sh",
-      "sha256": "af3100851bbde75505291e21ee9036cc5827f3e1a6a577de0ba17c79e84a0e94"
+      "sha256": "38b3119efbd79282d5401043860cd954c4c4937c875422810ebb6d554ef35d19"
     },
     {
       "path": "seed/strategy/scripts/isolate-push.sh",
-      "sha256": "f40657fb8f511ac77d31768923b6ad7b578a69db8cde8ca72ba61a48d0528060"
+      "sha256": "af67f13660b71dc0b3fb59bb1dd712bd1b4c817b5d2a008f93b5fd9612e9d362"
     },
     {
       "path": "seed/strategy/scripts/iwe_checklist_memory.py",
@@ -3017,7 +3013,7 @@
     },
     {
       "path": "setup/validate-template.sh",
-      "sha256": "3c83ae150141d4d0bc66da9eff0151c738c3adc3cf567151afc136527381f74e"
+      "sha256": "9ce4662b0ec9f76c6e05c3a397046180adad1f80c315a1d52711dbca6ca96d90"
     },
     {
       "path": "setup.sh",

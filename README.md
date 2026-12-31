@@ -18,6 +18,8 @@
 | **Knowledge base** | You capture findings as you work instead of putting it off until later |
 | **Freedom to switch agents** | You keep your files, so you can switch agents without losing what you have accumulated |
 
+> **Status of this edition.** The documents follow the current version of the template. The programs (`scripts/`, hooks, roles) come from an earlier version with selected fixes, so some commands mentioned in the documents are not included yet. If a command is missing, please open an [issue](https://github.com/iwesys/IWE/issues).
+
 ## Get started
 
 You need Git, Node.js, GitHub CLI (`gh`), Claude Code (or another agent), and at least 4 GiB of free RAM.
