@@ -169,6 +169,11 @@ GITHUB_CI_ONLY_EXCLUDE=(
     # which installs never run (not delivered).
     ".github/scripts/release-body.sh"
     ".github/scripts/test-release-body.sh"
+    # WP-529 F288: release of the English edition, run only in the template's own repository
+    ".github/scripts/check-en-distribution.py"
+    ".github/scripts/find-en-release-commit.sh"
+    ".github/scripts/test-en-release-scripts.sh"
+    ".github/scripts/test-en-upgrade.sh"
 )
 SETUP_EXPLICIT_INCLUDE=(
     "setup/build-runtime.sh"

@@ -15,8 +15,9 @@ on:
   push:
     branches: [main]
 
+# One group for every ref: a run on a release tag and a run on main write the same en-draft.
 concurrency:
-  group: translate-sync-${{ github.ref }}
+  group: translate-sync
   cancel-in-progress: false
 
 # Loop-guard: the bot only ever pushes to en-draft, which this workflow does
@@ -187,6 +188,24 @@ jobs:
             # (pilot decision 2026-07-10 — own Issues/Discussions).
             sed -i 's|https://github.com/TserenTserenov/FMT-exocortex-template/discussions|https://github.com/iwesys/IWE/discussions|' "$R"
             sed -i 's|https://github.com/TserenTserenov/FMT-exocortex-template/issues|https://github.com/iwesys/IWE/issues|' "$R"
+          fi
+
+      # A person sees the state of the programs before installing (WP-529 F288). The line is
+      # replaced, not added again: README stays as it was when its source has not changed.
+      - name: Put the edition status into the EN-side README
+        if: always() && steps.en_draft.outcome == 'success'
+        run: |
+          R="../en-draft/README.md"
+          if [ -f "$R" ]; then
+            awk -v status="$(cat templates/en-distribution/edition-status.md)" '
+              /^> \*\*Status of this edition\.\*\*/ { skip_blank = 1; next }
+              skip_blank && /^$/ { skip_blank = 0; next }
+              { skip_blank = 0 }
+              /^## / && !done { print status; print ""; done = 1 }
+              { print }
+            ' "$R" > "$RUNNER_TEMP/README.md"
+            grep -q '^> \*\*Status of this edition' "$RUNNER_TEMP/README.md"
+            cat "$RUNNER_TEMP/README.md" > "$R"
           fi
 
       - name: Drop links to files this distribution does not ship

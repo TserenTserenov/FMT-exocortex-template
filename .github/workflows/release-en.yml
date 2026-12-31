@@ -1,0 +1,182 @@
+name: Release English edition
+
+# WP-529 F288 (pilot decision 2026-12-30: one English release per template release, starting with
+# 0.45, after its install and update are checked).
+#
+# Order, by hand, after the Russian vX.Y.Z is out:
+#   1. gh workflow run translate-sync.yml --ref vX.Y.Z      builds and publishes the English tree of
+#                                                            exactly that release;
+#   2. gh workflow run release-en.yml --ref main -f version=X.Y.Z                 checks only;
+#   3. the same with -f publish=true                         tags the checked commit and publishes.
+# One commit of iwesys/IWE is found once and then used by every step: the checks, the tag, the page.
+#
+# Refusals (no tag, no release): no Russian release; en-draft has no published snapshot of its
+# commit; the manifest carries another version; the tree fails check-en-distribution.py; install or
+# update fails on Linux or macOS; the English tag already stands on another commit. A rerun with the
+# tag in place creates only the missing page.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Released template version X.Y.Z"
+        required: true
+      publish:
+        description: "Tag and publish after the checks (false: checks only)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-en
+  cancel-in-progress: false
+
+env:
+  VERSION: ${{ github.event.inputs.version }}
+  TARGET_REPO: iwesys/IWE
+
+jobs:
+  find:
+    runs-on: ubuntu-latest
+    if: github.repository == 'TserenTserenov/FMT-exocortex-template' && github.ref == 'refs/heads/main'
+    outputs:
+      commit: ${{ steps.find.outputs.commit }}
+      previous: ${{ steps.find.outputs.previous }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          fetch-depth: 0
+
+      - name: Find the English commit built from the release
+        id: find
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::version must be X.Y.Z, got '$VERSION'"; exit 1; }
+          gh release view "v$VERSION" --json isDraft,isPrerelease --jq 'select(.isDraft or .isPrerelease | not)' | grep -q . \
+            || { echo "::error::The template has no published release v$VERSION."; exit 1; }
+          SOURCE=$(git rev-parse "v$VERSION^{commit}")
+          git fetch -q origin en-draft:refs/remotes/origin/en-draft
+          git fetch -q "https://github.com/$TARGET_REPO" "+refs/heads/main:refs/remotes/published/main" "+refs/tags/*:refs/published-tags/*"
+          COMMIT=$(bash .github/scripts/find-en-release-commit.sh "$SOURCE" refs/remotes/origin/en-draft refs/remotes/published/main) \
+            || { echo "::error::No published English tree of v$VERSION ($SOURCE). Run: gh workflow run translate-sync.yml --ref v$VERSION"; exit 1; }
+
+          FOUND=$(git show "$COMMIT:update-manifest.json" | jq -r .version)
+          [ "$FOUND" = "$VERSION" ] || { echo "::error::The English manifest at $COMMIT says '$FOUND', not $VERSION."; exit 1; }
+          if git rev-parse -q --verify "refs/published-tags/v$VERSION" > /dev/null; then
+            TAGGED=$(git rev-parse "refs/published-tags/v$VERSION^{commit}")
+            [ "$TAGGED" = "$COMMIT" ] || { echo "::error::Tag v$VERSION of $TARGET_REPO stands on $TAGGED, not on $COMMIT."; exit 1; }
+          fi
+
+          # Installations to update from: the English release just below this one, or, for the first one, the two
+          # revisions people installed from main (22 November and 16 December 2026).
+          PREVIOUS=$( { git for-each-ref --format='%(refname:lstrip=2)' refs/published-tags \
+                          | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; echo "v$VERSION"; } \
+            | sort -uV | sed "/^v$VERSION\$/,\$d" | tail -1)
+          if [ -n "$PREVIOUS" ]; then
+            PREVIOUS=$(git rev-parse "refs/published-tags/$PREVIOUS^{commit}")
+          else
+            PREVIOUS="51e45e5006df01580f94513605332dab92bcb781 125f35b6397c5c0c85d4c0905ad7b97e1788e406"
+          fi
+          echo "commit=$COMMIT" >> "$GITHUB_OUTPUT"
+          echo "previous=$PREVIOUS" >> "$GITHUB_OUTPUT"
+          echo "v$VERSION: template $SOURCE, English $COMMIT, updating from: $PREVIOUS" | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Compare the tree with the release it was built from
+        env:
+          COMMIT: ${{ steps.find.outputs.commit }}
+        run: |
+          python3 -c 'import yaml' 2> /dev/null || python3 -m pip install --quiet --user pyyaml
+          git worktree add -q "$RUNNER_TEMP/ru" "v$VERSION"
+          git worktree add -q --detach "$RUNNER_TEMP/en" "$COMMIT"
+          python3 .github/scripts/check-en-distribution.py "$RUNNER_TEMP/ru" "$RUNNER_TEMP/en"
+
+  upgrade:
+    needs: find
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+      - name: Install it and update older installations to it
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.find.outputs.commit }}
+          PREVIOUS: ${{ needs.find.outputs.previous }}
+        run: |
+          read -r -a previous <<< "$PREVIOUS"
+          bash .github/scripts/test-en-upgrade.sh "$COMMIT" "${previous[@]}"
+
+  publish:
+    needs: [find, upgrade]
+    if: github.event.inputs.publish == 'true'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+
+      - name: Generate iwesys installation token
+        id: iwesys_token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
+        with:
+          app-id: ${{ vars.CANON_SYNC_APP_ID }}
+          private-key: ${{ secrets.CANON_SYNC_APP_KEY }}
+          owner: iwesys
+
+      - name: Create the tag and the release
+        env:
+          GH_TOKEN: ${{ steps.iwesys_token.outputs.token }}
+          COMMIT: ${{ needs.find.outputs.commit }}
+        run: |
+          TAG="v$VERSION"
+          DRAFT=$(gh release view "$TAG" -R "$TARGET_REPO" --json isDraft --jq .isDraft 2> /dev/null || true)
+          if [ "$DRAFT" = true ]; then
+            echo "::error::Release $TAG of $TARGET_REPO was withdrawn (draft). To give it out again: gh release edit $TAG -R $TARGET_REPO --draft=false"
+            exit 1
+          elif [ "$DRAFT" = false ]; then
+            echo "Release $TAG of $TARGET_REPO already exists."
+            exit 0
+          fi
+          # Refuses when the tag appeared on another commit since the check.
+          TAGGED=$(gh api "repos/$TARGET_REPO/commits/$TAG" --jq .sha 2> /dev/null || true)
+          if [[ ! "$TAGGED" =~ ^[0-9a-f]{40}$ ]]; then
+            gh api "repos/$TARGET_REPO/git/refs" -f ref="refs/tags/$TAG" -f sha="$COMMIT" > /dev/null
+          elif [ "$TAGGED" != "$COMMIT" ]; then
+            echo "::error::Tag $TAG stands on $TAGGED, not on $COMMIT."
+            exit 1
+          fi
+          # A fix release of an older line must not send update.sh users back.
+          TAGS=$(gh api --paginate "repos/$TARGET_REPO/tags" --jq '.[].name')
+          HIGHEST=$(printf '%s\n' "$TAGS" "$TAG" | { grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' || true; } | sort -V | tail -1)
+          LATEST=$([ "$HIGHEST" = "$TAG" ] && echo true || echo false)
+          {
+            cat templates/en-distribution/edition-status.md
+            printf '\nBuilt from template release [%s](https://github.com/%s/releases/tag/%s).\n' "$TAG" "$GITHUB_REPOSITORY" "$TAG"
+            # shellcheck disable=SC2016  # the backticks are Markdown
+            printf '\n**Update:** run `bash update.sh` in your IWE template folder. **Install:** see the [README](https://github.com/%s#readme).\n' "$TARGET_REPO"
+          } > "$RUNNER_TEMP/body.md"
+          gh release create "$TAG" -R "$TARGET_REPO" --verify-tag --title "IWE $TAG" \
+            --notes-file "$RUNNER_TEMP/body.md" --latest="$LATEST"
+          echo "latest=$LATEST" >> "$GITHUB_STEP_SUMMARY"
+
+      # The same update as a person runs it, with the real releases/latest.
+      - name: Update an older installation from the published release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          COMMIT: ${{ needs.find.outputs.commit }}
+          PREVIOUS: ${{ needs.find.outputs.previous }}
+        run: |
+          LATEST_TAG=$(gh api "repos/$TARGET_REPO/releases/latest" --jq .tag_name) \
+            || { echo "::error::$TARGET_REPO gives out no latest release after publishing v$VERSION."; exit 1; }
+          if [ "$LATEST_TAG" != "v$VERSION" ]; then
+            echo "The latest release is $LATEST_TAG: an ordinary update does not take v$VERSION."
+            exit 0
+          fi
+          read -r -a previous <<< "$PREVIOUS"
+          if ! LIVE_TAG="v$VERSION" bash .github/scripts/test-en-upgrade.sh "$COMMIT" "${previous[@]}"; then
+            echo "::error::The published release does not update an older installation. Stop giving it out: gh release edit v$VERSION -R $TARGET_REPO --draft"
+            exit 1
+          fi

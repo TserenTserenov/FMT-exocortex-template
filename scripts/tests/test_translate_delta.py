@@ -116,6 +116,90 @@ def test_second_run_with_state_translates_only_changed_file(monkeypatch, repo):
     assert [p.name for p in translated_files] == ["README.md"]  # guide.md unchanged, skipped
 
 
+def test_removed_and_renamed_documents_leave_the_english_tree(monkeypatch, repo):
+    root, _ = repo
+    monkeypatch.setattr(translate, "translate_file", lambda *_args, **_kwargs: ("stub output\n", []))
+    monkeypatch.setattr(translate, "_find_repo_root", lambda _cwd: root)
+    monkeypatch.setattr(translate, "_make_client", lambda: None)
+
+    (root / "docs" / "old.md").write_text("Старый.\n", encoding="utf-8")
+    _git(root, "add", "docs/old.md")
+    _git(root, "commit", "-q", "-m", "add old")
+    newer_sha = _git(root, "rev-parse", "HEAD")
+    _git(root, "rm", "-q", "docs/old.md")
+    _git(root, "mv", "docs/guide.md", "docs/handbook.md")
+    _git(root, "commit", "-q", "-m", "drop old, rename guide")
+
+    # Outside the repository: the output of a delta run is another worktree.
+    out = root.parent / "en-out"
+    (out / "docs").mkdir(parents=True)
+    for name in ("old.md", "guide.md", "english-only.md"):
+        (out / "docs" / name).write_text("English text\n", encoding="utf-8")
+    state_file = out / ".translation-state.yaml"
+    state_file.write_text(yaml.dump({"last_synced_sha": newer_sha}), encoding="utf-8")
+
+    assert translate.run_delta(_stub_args(root, out, state_file), MANIFEST, glossary={}) == 0
+
+    assert sorted(p.name for p in (out / "docs").iterdir()) == ["english-only.md", "handbook.md"]
+
+
+def test_removed_documents_outside_the_translation_scope_stay_in_the_english_tree(monkeypatch, repo):
+    root, _ = repo
+    monkeypatch.setattr(translate, "translate_file", lambda *_args, **_kwargs: ("stub output\n", []))
+    monkeypatch.setattr(translate, "_find_repo_root", lambda _cwd: root)
+    monkeypatch.setattr(translate, "_make_client", lambda: None)
+    outside, excluded = "seed/notes.md", "docs/excluded.md"
+    for rel in (outside, excluded):
+        (root / rel).parent.mkdir(exist_ok=True)
+        (root / rel).write_text("Текст.\n", encoding="utf-8")
+    _git(root, "add", outside, excluded)
+    _git(root, "commit", "-q", "-m", "add both")
+    synced_sha = _git(root, "rev-parse", "HEAD")
+    _git(root, "rm", "-q", outside, excluded)
+    _git(root, "commit", "-q", "-m", "drop both")
+
+    out = root.parent / "en-out"
+    for rel in (outside, excluded):
+        (out / rel).parent.mkdir(parents=True, exist_ok=True)
+        (out / rel).write_text("English text\n", encoding="utf-8")
+    state_file = out / ".translation-state.yaml"
+    state_file.write_text(yaml.dump({"last_synced_sha": synced_sha}), encoding="utf-8")
+    manifest = {"categories": {"D": {**MANIFEST["categories"]["D"], "exclude": [excluded]}}}
+
+    assert translate.run_delta(_stub_args(root, out, state_file), manifest, glossary={}) == 0
+
+    assert (out / outside).is_file()
+    assert (out / excluded).is_file()
+
+
+def test_tag_older_than_the_last_sync_drops_later_documents_and_main_restores_them(monkeypatch, repo):
+    root, _ = repo
+    monkeypatch.setattr(translate, "translate_file", lambda *_args, **_kwargs: ("stub output\n", []))
+    monkeypatch.setattr(translate, "_find_repo_root", lambda _cwd: root)
+    monkeypatch.setattr(translate, "_make_client", lambda: None)
+    branch = _git(root, "rev-parse", "--abbrev-ref", "HEAD")
+    _git(root, "tag", "v1.0.0")
+    (root / "docs" / "later.md").write_text("Позже.\n", encoding="utf-8")
+    _git(root, "add", "docs/later.md")
+    _git(root, "commit", "-q", "-m", "after the release cut")
+
+    out = root.parent / "en-out"
+    state_file = out / ".translation-state.yaml"
+    args = _stub_args(root, out, state_file)
+    assert translate.run_delta(args, MANIFEST, glossary={}) == 0
+    assert (out / "docs" / "later.md").exists()
+
+    _git(root, "checkout", "-q", "v1.0.0")
+    assert translate.run_delta(args, MANIFEST, glossary={}) == 0
+    assert not (out / "docs" / "later.md").exists()
+    state = yaml.safe_load(state_file.read_text(encoding="utf-8"))
+    assert state["last_synced_sha"] == _git(root, "rev-parse", "v1.0.0^{commit}")
+
+    _git(root, "checkout", "-q", branch)
+    assert translate.run_delta(args, MANIFEST, glossary={}) == 0
+    assert (out / "docs" / "later.md").exists()
+
+
 def test_no_changes_writes_state_without_translating(monkeypatch, repo):
     root, _ = repo
     translated_files = []

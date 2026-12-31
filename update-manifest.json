@@ -1121,7 +1121,7 @@
     },
     {
       "path": ".github/workflows/validate-template.yml",
-      "sha256": "f505b21cb09f30c026b689e8cab9dc575af5df9847d8016ca72afb10f5019f7f"
+      "sha256": "4c18a68f310e3cc22495f157954587f8745d3020e112bd835ff33fa38c07eee3"
     },
     {
       "path": ".gitignore",
@@ -1145,7 +1145,7 @@
     },
     {
       "path": "CHANGELOG.md",
-      "sha256": "953259a6d9d23cec6e6fb72db9862977359c8d521cbffb069df25f854a29395a"
+      "sha256": "4bf010c58cf1be834a2b49f2b76b58d04fb86bb1d3bc594f685c48e1e103c55b"
     },
     {
       "path": "CLAUDE.md",
@@ -1565,7 +1565,7 @@
     },
     {
       "path": "generate-manifest.sh",
-      "sha256": "cc21e8c02d87bff9cb42f15b3d1727ff4f7517609629717cfe2468f2a4168f70"
+      "sha256": "139f48d8e34318ec7cb39f10be7dae62a3fc12cc28b013a798ff8bbb428597c6"
     },
     {
       "path": "guide-kit/.gitignore",
@@ -2601,7 +2601,7 @@
     },
     {
       "path": "scripts/check-manifest-coverage.py",
-      "sha256": "8e07ab769bc9bc634a364a915a6f485e0988f30a3fe9e33d8898259ca9b805c0"
+      "sha256": "4cb5e84d0bc34637371dd7ae4f37fe8afa66692b28ff80ff6be7aa77f6e386d0"
     },
     {
       "path": "scripts/check-open-sessions.sh",
@@ -3969,7 +3969,7 @@
     },
     {
       "path": "setup/validate-template.sh",
-      "sha256": "ca5451dabb36d9a10b8dced5c6e0472fcc45ee2397f7f63249f28a43682defad"
+      "sha256": "50ba33dd50e205a237644d91dc591bd748c9652bb443493656a4da1c71e8fc44"
     },
     {
       "path": "update.sh",
@@ -3983,8 +3983,12 @@
     ".github/author-sourced-paths.txt",
     ".github/promotion-status.yaml",
     ".github/scripts/author-source-gate.sh",
+    ".github/scripts/check-en-distribution.py",
+    ".github/scripts/find-en-release-commit.sh",
     ".github/scripts/release-body.sh",
     ".github/scripts/test-author-source-gate.sh",
+    ".github/scripts/test-en-release-scripts.sh",
+    ".github/scripts/test-en-upgrade.sh",
     ".github/scripts/test-release-body.sh",
     ".github/workflows/author-source-gate.yml",
     ".github/workflows/nightly-template-audit.yml",
@@ -4408,6 +4412,7 @@
     "scripts/tests/test_issue_rollback_kimi.sh",
     "scripts/tests/test_issue_watchdog_repo.sh",
     "scripts/tests/test_issue_wp516_verify_skill.py",
+    "scripts/tests/test_issue_wp529_en_draft_validate.sh",
     "scripts/tests/test_issue_wp560_close_archive.sh",
     "scripts/tests/test_issues_919_920_929_day_open.sh",
     "scripts/tests/test_issues_942_944_day_open.sh",

@@ -451,7 +451,12 @@ fi
 # 5. Required files
 echo -n "[5/5] Required files... "
 MISSING=0
-for f in CLAUDE.md ONTOLOGY.md README.md \
+# ONTOLOGY.md is bilingual and the English edition, named so in its manifest, does not ship it.
+ONTOLOGY_FILE=ONTOLOGY.md
+if grep -qs '"description": ".*standalone English IWE distribution' "$TEMPLATE_DIR/update-manifest.json"; then
+    ONTOLOGY_FILE=""
+fi
+for f in CLAUDE.md $ONTOLOGY_FILE README.md \
          memory/MEMORY.md memory/hard-distinctions.md \
          memory/protocol-open.md memory/protocol-close.md \
          memory/navigation.md \
@@ -475,8 +480,11 @@ CHECK6_HITS=""
 # Pattern 1-2: references to the FMT-template path (legacy DP.FM.009)
 # Pattern 3: bare `bash ~/IWE/scripts/X.sh` or `bash $HOME/IWE/scripts/X.sh` without fallback to $IWE_SCRIPTS
 #   (excludes correct `bash ${IWE_SCRIPTS:-$HOME/IWE/scripts}/X.sh`, since after `bash ` comes `${`, not `~` or `$HOME`)
-for pattern in 'FMT-exocortex-template/scripts' \
-               'FMT-exocortex-template/roles/[a-z]*/scripts' \
+# "templat[e]": the English edition is built by replacing the template name with "IWE" in every
+# file; written plainly, pattern 1 became 'IWE/scripts' there and rejected the allowed
+# ${IWE_SCRIPTS:-$HOME/IWE/scripts} (WP-529 F288).
+for pattern in 'FMT-exocortex-templat[e]/scripts' \
+               'FMT-exocortex-templat[e]/roles/[a-z]*/scripts' \
                'bash (~|\$HOME)/IWE/scripts/'; do
     hits=$(grep -rnE "$pattern" \
             "$TEMPLATE_DIR/memory" \
