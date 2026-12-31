@@ -1,5 +1,4 @@
 #!/usr/bin/env bash
-# SNAPSHOT — synced manually via script-promote.sh from IWE/scripts/. Do not edit here directly.
 # routing: helper  skill=day-open  called-by=haiku  deterministic=true
 # see DP.SC.159, DP.ROLE.059
 # day-open-scaffold.sh — deterministic skeleton generation DayPlan
@@ -265,9 +264,9 @@ extract_day_close_carry_over() {
   fi
   if [ -n "$dc_report" ] && [ -f "$dc_report" ]; then
     carry_over=$(awk '
-      /^## [0-9]+\. Open Questions/ || /^## Open Questions/ { found=1; next }
+      /^## ([0-9]+\. )?Open [Qq]uestions/ { found=1; next }
       /^## [0-9]+\. / && found { exit }
-      /^## / && found && !(/^## [0-9]+\. Open Questions/ || /^## Open questions/) { exit }
+      /^## / && found { exit }
       found { print }
     ' "$dc_report" | sed '/^$/d' | head -20)
     if [ -n "$carry_over" ]; then
@@ -338,7 +337,7 @@ extract_strategy_context() {
     # "## Key decisions" rather than "## Priorities", so accept both.
     local priorities
     priorities=$(awk '
-      /^## (Priorities|Key decisions)/ { found=1; next }
+      /^## (Priorities|Key [Dd]ecisions)/ { found=1; next }
       /^## / && found { exit }
       found { print }
     ' "$strategy_file" | sed '/^$/d' | head -12)
@@ -606,7 +605,7 @@ render_world() {
     echo "**World Events:** <!-- PENDING --> [title](url) · [title](url)"
   }
   echo ""
-  echo "**Conclusion:** <!-- PENDING: news-lens — 2-4 sentences: which of these news items are relevant to active WPs (WP-350, WP-330, WP-351 etc.). Use context WeekPlan + WP-Registry. -->"
+  echo "**Summary:** <!-- PENDING: news-lens — 2-4 sentences: which of these news items are relevant to active WPs (WP-350, WP-330, WP-351 etc.). Use context WeekPlan + WP-Registry. -->"
   echo ""
   echo "</details>"
 }
@@ -1289,7 +1288,7 @@ render_fleeting_notes() {
       return (c == "") ? t : c
     }
     BEGIN {
-      mark = "✅([[:space:]]|\302\240)*(p|P)(r|R)(o|O)(p|P)(o|O)(s|S)(e|E)(d|E)(n|N)(o|O)"
+      mark = "✅([[:space:]]|\302\240)*(p|P)(r|R)(o|O)(p|P)(o|O)(s|S)(e|E)(d|D)"
       bold = "^[*][*][^*]+[*][*][[:space:]]*(" mark ".*)?$"
       no_title = "^([>#<]|~~|[-+*][[:space:]]|[0-9]+[.)][[:space:]])"
       first = 1
@@ -1391,7 +1390,7 @@ render_content_cleanup() {
   # kept surfacing months-old closed signals as "N for review" (found 2026-07-28: CC-103,
   # closed 2026-06-14, still showed up because its heading had no ✅).
   local open
-  open=$(awk '/^## (Archive|Reviewed)/{exit} {print}' "$file" \
+  open=$(awk '/^## (Archive|Reviewed|Resolved)/{exit} {print}' "$file" \
     | grep -E '<summary><strong>CC-[0-9]' || true)
   if [ -z "$open" ]; then
     echo "> Reviewed -- no open signals. — no open signals."
@@ -1439,7 +1438,7 @@ render_attention() {
 
   # World without links — we check the already rendered section directly, without a second PENDING.
   # Explicit «disabled»/«config is broken» already visible in the section itself «World» — do not duplicate.
-  if ! printf '%s' "${WORLD_SECTION:-}" | grep -q 'news.enabled: false\|did not parse'; then
+  if ! printf '%s' "${WORLD_SECTION:-}" | grep -q 'news.enabled: false\|could not be parsed'; then
     if ! printf '%s' "${WORLD_SECTION:-}" | grep -q '](http'; then
       items+=("World: section has no source links — fill in manually")
     fi
@@ -1505,7 +1504,7 @@ render_yesterday() {
   # not specified by the day-close protocol, so the grep above is only a secondary signal.
   if [ -z "$dc_committed" ]; then
     local yday_plan="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/archive/day-plans/DayPlan ${YDAY}.md"
-    if [ -f "$yday_plan" ] && grep -qE '<summary><b>Day summary</b></summary>|^### Start tomorrow with' "$yday_plan"; then
+    if [ -f "$yday_plan" ] && grep -qE '<summary><b>Day ([Ss]ummary|[Rr]esults)</b></summary>|^## Day [Rr]esults|^### Start tomorrow with' "$yday_plan"; then
       dc_committed="archived-plan"
     fi
   fi

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 # SNAPSHOT — synced manually via script-promote.sh from IWE/scripts/. Do not edit here directly.
-# day-open-bottleneck-patch.sh — deterministic "Bottleneck of the week" injection (WP-484 Phase2)
+# day-open-bottleneck-patch.sh — deterministic "Weekly bottleneck" injection (WP-484 Phase2)
 #
 # Runs AFTER day-open-llm-fill.py in day-open-pipeline.sh (moved 2026-07-14 — see BUGFIX
-# below) so this script always has the last, authoritative word on "Bottleneck of the week":
+# below) so this script always has the last, authoritative word on "Weekly bottleneck":
 # llm-fill.py fills whole `<details>` chunks generically and cannot be trusted to leave
 # this sub-section untouched, since day-open.checks.md hard-blocks hand-written content
 # here without the BY-SCRIPT marker (feedback_skill_manual_synthesis_bypass, 2026-05-28-04).
@@ -79,11 +79,11 @@ if [ -z "$LATEST_YAML" ]; then
   fi
   # Honest, visible "not done" marker — never a silent gap (WP-484 invariant).
   # Distinct from a hand-written heading: day-open.checks.md recognizes this marker
-  # and reports it as a non-blocking 🟡 in «Needs attention» instead of hard-blocking,
+  # and reports it as a non-blocking 🟡 in «Requires attention» instead of hard-blocking,
   # since nobody is claiming a fake analysis — the headless run structurally cannot
   # invoke the /bottleneck-pick LLM skill on its own.
   SECTION="<!-- BOTTLENECK-PENDING: no-yaml-headless -->
-**Bottleneck of the week:** no data — headless-pipeline cannot invoke LLM-skill \`/bottleneck-pick\`. Run manually: \`/bottleneck-pick --target weekplan --layer intra --horizon week --depth 1\`."
+**Weekly bottleneck:** no data — headless-pipeline cannot invoke LLM-skill \`/bottleneck-pick\`. Run manually: \`/bottleneck-pick --target weekplan --layer intra --horizon week --depth 1\`."
 fi
 
 python3 - "$DAYPLAN" "$SECTION" <<'PYEOF'
@@ -97,7 +97,7 @@ content = open(path).read()
 # chunk holds a second, independent PENDING marker (week_context) — llm-fill.py's
 # has_pending check is whole-chunk, so that marker alone made it regenerate this whole
 # chunk and overwrite an already-inserted BOTTLENECK-PENDING with unmarked prose.
-# Anchor on "**Bottleneck of the week" itself (present in all 3 possible prior states) instead
+# Anchor on "**Weekly bottleneck" itself (present in all 3 possible prior states) instead
 # of one specific predecessor marker, so this script always has the final, authoritative
 # word — paired with running it after llm-fill.py in day-open-pipeline.sh now.
 # bug-2026-07-17: llm-fill.py regenerated «Week context» via LLM and dropped that
@@ -107,7 +107,7 @@ content = open(path).read()
 # so this boundary holds even when </details> itself goes missing upstream.
 pattern = re.compile(
     r'(?:<!-- PENDING: bottleneck-week.*?-->|<!-- BOTTLENECK-PENDING:.*?-->)?'
-    r'\s*\n*\*\*Bottleneck of the week.*?'
+    r'\s*\n*\*\*Weekly bottleneck.*?'
     r'(?=\n\n<!-- PENDING: week_context|\n\n\*\*Week context:|\n\n</details>|\n<summary><b>)',
     re.DOTALL,
 )

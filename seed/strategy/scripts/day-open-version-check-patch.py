@@ -57,13 +57,13 @@ def main():
     patched = append_attention_line(text, behind)
     if patched == text:
         print(
-            f"version-check-patch: stale by {behind} commits but «Needs Attention» header not found — cannot patch, finding lost",
+            f"version-check-patch: stale by {behind} commits but «Requires attention» header not found — cannot patch, finding lost",
             file=sys.stderr,
         )
         return
 
     dayplan.write_text(patched, encoding="utf-8")
-    print(f"version-check-patch: written to «Needs Attention» — stale by {behind} commits", file=sys.stderr)
+    print(f"version-check-patch: written to «Requires attention» — stale by {behind} commits", file=sys.stderr)
 
 
 if __name__ == "__main__":

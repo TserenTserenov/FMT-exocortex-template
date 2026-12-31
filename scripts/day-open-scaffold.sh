@@ -7,13 +7,13 @@
 # Principle «Enforcement requires an observer outside the subject» (DP.ARCH.NNN, Phase5):
 # sections, extracted from config/files/git/scheduler reports — are generated
 # bash'by bash without LLM. Sections, requiring synthesis or MCP, are marked <!-- PENDING: X -->.
-# Hook protocol-artifact-validate.sh already validates 11 mandatory sections;
-# Phase3 will add a check for the absence of PENDING before PENDING before commit.
+# Hook protocol-artifact-validate.sh already checks 11 mandatory sections;
+# Phase3 will add a check for the absence of PENDING before commit.
 #
-# INVARIANT: no single render_*() function does a silent skip silent skip.
+# INVARIANT: not a single render_*() function does a silent skip silent skip.
 # When a section is disabled — always output an explicit status in the format:
 #   > `flag: false` in `config-file` — section is disabled. No data.
-# Violation = skipping a section in DayPlan without DayPlan without explaining the reason.
+# Violation = skipping a section in DayPlan without explaining the reason.
 #
 # Usage:
 #   bash day-open-scaffold.sh [YYYY-MM-DD] > "${IWE_GOVERNANCE_REPO:-DS-strategy}/current/DayPlan YYYY-MM-DD.md"
@@ -104,9 +104,9 @@ if [ -f "$PARAMS_FILE" ] && grep -qE '^multiplier_enabled:[[:space:]]*false([[:s
   MULTIPLIER_ENABLED="false"
 fi
 if [ "$MULTIPLIER_ENABLED" = "false" ]; then
-  BUDGET_FORMAT_HINT='<!-- PENDING: budget — calculate after the plan; multiplier_enabled: false → only «~Yh WP total», without physical time/WakaTime/multiplier. -->'
+  BUDGET_FORMAT_HINT='<!-- PENDING: budget — calculate after the plan; multiplier_enabled: false means only ~Yh WP total, without physical time/WakaTime/multiplier; multiplier_enabled: false → only «~Yh WP total», without physical time/WakaTime/multiplier. -->'
 else
-  BUDGET_FORMAT_HINT='<!-- PENDING: budget — calculate after planning, format see. templates-dayplan.md (budget WP total / phys / multiplier). -->'
+  BUDGET_FORMAT_HINT='<!-- PENDING: budget — calculate after the plan, format see. templates-dayplan.md (budget WP total / phys / multiplier). -->'
 fi
 SERVER_MODE="${IWE_SERVER_MODE:-0}"  # WP-283: 1 = Linux server, Mac-only MCP unavailable
 
@@ -240,12 +240,12 @@ fi
 # --- Deterministic context extractors (WP-7 DAP: strategy + day-close) ---
 extract_day_close_carry_over() {
   local yday="$1"
-  # issue #545: logs root — by the same contract, as the writer
+  # issue #545: logs root — under the same contract, as the writer
   # (session-guard.sh): MC-sessions after migration, legacy otherwise. Explicit
   # IWE_SESSIONS_ROOT, if broken, — visible WARN, not a silent miss.
   local sessions_dir
   if ! sessions_dir=$(iwe_sessions_dir); then
-    echo "WARN: IWE_SESSIONS_ROOT=${IWE_SESSIONS_ROOT:-} unavailable — falling back to legacy-path $(iwe_resolve_governance_repo "${GOVERNANCE_REPO:-}")/sessions" >&2
+    echo "WARN: IWE_SESSIONS_ROOT=${IWE_SESSIONS_ROOT:-} unavailable — reading legacy-path $(iwe_resolve_governance_repo "${GOVERNANCE_REPO:-}")/sessions" >&2
     sessions_dir="$IWE/$(iwe_resolve_governance_repo "${GOVERNANCE_REPO:-}")/sessions"
   fi
   local month="${yday:0:7}"
@@ -258,15 +258,15 @@ extract_day_close_carry_over() {
     dc_report=$(find "$sessions_dir/$month" -maxdepth 1 -type f -name "${yday}-day-close.md" 2>/dev/null | head -1)
   fi
   if [ -z "$dc_report" ]; then
-    # Flat layout (logs directly in the root without a month subfolder, without a month subfolder) —
+    # Flat layout (logs directly in the root, without a per-month subfolder) —
     # fallback path for installations, where the writer was still writing flat (issue #545).
     dc_report=$(find "$sessions_dir" -maxdepth 1 -type f -name "${yday}*day-close*" 2>/dev/null | head -1)
   fi
   if [ -n "$dc_report" ] && [ -f "$dc_report" ]; then
     carry_over=$(awk '
-      /^## [0-9]+\. Open Issues/ || /^## Open Issues/ { found=1; next }
+      /^## ([0-9]+\. )?Open [Qq]uestions/ { found=1; next }
       /^## [0-9]+\. / && found { exit }
-      /^## / && found && !(/^## [0-9]+\. Open Issues/ || /^## Open Issues/) { exit }
+      /^## / && found { exit }
       found { print }
     ' "$dc_report" | sed '/^$/d' | head -20)
     if [ -n "$carry_over" ]; then
@@ -275,17 +275,17 @@ extract_day_close_carry_over() {
     fi
   fi
 
-  # 2. Yesterday DayPlan archive: section "Tomorrow start with"
+  # 2. Yesterday DayPlan archive: section "Start tomorrow with"
   local ydayplan="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/archive/day-plans/DayPlan ${yday}.md"
   if [ -f "$ydayplan" ]; then
-    # issue #1149: the LAST heading-like "Tomorrow start with" opens the section (an
+    # issue #1149: the LAST heading-like "Start tomorrow with" opens the section (an
     # earlier mention in the body is not the handoff list); the section ends at
     # the next heading, </details>, a rule, or the closing footer line.
     carry_over=$(awk '
       { lines[NR] = $0 }
-      /^(#+[[:space:]]+|\*\*)[[:space:]]*Tomorrow start with/ { strict = NR }
-      /^[[:space:]]*(-[[:space:]]+)?Tomorrow start with/ { lead = NR }
-      /Tomorrow start with/ { loose = NR }
+      /^(#+[[:space:]]+|\*\*)[[:space:]]*Start tomorrow with/ { strict = NR }
+      /^[[:space:]]*(-[[:space:]]+)?Start tomorrow with/ { lead = NR }
+      /Start tomorrow with/ { loose = NR }
       END {
         start = strict > lead ? strict : lead
         if (!start) start = loose
@@ -303,17 +303,17 @@ extract_day_close_carry_over() {
     fi
   fi
 
-  echo "none (Day Close for $yday not found)"
+  echo "not found (Day Close for $yday not found)"
 }
 
 extract_strategy_context() {
   local week_num="$1"
-  # issue #545: journals root — by the same contract, as the writer
+  # issue #545: logs root — under the same contract, as the writer
   # (session-guard.sh): MC-sessions after migration, legacy otherwise. Explicit
   # IWE_SESSIONS_ROOT, if broken, — visible WARN, not a silent miss.
   local sessions_dir
   if ! sessions_dir=$(iwe_sessions_dir); then
-    echo "WARN: IWE_SESSIONS_ROOT=${IWE_SESSIONS_ROOT:-} unavailable — reading legacy-path $(iwe_resolve_governance_repo "${GOVERNANCE_REPO:-}")/sessions" >&2
+    echo "WARN: IWE_SESSIONS_ROOT=${IWE_SESSIONS_ROOT:-} not accessible — reading legacy-path $(iwe_resolve_governance_repo "${GOVERNANCE_REPO:-}")/sessions" >&2
     sessions_dir="$IWE/$(iwe_resolve_governance_repo "${GOVERNANCE_REPO:-}")/sessions"
   fi
   local strategy_file=""
@@ -334,10 +334,10 @@ extract_strategy_context() {
 
   if [ -n "$strategy_file" ] && [ -f "$strategy_file" ]; then
     # Extract the first matching priorities-like section. This session format uses
-    # "## Key Decisions" rather than "## Priorities", so accept both.
+    # "## Key decisions" rather than "## Priorities", so accept both.
     local priorities
     priorities=$(awk '
-      /^## (Priorities|Key Decisions)/ { found=1; next }
+      /^## (Priorities|Key [Dd]ecisions)/ { found=1; next }
       /^## / && found { exit }
       found { print }
     ' "$strategy_file" | sed '/^$/d' | head -12)
@@ -421,7 +421,7 @@ read_morning_priorities() {
   local last_updated last_epoch today_epoch diff_days
   last_updated=$(grep "^last_updated:" "$prio_file" 2>/dev/null | sed 's/last_updated:[[:space:]]*//' | tr -d '"' | head -1)
   if [ -z "$last_updated" ]; then
-    echo "⚠️ priorities not shown: in priorities.yaml no last_updated date last_updated — update the file"
+    echo "⚠️ priorities not shown: in priorities.yaml last_updated date is missing last_updated — update the file"
     return 0
   fi
   # Both dates go through _prio_epoch: the difference is whole calendar days.
@@ -437,7 +437,7 @@ read_morning_priorities() {
     return 0
   fi
   if [ "$diff_days" -gt "${PRIORITIES_STALE_DAYS:-3}" ]; then
-    echo "⚠️ priorities are stale: last updated $last_updated (${diff_days}d ago), list not carried over — update priorities.yaml at Day Close"
+    echo "⚠️ priorities are stale: updated $last_updated (${diff_days}d ago), list not carried over — update priorities.yaml at Day Close"
     return 0
   fi
 
@@ -472,13 +472,13 @@ CALENDAR_HEAD
   if [ "$CALENDAR_SOURCE" = "script" ]; then
     cat <<CALENDAR_SCRIPT
 <!-- PENDING: calendar — source: only bash \$IWE_SCRIPTS/server-calendar.sh $DATE
-  (params.yaml: calendar_source: script); do not query the calendar connector.
+  (params.yaml: calendar_source: script); do not invoke the calendar connector.
   Show ALL events of the day (00:00–23:59 MSK). Format: table + row of free blocks ≥1h. -->
 CALENDAR_SCRIPT
   else
     cat <<CALENDAR_CONNECTOR
 <!-- PENDING: calendar — single source: calendar connector (MCP-tools
-  calendar; names depend on the installation, name contains «calendar» case-insensitive, e.g.. mcp__claude_ai_Google_Calendar__* — actual names
+  calendar; names depend on the installation, the name contains «calendar» case-insensitive, e.g.. mcp__claude_ai_Google_Calendar__* — actual names
   take from the tool list of the current session). Retrieve the list of pilot calendars
   (own + connected shared), then events of each for $DATE (00:00–23:59 MSK).
   Show ALL events of the day across all found calendars.
@@ -502,7 +502,7 @@ CALENDAR_TABLE
 
 # --- Strategy_day guard (Phase6 WP-264) ---
 # If today is strategy_day → do not generate DayPlan (SKILL.md step 4).
-# Returns exit 2; extension handles this code and outputs the message Claude.
+# Returns exit 2; extension handles this code and prints the message Claude.
 # DAY_OPEN_FORCE_STRATEGY_DAY=1 bypasses the guard without changing default behavior —
 # an extension point for a caller that wants this scaffold's output on a
 # strategy_day too (e.g. to build an "Day Opening" section inside WeekPlan).
@@ -533,7 +533,7 @@ if [ "$YAML_PARSE_OK" = "true" ]; then
     exit 2
   fi
 else
-  echo "day-open-scaffold: WARN: day-rhythm-config.yaml failed to parse ($YAML_PARSE_ERROR) — strategy_day not verified, DayPlan generated as on a regular day" >&2
+  echo "day-open-scaffold: WARN: day-rhythm-config.yaml could not be parsed ($YAML_PARSE_ERROR) — strategy_day not verified, DayPlan generated as on a regular day" >&2
 fi
 
 # --- Section: Pomodoro/rhythm ---
@@ -551,7 +551,7 @@ render_video() {
   local enabled
   enabled=$(read_yaml "video.enabled")
   if [ "$enabled" != "True" ]; then
-    echo "> \`video.enabled: false\` in \`day-rhythm-config.yaml\` — section disabled. No data."
+    echo "> \`video.enabled: false\` in \`day-rhythm-config.yaml\` — section is disabled. No data."
     return
   fi
   local dirs=("$HOME/Documents/Zoom" "$HOME/Documents/Telemost" "$HOME/Telemost Video Recordings")
@@ -582,22 +582,22 @@ render_world() {
   echo "<summary><b>World</b></summary>"
   echo ""
   if [ "$YAML_PARSE_OK" != "true" ]; then
-    echo "> ⚠️ \`day-rhythm-config.yaml\` failed to parse ($YAML_PARSE_ERROR) — could not read \`news.enabled\`. No data, until the config is fixed."
+    echo "> ⚠️ \`day-rhythm-config.yaml\` could not be parsed ($YAML_PARSE_ERROR) — could not read \`news.enabled\`. No data, until the config is fixed."
     echo ""
     echo "</details>"
     return 0
   fi
   enabled=$(read_yaml "news.enabled")
   if [ "$enabled" != "True" ]; then
-    echo "> \`news.enabled: false\` in \`day-rhythm-config.yaml\` — section disabled. No data."
+    echo "> \`news.enabled: false\` in \`day-rhythm-config.yaml\` — section is disabled. No data."
     echo ""
     echo "</details>"
     return 0
   fi
   bash "$IWE/scripts/server-news.sh" "$CONFIG" 2>/dev/null || {
-    echo "<!-- PENDING: world — RSS feeds unavailable (server-news.sh failed with an error). Each item = markdown URL. -->"
+    echo "<!-- PENDING: world — RSS feeds unavailable (server-news.sh exited with error). Each item = markdown URL. -->"
     echo ""
-    echo "> ⚠️ Data-contract: every thesis in the section «World» must contain markdown-link to source [title](url)."
+    echo "> ⚠️ Data-contract: each thesis in the section «World» must contain markdown-link to source [title](url)."
     echo "> If the source is unavailable — use placeholder [source unavailable](n/a) and mark 🔴 in «Requires Attention»."
     echo ""
     echo "**AI/LLM:** <!-- PENDING --> [title](url) · [title](url)"
@@ -621,7 +621,7 @@ render_bot_qa() {
     if [ "${TRIAGE_PF:-unknown}" = "fail" ]; then
       echo "**Delta:** ⚠️ Report feedback-triage for $DATE is missing. Scheduler, probably, is not running (downtime ≥1 day)."
     elif [ "${TRIAGE_PF:-unknown}" = "disabled" ]; then
-      echo "**Delta:** feedback-triage not installed on this machine"
+      echo "**Delta:** feedback-triage is not installed on this machine"
     else
       echo "**Delta:** no data (report for $DATE is missing)"
     fi
@@ -632,14 +632,14 @@ render_bot_qa() {
     echo "| Urgent | no data |"
   fi
   echo
-  # Step 5 SKILL: core smoke synchronously. Previously left as PENDING-placeholder (bug-2026-06-12).
+  # Step 5 SKILL: core smoke synchronously. Previously it was left as a PENDING-placeholder (bug-2026-06-12).
   local smoke_script="$TEMPLATE_SCRIPTS_DIR/day-open-smoke.sh" smoke_json
   if [ -f "$smoke_script" ]; then
     smoke_json=$(bash "$smoke_script" 2>/dev/null)
     if [ -n "$smoke_json" ]; then
       echo "**Smoke-tests:** \`$smoke_json\`"
     else
-      echo "**Smoke-tests:** script returned empty — check \`$smoke_script\`"
+      echo "**Smoke-tests:** script returned empty output — check \`$smoke_script\`"
     fi
   else
     echo "**Smoke-tests:** script not found (\`$smoke_script\`)"
@@ -666,9 +666,9 @@ run_bounded() {
   rm -f "$out_file"
 }
 
-# iwe_repo_dirs — prints subdirectories containing .git, deduplicated by real
+# iwe_repo_dirs — prints subdirectories with .git, deduplicated by real
 # physical path. Without this repo-symlink alias (e.g.. legacy-repository name,
-# left as compat-shim after renaming) is treated as a separate repository
+# left as a compat-shim after renaming) is treated as a separate repository
 # on equal footing with the original — duplicate rows in activity tables, inflated by a factor of two
 # commit counter in «Yesterdays Summary» (discovered 2026-07-17).
 iwe_repo_dirs() {
@@ -686,9 +686,9 @@ iwe_repo_dirs() {
 
 # --- Section: New issues in repositories (issue sweep, 2 days) ---
 # Signal channel from day-open/SKILL.md:54 (previously existed only in the spec, not in code).
-# Lazy: cache 1h + fallback when gh is unavailable gh — does not break pipeline (requirement of peer-session 2026-06-04-32).
+# Lazy: cache 1h + fallback when gh is unavailable gh — does not break pipeline (requirement from peer-session 2026-06-04-32).
 # Each `gh issue list` is limited to $ISSUE_SWEEP_TIMEOUT seconds (issue #241: on WSL2
-# a single hung network call without a time-box would stall the entire sweep for 180s+ with no output).
+# a single hung network call without a time-box would hang the entire sweep for sweep for 180s+ with no output).
 render_repo_issues() {
   command -v gh >/dev/null 2>&1 || { echo "_gh CLI unavailable — issue sweep skipped._"; return; }
   local cache="/tmp/iwe-issue-sweep-$DATE.md"
@@ -696,8 +696,8 @@ render_repo_issues() {
     cat "$cache"; return
   fi
   # issue #241 (residual gap): gh auth status makes a network request to GitHub API
-  # for token validation — on WSL2 with a problematic network connection it may hang with the same class of
-  # bug, that is already fixed for gh issue list below. run_bounded does not forward exit-code
+  # for token validation — on WSL2 with a problematic network connection it can hang with the same class of
+  # bug, that is already closed for gh issue list below. run_bounded does not propagate exit-code
   # of the wrapped command (returns the status cat/rm) — therefore we pass the result via
   # a marker in stdout, and not via "if ! run_bounded ...".
   local auth_ok
@@ -742,7 +742,7 @@ render_repo_issues() {
 
 # --- Section: Activity overview across all repos (commits, 2 days) — WP-5 Phase 2026-06-11 P2 ---
 # Complements issue-sweep: what changed in each repo (including Template IWE / FMT),
-# and not only new issues. Signal «where work was happening» for the daily/weekly plan.
+# not only new issues. Signal «where work was happening» for the daily and weekly plan/weekly.
 render_repo_activity() {
   local since out="" any=0 repo slug n last
   since=$(date -v-2d +%Y-%m-%d 2>/dev/null || date -d "2 days ago" +%Y-%m-%d 2>/dev/null)
@@ -843,17 +843,17 @@ render_iwe_status() {
   echo "|------------|--------|--------|"
 
   # Per-role launchd agents. issue #412: previously the list of four agents was
-  # hardcoded (com.iwe.day-open/com.strategist.notereview/com.pulse.daily/
-  # com.aisystant.profiler.recalculate) — on installations where the actual agents present, where the actual agents present
+  # hard-coded (com.iwe.day-open/com.strategist.notereview/com.pulse.daily/
+  # com.aisystant.profiler.recalculate) — on installations where the actual agents present are, where the actual agents present are
   # different per-role units (for example com.strategist.morning/weekreview),
-  # the row could never turn green: the hardcoded agents were always "missing", while the actual
-  # installed ones were not checked at all. Instead of a fixed expectation list — we read,
-  # what is actually present in ~/Library/LaunchAgents/ on this machine, and check
-  # exactly that (the same principle, that non-deploy ⚪ ≠ failure in Scheduler/triage
+  # the row could never turn green: the hard-coded agents were perpetually "missing", while the actually
+  # installed ones were not checked at all. Instead of a hard-coded expectation list — we now read,
+  # what is actually present in ~/Library/LaunchAgents/ on this machine, and verify
+  # exactly that (the same principle, that not-deployed ⚪ ≠ failure in Scheduler/triage
   # above). The filter is restricted to known IWE-prefixes (not a bare `com.*.plist`,
   # code review found: would have matched any third-party plist — Docker, Adobe,
-  # Google Keystone etc.., reproducing the same symptom of never «never
-  # green» in reverse, false positives instead of missed entries).
+  # Google Keystone etc.reproducing the same symptom of never., reproducing the same symptom of never «never
+  # green» but in the opposite direction, false positives instead of false negatives).
   if command -v launchctl &>/dev/null; then
     local plist_dir="$HOME/Library/LaunchAgents"
     local agents_bad="" agents_checked=0
@@ -973,13 +973,13 @@ render_iwe_status() {
     # can be broken, so this is "not installed" (⚪), not "could not check" (🟡).
     echo "| Scout | ⚪ | not installed on this machine |"
   else
-    echo "| Scout | 🟡 | status Scout is undefined (preflight unavailable) |"
+    echo "| Scout | 🟡 | status Scout could not be determined (preflight unavailable) |"
   fi
 
   # Scheduler / feedback-triage healthcheck with failure mode A/B/C
   # see: peer-session 2026-05-30-07-gap-list-day-open sub-step 4
   # Mode A — cron is not running (no unit, no logs 7+ days)
-  # Mode B — cron started, report is empty (all clean, no complaints) = ok 🟢
+  # Mode B — cron started, report is empty (all clear, no complaints) = OK 🟢
   # Mode C — unit is loaded, but cron has not fired yet (grace window until 06:30) = 🟡 pending
   local triage_file="$IWE/DS-agent-workspace/scheduler/feedback-triage/$DATE.md"
   local watchdog_log="$HOME/logs/synchronizer/feedback-watchdog-$DATE.log"
@@ -991,8 +991,8 @@ render_iwe_status() {
   last_watchdog_log=$(ls -t "$HOME/logs/synchronizer/feedback-watchdog-"*.log 2>/dev/null | head -1 || echo "")
   local last_feedback_triage_log
   last_feedback_triage_log=$(ls -t "$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/logs/feedback-triage"*.log 2>/dev/null | head -1 || echo "")
-  # issue #261: old mask matched only legacy-labels (iwe.scheduler etc..), which do not cover
-  # do not match either current per-role units, nor even the template com.exocortex.scheduler.plist.
+  # issue #261: the old mask only matched legacy-labels (iwe.scheduler etc...), which do not cover
+  # neither the current per-role units are matched current per-role units, nor even the template com.exocortex.scheduler.plist.
   # WP-5 Ubuntu-audit fact #4: launchctl unconditionally also meant Linux always saw this
   # as false (launchctl doesn't exist there) — iwe_scheduler_active() (lib/common.sh)
   # branches launchd/systemd by what's actually on PATH.
@@ -1043,10 +1043,10 @@ render_iwe_status() {
   elif [ "$triage_report_health" = failed ] || [ "$watchdog_health" = failed ] || [ "$triage_stdout_health" = failed ]; then
     echo "| Scheduler/triage | 🔴 | triage log or report for $DATE contains an error — check $triage_file, $watchdog_log, $feedback_triage_log |"
   elif [ "$scheduler_log_health" = deferred ]; then
-    echo "| Scheduler/triage | 🟡 | run for $DATE deferred from-due to a concurrent run; check that the other run has finished — $scheduler_log |"
+    echo "| Scheduler/triage | 🟡 | run for $DATE deferred due to-due to concurrent run; check completion of the other run — $scheduler_log |"
   elif [ "$triage_report_health" = unverified ] || [ "$watchdog_health" = unverified ] ||
        [ "$triage_stdout_health" = unverified ]; then
-    echo "| Scheduler/triage | 🟡 | file for $DATE exists, but successful completion of triage is not confirmed — check $triage_file, $watchdog_log, $feedback_triage_log |"
+    echo "| Scheduler/triage | 🟡 | file for $DATE exists, but successful triage completion is not confirmed — check $triage_file, $watchdog_log, $feedback_triage_log |"
   elif [ "$scheduler_log_health" = unverified ]; then
     echo "| Scheduler/triage | 🟡 | scheduler log for $DATE exists, but a clean completed run is not confirmed — check $scheduler_log |"
   elif [ "$scheduler_log_health" = completed ] || [ "$triage_report_health" = completed ] ||
@@ -1055,17 +1055,17 @@ render_iwe_status() {
     # is failed, deferred or unverified.
     echo "| Scheduler/triage | 🟢 | report or clean run for $DATE confirmed (Mode B ok) |"
   elif [ "$scheduler_state" = "not_deployed" ]; then
-    # issue #347: the scheduler was never deployed here -- no unit, no — no unit, nor
-    # crontab-entry, not a single log entry in the entire history. This is not a failure, but a non-installation:
+    # issue #347: the scheduler has never been deployed here — no unit, nor
+    # crontab-entries, not a single log entry in the entire history. This is not an incident, but a non-installation:
     # ⚪ no incident. The real Mode A remains below, under deployed_inactive.
-    echo "| Scheduler/triage | ⚪ | scheduler is not deployed on this machine (no unit, no crontab, no logs) — installation: see. roles/ROLE-CONTRACT.md |"
+    echo "| Scheduler/triage | ⚪ | scheduler is not deployed on this machine (no unit, nor crontab, nor logs) — installation: see. roles/ROLE-CONTRACT.md |"
   elif [ "$scheduler_state" = "unknown" ]; then
-    # Check was not possible (no user-level systemd bus systemd in WSL/container etc.etc.).
-    # «Unable to check» does not resolve to green, nor to red and does not raise an incident.
-    echo "| Scheduler/triage | 🟡 | scheduler status could not be checked (service manager query failed with an error) — status unknown |"
+    # Check failed (no user systemd bus systemd in WSL/container etc.etc.).
+    # «Unable to check» does not resolve to green, nor to red and does not generate an incident.
+    echo "| Scheduler/triage | 🟡 | scheduler status check failed (service manager query returned an error) — status unknown |"
   elif [ "$has_launchd_unit" = "true" ] && [ "$in_grace_window" = "true" ]; then
-    # Mode C: unit is loaded, but cron has not fired yet (before 06:30)
-    echo "| Scheduler/triage | 🟡 | Mode C: unit loaded, waiting cron (06:00) — grace window before 06:30 |"
+    # Mode C: unit is loaded, but cron has not fired yet (until 06:30)
+    echo "| Scheduler/triage | 🟡 | Mode C: unit loaded, waiting cron (06:00) — grace window until 06:30 |"
   elif [ "$has_launchd_unit" = "true" ] && { [ -n "$last_watchdog_log" ] || [ -n "$last_feedback_triage_log" ]; }; then
     # Mode B-2: a historical log proves deployment, not today's completion.
     local last_log_age_days=-1
@@ -1085,12 +1085,12 @@ render_iwe_status() {
     fi
   elif [ "$has_launchd_unit" = "true" ] && [ -z "$last_watchdog_log" ] && [ -z "$last_feedback_triage_log" ]; then
     # issue #292 follow-up to #261: unit(s) scheduler units are registered (some-one
-    # deployed roles on this machine), but NOT A SINGLE feedback-triage log feedback-triage has ever existed
-    # NEVER (not only today/recently — ls -t empty across entire history). This is not
-    # «cron did not run» (Mode A), this is «role feedback-triage is not deployed on
-    # this installation» — absence of the role is not a failure, ⚪. True Mode A (cron
-    # infra entirely absent) remains below, under has_launchd_unit=false.
-    echo "| Scheduler/triage | ⚪ | role feedback-triage is not deployed on this machine (scheduler unit is present, triage logs have never existed) |"
+    # deployed roles on this machine), but NOT A SINGLE log feedback-triage was ever produced
+    # NEVER (not only today/recently — ls -t empty across the full history). This is not
+    # «cron did not fire» (Mode A), this is «role feedback-triage is not deployed on
+    # this installation» — absence of the role is not an incident, ⚪. True Mode A (cron
+    # infra is entirely absent) remains below, under has_launchd_unit=false.
+    echo "| Scheduler/triage | ⚪ | role feedback-triage is not deployed on this machine (scheduler unit is present, triage logs were never produced) |"
   else
     # Mode A: cron is not running (no unit in launchctl) + no recent logs
     local last_log_age_days="∞"
@@ -1122,15 +1122,15 @@ render_iwe_status() {
     fi
 
     # Auto-create incident-file if none exists for today AND not explicitly suppressed (issue
-    # #292: the filename contains the date — [ ! -f incident_file ] never triggered
-    # for «today is a different date» again, `status: deferred` in the file from the previous date
-    # did not survive a date change. A separate marker without a date — survives.
+    # #292: the file name contains the date — [ ! -f incident_file ] never triggered
+    # on «today is a different date» again, `status: deferred` in the file with yesterdays date
+    # did not survive a date rollover. A separate marker without a date — survives it.
     local incident_suppress="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/inbox/.incident-suppress-scheduler-cron-not-fired"
     local incident_file="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/inbox/INCIDENT-scheduler-cron-not-fired-$DATE.md"
     if [ -f "$incident_suppress" ]; then
-      echo "  (incident suppressed: $incident_suppress — delete the file, to resume auto--creation)"
+      echo "  (incident suppressed: $incident_suppress — delete the file, to resume auto-creation)"
     elif [ "${DAY_OPEN_SCAFFOLD_READ_ONLY:-0}" = "1" ]; then
-      echo "> ⚠️ Mode A: scheduler is not running. Local draft does not create an incident in governance: \`$incident_file\`. Check the scheduler before the Day Open."
+      echo "> ⚠️ Mode A: scheduler is not running. The local draft does not create an incident in governance: \`$incident_file\`. Check the scheduler before the Day Open."
     elif [ ! -f "$incident_file" ]; then
       mkdir -p "$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/inbox"
       cat > "$incident_file" <<INCEOF
@@ -1140,19 +1140,19 @@ incident_id: INC-$DATE-scheduler-cron-not-fired
 severity: critical
 opened: $DATE
 detected_by: day-open-scaffold.sh (auto Mode A)
-mode: A (cron not running)
+mode: A (cron is not running)
 status: open
 owner: pilot
 related_wp: WP-7, WP-178, WP-356
 auto_generated: true
 ---
 
-# Incident: scheduler/feedback-watchdog not running ($DATE)
+# Incident: scheduler/feedback-watchdog is not running ($DATE)
 
 ## Symptom (auto-detected)
 
 - $launcher_hint: no scheduler unit is registered or active
-- Evidence of a past deployment on this machine is present -- otherwise the line would be WP not deployed and this file would not have been created (issue #347) — otherwise the line would be ⚪ «not deployed», and this file would not have been created (issue #347)
+- Signs of a previous deployment on this machine are present — otherwise the line would be ⚪ «not deployed», and this file would not have been created (issue #347)
 - Latest log \`~/logs/synchronizer/scheduler-*.log\` older than 24h (or absent)
 - Mode A classification (see. peer-session 2026-05-30-07 §Gap 3)
 
@@ -1164,13 +1164,13 @@ auto_generated: true
 
 ## Auto-generation note
 
-This file was created automatically day-open-scaffold.sh on every detection of Mode A — the file name contains the date, so tomorrows Mode A will create a NEW file with a new date regardless of, what you do with this one (editing frontmatter inside a dated file does not survive a date change — issue #292).
+This file was created automatically day-open-scaffold.sh on every detection of Mode A — the file name contains the date, therefore tomorrows Mode A will create a NEW file with a new date regardless of what, you do with this one (editing frontmatter inside a dated file does not survive a date change — issue #292).
 
-If you decide to postpone the fix and avoid receiving a new incident-file every day — create a marker:
+If it is decided to postpone the fix and avoid receiving a new incident-file every day — create a marker:
 \`\`\`bash
 touch "$incident_suppress"
 \`\`\`
-Delete the marker, to resume auto-creation.
+Remove the marker, to resume auto-creation.
 INCEOF
     fi
   fi
@@ -1197,21 +1197,21 @@ INCEOF
   # update.sh check (FMT)
   # issue #241 (residual gap): the call performs a network ls-remote/fetch internally —
   # without a time-box the same class of hang on WSL2 reproduces even after
-  # fix a3d0b95 (that fix addressed only gh issue list below in the heredoc).
+  # the fix a3d0b95 (that fix closed only gh issue list further down heredoc).
   # issue #278: full --check without --fast compares 500+ files line by line —
-  # definitively does not fit within the time-box, the update is silently lost as "checked".
+  # demonstrably does not fit within the time-box, the update is silently lost as "verified".
   # --fast (issue #230) compares only the manifest version — one second instead of minutes.
   if [ -d "$IWE/IWE" ]; then
-    # issue #406: three defects here previously combined into an evergreen line —
-    # (1) the emoji was hardcoded 🟢 without branching; (2) update.sh since then (issue #230/
-    # #288) returns 5 different wordings with prefix ✓/⚠ — the old grep on grep on
+    # issue #406: three defects here previously combined into an ever-green line —
+    # (1) the emoji was hard-coded 🟢 without branching; (2) update.sh since then (issue #230/
+    # #288) emits 5 different wordings with prefix ✓/⚠ — the old grep on grep on
     # literal "Version matches"/"Version differs" did not cover either the branch
-    # «composition changed», nor the current success wording («…match», not
-    # «matches»), and on an empty match silently fell through to 🟢; (3) section
-    # «Needs Attention» collects only 🟡/🔴 lines — since this line could not
-    # become non-green, an available update never appeared there. Emoji
-    # is now determined from the first character of the actual output (✓ → 🟢, ⚠ → 🟡),
-    # and is not guessed in advance.
+    # «contents changed», nor the current success wording («…match», not
+    # «matches»), and on an empty match it silently fell through to 🟢; (3) section
+    # «Needs attention» collects only 🟡/🔴 lines — since this line could not
+    # become non-green, an available update never appeared there. The emoji
+    # is now derived from the first character of the actual output (✓ → 🟢, ⚠ → 🟡),
+    # not guessed in advance.
     local upd_output upd_emoji upd_status
     upd_output=$(run_bounded "${ISSUE_SWEEP_TIMEOUT:-10}" bash -c \
       "cd '$IWE/IWE' && bash update.sh --check --fast 2>&1")
@@ -1219,7 +1219,7 @@ INCEOF
     case "$upd_status" in
         ✓*) upd_emoji="🟢" ;;
         ⚠*) upd_emoji="🟡" ;;
-        *) upd_emoji="🟡"; upd_status="${upd_status:-could not determine status (time-out or empty output update.sh --check --fast)}" ;;
+        *) upd_emoji="🟡"; upd_status="${upd_status:-could not determine status (time-out or empty output from update.sh --check --fast update.sh --check --fast)}" ;;
     esac
     echo "| Update IWE | $upd_emoji | ${upd_status} |"
   fi
@@ -1252,17 +1252,17 @@ render_scout() {
     echo
     echo "Path: \`$scout_dir/\`"
   else
-    echo "> No report for $DATE — Scout did not run or has not finished yet"
+    echo "> No report for $DATE — Scout was not started or has not finished yet"
     echo "> **Review status:** — (no findings)"
   fi
 }
 
-# --- Section: Fleeting-notes parsing (fleeting-notes) ---
-# Parses inbox/fleeting-notes.md for notes, awaiting a pilot decision: lines **Title**
-# (new) and notes marked with ✅proposed in the first line (the agent wrote a proposal, decision
-# is up to the pilot; the model may have dropped bold formatting or appended a trailing fragment, #961). Deferred 🔄 do not count.
+# --- Section: Notes parsing (fleeting-notes) ---
+# Parses inbox/fleeting-notes.md for notes, awaiting a decision from the pilot: lines **Title**
+# (new) and notes marked with ✅proposed in the first line (the agent recorded a proposal, decision
+# up to the pilot; the model may have dropped bold formatting or appended a trailing fragment, #961). Deferred 🔄 do not count.
 # If empty → "no notes" without the marker PENDING → LLM does not touch the section.
-# If present → table rows with real headings and PENDING for PENDING for Type/Proposal.
+# If present → table rows with real headings and PENDING for Type/Proposal.
 # Bold **text** in GitHub does not create anchors — links without #anchor.
 render_fleeting_notes() {
   local notes_file="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/inbox/fleeting-notes.md"
@@ -1288,7 +1288,7 @@ render_fleeting_notes() {
       return (c == "") ? t : c
     }
     BEGIN {
-      mark = "✅([[:space:]]|\302\240)*(p|P)(r|R)(e|E)(d|D)(l|L)(o|O)(zh|Zh)(e|E)(n|N)(o|O)"
+      mark = "✅([[:space:]]|\302\240)*(p|P)(r|R)(o|O)(p|P)(o|O)(s|S)(e|E)(d|D)"
       bold = "^[*][*][^*]+[*][*][[:space:]]*(" mark ".*)?$"
       no_title = "^([>#<]|~~|[-+*][[:space:]]|[0-9]+[.)][[:space:]])"
       first = 1
@@ -1342,10 +1342,10 @@ render_gate_metrics() {
   if [ ! -f "$script" ]; then
     echo "> ⚠️ Script gate-metrics.sh not found: \`$script\`"
   elif [ ! -f "$log" ]; then
-    echo "> Log gate-decisions log not found: \`$log\`"
+    echo "> Log gate-of gate decisions not found: \`$log\`"
     echo "> Run \`iwe-agent-dispatcher.py\` or \`overnight-auditor.sh\`, so that data appears."
   else
-    bash "$script" "$log" "$DATE" 2>/dev/null || echo "> ⚠️ gate-metrics.sh exited with an error"
+    bash "$script" "$log" "$DATE" 2>/dev/null || echo "> ⚠️ gate-metrics.sh finished with an error"
   fi
   echo ""
   echo "</details>"
@@ -1353,10 +1353,10 @@ render_gate_metrics() {
 
 # --- Section: KE-queue (reports pending review) ---
 # Counts extraction-reports with status: pending-review. Anchor '^status:' is required:
-# without it grep catches status mentions inside report bodies (cross-batch ID awareness, bug-files)
-# and inflates the count. Outputs FILE NAMES, not just the count — self-check for the operator.
-# SLA for review — ≤24h (DP.SC.004). Replaced manual <!-- PENDING -->, where 10.06.2026
-# a false «0 pending-review» while a report was actually pending (bug-2026-06-10-ke-queue-drift).
+# without it grep catches status mentions in the body of reports (cross-batch ID awareness, bug-files)
+# and inflates the count. Outputs the NAMES of files, not just the number — self-check for the pilot.
+# SLA for review — ≤24h (DP.SC.004). Replaced the manual <!-- PENDING -->, where 10.06.2026
+# a false «0 pending-review» when a report was actually pending (bug-2026-06-10-ke-queue-drift).
 render_ke_candidates() {
   local dir="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/inbox/extraction-reports"
   local files
@@ -1384,16 +1384,16 @@ render_content_cleanup() {
     echo "> Knowledge base cleanup signal registry is not configured."
     return
   fi
-  # Only CC-entries before the first "## Archive"/"## Resolved" heading are open --
+  # Only CC-entries before the first "## Archive"/"## Reviewed" heading are open --
   # resolved entries move under those headings but their <summary> line itself never
   # gets a ✅ marker (only a prose note in "## Metrics"), so filtering on ✅ alone
   # kept surfacing months-old closed signals as "N for review" (found 2026-07-28: CC-103,
   # closed 2026-06-14, still showed up because its heading had no ✅).
   local open
-  open=$(awk '/^## (Archive|Resolved)/{exit} {print}' "$file" \
+  open=$(awk '/^## (Archive|Reviewed|Resolved)/{exit} {print}' "$file" \
     | grep -E '<summary><strong>CC-[0-9]' || true)
   if [ -z "$open" ]; then
-    echo "> Resolved — no open signals."
+    echo "> Reviewed -- no open signals. — no open signals."
     return
   fi
   local count
@@ -1425,22 +1425,22 @@ render_attention() {
   if printf '%s' "${DAY_CLOSE_CARRY_OVER:-}" | grep -q '(deferred'; then
     local deferred_count
     deferred_count=$(printf '%s' "$DAY_CLOSE_CARRY_OVER" | grep -c '(deferred')
-    items+=("carry-over: $deferred_count WPs from yesterdays Day Close were deferred and did not make it into todays plan — decide, whether to take them")
+    items+=("carry-over: $deferred_count WP from yesterdays Day Close were deferred and did not make it into todays plan — decide, whether to pick up")
   fi
 
-  # IWE-traffic-light: any row 🟡/🔴 in the already-rendered table (Scout, Scheduler/triage,
-  # Update IWE, FPF/SPF/ZP etc..) — the table itself already carries the specifics, we simply quote it.
+  # IWE-traffic light: any row 🟡/🔴 in the already rendered table (Scout, Scheduler/triage,
+  # Update IWE, FPF/SPF/ZP etc.etc.) — the table itself already carries the specifics, we simply quote it.
   local status_row
   while IFS= read -r status_row; do
     [ -z "$status_row" ] && continue
-    items+=("traffic-light: ${status_row}")
+    items+=("traffic light: ${status_row}")
   done < <(printf '%s\n' "${IWE_STATUS_TABLE:-}" | grep -E '🟡|🔴' | sed -E 's/^\| *//; s/ *\|$//; s/ *\| */: /g')
 
-  # World without links — we check the already-rendered section directly, without a second PENDING.
-  # Explicit «disabled»/«config broken» already visible in the section itself «World» — we do not duplicate it.
+  # World without links — we check the already rendered section directly, without a second PENDING.
+  # Explicit «disabled»/«config is broken» already visible in the section itself «World» — do not duplicate.
   if ! printf '%s' "${WORLD_SECTION:-}" | grep -q 'news.enabled: false\|could not be parsed'; then
     if ! printf '%s' "${WORLD_SECTION:-}" | grep -q '](http'; then
-      items+=("World: section has no source links at all — fill in manually")
+      items+=("World: section has no source links — fill in manually")
     fi
   fi
 
@@ -1450,11 +1450,11 @@ render_attention() {
     local ke_oldest
     ke_oldest=$(bash "$smoke_script" 2>/dev/null | jq -r '.ke_oldest_days // empty' 2>/dev/null)
     if [[ "$ke_oldest" =~ ^[0-9]+$ ]] && [ "$ke_oldest" -ge 3 ]; then
-      items+=("🔴 knowledge-entry queue (KE) is growing ${ke_oldest} d. in a row (SLA ≤24h) — process via /apply-captures")
+      items+=("🔴 knowledge entry queue (KE) has been growing ${ke_oldest} d. in a row (SLA ≤24h) — process via /apply-captures")
     fi
   fi
 
-  # Org-signals R31 — only rows with status ⚠, everything else (✅) not a pilot signal.
+  # Org-signals R31 — only rows with status ⚠, the rest (✅) not a pilot signal.
   local orgdev_file="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/current/orgdev-signals.md"
   if [ -f "$orgdev_file" ]; then
     local warn_row
@@ -1504,7 +1504,7 @@ render_yesterday() {
   # not specified by the day-close protocol, so the grep above is only a secondary signal.
   if [ -z "$dc_committed" ]; then
     local yday_plan="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/archive/day-plans/DayPlan ${YDAY}.md"
-    if [ -f "$yday_plan" ] && grep -qE '<summary><b>Day summary</b></summary>|^### Start tomorrow with' "$yday_plan"; then
+    if [ -f "$yday_plan" ] && grep -qE '<summary><b>Day ([Ss]ummary|[Rr]esults)</b></summary>|^## Day [Rr]esults|^### Start tomorrow with' "$yday_plan"; then
       dc_committed="archived-plan"
     fi
   fi
@@ -1514,9 +1514,9 @@ render_yesterday() {
     echo "**Commits:** $total in $repos repos | **WP closed:** no data (Day Close for $YDAY not found)"
   fi
   echo
-  # Extension point: custom hook for additional status signals (e.g.. sleep/heart rate
+  # Extension point: author-defined hook for additional state signals (e.g.. sleep/pulse
   # resting). L1 does not know, what exactly the hook prints hook — all logic is in extensions/, which
-  # template users without their own extension-extension file will simply not have it.
+  # for template users who do not have their own extension-file will simply not be present.
   if [ -x "$IWE/extensions/day-open.summary-extra.sh" ]; then
     local extra_summary
     if ! extra_summary=$("$IWE/extensions/day-open.summary-extra.sh" "$YDAY"); then
@@ -1531,7 +1531,7 @@ render_yesterday() {
     grep "^| " "$day_report_file" | grep -v "^| WP\|^| Time\|^|---" | sed 's/^/- /'
   else
     # Fallback: scan sessions directly for yesterday if DayReport is absent
-    # issue #545: see. extract_day_close_carry_over — journal root per
+    # issue #545: see. extract_day_close_carry_over — root of logs per
     # writer contract (MC-sessions / legacy), broken explicit
     # IWE_SESSIONS_ROOT — visible WARN.
     local sessions_dir
@@ -1565,15 +1565,15 @@ render_yesterday() {
   if [ -n "$dc_committed" ]; then
     echo "<!-- PENDING: key — 1-3 significant results from yesterday (requires synthesis from commits) -->"
   else
-    echo "_Key highlights will appear after Day Close for $YDAY._"
+    echo "_Key results will appear after Day Close for $YDAY._"
   fi
 }
 
 # --- Section: Compact Dashboard (WP-7 Block DOC) ---
-# Output goes to stdout AFTER EOF-block DayPlan via marker ---COMPACT-DASHBOARD---
-# Read by agent/pilot as the daily summary; does not go into DayPlan-file.
-# INVARIANT: scaffold does NOT populate the top-7 WPs-7 WP — plan is still empty (PENDING).
-# Top-7 builds day-open-llm-fill.py from the completed section «Plan for today»
+# Output to stdout AFTER EOF-block DayPlan via marker ---COMPACT-DASHBOARD---
+# Read by agent/pilot as daily summary; not included in DayPlan-file.
+# INVARIANT: scaffold does NOT populate top-7 WPs-7 WP — plan is still empty (PENDING).
+# Top-7-7 is built by day-open-llm-fill.py from the completed section «Plan for today»
 # (function rebuild_compact_dashboard, WP-5 Phase 2026-06-11 P1).
 render_compact_dashboard() {
   echo ""
@@ -1597,9 +1597,9 @@ render_compact_dashboard() {
     echo ""
   fi
 
-  # Traffic light — critical items
+  # Traffic light — critical positions
   echo "**IWE overnight:**"
-  # WP-5 Ubuntu-audit actual #4: this used the same pre-#261 legacy label regex as
+  # WP-5 Ubuntu-audit fact #4: this used the same pre-#261 legacy label regex as
   # the OTHER launchctl check in this file (fixed above) — AND was unconditional
   # launchctl, so Linux always read 🔴 regardless of the actual systemd timers.
   # issue #347: this line used to collapse every non-active result into 🔴, including
@@ -1611,12 +1611,12 @@ render_compact_dashboard() {
     active)            short_label="🟢" ;;
     deployed_inactive) short_label="🔴 not running" ;;
     not_deployed)      short_label="⚪ not deployed on this machine" ;;
-    *)                 short_label="🟡 state unknown" ;;
+    *)                 short_label="🟡 status unknown" ;;
   esac
   echo "  Scheduler: $short_label"
   local fpf_status fpf_fetch_ok
-  # issue #241 (residual gap): the same unprotected git fetch, the same class of hang.
-  # run_bounded does not propagate exit-code — the result is passed via a marker in stdout.
+  # issue #241 (residual gap): the same unguarded git fetch, the same class of hang.
+  # run_bounded does not forward exit-code — the result is passed via a marker in stdout.
   fpf_fetch_ok=$([ -d "$IWE/FPF/.git" ] && run_bounded "${ISSUE_SWEEP_TIMEOUT:-10}" \
     bash -c "git -C '$IWE/FPF' fetch --quiet 2>/dev/null && echo ok")
   if [ "$fpf_fetch_ok" = "ok" ]; then
@@ -1643,7 +1643,7 @@ render_compact_dashboard() {
 render_self_dev() {
   local draft_list="$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/drafts/draft-list.md"
   if [ ! -f "$draft_list" ]; then
-    SELF_DEV_TABLE_THEME="topic not set — discuss with pilot (drafts/draft-list.md not found)"
+    SELF_DEV_TABLE_THEME="topic not set -- discuss with pilot (drafts/draft-list.md not found) — discuss with pilot (drafts/draft-list.md not found)"
     SELF_DEV_BLOCK="**Active draft:** no data (drafts/draft-list.md not found)"
     return
   fi
@@ -1663,7 +1663,7 @@ render_self_dev() {
       exit
     }' "$draft_list")
   if [ -z "$row" ]; then
-    SELF_DEV_TABLE_THEME="topic not set — discuss with pilot (no active drafts)"
+    SELF_DEV_TABLE_THEME="topic not set -- discuss with pilot (no active drafts) — discuss with pilot (no active drafts)"
     SELF_DEV_BLOCK="**Active draft:** no active drafts (priority list is empty or all items are completed)"
     return
   fi
@@ -1698,7 +1698,7 @@ render_self_dev
 # SWEEP_WP_LIST: WP-NNN IDs for the "Plan for today" PENDING instructions (line ~973) —
 # tells the LLM which open WPs beyond priorities.yaml to consider for today's plan.
 SWEEP_WP_FULL=$(bash "$IWE/scripts/active-wp-sweep.sh" "$IWE/${IWE_GOVERNANCE_REPO:-DS-strategy}/inbox" "$IWE" 2>/dev/null \
-  || echo "<!-- active-wp-sweep: startup error -->")
+  || echo "<!-- active-wp-sweep: launch error -->")
 SWEEP_WP_LIST=$(echo "$SWEEP_WP_FULL" \
   | grep -oE '\*\*WP-[0-9]+\*\*' | tr -d '*' | tr '\n' ' ' | sed 's/  */ /g' || true)
 
@@ -1731,11 +1731,11 @@ generated_by: day-open-scaffold.sh (WP-264 Phase2)
 
 # Day Plan: $DAY_NUM $MONTH_RU $YEAR ($DOW_RU)
 
-<!-- URGENT (TIS=U): output ONLY when 🔴 (failed smoke / broken integration / EMERGENCY in priorities.yaml / blocked pipeline). On a green day — «no urgent items». -->
+<!-- URGENT (TFV=U): display ONLY when 🔴 (failed smoke / broken integration / EMERGENCY in priorities.yaml / blocked pipeline). On a green day — «no urgent items». -->
 <details>
 <summary><b>🚨 Urgent</b></summary>
 
-<!-- PENDING: urgent — if in «Platform Health» contains 🔴 OR in priorities.yaml flag EMERGENCY: table | What | System | Action | ETA |. Otherwise one line: «— no urgent items (green day)». -->
+<!-- PENDING: urgent — if in «Platform Health» contains 🔴 OR in priorities.yaml flag EMERGENCY: table | What | System | Action | ETA |. Otherwise a single line: «— no urgent items (green day)». -->
 
 </details>
 
@@ -1754,13 +1754,13 @@ $SELF_DEV_BLOCK
 <!-- PENDING: today_plan — synthesis of the day plan table.
 
 AUTHORITATIVE SOURCE OF ORDER: «Morning priorities (priorities.yaml)» below.
-RULE: EVERY WP from priorities.yaml MUST be in the table — in the same order (first = topmost row).
-EXCEPTION: A WP may be omitted only if its status in inbox/WP-NNN.md is explicitly equal to 'done' or 'closed' (or it is marked ✅ in WP-REGISTRY with strikethrough). Before excluding — verify.
+RULE: EVERY WP from priorities.yaml MUST appear in the table — in the same order (first = topmost row).
+EXCEPTION: A WP may be omitted only if its status in inbox/WP-NNN.md is explicitly set to 'done' or 'closed' (or it is marked ✅ in WP-REGISTRY with strikethrough). Before omitting — verify.
 PITFALL: «Phase1-Phase3 ✅ closed yesterday» does NOT mean, that the entire WP is closed. Phase ≠ WP. Check status in inbox/WP-NNN.md.
 FORBIDDEN: to include in the plan WPs, closed yesterday (present in «closed yesterday» + ✅ in REGISTRY). For example, WP-362 is closed — it is not in the plan.
 
 After priorities.yaml — supplement from carry-over and SWEEP_WP_LIST those WPs, that are not in priorities.yaml and that are still open.
-Every WP from «Mandatory daily WPs» below (if the section is not empty) MUST be in the table — the source is already resolved deterministically, not by config text.
+Every WP from «Mandatory daily WPs» below (if the section is not empty) MUST be in the table — the source has already been resolved deterministically, not by config text.
 KE-row: bash $TEMPLATE_SCRIPTS_DIR/ke-queue-stats.sh --dayplan-row (real budget, not the literal «1h»).
 Active WPs to include (from sweep + WeekPlan union): $SWEEP_WP_LIST
 -->
@@ -1772,14 +1772,14 @@ ${MORNING_PRIORITIES:-  (not set — update current/priorities.yaml)}
 ${STRATEGY_CONTEXT:-not found}
 
 **Mandatory daily WPs (mandatory_daily_wps):**
-${MANDATORY_DAILY_WPS:-  (not set — day-rhythm-config.yaml does not contain an active key mandatory_daily_wps)}
+${MANDATORY_DAILY_WPS:-  (not set — day-rhythm-config.yaml does not contain the active key mandatory_daily_wps)}
 
-| 🚦 | TVS | # | WP | h | Status |
+| 🚦 | UIC | # | WP | h | Status |
 |----|-----|---|-----|---|--------|
 | ⚫ | I | N | **Self-development** — $SELF_DEV_TABLE_THEME | 1-2 | pending |
 | 🔴 | U | NNN | **<!-- PENDING -->** | X | pending |
 
-> IUC: **I** = Important (development / critical for R1-R6) · **C** = Current (planned work) · **U** = Urgent (pipeline blocker, duplicated in header 🚨)
+> UIC: **I** = Important (development / critical for R1-R6) · **C** = Current (planned work) · **U** = Urgent (pipeline threat, duplicated in header 🚨)
 
 **Day budget:** $BUDGET_FORMAT_HINT
 
@@ -1811,11 +1811,11 @@ $(render_bot_qa)
 
 $IWE_STATUS_TABLE
 
-**New issues in repositories (over the last 2 days):**
+**New issues in repositories (over 2 days):**
 
 $(render_repo_issues)
 
-**Activity by repository (over the last 2 days, including IWE Template IWE):**
+**Activity across repositories (over 2 days, including IWE Template IWE):**
 
 $(render_repo_activity)
 
@@ -1841,7 +1841,7 @@ $(render_ke_candidates)
 $(render_gate_metrics)
 
 <details>
-<summary><b>Author knowledge base cleanup</b></summary>
+<summary><b>Proprietary knowledge base cleanup</b></summary>
 
 $(render_content_cleanup)
 
@@ -1856,7 +1856,7 @@ $(render_content_cleanup)
 **TTL overdue:** <!-- PENDING: D-NNN (expired YYYY-MM-DD), ... or «no overdue items» -->
 **TTL soon:** <!-- PENDING: D-NNN (expires YYYY-MM-DD, in N days), ... or «none» -->
 
-<!-- PENDING: content — table 1-3 topics from the publication plan W{N}. Source: WeekPlan or Strategy.md. -->
+<!-- PENDING: content — table 1-3 topics from the publication schedule W{N}. Source: WeekPlan or Strategy.md. -->
 
 </details>
 
@@ -1867,14 +1867,14 @@ $WORLD_SECTION
 
 <!-- PENDING: bottleneck-week — run /bottleneck-pick --target weekplan --layer intra --horizon week --depth 1 and insert 4-6 lines as the FIRST subsection: SC-failing, Bottleneck, Class (Policy/Resource/Cognitive), Stage 1, Signal. Source: extensions/day-open.after.md:158-191 -->
 
-**Week bottleneck (SC-first, $DATE):** <!-- PENDING -->
+**Weekly bottleneck (SC-first, $DATE):** <!-- PENDING -->
 
-<!-- PENDING: week_context — week focus + current budget/multiplier + TOC. Source: ${IWE_GOVERNANCE_REPO:-DS-strategy}/current/WeekPlan W$WEEK_NUM*.md. -->
+<!-- PENDING: week_context — weekly focus + current budget/multiplier + TOC. Source: ${IWE_GOVERNANCE_REPO:-DS-strategy}/current/WeekPlan W$WEEK_NUM*.md. -->
 
 </details>
 
 <details>
-<summary><b>Yesterday summary ($YDAY_NUM $YDAY_MONTH_RU)</b></summary>
+<summary><b>Yesterdays results ($YDAY_NUM $YDAY_MONTH_RU)</b></summary>
 
 $(render_yesterday)
 

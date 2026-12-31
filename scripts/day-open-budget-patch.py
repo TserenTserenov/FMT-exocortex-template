@@ -40,7 +40,7 @@ BUDGET_RE = re.compile(
 # deterministic string.
 H_CELL_RE = re.compile(r"^(\d+(?:\.\d+)?)h?$")
 
-ATTENTION_HEADER_RE = re.compile(r"(<summary><b>Needs Attention</b></summary>\s*\n)")
+ATTENTION_HEADER_RE = re.compile(r"(<summary><b>Requires attention</b></summary>\s*\n)")
 
 
 def parse_args():
@@ -170,7 +170,7 @@ def read_phys_hours(priorities_path):
 
 def append_attention_finding(text, finding):
     """Same non-blocking-finding pattern as day-open-priorities-patch.py: write
-    into the DayPlan's own «Needs Attention» section instead of failing the
+    into the DayPlan's own «Requires attention» section instead of failing the
     pipeline. Returns (patched_text, written: bool)."""
     line = f"- ⚠️ {finding}\n"
     patched, n = ATTENTION_HEADER_RE.subn(r"\1" + line, text, count=1)

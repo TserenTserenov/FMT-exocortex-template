@@ -59,7 +59,7 @@ for hook in pre-commit pre-push; do
 done
 if [ -n "$MISSING_SOURCE" ]; then
   echo "⚠️  Canonical hooks source hooks not found or incomplete:$MISSING_SOURCE"
-  echo "   Looked in \$IWE_TEMPLATE, \$IWE_ROOT/IWE, \$HOME/IWE/IWE."
+  echo "   Searched in \$IWE_TEMPLATE, \$IWE_ROOT/IWE, \$HOME/IWE/IWE."
   echo "   core.hooksPath not changed."
   exit 1
 fi
@@ -72,7 +72,7 @@ fi
 for hook in pre-commit pre-push; do
   if [ -L "$HOOK_DIR/$hook" ]; then
     echo "❌ Refusing symlink hook target: $HOOK_DIR/$hook" >&2
-    echo "   No hook hook and core.hooksPath not changed." >&2
+    echo "   No hook was installed and core.hooksPath was not changed." >&2
     exit 1
   fi
 done
@@ -97,7 +97,7 @@ for hook in pre-commit pre-push; do
   if [ ! -f "$target" ]; then
     copy_hook_atomically "$source_hook" "$target"
   elif ! cmp -s "$source_hook" "$target"; then
-    echo "⚠️  $hook differs from the canonical template — keeping the local version (do not self-heal content, see. WP-484 in the comment above)."
+    echo "⚠️  $hook differs from the canonical template — keeping the local version (do not auto-heal content, see. WP-484 in the comment above)."
   fi
 
   [ -f "$target" ] && chmod +x "$target"

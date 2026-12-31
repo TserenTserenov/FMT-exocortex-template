@@ -72,7 +72,7 @@ fi
 for hook in pre-commit pre-push; do
   if [ -L "$HOOK_DIR/$hook" ]; then
     echo "❌ Refusing symlink hook target: $HOOK_DIR/$hook" >&2
-    echo "   No hook and core.hooksPath were changed hook and core.hooksPath were not changed." >&2
+    echo "   No hook was installed and core.hooksPath was not changed." >&2
     exit 1
   fi
 done

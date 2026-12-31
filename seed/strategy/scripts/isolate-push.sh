@@ -129,7 +129,7 @@ def worktree_state_hash(worktree):
     git_dir_path = git_dir_name if os.path.isabs(git_dir_name) else os.path.join(worktree, git_dir_name)
     git_dir_path = os.path.realpath(git_dir_path)
     if git_dir_path == physical_git_common_dir(worktree):
-        raise RuntimeError("conflict-state-hash conflict-state-hash requires a separate linked worktree linked worktree")
+        raise RuntimeError("conflict-state-hash requires a separate linked linked worktree")
     feed_filesystem_tree(digest, "worktree-gitdir", git_dir_path)
 
     # `git diff` and ordinary status deliberately omit ignored files. They
@@ -191,25 +191,25 @@ def atomic_write(path, record):
 operation = sys.argv[1]
 if operation == "hash":
     if len(sys.argv) != 3:
-        fail("internal argument error for conflict-state-hash conflict-state-hash")
+        fail("internal argument error for conflict-state-hash")
     try:
         print(worktree_state_hash(sys.argv[2]))
     except (OSError, RuntimeError) as error:
-        fail("failed to take a snapshot of the conflict worktree: %s worktree: %s" % error)
+        fail("failed to capture snapshot of conflicted worktree: %s" % error)
     raise SystemExit(0)
 
 if operation not in {"cleanup", "release"} or len(sys.argv) != 8:
-    fail("internal argument error for retry cleanup retry cleanup")
+    fail("internal argument error for retry cleanup")
 
 requested_path, control_worktree, expected_commits_csv, target_branch, home, cleanup_token = sys.argv[2:8]
 if not re.fullmatch(r"[0-9a-f]{32}", cleanup_token):
-    fail("retry cleanup token retry cleanup token is missing or corrupted")
+    fail("retry cleanup token is missing or corrupted")
 expected_commits = expected_commits_csv.split(",")
 if not expected_commits or any(
     not re.fullmatch(r"[0-9a-fA-F]{40,64}", commit)
     for commit in expected_commits
 ):
-    fail("expected list commits for retry cleanup is corrupted")
+    fail("expected list of commits for retry cleanup is corrupted")
 
 physical_path = os.path.realpath(requested_path)
 attempt_id = os.path.basename(physical_path)
@@ -227,7 +227,7 @@ else:
 record_path = os.path.join(registry, attempt_id + ".json")
 lock_path = os.path.join(registry, ".registry.lock")
 if not os.path.isdir(registry) or not os.path.isfile(record_path) or os.path.islink(record_path):
-    fail("passport retry cleanup not found or is unsafe")
+    fail("passport retry cleanup not found or not safe")
 
 with open(lock_path, "w", encoding="utf-8") as lock:
     fcntl.flock(lock, fcntl.LOCK_EX)
@@ -240,17 +240,17 @@ with open(lock_path, "w", encoding="utf-8") as lock:
     if record.get("owner") != "isolate-push":
         fail("passport retry cleanup has a foreign owner")
     if record.get("attempt_id") != attempt_id:
-        fail("attempt id of passport does not match the path")
+        fail("attempt id passport attempt id does not match the path")
     stored_path = record.get("worktree_path")
     if not isinstance(stored_path, str) or os.path.realpath(stored_path) != physical_path:
         fail("passport path retry cleanup does not match")
     source_worktree = record.get("source_worktree")
     if not isinstance(source_worktree, str) or os.path.realpath(source_worktree) != os.path.realpath(expected_source):
-        fail("source_worktree of passport does not match the call owner")
+        fail("source_worktree passport source_worktree does not match the call owner")
     if record.get("target_branch") != target_branch:
-        fail("target_branch of passport does not match")
+        fail("target_branch passport target_branch does not match")
     if record.get("source_commits") != expected_commits:
-        fail("source_commits of passport does not match")
+        fail("source_commits passport source_commits does not match")
     status_value = record.get("status")
     handoff_id = hashlib.sha256(cleanup_token.encode("ascii")).hexdigest()
     if operation == "release":
@@ -268,7 +268,7 @@ with open(lock_path, "w", encoding="utf-8") as lock:
                     control_worktree, "worktree", "list", "--porcelain"
                 ).decode("utf-8", "surrogateescape")
             except (OSError, RuntimeError) as error:
-                fail("could not confirm completed handoff: %s" % error)
+                fail("failed to confirm completed handoff: %s" % error)
             if control_common != target_common or not any(
                 line.startswith("worktree ")
                 and os.path.realpath(line[9:]) == physical_path
@@ -277,25 +277,25 @@ with open(lock_path, "w", encoding="utf-8") as lock:
                 fail("completed handoff no longer points to a live worktree")
             raise SystemExit(0)
         if record.get("retry_cleanup_token") != cleanup_token:
-            fail("retry cleanup token of passport does not match")
+            fail("retry cleanup token passport retry cleanup token does not match")
         if status_value not in {
             "retry-pending-classification",
             "needs-manual-resolve",
             "retry-cleanup-in-progress",
         }:
-            fail("passport is not awaiting classification by retry-wrapper")
+            fail("passport is not awaiting retry-wrapper classification retry-wrapper")
         if (
             status_value == "retry-cleanup-in-progress"
             and record.get("retry_cleanup_claim") != cleanup_token
         ):
-            fail("transient cleanup claimed by another owner")
+            fail("transient cleanup transient cleanup is held by a different owner")
         if not os.path.isdir(physical_path):
-            fail("conflicting worktree is already absent")
+            fail("conflicted worktree is already absent")
         try:
             control_common = physical_git_common_dir(control_worktree)
             target_common = physical_git_common_dir(physical_path)
             if control_common != target_common:
-                fail("control worktree belongs to another git-repository")
+                fail("control worktree belongs to a different git git-repository")
             listed = git_output(
                 control_worktree, "worktree", "list", "--porcelain"
             ).decode("utf-8", "surrogateescape")
@@ -305,9 +305,9 @@ with open(lock_path, "w", encoding="utf-8") as lock:
                 for line in listed.splitlines()
             )
             if not registered:
-                fail("conflicting path is not registered as a worktree")
+                fail("conflicted path is not registered as a worktree")
         except (OSError, RuntimeError) as error:
-            fail("could not hand off conflict to manual resume: %s" % error)
+            fail("failed to hand off conflict to manual resume: %s" % error)
         # Handoff is non-destructive. Drift since the original snapshot is
         # therefore a reason to preserve the copy, not to reject the handoff.
         # A fresh hash is useful for audit but is not an availability gate:
@@ -333,14 +333,14 @@ with open(lock_path, "w", encoding="utf-8") as lock:
         raise SystemExit(0)
 
     if record.get("retry_cleanup_token") != cleanup_token:
-        fail("retry cleanup token of passport does not match")
+        fail("retry cleanup token passport retry cleanup token does not match")
     expected_hash = record.get("conflict_state_hash")
     if not isinstance(expected_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", expected_hash):
-        fail("passport contains no verifiable snapshot of the conflict state")
+        fail("passport contains no verifiable snapshot of the conflicted state")
 
     if status_value == "removed-retry":
         if os.path.exists(physical_path):
-            fail("removed-retry points to an existing worktree")
+            fail("removed-retry removed-retry points to an existing worktree")
         try:
             if physical_git_common_dir(control_worktree) != record.get("retry_cleanup_git_common_dir"):
                 fail("control worktree does not match the repository of the completed cleanup")
@@ -348,12 +348,12 @@ with open(lock_path, "w", encoding="utf-8") as lock:
                 "utf-8", "surrogateescape"
             )
         except (OSError, RuntimeError) as error:
-            fail("could not verify terminal cleanup: %s" % error)
+            fail("failed to verify terminal cleanup: %s" % error)
         if any(
             line.startswith("worktree ") and os.path.realpath(line[9:]) == physical_path
             for line in listed.splitlines()
         ):
-            fail("removed-retry is still registered as a worktree")
+            fail("removed-retry still registered as worktree")
         raise SystemExit(0)
 
     if status_value == "retry-cleanup-in-progress":
@@ -365,14 +365,14 @@ with open(lock_path, "w", encoding="utf-8") as lock:
                 fail("control worktree does not match the repository of the incomplete cleanup")
             listed = git_output(control_worktree, "worktree", "list", "--porcelain").decode("utf-8", "surrogateescape")
         except (OSError, RuntimeError) as error:
-            fail("could not verify registration of incomplete cleanup: %s" % error)
+            fail("failed to verify registration of incomplete cleanup: %s" % error)
         registered = any(
             line.startswith("worktree ") and os.path.realpath(line[9:]) == physical_path
             for line in listed.splitlines()
         )
         if not os.path.exists(physical_path):
             if registered:
-                fail("path has disappeared, but is still registered; passport saved as transient")
+                fail("path has disappeared, but is still registered; passport saved transient")
             record["status"] = "removed-retry"
             record["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
             record.pop("retry_cleanup_claim", None)
@@ -380,19 +380,19 @@ with open(lock_path, "w", encoding="utf-8") as lock:
             raise SystemExit(0)
         try:
             if not registered or physical_git_common_dir(physical_path) != expected_common:
-                fail("existing path of incomplete cleanup is corrupted or deregistered")
+                fail("existing path of incomplete cleanup is corrupted or unregistered")
             if worktree_state_hash(physical_path) != expected_hash:
-                fail("existing worktree modified after claim; passport saved as transient")
+                fail("existing worktree modified after claim; passport saved transient")
         except (OSError, RuntimeError) as error:
-            fail("could not verify surviving worktree cleanup: %s" % error)
+            fail("failed to verify surviving worktree cleanup: %s" % error)
         record["status"] = "retry-pending-classification"
         record["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
         record.pop("retry_cleanup_claim", None)
         atomic_write(record_path, record)
-        fail("interrupted cleanup resumed before removal cleanup before removal; worktree preserved")
+        fail("interrupted cleanup restored cleanup before deletion; worktree preserved")
 
     if status_value != "retry-pending-classification":
-        fail("passport does not expect classification retry-wrapper")
+        fail("passport is not awaiting classification retry-wrapper")
     if not os.path.isdir(physical_path):
         fail("conflicting worktree is already absent")
 
@@ -409,7 +409,7 @@ with open(lock_path, "w", encoding="utf-8") as lock:
         if not registered:
             fail("conflicting path is not registered as worktree")
         if worktree_state_hash(physical_path) != expected_hash:
-            fail("conflicting worktree modified after checkout; automatic cleanup is forbidden")
+            fail("conflicting worktree modified after issuance; automatic cleanup is forbidden")
     except (OSError, RuntimeError) as error:
         fail("failed to validate retry cleanup: %s" % error)
 
@@ -454,10 +454,10 @@ with open(lock_path, "w", encoding="utf-8") as lock:
                 record["updated_at"] = time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime())
                 atomic_write(record_path, record)
         detail = removal.stderr.decode("utf-8", "replace").strip()
-        fail("failed to remove intermediate worktree; retry stopped: %s" % detail)
+        fail("failed to remove intermediate worktree; retry halted: %s" % detail)
 
     if os.path.exists(physical_path):
-        fail("git reported success cleanup, but path worktree remained; passport saved transient")
+        fail("git reported success cleanup, but the path worktree remained; passport saved transient")
     try:
         listed_after = git_output(control_worktree, "worktree", "list", "--porcelain").decode(
             "utf-8", "surrogateescape"
@@ -470,7 +470,7 @@ with open(lock_path, "w", encoding="utf-8") as lock:
     ):
         fail("path removed, but worktree remained registered; passport saved transient")
     if os.environ.get("ISOLATE_PUSH_TEST_FAIL_RETRY_FINALIZE") == "1":
-        fail("test stop after removal before finalize")
+        fail("test stop after deletion before finalize")
 
     record["status"] = "removed-retry"
     record.pop("retry_cleanup_claim", None)
@@ -521,13 +521,13 @@ if [ -z "$TARGET_BRANCH" ]; then
 fi
 
 git -C "$SOURCE_WORKTREE" rev-parse --is-inside-work-tree >/dev/null 2>&1 \
-  || { echo "isolate-push: $SOURCE_WORKTREE — not git worktree" >&2; exit 1; }
+  || { echo "isolate-push: $SOURCE_WORKTREE — is not a git worktree" >&2; exit 1; }
 
 # defense in depth: session-guard.sh may check this too for a faster UX
 # message, but this script must not be the only thing standing between a
 # partially-committed session and a push that silently drops the rest.
 if [ -n "$(git -C "$SOURCE_WORKTREE" status --porcelain 2>/dev/null)" ]; then
-  echo "isolate-push: $SOURCE_WORKTREE has uncommitted changes — commit or clean up before push" >&2
+  echo "isolate-push: $SOURCE_WORKTREE has uncommitted changes -- commit or clean up before — commit or clean up before push" >&2
   exit 1
 fi
 
@@ -555,7 +555,7 @@ post_publish_reconcile() {  # <pushed-oid>
   bash "$tool" "$canon" "$TARGET_BRANCH" "$1" 2>&1 | sed 's/^/isolate-push: /' || true
 }
 [ -n "$SOURCE_BRANCH" ] && [ "$SOURCE_BRANCH" != "HEAD" ] \
-  || { echo "isolate-push: detached HEAD in $SOURCE_WORKTREE, aborting" >&2; exit 1; }
+  || { echo "isolate-push: detached HEAD in $SOURCE_WORKTREE, refusing" >&2; exit 1; }
 
 if [ -n "$EXACT_COMMIT" ]; then
   git -C "$SOURCE_WORKTREE" cat-file -e "$EXACT_COMMIT^{commit}" 2>/dev/null \
@@ -568,12 +568,12 @@ TEMP_STORE_DIR="$(dirname "$SOURCE_WORKTREE")/.isolate-push-tmp"
 
 # F5 (peer-session 2026-08-21-02-day-close-anomaly-classes): attempt passport —
 # in the external registry, NOT inside worktree (marker in checkout would make worktree
-# dirty and would break the criterion clean for the future sweeper). Statuses: active on
+# dirty and would break the criterion clean for the future sweeper). Statuses: active upon
 # creation; retry-pending-classification — while retry-wrapper decides unilaterally,
 # whether to delete the conflict; needs-manual-resolve — after atomic handoff to a human;
 # removed/done — when worktree removed. Sweeper (directory WP-545)
 # may only touch marked records with proven reachability
-# commits — the deletion itself is not introduced by this fix.
+# of commits — the deletion itself is not introduced by this fix.
 ATTEMPT_REGISTRY=""
 if [ "$(basename "$(dirname "$SOURCE_WORKTREE")")" = "isolated-worktrees" ]; then
   ATTEMPT_REGISTRY="$(dirname "$(dirname "$SOURCE_WORKTREE")")/isolate-push-attempts"
@@ -588,7 +588,7 @@ if [ -z "$ATTEMPT_UUID" ]; then
   ATTEMPT_UUID=$(python3 -c "import secrets; print(secrets.token_hex(4))" 2>/dev/null || true)
 fi
 if [ -z "$ATTEMPT_UUID" ]; then
-  echo "isolate-push: neither uuidgen, nor python3 secrets are unavailable — without a random attempt id we do not operate (fail closed)" >&2
+  echo "isolate-push: neither uuidgen, nor python3 secrets are unavailable — without a random attempt id we do not proceed (fail closed)" >&2
   exit 1
 fi
 
@@ -596,7 +596,7 @@ attempt_marker() {
   # $1=attempt_id $2=status $3=worktree_path $4=commits(space-separated)
   # [$5=create_only] [$6=retry_cleanup_token] [$7=conflict_state_hash]
   # review-01 High-6: write under lock registry, via temp+rename; failure of the INITIAL
-  # record (create_only=1) — not WARN, but a hard failure (the passport is required before any work).
+  # record (create_only=1) — not WARN, but a refusal (passport is required before work begins).
   [ -d "$ATTEMPT_REGISTRY" ] || mkdir -p "$ATTEMPT_REGISTRY" 2>/dev/null
   python3 - "$ATTEMPT_REGISTRY" "$1" "$2" "$3" "$4" "$SOURCE_WORKTREE" "${5:-0}" "$TARGET_BRANCH" "${6:-}" "${7:-}" <<'PYEOF'
 import json, sys, time, os, fcntl
@@ -617,7 +617,7 @@ with open(lock_path, "w") as lock:
                 rec = {}
         else:
             rec = {}
-        # Cold review 2026-08-30 Critical-2: the resume that lost the race resume must not
+        # Cold review 2026-08-30 Critical-2: the race loser resume must not
         # overwrite done back to needs-manual-resolve for a non-existent worktree.
         if str(rec.get("status", "")).startswith("done") and status == "needs-manual-resolve":
             print(f"attempt_marker: {attempt_id} already {rec['status']} — downgrade to needs-manual-resolve is forbidden", file=sys.stderr)
@@ -760,19 +760,19 @@ content_equivalent_to_head() {  # <commit> -- true only if every file the commit
 }
 
 # --- Resumability (WP-484 Phase132/Phase133 ← WP-530, peer-session 2026-08-30-01) ---
-# Previously, a re-run after a conflict always replayed the transfer from scratch in a
+# Previously a re-run after a conflict would always replay the rebase from scratch in a
 # NEW worktree — manual conflict resolution in the saved copy was silently
 # lost (live incident 24.08: resolution lost, final commit
 # restored manually by SHA). Now on startup it first looks in the registry for
-# attempts for a recent needs-manual-resolve record for the same source with the same
-# set of commits and RESUMES from its worktree instead of replay: push-rejection does not
-# roll back the resolution, but leaves it in pending-state (contract
-# prepared/pending_publish from the peer session consensus-session).
-# Strict operation key (Codex, round 3, blocker 1): the passport is matched only
-# on EXACT match of {source, target branch, exact ordered list
-# of commits of the current invocation} -- otherwise resume could pick up worktree another
-# range/branch and push it, bypassing merge-guard and patch-equivalent logic.
-# The list for the current invocation is computed using the same formula, as in the main loop.
+# attempts for a recent needs-manual-resolve record of the same source with the same needs-manual-resolve record of the same source with the same
+# set of commits and CONTINUES from its worktree instead of replay: push-rejection does not
+# roll back the resolution, but leaves it in a pending-state (contract
+# prepared/pending_publish from the peer-session consensus-session).
+# Strict operation key (Codex, round 3, blocker 1): the record is matched only
+# on an EXACT match of {source, target branch, exact ordered list
+# commits of the current invocation} -- otherwise resume could pick up worktree a different
+# range or branch and push it, bypassing the merge-guard and patch-equivalent logic/branch and push it, bypassing merge-guard and patch-equivalent logic.
+# The list for the current invocation is computed by the same formula, as in the main loop.
 if ! git -C "$SOURCE_WORKTREE" fetch origin "$TARGET_BRANCH" --quiet 2>&1; then
   echo "isolate-push: git fetch origin $TARGET_BRANCH failed" >&2
   exit 1
@@ -787,12 +787,12 @@ else
 fi
 RESUME_INFO=""
 if [ -n "$RESUME_KEY_COMMITS" ]; then
-  # Selecting and acquiring the passport -- atomically under the registry lock (cold review
-  # 2026-08-30 Critical-2): two concurrent invocations would otherwise pick up the same
-  # record, the winner deletes worktree, the loser corrupts the passport. Acquisition =
-  # transition needs-manual-resolve → resume-in-progress; the loser simply does not
-  # find a candidate and follows the normal replay-via. A stuck
-  # resume-in-progress (crashed process) must be fixed manually -- see.
+  # Selection and acquisition of the passport -- atomically under the registry lock (cold review
+  # 2026-08-30 Critical-2): two concurrent invocations would otherwise pick the same
+  # record, the winner removes worktree, the loser corrupts the passport. Acquisition =
+  # transition needs-manual-resolve to resume-in-progress needs-manual-resolve → resume-in-progress; the loser simply does not
+  # find a candidate and follows the normal replay-path. A stuck
+  # resume-in-progress (crashed process) is fixed manually -- see -- see.
   # docs/isolate-push-states.md.
   RESUME_INFO=$(python3 - "$ATTEMPT_REGISTRY" "$SOURCE_WORKTREE" "$TARGET_BRANCH" "$RESUME_KEY_COMMITS" <<'PYEOF'
 import fcntl, glob, hashlib, json, os, sys, time
@@ -815,7 +815,7 @@ with open(lock_path, "w") as lock:
             continue
         if rec.get("source_worktree") != source_wt:
             continue
-        # Old passports without target_branch are not counted as keys -- no resume.
+        # Old passports without target_branch are not matched by key -- no resume -- no resume.
         if rec.get("target_branch") != target_branch:
             continue
         if rec.get("source_commits") != key:
@@ -858,22 +858,22 @@ if [ -n "$RESUME_INFO" ]; then
   echo "isolate-push: found a saved attempt with manual resolution ($RESUME_ID) — resuming from it, not from scratch"
 
   # On each «finish manually and retry» we return the passport to
-  # needs-manual-resolve -- the lock (resume-in-progress) otherwise it will hide the record
+  # needs-manual-resolve -- acquisition (resume-in-progress) would otherwise hide the record
   # from the next invocation.
   if git -C "$RESUME_WT" rev-parse CHERRY_PICK_HEAD >/dev/null 2>&1; then
     attempt_marker "$RESUME_ID" "needs-manual-resolve" "$RESUME_WT" "$RESUME_COMMITS" || true
     echo "isolate-push: conflict resolution in $RESUME_WT is not complete." >&2
     echo "  Complete: git -C $RESUME_WT cherry-pick --continue   (or --abort, to abort)" >&2
-    echo "  Then repeat this same invocation of isolate-push isolate-push — it will continue from this copy." >&2
+    echo "  Then repeat this same isolate-push invocation -- it will continue from this copy isolate-push — it will continue from this copy." >&2
     echo "isolate-push: manual-resume-conflict=$RESUME_WT"
     echo "$RESUME_WT"
     exit 3
   fi
   # An interrupted rebase is checked BEFORE the general dirty-tree test «dirty tree» (Codex,
-  # round 4): otherwise it would fall into the hint about uncommitted changes.
+  # round 4): otherwise it would end up in the hint about uncommitted changes.
   if git -C "$RESUME_WT" rev-parse --verify REBASE_HEAD >/dev/null 2>&1; then
     attempt_marker "$RESUME_ID" "needs-manual-resolve" "$RESUME_WT" "$RESUME_COMMITS" || true
-    echo "isolate-push: in $RESUME_WT an unfinished rebase — finish it and retry the invocation:" >&2
+    echo "isolate-push: in $RESUME_WT incomplete rebase — complete it and retry the invocation:" >&2
     echo "  git -C $RESUME_WT status   # what is conflicting" >&2
     echo "  git -C $RESUME_WT rebase --continue   (or --abort)" >&2
     echo "isolate-push: manual-resume-conflict=$RESUME_WT"
@@ -890,8 +890,8 @@ if [ -n "$RESUME_INFO" ]; then
 
   # Marks done only after verifying, that HEAD is actually visible on remote
   # (Codex, round 3, acceptance criterion 2: push-exit code -- is not proof
-  # of publication, "published" requires remote verification).
-  finish_resume_publish() {  # $1=context for the message
+  # publication, "published" requires remote verification).
+  finish_resume_publish() {  # $1=context for message
     if ! git -C "$RESUME_WT" fetch origin "$TARGET_BRANCH" --quiet 2>&1 \
        || ! git -C "$RESUME_WT" merge-base --is-ancestor HEAD "origin/$TARGET_BRANCH" 2>/dev/null; then
       attempt_marker "$RESUME_ID" "needs-manual-resolve" "$RESUME_WT" "$RESUME_COMMITS" || true
@@ -901,10 +901,10 @@ if [ -n "$RESUME_INFO" ]; then
     echo "isolate-push: pushed from saved attempt $RESUME_ID ($1), remote confirmed"
     post_publish_reconcile "$(git -C "$RESUME_WT" rev-parse HEAD)"
     if git -C "$SOURCE_WORKTREE" worktree remove "$RESUME_WT" --force 2>&1; then
-      attempt_marker "$RESUME_ID" "done" "$RESUME_WT" "$RESUME_COMMITS" || echo "isolate-push: WARN attempt passport not updated (done)" >&2
+      attempt_marker "$RESUME_ID" "done" "$RESUME_WT" "$RESUME_COMMITS" || echo "isolate-push: WARN attempt manifest not updated (done)" >&2
     else
       attempt_marker "$RESUME_ID" "done-worktree-left" "$RESUME_WT" "$RESUME_COMMITS" || true
-      echo "isolate-push: push succeeded, but temporary worktree $RESUME_WT not removed — clean up manually" >&2
+      echo "isolate-push: push succeeded, but the temporary worktree $RESUME_WT was not removed — clean up manually" >&2
     fi
     exit 0
   }
@@ -913,25 +913,25 @@ if [ -n "$RESUME_INFO" ]; then
     finish_resume_publish "replay was not needed"
   fi
 
-  # origin moved ahead, while the conflict was being resolved manually. One attempt to catch up via rebase'(rebase suffix)
+  # origin has moved ahead, while the conflict was being resolved manually. One attempt to catch up via rebase rebase'
   # INSIDE the same copy: the resolution is preserved; a new conflict is left IN PLACE
-  # (without --abort -- Codex, round 3, blocker 2: abort was erasing what, was immediately
-  # was proposed to resolve) — back to manual resolution, NOT to, NOT to replay from scratch.
-  echo "isolate-push: push from saved attempt was rejected — origin has moved ahead, catching up via rebase rebase'in the same copy"
+  # (without --abort -- Codex, round 3, blocker 2: abort erased what, was immediately
+  # was proposed to resolve) — back to manual resolution, NOT to replay from scratch.
+  echo "isolate-push: push from saved attempt was rejected — origin has moved ahead, catching up rebase'in the same copy"
   if git -C "$RESUME_WT" pull --rebase origin "$TARGET_BRANCH" 2>&1 \
      && git -C "$RESUME_WT" push origin "HEAD:$TARGET_BRANCH" 2>&1; then
     finish_resume_publish "after rebase"
   fi
   attempt_marker "$RESUME_ID" "needs-manual-resolve" "$RESUME_WT" "$RESUME_COMMITS" || true
   if git -C "$RESUME_WT" rev-parse --verify REBASE_HEAD >/dev/null 2>&1; then
-    echo "isolate-push: rebase-conflict in saved copy — state NOT aborted, resolve and continue:" >&2
+    echo "isolate-push: rebase-conflict in saved copy — state NOT rolled back, resolve and continue:" >&2
     echo "$RESUME_WT" >&2
-    echo "  git -C $RESUME_WT rebase --continue   (after resolving), then repeat the call" >&2
+    echo "  git -C $RESUME_WT rebase --continue   (after resolving), then retry the call" >&2
     echo "isolate-push: manual-resume-conflict=$RESUME_WT"
     echo "$RESUME_WT"
     exit 3
   fi
-  echo "isolate-push: catch up with origin from saved copy failed (not a rebase-conflict — see output above); copy saved:" >&2
+  echo "isolate-push: catch up origin from saved copy failed (not rebase-conflict — see output above); copy preserved:" >&2
   echo "$RESUME_WT" >&2
   exit 1
 fi
@@ -947,7 +947,7 @@ while [ "$attempt" -le "$MAX_RETRIES" ]; do
 
   BASE=$(git -C "$SOURCE_WORKTREE" merge-base "$SOURCE_BRANCH" "origin/$TARGET_BRANCH" 2>/dev/null)
   if [ -z "$BASE" ]; then
-    echo "isolate-push: could not find merge-base between $SOURCE_BRANCH and origin/$TARGET_BRANCH" >&2
+    echo "isolate-push: could not find merge-base between merge-base between $SOURCE_BRANCH and origin/$TARGET_BRANCH" >&2
     exit 1
   fi
 
@@ -957,7 +957,7 @@ while [ "$attempt" -le "$MAX_RETRIES" ]; do
     COMMITS=$(git -C "$SOURCE_WORKTREE" rev-list --reverse "$BASE..$SOURCE_BRANCH")
   fi
   if [ -z "$COMMITS" ]; then
-    echo "isolate-push: nothing to push — $SOURCE_BRANCH is not ahead of origin/$TARGET_BRANCH"
+    echo "isolate-push: nothing to push — $SOURCE_BRANCH does not ahead of origin/$TARGET_BRANCH"
     exit 0
   fi
 
@@ -971,7 +971,7 @@ while [ "$attempt" -le "$MAX_RETRIES" ]; do
     MERGE_COMMITS=$(git -C "$SOURCE_WORKTREE" rev-list --merges "$BASE..$SOURCE_BRANCH")
   fi
   if [ -n "$MERGE_COMMITS" ]; then
-    echo "isolate-push: merge-commit(s) in the transfer range — this script transfers only linear history:" >&2
+    echo "isolate-push: merge-commit(s) in the range being transferred — this script transfers only linear history:" >&2
     echo "$MERGE_COMMITS" >&2
     exit 2
   fi
@@ -980,11 +980,11 @@ while [ "$attempt" -le "$MAX_RETRIES" ]; do
   ATTEMPT_ID="attempt-${attempt}-$$-${ATTEMPT_UUID}"
   TEMP_WORKTREE="$TEMP_STORE_DIR/$ATTEMPT_ID"
 
-  # Passport BEFORE worktree add: on failure to create worktree the entry creating
-  # remains as a marker of an interrupted attempt, on passport failure the worktree does worktree not
+  # Passport BEFORE worktree add: on worktree creation failure worktree the record creating
+  # remains as a marker of an interrupted attempt, on passport failure worktree does worktree not
   # exist at all — an unmarked worktree does not exist in any order.
   if ! attempt_marker "$ATTEMPT_ID" "creating" "$TEMP_WORKTREE" "$COMMITS" 1; then
-    echo "isolate-push: failed to create attempt passport $ATTEMPT_ID — attempt will not start" >&2
+    echo "isolate-push: failed to create attempt passport $ATTEMPT_ID — attempt does not start" >&2
     exit 1
   fi
   if ! git -C "$SOURCE_WORKTREE" worktree add --detach "$TEMP_WORKTREE" "origin/$TARGET_BRANCH" --quiet 2>&1; then
@@ -1016,7 +1016,7 @@ while [ "$attempt" -le "$MAX_RETRIES" ]; do
     [ -z "$PICK_STATUS" ] || break
     patch_equivalent_to_head "$CURRENT_PICK" || content_equivalent_to_head "$CURRENT_PICK" || break
 
-    echo "isolate-push: commit $CURRENT_PICK patch- or file-equivalent to the current HEAD — already published, continuing"
+    echo "isolate-push: commit $CURRENT_PICK patch- or file-equivalent to current HEAD — already published, continuing"
     # --no-rerere-autoupdate is incompatible with --skip in Git's sequencer;
     # the command-scoped config still covers every later pick resumed here.
     git -C "$TEMP_WORKTREE" -c rerere.autoupdate=false cherry-pick --skip 2>&1
@@ -1039,11 +1039,11 @@ while [ "$attempt" -le "$MAX_RETRIES" ]; do
         CONFLICT_STATUS="retry-pending-classification"
         CONFLICT_CLEANUP_TOKEN="$DS_PUBLISH_RETRY_CLEANUP_TOKEN"
       elif [ -n "${DS_PUBLISH_RETRY_CLEANUP_TOKEN:-}" ]; then
-        echo "isolate-push: WARN conflict snapshot unavailable — copy handed directly to manual resume without auto-removal permission resume without auto-removal permission" >&2
+        echo "isolate-push: WARN conflict snapshot unavailable — copy handed directly to manual resume without auto-delete permission resume without auto-delete permission" >&2
       fi
       if ! attempt_marker "$ATTEMPT_ID" "$CONFLICT_STATUS" "$TEMP_WORKTREE" "$COMMITS" 0 \
         "$CONFLICT_CLEANUP_TOKEN" "$CONFLICT_STATE_HASH"; then
-        echo "isolate-push: WARN attempt passport not updated; automatic cleanup is forbidden" >&2
+        echo "isolate-push: WARN attempt passport not updated; automatic cleanup is disabled" >&2
         echo "$TEMP_WORKTREE"
         exit 3
       fi
@@ -1061,9 +1061,9 @@ while [ "$attempt" -le "$MAX_RETRIES" ]; do
       echo "$TEMP_WORKTREE"
       exit 3
     fi
-    # review-01 Critical-4: needs-manual-resolve — only when a conflict has actually occurred
-    # (CHERRY_PICK_HEAD exists); any other error — separate status failed,
-    # otherwise a future sweeper would read the false «waiting for manual conflict resolution».
+    # review-01 Critical-4: needs-manual-resolve — only when a conflict actually occurs
+    # (CHERRY_PICK_HEAD exists); other error — separate status failed,
+    # otherwise a future sweeper would read a false «waiting for manual conflict resolution».
     attempt_marker "$ATTEMPT_ID" "failed" "$TEMP_WORKTREE" "$COMMITS" || echo "isolate-push: WARN attempt passport not updated (failed)" >&2
     echo "isolate-push: cherry-pick did not fail with a conflict (unexpected error) — temporary worktree preserved:" >&2
     echo "$TEMP_WORKTREE" >&2
@@ -1077,7 +1077,7 @@ while [ "$attempt" -le "$MAX_RETRIES" ]; do
       attempt_marker "$ATTEMPT_ID" "done" "$TEMP_WORKTREE" "$COMMITS" || echo "isolate-push: WARN attempt passport not updated (done)" >&2
     else
       attempt_marker "$ATTEMPT_ID" "done-worktree-left" "$TEMP_WORKTREE" "$COMMITS" || echo "isolate-push: WARN attempt passport not updated (done-worktree-left)" >&2
-      echo "isolate-push: push succeeded, but failed to remove the temporary worktree $TEMP_WORKTREE — left on disk, clean up manually: git worktree remove $TEMP_WORKTREE" >&2
+      echo "isolate-push: push succeeded, but could not remove temporary worktree $TEMP_WORKTREE — left on disk, clean up manually: git worktree remove $TEMP_WORKTREE" >&2
     fi
     exit 0
   fi
@@ -1087,7 +1087,7 @@ while [ "$attempt" -le "$MAX_RETRIES" ]; do
     attempt_marker "$ATTEMPT_ID" "removed-retry" "$TEMP_WORKTREE" "$COMMITS" || echo "isolate-push: WARN attempt passport not updated (removed-retry)" >&2
   else
     attempt_marker "$ATTEMPT_ID" "left-after-reject" "$TEMP_WORKTREE" "$COMMITS" || echo "isolate-push: WARN attempt passport not updated (left-after-reject)" >&2
-    echo "isolate-push: failed to remove temporary worktree $TEMP_WORKTREE before retry — will remain dangling, the next attempt will create a new one alongside it" >&2
+    echo "isolate-push: could not remove temporary worktree $TEMP_WORKTREE before retry — will remain dangling, the next attempt will create a new one alongside it" >&2
   fi
   attempt=$((attempt + 1))
 done

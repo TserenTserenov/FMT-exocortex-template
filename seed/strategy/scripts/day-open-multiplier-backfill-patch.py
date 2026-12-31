@@ -53,7 +53,7 @@ except Exception:  # pragma: no cover - matches day-open-r23-series-patch.py fal
     ZoneInfo = None
 
 ATTENTION_HEADER_RE = re.compile(
-    r"(<summary><b>Needs Attention</b></summary>\s*\n)"
+    r"(<summary><b>Requires attention</b></summary>\s*\n)"
 )
 MULT_BLOCK_START = "<!-- multiplier-backfill:start -->"
 MULT_BLOCK_END = "<!-- multiplier-backfill:end -->"
@@ -287,7 +287,7 @@ def patch_dayplan(dayplan_path, lines):
     block = f"{MULT_BLOCK_START}\n{''.join(lines)}{MULT_BLOCK_END}\n"
     match = ATTENTION_HEADER_RE.search(text)
     if not match:
-        print("multiplier-backfill: DayPlan has no «Needs Attention» section, skip", file=sys.stderr)
+        print("multiplier-backfill: DayPlan has no «Requires attention» section, skip", file=sys.stderr)
         return False
     insert_at = match.end()
     Path(dayplan_path).write_text(text[:insert_at] + block + text[insert_at:], encoding="utf-8")

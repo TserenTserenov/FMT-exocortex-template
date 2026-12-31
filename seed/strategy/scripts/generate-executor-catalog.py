@@ -24,8 +24,8 @@ from typing import Optional
 
 import yaml
 
-# issue #222: de facto taxonomy-facto — no normative source in docs/ absent,
-# the list describes the actually used skill execution modes.
+# issue #222: de-facto taxonomy-facto — no normative source in docs/ absent,
+# list describes the actually used skill execution modes.
 # agent = run as subagent; script+judgment = script with LLM-judgment layer.
 VALID_EXECUTORS = {"script", "haiku", "sonnet", "opus", "mcp-direct", "agent", "script+judgment"}
 PRESERVED_TOP_LEVEL_KEYS = ("reflexes",)

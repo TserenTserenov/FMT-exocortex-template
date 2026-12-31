@@ -617,7 +617,7 @@ def build_section_prompt(header: str, section_content: str, weekplan: str,
         "5. Return ONLY the section content — WITHOUT the section heading.",
         "6. If the section contains a table — fill in the cells marked with PENDING, do not touch the rest.",
         "6a. For the table 'Note Review': cells in the column 'Note' — links of the form [«text»](../inbox/fleeting-notes.md) WITHOUT an anchor (bold-text does not create GitHub-anchors). Do not add #anchor. Do not leave bare text without a link.",
-        "6b. For the section 'World': if there is a block '**Conclusion:**' with PENDING — fill in 2-4 sentences: which news items are relevant to active WPs from WeekPlan WeekPlan. No generic phrases, specifics by WP-numbers.",
+        "6b. For the section 'World': if there is a block '**Summary:**' with PENDING — fill in 2-4 sentences: which news items are relevant to active WPs from WeekPlan WeekPlan. No generic phrases, specifics by WP-numbers.",
         "6c. For the table 'Note Review': FORBIDDEN to invent note names. Use ONLY the headings from 'CONTEXT: Fleeting Notes' below. If the context is empty or contains only frontmatter — write 'no notes' into the column 'Note'.",
         "",
         "=== CONTEXT: WeekPlan ===",
@@ -760,10 +760,10 @@ def fill_world_lens_inplace(chunk: dict, weekplan: str, active_wps: str,
     response = call_proxy(prompt, proxy_url, proxy_secret).strip()
     if not response:
         raise RuntimeError("Empty response for world lens (Conclusion)")
-    response = re.sub(r"^\**Conclusion:\**\s*", "", response)
+    response = re.sub(r"^\**Summary:\**\s*", "", response)
     if not response or "\n" in response or "\r" in response or re.search(r"</?[A-Za-z]|<!--", response):
         raise ValueError("World lens must contain one nonempty plain-text line; original PENDING retained")
-    chunk["lines"][lens_idx] = f"**Conclusion:** {response}\n"
+    chunk["lines"][lens_idx] = f"**Summary:** {response}\n"
     return True
 
 
