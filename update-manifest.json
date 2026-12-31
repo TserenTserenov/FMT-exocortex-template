@@ -989,7 +989,7 @@
     },
     {
       "path": "docs/developer/RELEASE-PROCESS.md",
-      "sha256": "ead6f9587cefd1edb33bbc0072e6ea637d44398b6372e3cadd4c59a628e0ee40"
+      "sha256": "3f1454e6c06fed868a65ae1d901fcd8793dd5e9cbab8476a1aad233f55f43c97"
     },
     {
       "path": "docs/developer/SCRIPT-PROMOTION.md",
@@ -3025,7 +3025,7 @@
     },
     {
       "path": "update.sh",
-      "sha256": "4c4f2502e7d1dd8d8160224963dfab04eaa5304e450f138c7faf7ba01242ae57"
+      "sha256": "636a1dc39e0a701ed18f0f45f6c935035b6167242d03a131b34f54611a96b78e"
     }
   ],
   "excluded_paths": [],
