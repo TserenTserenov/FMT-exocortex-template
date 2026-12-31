@@ -2601,7 +2601,7 @@
     },
     {
       "path": "scripts/check-manifest-coverage.py",
-      "sha256": "8e07ab769bc9bc634a364a915a6f485e0988f30a3fe9e33d8898259ca9b805c0"
+      "sha256": "4cb5e84d0bc34637371dd7ae4f37fe8afa66692b28ff80ff6be7aa77f6e386d0"
     },
     {
       "path": "scripts/check-open-sessions.sh",

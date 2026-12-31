@@ -70,6 +70,7 @@ _EXCLUDED_EXACT_PATHS = frozenset({
     ".github/PULL_REQUEST_TEMPLATE.md",
     ".github/workflows/aisystant-sync.yml",
     ".github/workflows/release.yml",
+    ".github/workflows/release-en.yml",
     ".github/workflows/stale.yml",
     ".github/workflows/translate-sync.yml",
     # WP-617 Phase 4: daily supplier of translation terms for translate-sync.yml — same maintainer-only category.
