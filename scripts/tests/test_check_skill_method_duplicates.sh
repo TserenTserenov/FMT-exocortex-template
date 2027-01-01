@@ -112,7 +112,8 @@ mkdir -p "$TMP/old/skills/discovery-session"
 cp "$OLD_FIXTURE" "$TMP/old/skills/discovery-session/SKILL.md"
 expect old E5 "the pre-F38 discovery-session (full copy of the method) fails"
 mkdir -p "$TMP/oldbound/skills/discovery-session"
-sed '0,/^runs_on:/s//method_id: DP.METHOD.053\nmethod_relation: library-card\nruns_on:/' "$OLD_FIXTURE" \
+# awk, not sed: "0,/re/" and "\n" in a replacement are GNU-only and fail on macOS.
+awk '!bound && /^runs_on:/ { print "method_id: DP.METHOD.053"; print "method_relation: library-card"; bound = 1 } { print }' "$OLD_FIXTURE" \
     > "$TMP/oldbound/skills/discovery-session/SKILL.md"
 expect oldbound E4 "the pre-F38 copy declared as a library-card binding still fails on its steps"
 
