@@ -17,8 +17,8 @@
 
 ## Rules for every translated text
 
-One set for every recipient: the template documentation, the packs, the programs. A rule that names a
-kind of text (a pack, program data) applies to that kind only. A rule never names a real person:
+One set for every recipient: the template documentation, the packs, the programs, the guides. A rule that names a
+kind of text (a pack, program data, a guide) applies to that kind only. A rule never names a real person:
 examples are invented. A rule number mentioned below is a number of this section, and where this section
 and the one above disagree, this section wins. Keep the numbers: the pack pipeline tracks changes of a rule by its number.
 
@@ -49,3 +49,11 @@ and the one above disagree, this section wins. Keep the numbers: the pack pipeli
 19. Times of day are written one way, always with a.m. or p.m.: "from 5 to 6 p.m.", "at 9 a.m.".
 20. «Род» (of an entity or a concept) is "kind", never "entity kind" or "genus"; a single work («одна работа», «это работа») is "an instance of work", never "a work", which reads as a piece of art.
 21. «Закрыта запись, не метод» and similar: «закрыт» about access means paid or gated, not secret — "what is gated is the record, not the method".
+22. A guide (a textbook whose files have `order` in the front matter, and its index `aisystant_code`) differs from a pack in these points:
+    - Name the author of the guide and everyone the author names or thanks, in the text and in the `author` field, transliterated («А. Иванова» → "A. Ivanova"). Rule 6 does not apply to them.
+    - Keep every footnote and its number. A footnote that only introduces an abbreviation English does not use («Далее МИМ») says it with the English name: "Below, the community."
+    - In the explanation itself do not mention the Russian language or quote a Russian word (the link note below is the only exception). Where an example rests on a Russian play on words («самолёт» = «сам летает»), replace it with an English one that makes the same point (a dishwasher washes dishes).
+    - Keep a Russian product, standard, film or book that an example needs, with a short gloss at the first mention: "GOST 31457-2012, a Russian ice cream standard". Do not invent an English title for a book that has no English edition: describe the book.
+    - Keep a link to a post that exists only in Russian and add "(in Russian)" after it.
+    - Keep the tense of the story: what the previous section covered or what the author did is in the past.
+    - Keep every item of a list given for an exercise and every row of a table.
