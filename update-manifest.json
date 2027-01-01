@@ -333,7 +333,7 @@
     },
     {
       "path": ".claude/scripts/wp-sync-bundle.sh",
-      "sha256": "f87b5597ab7f4a0e6ce9272a97b5ea65d7e40e84207c9cd63c9bbe1e3917b0f5"
+      "sha256": "7a052dddd69b72d7ba75f2f7d96d71a3818115c9748449f761a621508a70bf87"
     },
     {
       "path": ".claude/settings.json",
@@ -1777,7 +1777,7 @@
     },
     {
       "path": "roles/synchronizer/scripts/dt-collect.sh",
-      "sha256": "238cc01cca1635eef8cc62f95b62d56f948ca07b1e8f793167a0d42834aad7c3"
+      "sha256": "e78bb6a9451f7791873f94f7ba8d164680e888462ee3e83aa458c696b14f46df"
     },
     {
       "path": "roles/synchronizer/scripts/launchd/com.exocortex.scheduler.plist",
@@ -1905,7 +1905,7 @@
     },
     {
       "path": "scripts/build-active-wp.py",
-      "sha256": "a8c15b9cc0f6fafbba0dbd9d02d740fe34c826e00d60ff965a41c7be1c3dce65"
+      "sha256": "72fba294664bdb61b1712df53695295fd73aa79f9fafe6cbf10163f50e437dd5"
     },
     {
       "path": "scripts/canon-dirty-proposals.sh",
@@ -1997,7 +1997,7 @@
     },
     {
       "path": "scripts/check-wp-format.py",
-      "sha256": "2b679f6882ddbabbf1badc85d992daca2ad346e7d89a6b871cabb1f984a9f426"
+      "sha256": "d03d93fa454ba91c9fbbe16cabc8c84a849c35d24f6e9f9f151a117e0e9bee80"
     },
     {
       "path": "scripts/check-wp-transfer-completeness.sh",
@@ -2009,7 +2009,7 @@
     },
     {
       "path": "scripts/close-wp.sh",
-      "sha256": "2b951c8765b5a61510ed91c15e317f5a6821e599479d01660885c05eb9fa5f87"
+      "sha256": "45f3f05ddf38716d20e667480f573db7d98eceeabfc6540643cd39edc1352cc8"
     },
     {
       "path": "scripts/codex-peer-adapter.sh",
@@ -2041,7 +2041,7 @@
     },
     {
       "path": "scripts/create-wp.sh",
-      "sha256": "a9a3e2819d77ce5001410dbc5618091066c8abff347762034927e04736f3035d"
+      "sha256": "7d154ecc5c5882f0af5d25d82741c07c1fbe51b7e239fc74307d270956cadf64"
     },
     {
       "path": "scripts/day-close-lock.sh",
@@ -2237,7 +2237,7 @@
     },
     {
       "path": "scripts/iwe-drift-helpers/check-status-legend.sh",
-      "sha256": "86e972c6efc88e79dc205e28cf247af9446d2fffbab603c43d8752a4b0646fc0"
+      "sha256": "5787a5873a100628ecf0e32c3df211e0e6eafa37c3432810ee93760a98ca6107"
     },
     {
       "path": "scripts/iwe-drift.sh",
@@ -2320,6 +2320,14 @@
       "sha256": "151b8e7413c50b6b7df2adf6628b66bf015e91f9ae776d1585bb66d98ef90f74"
     },
     {
+      "path": "scripts/lib/document-formats.json",
+      "sha256": "628ab47ed093605b05d04ba24ea5261cca063597818ba01f2b90a59b9a1d34cf"
+    },
+    {
+      "path": "scripts/lib/document_formats.py",
+      "sha256": "3e7effe34d3b08d5e79475e777b83c1ca87d4952e0fbed55f473d7bbce02c800"
+    },
+    {
       "path": "scripts/lib/find-python3.sh",
       "sha256": "025a07d2e3de2382d797673fcdc9ffd306b8fb3bf360be1a79e59df98c5381fa"
     },
@@ -2381,11 +2389,11 @@
     },
     {
       "path": "scripts/lib/week_plan_done.py",
-      "sha256": "9f21bbd411659cf97ec641046e9053a42eecad4025e793fa87a7fafaf954245d"
+      "sha256": "64abda8ba9ead59d5ddec3ba3c695e2321f04c5bf0d4467d04e7329884329ecc"
     },
     {
       "path": "scripts/lib/wp-num.sh",
-      "sha256": "f242ab37462388bf4ce87fd580d0fbda01624087b25c455ce3d0198939021179"
+      "sha256": "0ec72b1249850b1521fd4048a79bd23dbccb8086d37facec05dc3d45d2cd8966"
     },
     {
       "path": "scripts/lib/wp_inbox.py",
