@@ -74,6 +74,8 @@ if [ -n "$WP_NUM_LIB" ]; then
   . "$WP_NUM_LIB"
 fi
 # <<< wp-num locate
+LIB_DIR=$(dirname "$WP_NUM_LIB")
+wp_formats_check "nothing was changed" || exit 4
 
 WP_NUM=""
 SUMMARY=""
@@ -119,10 +121,12 @@ TODAY=$(date +%Y-%m-%d)
 # Exit codes of the helper: 0 = slug printed, 2 = row not found (abort: a mistyped number
 # must not close a card, issue #1991),
 # 3 = no name column / empty name (abort).
-SLUG=$(python3 - "$REGISTRY" "$CELL_RE" <<'PYEOF2'
+SLUG=$(PYTHONPATH="$LIB_DIR" python3 - "$REGISTRY" "$CELL_RE" <<'PYEOF2'
 import sys, re
+
+from document_formats import load_format
+
 registry_path, cell_re = sys.argv[1], sys.argv[2]
-NAME_COLUMNS = ("Name", "Title")
 SEPARATOR = re.compile(r"^\|\s*:?-{3,}")
 
 def cells(line):
@@ -153,7 +157,7 @@ else:
         sys.exit(2)
     header, line = struck
 
-idx = next((header.index(n) for n in NAME_COLUMNS if header and n in header), None)
+idx = load_format("registry").positions(header or []).get("title")
 if idx is None:
     print("column 'Name' not found in the header of the registry table", file=sys.stderr)
     sys.exit(3)
@@ -184,10 +188,12 @@ fi
 # --- Step 1: strike through the row in REGISTRY ---
 echo "1/4 Updating REGISTRY..."
 
-python3 - "$REGISTRY" "$WP_NUM" "$CELL_RE" <<'PYEOF' || step_failed "REGISTRY"
+PYTHONPATH="$LIB_DIR" python3 - "$REGISTRY" "$WP_NUM" "$CELL_RE" <<'PYEOF' || step_failed "REGISTRY"
 import sys, re
+
+from document_formats import load_format
+
 registry_path, wp_num, cell_re = sys.argv[1], sys.argv[2], sys.argv[3]
-STATUS_COLUMNS = ("St", "Status")
 SEPARATOR = re.compile(r"^\|\s*:?-{3,}")
 
 # newline="": the file keeps its own line endings, LF or CRLF, on every system
@@ -199,7 +205,7 @@ status_idx = None
 for i, line in enumerate(lines):
     if line.startswith("|") and i + 1 < len(lines) and SEPARATOR.match(lines[i + 1]):
         header = [c.strip() for c in line.split("|")]
-        status_idx = next((header.index(n) for n in STATUS_COLUMNS if n in header), None)
+        status_idx = load_format("registry").positions(header).get("status")
         continue
     # The active row of this WP (without ~~NNN~~). The "#" cell may be 9, 009, WP-009, 13★:
     # the pattern is shared with wp-sync-bundle.sh (#954), 90/0090 do not match.
@@ -392,7 +398,6 @@ fi
 # Never fails the close: the card and the registry are already consistent, and the plan is the
 # person's own document. A row that cannot be read for sure is named, not changed.
 echo "4/4 Updating the week plan..."
-LIB_DIR=$(dirname "$WP_NUM_LIB")
 # shellcheck source=lib/week-label.sh
 if ! . "$LIB_DIR/week-label.sh"; then
   echo "   ⚠️  No week-label.sh in $LIB_DIR (installation error: bash update.sh), mark the WP in the week plan yourself" >&2

@@ -114,6 +114,7 @@ DRIFT_FILE=""   # global on purpose: the EXIT trap runs after main() returned, a
 # ends"). Resolved relative to the location of THIS file, not a hardcoded path.
 PHASE_DIGEST_SCRIPT="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)/wp-phase-digest.sh"
 REGISTRY_FILE="$STRATEGY_DIR/docs/WP-REGISTRY.md"
+REGISTRY_STATUS_COLUMNS=""
 GIT_LOG_DAYS="${WP_SYNC_GIT_DAYS:-14}"
 
 # WP-561 Phase20: git-vs-origin sync gate. Read-only (ls-remote, no fetch) — see
@@ -475,65 +476,30 @@ grep_body_wps() {
 # issue #473: registry status column — by the header row `| # | ... |`, not by
 # fixed position (matches in spirit with find_header_columns() in find_header_columns() in
 # scripts/build-active-wp.py: different registries name/reorder columns).
+# The names of the column live in document-formats.json. A registry may hold several tables, so the
+# column is the one of the table the row is in: <row line> -> a number, "absent" or "unreadable".
+# The tables are read once: main asks before the loops, whose subshells inherit the answer.
 registry_status_column() {
-  local header
-  header=$(grep -E '^\|[[:space:]]*#[[:space:]]*\|' "$REGISTRY_FILE" 2>/dev/null | head -1)
-  [[ -z "$header" ]] && return 1
-  # issue #717 follow-up (found during regression-regression tests on this same phase, the
-  # same bug class, different failure): under certain locales (e.g.. en_US.UTF-8
-  # on macOS/awk-BWK 20200816) `==` in awk between two DIFFERENT Cyrillic
-  # strings returned true true — not a case issue, but corruption of the comparison itself for
-  # multibyte strings at the level of locale-aware collation locale-aware collation. `tolower()` for
-  # Cyrillic in this case is also locale-dependent (under bare `C` does not fold
-  # case at all). The solution — do not rely on either `tolower()`, or on
-  # locale-aware `==`: enumerate both cases as literals AND count bytes under
-  # `LC_ALL=C`, where `==` — plain byte-by-byte comparison without collation.
-  LC_ALL=C awk -F'|' -v h="$header" 'BEGIN {
-    n = split(h, cells, "|")
-    for (i = 1; i <= n; i++) {
-      c = cells[i]; gsub(/^[ \t]+|[ \t]+$/, "", c)
-      if (c == "Status" || c == "status" || c == "STATUS" || c == "St" || c == "st") { print i; exit }
-    }
-  }'
+  if [[ -z "${REGISTRY_STATUS_COLUMNS:-}" ]]; then
+    local rc=0
+    REGISTRY_STATUS_COLUMNS=$(wp_registry_columns "$REGISTRY_FILE" status) || rc=$?
+    case "$rc" in
+      0) ;;
+      4) REGISTRY_STATUS_COLUMNS="unreadable" ;;
+      *) REGISTRY_STATUS_COLUMNS="absent" ;;
+    esac
+  fi
+  case "$REGISTRY_STATUS_COLUMNS" in
+    unreadable|absent) echo "$REGISTRY_STATUS_COLUMNS" ;;
+    *) awk -v row="$1" '$1 < row { column = $2 } END { print column ~ /^[0-9]+$/ ? column : "absent" }' \
+         <<<"$REGISTRY_STATUS_COLUMNS" ;;
+  esac
 }
 
 registry_status() {
-  local num="$1" prev="" malformed="_invalid WP number: ${1}_"
-  # Found in peer session with-session with Codex (turn 3): the sole caller (line ~514)
-  # currently always passes a bare number (the same invariant is verified by
-  # the adjacent `grep -cE '^[0-9]+$'` at line ~608), but a public function must not
-  # be required to rely on caller discipline — "WP-47" would silently not be found.
-  #
-  # issue #954: the number is read by the SAME rules as wp_num_normalize (scripts/lib/wp-num.sh),
-  # which this function must not call (the #473/#713/#871 tests cut it out by name and run it
-  # alone), so the rules are repeated here step for step and test_issue_954_wp_number_forms.sh
-  # compares the two on a table of inputs: at most 64 characters in all (a prefix counts),
-  # surrounding spaces and ~~ / ** wrappers peeled, a WP- prefix in any case, digits only, at most
-  # 9 of them after the leading zeros. It used to take 1-4 digits and only "WP-" / "wp-", so
-  # "00044" -- and "wP-044" -- came back as "invalid number" and failed the canary although
-  # the library, the card lookup and close-wp.sh all read them as 44.
-  [[ "${#num}" -le 64 ]] || { echo "$malformed"; return; }
-  num="${num#"${num%%[![:space:]]*}"}"
-  num="${num%"${num##*[![:space:]]}"}"
-  while [[ "$num" != "$prev" ]]; do
-    prev="$num"
-    case "$num" in
-      '~~'*'~~') num="${num#'~~'}"; num="${num%'~~'}" ;;
-      '**'*'**') num="${num#'**'}"; num="${num%'**'}" ;;
-    esac
-  done
-  case "$num" in
-    [Ww][Pp]-*) num="${num#???}" ;;
-  esac
-  [[ "$num" =~ ^[0-9]+$ ]] || { echo "$malformed"; return; }
-  # issue #715: leading zeros (WP-038) did not match the bare "38" in the registry —
-  # normalize BEFORE building regex row search regex. Zeros are stripped by text manipulation, not arithmetic:
-  # `10#` forces base 10 (otherwise bash interprets "038" as an invalid octal literal),
-  # but a long digit string would silently overflow 64-bit integer silently.
-  num="${num#"${num%%[!0]*}"}"
-  [[ -n "$num" ]] || num=0
-  [[ "${#num}" -le 9 ]] || { echo "$malformed"; return; }
-  num=$((10#$num))
+  local num
+  # The caller may pass any spelling ("WP-47", "047"); a number that cannot be read is said so.
+  num=$(wp_num_normalize "$1") || { echo "_invalid WP number: ${1}_"; return; }
   if [[ ! -f "$REGISTRY_FILE" ]]; then
     echo "_REGISTRY file not found REGISTRY_"
     return
@@ -557,9 +523,7 @@ registry_status() {
   # the WP card folder create-wp.sh) — `0*` between the prefix and the number. The query has already been
   # normalized above (44), so "440" and "0440" still-do not match 44:
   # a digit after the number is forbidden by `[^0-9|]*`. The same pattern is returned by
-  # wp_num_registry_cell_regex (scripts/lib/wp-num.sh) for close-wp.sh; the function
-  # intentionally does not call the library -- tests #473/#713/#871 strip it out by name and — tests #473/#713/#871 strip it out by name and
-  # run separately from the rest of the file.
+  # wp_num_registry_cell_regex (scripts/lib/wp-num.sh) for close-wp.sh.
   local regex="^\|[[:space:]]*(~~)?(\*\*)?(WP-|wp-)?0*${num}(\*\*)?(~~)?[^0-9|]*[[:space:]]*\|"
   local match_count
   match_count=$(grep -cE "$regex" "$REGISTRY_FILE" 2>/dev/null || true)
@@ -572,16 +536,21 @@ registry_status() {
     # issue #716: previously silent `head -1` could silently return
     # OPPOSITE of the actual status — now the ambiguity is at least
     # visible in stderr, instead of a silent confident error on the first line.
-    echo "ambiguous: $match_count matches for number ${num} in registry, first line taken" >&2
+    echo "ambiguous: $match_count matches for number ${num} in registry, first line in a table with a status column taken" >&2
   fi
-  local line
-  line=$(grep -E "$regex" "$REGISTRY_FILE" 2>/dev/null | head -1)
-  local status_col status_cell
-  status_col=$(registry_status_column)
-  if [[ -z "$status_col" ]]; then
-    echo "_status column not found in registry header_"
-    return
-  fi
+  local rows line status_col status_cell
+  rows=$(grep -nE "$regex" "$REGISTRY_FILE" 2>/dev/null)
+  # The number may also stand in a table without a status (a list of notes above the registry):
+  # the row to read is the first one whose own table has the column.
+  while IFS= read -r line; do
+    status_col=$(registry_status_column "${line%%:*}")
+    [[ "$status_col" == "absent" ]] || break
+  done <<<"$rows"
+  line=${line#*:}
+  case "$status_col" in
+    unreadable) echo "_column names could not be read, broken installation_"; return ;;
+    absent) echo "_status column not found in registry header_"; return ;;
+  esac
   # Status is taken from ITS OWN cell, not by grepping emoji across the whole line —
   # an emoji in a neighboring column description could previously override the verdict (issue #473).
   status_cell=$(echo "$line" | awk -F'|' -v col="$status_col" '{ v=$col; gsub(/^[ \t]+|[ \t]+$/, "", v); print v }')
@@ -734,7 +703,7 @@ extract_structured_open_phases() {
 # malformed number) instead of a real status.
 registry_status_unresolved() {
   case "$1" in
-    _not\ in\ registry_|_status\ unknown_|_column\ status\ not\ found*|_no\ file\ REGISTRY_|_invalid\ number\ WP*) return 0 ;;
+    _not\ in\ registry_|_status\ unknown_|_status\ column\ not\ found*|_column\ names\ could\ not\ be\ read*|_REGISTRY\ file\ not\ found*|_invalid\ WP\ number*) return 0 ;;
   esac
   return 1
 }
@@ -966,6 +935,7 @@ main() {
   elif [[ "$git_sync_blocking" == "true" && "$force_sync" == "true" ]]; then
     CARD_SOURCE="worktree-forced"
   fi
+  if [[ -f "$REGISTRY_FILE" ]]; then registry_status_column 0 >/dev/null; fi
 
   echo "GIT_SYNC_STATUS: ${GIT_SYNC_STATUS}"
   echo "GIT_SYNC_DETAIL: ${GIT_SYNC_DETAIL} remote=${GIT_SYNC_REMOTE_OID:0:10} head=${GIT_SYNC_HEAD_OID:0:10} checked_at=${git_sync_checked_at}"

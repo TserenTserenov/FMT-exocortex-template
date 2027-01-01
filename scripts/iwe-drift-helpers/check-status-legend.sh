@@ -27,6 +27,11 @@ set -eu
 # Load unified environment: WORKSPACE_DIR, IWE_ROOT, IWE_SCRIPTS, etc.
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 source "$SCRIPT_DIR/../../.claude/lib/iwe-env-bootstrap.sh" || exit 1
+if [ ! -r "$SCRIPT_DIR/../lib/wp-num.sh" ]; then
+    echo "❌ No $SCRIPT_DIR/../lib/wp-num.sh (broken installation). Update the template: bash update.sh" >&2
+    exit 4
+fi
+source "$SCRIPT_DIR/../lib/wp-num.sh"
 REGISTRY="${REGISTRY:-$IWE_ROOT/${IWE_GOVERNANCE_REPO:-}/docs/WP-REGISTRY.md}"
 MODE="${MODE:-all}"
 
@@ -90,82 +95,23 @@ extract_legend_emojis() {
     ' "$REGISTRY"
 }
 
-# Extract the set of emoji from the column «St»/«Status» in the WP table WP.
-# The column is identified by its header: column order is a configurable part: column order — configurable part
-# of the registry, so a fixed index here produced false violations.
-# Returns one emoji per line (with duplicates — whoever needs deduplication, filters with sort -u sort -u).
-extract_table_emojis() {
-    awk '
-        function trim(value) {
-            gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
-            return value
-        }
-        /^\|/ {
-            n = split($0, fields, "|")
-            if (trim(fields[2]) == "#") status_col = 0
-            if (status_col == 0) {
-                for (i = 2; i < n; i++) {
-                    header = trim(fields[i])
-                    if (header == "St" || header == "Status") {
-                        status_col = i
-                        next
-                    }
-                }
-            }
-        }
-        /^\|[[:space:]]*(~~)?[0-9]+/ {
-            n = split($0, fields, "|")
-            if (status_col > 0 && n >= status_col) {
-                status = trim(fields[status_col])
-                gsub(/~~/, "", status)
-                if (status != "") print status
-            }
-        }
-    ' "$REGISTRY"
-}
+# Every WP of the registry tables: number, id format and status, separated by tabs. The columns are
+# found by the names of scripts/lib/document-formats.json, in any order.
+# id_format: "active" if plain `| 263 |`, "terminal" if crossed `| ~~263~~ |`, "other" otherwise.
+extract_wp_rows() {
+    PYTHONIOENCODING=utf-8 PYTHONPATH="$SCRIPT_DIR/../lib" python3 -c '
+import re, sys
+from document_formats import registry_rows
 
-# Extract pairs (id_format, status) for format compliance check.
-# id_format: "active" if plain `| 263 |`, "terminal" if crossed `| ~~263~~ |`.
-extract_id_status_pairs() {
-    awk '
-        function trim(value) {
-            gsub(/^[[:space:]]+|[[:space:]]+$/, "", value)
-            return value
-        }
-        /^\|/ {
-            n = split($0, fields, "|")
-            if (trim(fields[2]) == "#") status_col = 0
-            if (status_col == 0) {
-                for (i = 2; i < n; i++) {
-                    header = trim(fields[i])
-                    if (header == "St" || header == "Status") {
-                        status_col = i
-                        next
-                    }
-                }
-            }
-        }
-        /^\|[[:space:]]*(~~)?[0-9]+/ {
-            n = split($0, fields, "|")
-            if (status_col == 0 || n < status_col) next
-            id_field = fields[2]
-            status_field = fields[status_col]
-            id_field = trim(id_field)
-            status_field = trim(status_field)
-            gsub(/~~/, "", status_field)
-
-            if (match(id_field, /^~~[0-9]+~~$/)) {
-                id_format = "terminal"
-                gsub(/~~/, "", id_field)
-            } else if (match(id_field, /^[0-9]+$/)) {
-                id_format = "active"
-            } else {
-                next  # invalid format, skip
-            }
-
-            print id_field "\t" id_format "\t" status_field
-        }
-    ' "$REGISTRY"
+with open(sys.argv[1], encoding="utf-8", errors="replace") as registry:
+    for row in registry_rows(registry):
+        number, status = row["number"], row.get("status", "").replace("~~", "")
+        found = re.fullmatch(r"(~~)?([0-9]+)(~~)?", number)
+        crossed = found and [found[1], found[3]].count("~~")
+        id_format = {0: "active", 2: "terminal"}.get(crossed, "other")
+        if status and re.match(r"(~~)?[0-9]", number):
+            print(found[2] if found else number, id_format, status, sep="\t")
+' "$REGISTRY"
 }
 
 # Set of terminal statuses as regex
@@ -183,10 +129,13 @@ is_terminal_status() {
 TMP_LEGEND=$(mktemp)
 TMP_TABLE=$(mktemp)
 TMP_VIOLATIONS=$(mktemp)
-trap 'rm -f "$TMP_LEGEND" "$TMP_TABLE" "$TMP_VIOLATIONS"' EXIT
+TMP_ROWS=$(mktemp)
+trap 'rm -f "$TMP_ROWS" "$TMP_LEGEND" "$TMP_TABLE" "$TMP_VIOLATIONS"' EXIT
 
 extract_legend_emojis > "$TMP_LEGEND"
-extract_table_emojis | sort -u > "$TMP_TABLE"
+wp_formats_check "the legend was not checked" || exit 4
+extract_wp_rows > "$TMP_ROWS"
+cut -f3 "$TMP_ROWS" | sort -u > "$TMP_TABLE"
 
 undocumented_count=0
 while IFS= read -r emoji; do
@@ -219,7 +168,7 @@ while IFS=$'\t' read -r wp_id id_format status; do
             ok_count=$((ok_count + 1))
         fi
     fi
-done < <(extract_id_status_pairs)
+done < "$TMP_ROWS"
 
 # Step 4: output
 echo "## WP-status legend drift report ($(date +%Y-%m-%d))"
