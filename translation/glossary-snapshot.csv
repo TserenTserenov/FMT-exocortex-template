@@ -353,37 +353,67 @@ DP.TERM.w-рефлексия,W-рефлексия,W-reflection,pack,DP,ok,name-e
 DP.TERM.активный-вывод,Активный вывод,Active Inference,pack,DP,ok,name-en-publishable/1
 DP.TERM.беспокойство,Беспокойство,Worry,pack,DP,ok,name-en-publishable/1
 DP.TERM.библиотека-методов,Библиотека методов,Method Library,pack,DP,ok,name-en-publishable/1
+DP.TERM.вложенность,Вложенность,Nesting,pack,DP,ok,name-en-publishable/1
 DP.TERM.возможное-действие,Возможное действие,Possible action,pack,DP,ok,name-en-publishable/1
 DP.TERM.возможность,Возможность,Opportunity,pack,DP,ok,name-en-publishable/1
+DP.TERM.воплощение-системы,Воплощение системы,System embodiment,pack,DP,ok,name-en-publishable/1
 DP.TERM.выпускающий,Выпускающий,Release Owner,pack,DP,ok,name-en-publishable/1
+DP.TERM.граундинг,Граундинг,Grounding,pack,DP,ok,name-en-publishable/1
+DP.TERM.документация-системы,Документация системы,System documentation,pack,DP,ok,name-en-publishable/1
 DP.TERM.ежедневный-слот-саморазвития,Ежедневный слот саморазвития,Daily development slot,pack,DP,ok,name-en-publishable/1
 DP.TERM.карточка-состояния,Карточка состояния,State card,pack,DP,ok,name-en-publishable/1
+DP.TERM.конструктивный-объект,Конструктивный объект,Constructive object,pack,DP,ok,name-en-publishable/1
+DP.TERM.конструкция-системы,Конструкция (системы),Construction,pack,DP,ok,name-en-publishable/1
 DP.TERM.контекст-приоритетов,Контекст приоритетов,Priorities Context,pack,DP,ok,name-en-publishable/1
+DP.TERM.мастер-ведущий-группы,Мастер (ведущий группы),Instructor,pack,DP,ok,name-en-publishable/1
+DP.TERM.ментальное-пространство,Ментальное пространство,Mental space,pack,DP,ok,name-en-publishable/1
 DP.TERM.метод-извлечения-нэп,Метод извлечения НЭП,DEP Extraction Method,pack,DP,ok,name-en-publishable/1
+DP.TERM.метод-описания,Метод описания,Viewpoint,pack,DP,ok,name-en-publishable/1
 DP.TERM.мимолетные-заметки,Мимолётные заметки,Fleeting Notes,pack,DP,ok,name-en-publishable/1
+DP.TERM.надсистема,Надсистема,Supersystem,pack,DP,ok,name-en-publishable/1
 DP.TERM.наставник-потока,Наставник потока,Cohort Mentor,pack,DP,ok,name-en-publishable/1
 DP.TERM.неудовлетворенность,Неудовлетворённость,Dissatisfaction,pack,DP,ok,name-en-publishable/1
 DP.TERM.нэп,НЭП,DEP (Dissatisfaction–Emotion–Problem),pack,DP,ok,name-en-publishable/1
+DP.TERM.область-интересов,Область интересов,Area of interest,pack,DP,ok,name-en-publishable/1
+DP.TERM.онтологика,Онтологика,Ontologics,pack,DP,ok,name-en-publishable/1
+DP.TERM.описание-системы,Описание системы,System description,pack,DP,ok,name-en-publishable/1
 DP.TERM.ошибка-предсказания,Ошибка предсказания,Prediction error,pack,DP,ok,name-en-publishable/1
+DP.TERM.понятийный-минимум,Понятийный минимум,Conceptual minimum,pack,DP,ok,name-en-publishable/1
 DP.TERM.потребность,Потребность,Need,pack,DP,ok,name-en-publishable/1
+DP.TERM.предмет-интереса,Предмет интереса,Concern,pack,DP,ok,name-en-publishable/1
 DP.TERM.приоритеты-месяца,Приоритеты месяца,Monthly priorities,pack,DP,ok,name-en-publishable/1
 DP.TERM.проблема,Проблема,Problem,pack,DP,ok,name-en-publishable/1
 DP.TERM.рефлексия,Рефлексия,Reflection,pack,DP,ok,name-en-publishable/1
 DP.TERM.ритмичность,Ритмичность,Rhythmicity,pack,DP,ok,name-en-publishable/1
+DP.TERM.ролевой-интерес,Ролевой интерес,Role interest,pack,DP,ok,name-en-publishable/1
+DP.TERM.ролевой-объект,Ролевой объект,Role object,pack,DP,ok,name-en-publishable/1
 DP.TERM.роль,Роль,Role,pack,DP,ok,name-en-publishable/1
 DP.TERM.роль-в-работе,Роль в работе,Role in a work,pack,DP,ok,name-en-publishable/1
 DP.TERM.сила-неудовлетворенности,Сила (неудовлетворённости),Intensity,pack,DP,ok,name-en-publishable/1
+DP.TERM.система-создания,Система создания,Creation system,pack,DP,ok,name-en-publishable/1
+DP.TERM.систематичность,Систематичность,Systematicity,pack,DP,ok,name-en-publishable/1
+DP.TERM.системное-разбиение,Системное разбиение,System breakdown,pack,DP,ok,name-en-publishable/1
+DP.TERM.системность,Системность,Systemicity,pack,DP,ok,name-en-publishable/1
 DP.TERM.системные-масштабы,Системные масштабы,System scales,pack,DP,ok,name-en-publishable/1
+DP.TERM.системный-деятель,Системный деятель,Systems practitioner,pack,DP,ok,name-en-publishable/1
+DP.TERM.системный-уровень,Системный уровень,System level,pack,DP,ok,name-en-publishable/1
+DP.TERM.случайный-ступень-1,Случайный (ступень 1),Sporadic,pack,DP,ok,name-en-publishable/1
+DP.TERM.собранность,Собранность,Composure,pack,DP,ok,name-en-publishable/1
 DP.TERM.сократический-режим,Сократический режим,Socratic mode,pack,DP,ok,name-en-publishable/1
 DP.TERM.состояние-пилота,Состояние пилота,Practitioner State,pack,DP,ok,name-en-publishable/1
 DP.TERM.ступень-ученика,Ступень (ученика),Stage,pack,DP,ok,name-en-publishable/1
 DP.TERM.таблица-нэп,Таблица НЭП,DEP table,pack,DP,ok,name-en-publishable/1
 DP.TERM.тос-месяца,ТОС-месяца,Monthly Constraint,pack,DP,ok,name-en-publishable/1
 DP.TERM.тренировка,Тренировка,Practice Session,pack,DP,ok,name-en-publishable/1
+DP.TERM.успешная-система,Успешная система,Successful system,pack,DP,ok,name-en-publishable/1
+DP.TERM.функциональный-объект,Функциональный объект,Functional object,pack,DP,ok,name-en-publishable/1
 DP.TERM.хаос-потолок-поворот-развитие,Хаос / Потолок / Поворот / Развитие,Chaos / Ceiling / Pivot / Growth,pack,DP,ok,name-en-publishable/1
 DP.TERM.целевая-система,Целевая система,System of Interest,pack,DP,ok,name-en-publishable/1
+DP.TERM.целостность-системы,Целостность (системы),Wholeness,pack,DP,ok,name-en-publishable/1
+DP.TERM.цепочка-создания,Цепочка создания,Creation chain,pack,DP,ok,name-en-publishable/1
 DP.TERM.чувство,Чувство,Feeling,pack,DP,ok,name-en-publishable/1
 DP.TERM.экзоскелет,Экзоскелет,Exoskeleton,pack,DP,ok,name-en-publishable/1
+DP.TERM.эмерджентность,Эмерджентность,Emergence,pack,DP,ok,name-en-publishable/1
 DP.TERM.эмоция,Эмоция,Emotion,pack,DP,ok,name-en-publishable/1
 DP.TERM.этап-s0-s3,Этап (S0–S3),Phase,pack,DP,ok,name-en-publishable/1
 DP.VM.001,Матрица польз P1-P9,P1-P9 Value Milestones Calibration Matrix,pack,DP,ok,name-en-publishable/1

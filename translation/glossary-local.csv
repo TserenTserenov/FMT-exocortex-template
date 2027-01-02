@@ -42,7 +42,6 @@ bearer-заголовок как третий auth-mode,Bearer Header Authentica
 Мониторинг,Monitoring,observing system health and metrics,standard SRE/ops term,2
 Наблюдаемость,Observability,measuring system internal state externally,SRE term; logs+metrics+traces,2
 Навык,Skill,individual capability or ability,narrower than Competency,2
-Надсистема,Supersystem,Systems engineering / IWE,Also Wider System; uncertain mapping,2
 Напарник,Peer partner,Peer agent in DP.SC.154,approved by pilot 2026-11-20 (WP-620); move to the graph (WP-617 Phase 5),1
 Область знаний,Knowledge Domain,DDD bounded context and ontology design,"Also ""Body of Knowledge"" in standards",2
 Общий язык,Ubiquitous Language,DDD strategic design,Not Universal Language,2
