@@ -11,6 +11,10 @@ Versioning: [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- [optional] (#2042) (WP-415) Правила переводчика для учебных руководств дополнены по итогам пробного перевода двух разделов: не дописывать того, чего нет в источнике, не смягчать утверждения, сохранять синонимы в скобках и картинки, не путать роль с исполнителем роли. На перевод шаблона и паков не влияет.
+  - Цель: 93 · Результат: служебное — английский текст руководства говорит то же, что русский
+  - Как проверить: `python3 -m pytest scripts/tests/test_translate_delta.py scripts/tests/test_glossary_source.py scripts/tests/test_translate_parse.py scripts/tests/test_translate_unapproved_report.py`
+  - Как откатить: git revert слияния этого запроса
 - [optional] (#2040) (WP-415) У переводчика есть правила для учебных руководств: автор и люди из благодарностей остаются по имени, сноски и пункты упражнений не пропадают, примеры на игре русских слов заменяются английскими, русские стандарты и книги получают короткое пояснение. Раньше руководство переводилось по правилам паков, и имя автора исчезало. На перевод шаблона и паков не влияет.
   - Цель: 93 · Результат: служебное — руководства можно переводить тем же переводчиком
   - Как проверить: `python3 -m pytest scripts/tests/test_translate_delta.py scripts/tests/test_glossary_source.py scripts/tests/test_translate_parse.py scripts/tests/test_translate_unapproved_report.py`

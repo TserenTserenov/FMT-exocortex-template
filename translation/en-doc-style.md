@@ -57,3 +57,9 @@ and the one above disagree, this section wins. Keep the numbers: the pack pipeli
     - Keep a link to a post that exists only in Russian and add "(in Russian)" after it.
     - Keep the tense of the story: what the previous section covered or what the author did is in the past.
     - Keep every item of a list given for an exercise and every row of a table.
+    - Add nothing the source does not say: no extra sentence, explanation or instruction to the reader. Only what these rules ask for may be added (a gloss, "(in Russian)", an abbreviation spelled out).
+    - Keep the force of a statement. "This is wrong" stays "this is wrong", not "this is not always helpful", and a "not" never disappears.
+    - Keep every synonym the author gives in brackets next to a concept: "role behavior (functional behavior)". When both have the same English name, say it once.
+    - A role and a role performer are different things: «роль» is "role", and "role performer" stands only for «исполнитель роли», also when the source shortens it to «исполнитель».
+    - «Системный подход» is "systems approach" and «системное мышление» is "systems thinking".
+    - Keep every picture with its address, where the source has it.
